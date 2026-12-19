@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>AssetManager fallback scenarios</title>
+<body><pre id="result">Running…</pre>
+<script>
+(function () {
+  var mode = new URLSearchParams(location.search).get("mode") || "memory";
+  if (mode === "memory" || mode === "quota" || mode === "cache")
+    Object.defineProperty(window, "indexedDB", { configurable: true, value: undefined });
+  if (mode === "memory" || mode === "idb")
+    Object.defineProperty(window, "caches", { configurable: true, value: undefined });
+  if (mode === "quota") {
+    Object.defineProperty(window, "caches", { configurable: true, value: {
+      open: function () { return Promise.resolve({
+        match: function () { return Promise.resolve(null); },
+        put: function () { return Promise.reject(new DOMException("Quota exceeded", "QuotaExceededError")); }
+      }); },
+      keys: function () { return Promise.resolve([]); },
+      delete: function () { return Promise.resolve(true); }
+    }});
+  }
+  if (mode === "timeout") {
+    var nativeSetTimeout = window.setTimeout.bind(window);
+    window.setTimeout = function (fn, delay) {
+      return nativeSetTimeout(fn, delay === 20000 ? 5 : delay);
+    };
+  }
+}());
+</script>
+<script src="../app/src/main/assets/game/asset-manager.js"></script>
+<script>
+(async function () {
+  var out = document.getElementById("result");
+  var mode = new URLSearchParams(location.search).get("mode") || "memory";
+  var calls = 0, bytes = new TextEncoder().encode("asset-test-v1");
+  function hash(buffer) {
+    return crypto.subtle.digest("SHA-256", buffer).then(function (digest) {
+      return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    });
+  }
+  function check(condition, message) { if (!condition) throw new Error(message); }
+  try {
+    var checksum = await hash(bytes);
+    window.ASSET_MANIFEST = { version: 1, assets: [{
+      id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
+      size: bytes.length, checksum: checksum, required: true, enabled: true, zone: "scenario"
+    }] };
+    window.fetch = function (url, options) {
+      calls++;
+      if (mode === "timeout") return new Promise(function (_, reject) {
+        options.signal.addEventListener("abort", function () { reject(new DOMException("Aborted", "AbortError")); });
+      });
+      if (mode === "retry" && calls < 3) return Promise.reject(new TypeError("Simulated interrupted connection"));
+      return Promise.resolve(new Response(bytes, { status: 200, headers: { "Content-Type": "application/octet-stream" } }));
+    };
+    await AssetManager.init();
+    if (mode === "timeout") {
+      check(calls === 3, "Timeout should stop after 3 attempts; calls=" + calls);
+      check(AssetManager.getProgress().errors.some(function (e) { return e.code === "TIMEOUT"; }), "Timeout error was not surfaced.");
+      out.textContent = "PASS: timeout is retried three times and surfaced.";
+      return;
+    }
+    if (mode === "retry") {
+      check(calls === 3, "Interrupted connection should recover on attempt 3; calls=" + calls);
+      check(AssetManager.getProgress().completedFiles === 1, "Recovered file was not marked complete.");
+      out.textContent = "PASS: interrupted network recovered after exactly three attempts.";
+      return;
+    }
+    var expectedMode = { memory: "memory", quota: "memory", cache: "cache", idb: "indexedDB" }[mode];
+    check(AssetManager.getStorageMode() === expectedMode, "Expected storage mode " + expectedMode + ", got " + AssetManager.getStorageMode());
+    if (mode === "quota") check(AssetManager.getProgress().warning.length > 0, "Quota failure should show a warning.");
+    AssetManager.releaseZone("scenario");
+    AssetManager.setSimulateOffline(true);
+    if (mode === "memory" || mode === "quota") {
+      var failed = false;
+      try { await AssetManager.get("scenario-file"); } catch (e) { failed = e.code === "OFFLINE_MISS"; }
+      check(failed, "Memory-only cache miss should fail clearly while offline.");
+    } else {
+      var cached = await AssetManager.get("scenario-file");
+      check(new TextDecoder().decode(cached) === "asset-test-v1", "Persistent cached bytes mismatch.");
+    }
+    check(calls === 1, "Offline mode made an unexpected network request: " + calls);
+    out.textContent = "PASS: " + mode + " fallback and offline behavior. Network requests: " + calls;
+  } catch (e) {
+    out.textContent = "FAIL: " + (e && e.stack ? e.stack : e);
+  }
+}());
+</script></body></html>

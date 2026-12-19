@@ -45,8 +45,17 @@ The asset pages below were checked for their exact IDs and CC0 license. Direct a
 | Ground002 | [ZIP](https://ambientcg.com/get?file=Ground002_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Ground002) | 8 MB | JPG PBR maps in ZIP | CC0 / ambientCG | gravel and pebbles |
 | Ground010 | [ZIP](https://ambientcg.com/get?file=Ground010_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Ground010) | 8 MB | JPG PBR maps in ZIP | CC0 / ambientCG | dry dirt |
 | Ground012 | [ZIP](https://ambientcg.com/get?file=Ground012_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Ground012) | 9 MB | JPG PBR maps in ZIP | CC0 / ambientCG | wet/muddy forest floor |
+| Tiles001 | [ZIP](https://ambientcg.com/get?file=Tiles001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Tiles001) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | worn institutional floor tile |
+| Tiles101 | [ZIP](https://ambientcg.com/get?file=Tiles101_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Tiles101) | 6 MB | JPG PBR maps in ZIP | CC0 / ambientCG | faded patterned tile |
+| Tiles141 | [ZIP](https://ambientcg.com/get?file=Tiles141_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Tiles141) | 5 MB | JPG PBR maps in ZIP | CC0 / ambientCG | stained urban floor tile |
+| Tiles139 | [ZIP](https://ambientcg.com/get?file=Tiles139_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Tiles139) | 5 MB | JPG PBR maps in ZIP | CC0 / ambientCG | worn stone floor |
+| Tiles110 | [ZIP](https://ambientcg.com/get?file=Tiles110_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Tiles110) | 5 MB | JPG PBR maps in ZIP | CC0 / ambientCG | terrazzo floor |
+| Tiles106 | [ZIP](https://ambientcg.com/get?file=Tiles106_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Tiles106) | 3 MB | JPG PBR maps in ZIP | CC0 / ambientCG | dark interior tiles |
+| Tiles010 | [ZIP](https://ambientcg.com/get?file=Tiles010_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Tiles010) | 4 MB | JPG PBR maps in ZIP | CC0 / ambientCG | old subway-style wall tiles |
+| RoofingTiles001 | [ZIP](https://ambientcg.com/get?file=RoofingTiles001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=RoofingTiles001) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | abandoned roof |
+| Moss002 | [ZIP](https://ambientcg.com/get?file=Moss002_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Moss002) | 10 MB | JPG PBR maps in ZIP | CC0 / ambientCG | moss decals / damp surfaces |
 
-The 28 source archives total approximately **189 MB** before extraction. Download only selected variants; do not keep both 1K and 2K tiers in the APK. The pack pages identify PBR maps; map filenames inside each ZIP must be read from the archive rather than guessed.
+The 37 source archives total approximately **250 MB** (rounded from page-listed archive sizes; downloading the complete shortlist reaches the project's hard source-staging ceiling) before extraction. Download only selected variants; do not keep both 1K and 2K tiers in the APK. The pack pages identify PBR maps; map filenames inside each ZIP must be read from the archive rather than guessed.
 
 ## 3D source candidates — Poly Haven CC0
 
@@ -90,9 +99,9 @@ Music: use 2–3 original ambient beds composed for this project, or only import
 
 ## Count and budget
 
-- 28 verified texture packs (28 archives; each contains multiple PBR map files, typically base color/normal/roughness/AO or equivalent).
+- 37 verified texture packs (37 archives; each contains multiple PBR map files, typically base color/normal/roughness/AO or equivalent).
 - 5 Poly Haven model source candidates, of which 4 are reference-only due to excessive source size/geometry.
 - 15 audio slots, all with explicit acceptance criteria; not yet downloadable assets.
 - 2–3 music slots, original/verified-CC0 only.
 
-This is a **curated source manifest**, not a claim that 60 finished, license-checked files are already integrated. A real 60-file final drop requires selecting and checking individual audio/model files; this avoids fabricating URLs, file sizes, creators, rig data, or LOD claims.
+This is a **60-slot curated source manifest** (37 material packs + 5 model candidates + 15 audio slots + 3 music slots), not a claim that 60 finished, license-checked files are already integrated. A real 60-file final drop requires selecting and checking individual audio/model files; this avoids fabricating URLs, file sizes, creators, rig data, or LOD claims.

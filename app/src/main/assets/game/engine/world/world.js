@@ -2,6 +2,24 @@ import * as THREE from "../../../lib/three.module.js";
 const V3=new THREE.Vector3(),BOX=new THREE.Box3(),SPHERE=new THREE.Sphere();
 const LOD_HIGH=0,LOD_MID=1,LOD_FAR=2;
 function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,roughness,metalness:0.02});}
+function transformCollider(node,meta){
+  node.updateWorldMatrix(true,false);
+  const matrix=node.matrixWorld;
+  if(meta.type==="sphere"&&Array.isArray(meta.center)){
+    const center=new THREE.Vector3().fromArray(meta.center).applyMatrix4(matrix);
+    const scale=node.getWorldScale(new THREE.Vector3());
+    return {type:"sphere",center:center.toArray(),radius:(Number(meta.radius)||.5)*Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z)),id:node.uuid};
+  }
+  if(meta.type==="aabb"&&Array.isArray(meta.min)&&Array.isArray(meta.max)){
+    const min=new THREE.Vector3(Infinity,Infinity,Infinity),max=new THREE.Vector3(-Infinity,-Infinity,-Infinity),point=new THREE.Vector3();
+    for(let i=0;i<8;i++){
+      point.set((i&1)?meta.max[0]:meta.min[0],(i&2)?meta.max[1]:meta.min[1],(i&4)?meta.max[2]:meta.min[2]).applyMatrix4(matrix);
+      min.min(point);max.max(point);
+    }
+    return {type:"aabb",min:min.toArray(),max:max.toArray(),id:node.uuid};
+  }
+  return null;
+}
 export class World {
   constructor({scene,renderer,assetRuntime=window.AssetRuntime,manifest=window.ASSET_MANIFEST,quality={id:"low",farLod:68,particles:0.5,textureScale:0.5}}){
     this.scene=scene;this.renderer=renderer;this.runtime=assetRuntime;this.manifest=manifest||{zones:[]};this.quality=quality;this.defaultEnvironment=scene.environment;this.geometryCache=new Map();this.textureCache=new Map();this.zones=new Map();this.activeZone=null;
@@ -117,10 +135,8 @@ export class World {
         if(asset.type==="model"&&this.runtime){
           const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});
           this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
-          gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;
-            if(c.type==="sphere"&&Array.isArray(c.center))zone.colliders.push(this.addCollider({type:"sphere",center:c.center,radius:Number(c.radius)||.5,id:node.uuid}));
-            else if(c.type==="aabb"&&Array.isArray(c.min)&&Array.isArray(c.max))zone.colliders.push(this.addCollider({type:"aabb",min:c.min,max:c.max,id:node.uuid}));
-          });
+          gltf.scene.updateMatrixWorld(true);
+          gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;const transformed=transformCollider(node,c);if(transformed)zone.colliders.push(this.addCollider(transformed));});
         }
         if(asset.type==="texture"&&this.runtime){
           const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId);

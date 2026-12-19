@@ -11,7 +11,7 @@ IDS=(
   Concrete043B Concrete041B Concrete034 Concrete036 Concrete035
   Plaster001 Plaster002 Rust001 Rust004 PaintedMetal001
   Asphalt001 Asphalt019 Grass001 Wood001 Wood078 Fabric001
-  Fabric086 Ground111
+  Fabric086 Ground111 Bricks100 Metal001 Metal010 Metal012 Metal021 Metal028 MetalPlates001 Ground002 Ground010 Ground012
 )
 
 for id in "${IDS[@]}"; do

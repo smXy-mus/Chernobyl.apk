@@ -25,7 +25,16 @@ jobs:
           node --check app/src/main/assets/game/asset-manager.js
           node --check app/src/main/assets/game/asset-runtime.js
           node --input-type=module --check < app/src/main/assets/game/game.js
+          node --check tests/run-asset-tests.mjs
       - name: Check download scripts
         run: |
           bash -n scripts/download-assets.sh
           bash -n scripts/download-three-addons.sh
+      - name: Run browser integration tests
+        run: |
+          npm install --no-save playwright@1.52.0
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 >/tmp/chernobyl-test-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          node tests/run-asset-tests.mjs

@@ -20,6 +20,12 @@
   <script src="manifest.js"></script>
   <script src="game/asset-manager.js"></script>
   <script src="game/asset-runtime.js"></script>
-  <script type="module" src="game/game.js"></script>
+  <script type="module">
+    import("./game/game.js").catch(function (error) {
+      document.getElementById("boot").classList.add("hidden");
+      document.getElementById("error-message").textContent = "Не удалось загрузить локальные 3D-модули: " + (error && error.message ? error.message : String(error));
+      document.getElementById("error").classList.remove("hidden");
+    });
+  </script>
 </body>
 </html>

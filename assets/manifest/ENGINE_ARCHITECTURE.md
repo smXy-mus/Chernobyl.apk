@@ -45,7 +45,7 @@ A successful Android Gradle build is not an Android device benchmark. SwiftShade
 
 - Low framebuffer: at most 1,200,000 pixels.
 - Medium/high framebuffer: at most 2,000,000 pixels.
-- Low preset shadow map: 512; medium/high: 1024.
+- Low preset shadow map: 512 (disabled); medium: 1024; high: 2048.
 - Fixed simulation: 60 Hz; at most six catch-up updates per rendered frame.
 - One shadow-casting directional light; static/local lights are not configured to cast shadows.
 - Dust and billboard instance buffers are allocated once and updated in place.

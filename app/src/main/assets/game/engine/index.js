@@ -14,7 +14,7 @@ export class GameEngine {
     this.canvas=canvas;this.joystick=joystick;this.stick=stick;this.ui=ui||{};this.manifest=manifest;this.settings=readSettings();this.quality=getQuality(this.settings.quality);
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x697267);this.camera=new THREE.PerspectiveCamera(this.settings.fov,1,.08,140);
     this.renderContext=createRenderer(canvas,this.settings.quality);this.renderer=this.renderContext.renderer;this.scene.background=this.renderContext.sky.background;this.scene.environment=this.renderContext.sky.environment;
-    this.world=new World({scene:this.scene,renderer:this.renderer,manifest:this.manifest});
+    this.world=new World({scene:this.scene,renderer:this.renderer,manifest:this.manifest,quality:this.quality});
     this.world.sun.shadow.mapSize.set(this.quality.shadowMap,this.quality.shadowMap);
     this.player=new Player({scene:this.scene,camera:this.camera,settings:this.settings});
     this.input=new Input({canvas,joystick,stick,buttons:ui.buttons,settings:this.settings});this.input.onLookCallback=(dx,dy,invert)=>this.player.look(dx,dy,.002,invert);
@@ -33,7 +33,7 @@ export class GameEngine {
     const bindRange=(el,key,parse,apply)=>{if(!el)return;el.value=String(this.settings[key]);el.addEventListener("input",()=>{this.settings[key]=parse(el.value);writeSettings(this.settings);apply&&apply(this.settings[key]);});};
     bindRange(this.ui.fov,"fov",v=>Math.max(75,Math.min(85,Number(v))),v=>{this.camera.fov=v;this.camera.updateProjectionMatrix();});
     bindRange(this.ui.height,"cameraHeight",v=>Math.max(1.65,Math.min(1.75,Number(v))),v=>this.player.setSettings({cameraHeight:v}));
-    bindRange(this.ui.sensitivity,"sensitivity",v=>Math.max(.3,Math.min(2.5,Number(v))));
+    bindRange(this.ui.sensitivity,"sensitivity",v=>Math.max(.3,Math.min(2.5,Number(v))),v=>{this.input.settings.sensitivity=v;});
     if(this.ui.invert){this.ui.invert.checked=this.settings.invertY;this.ui.invert.addEventListener("change",()=>{this.settings.invertY=this.ui.invert.checked;this.input.settings.invertY=this.settings.invertY;writeSettings(this.settings);});}
     if(this.ui.reduceMotion){this.ui.reduceMotion.checked=this.settings.reduceMotion;this.ui.reduceMotion.addEventListener("change",()=>{this.settings.reduceMotion=this.ui.reduceMotion.checked;this.player.setSettings({reduceMotion:this.settings.reduceMotion});writeSettings(this.settings);});}
     if(this.ui.saveQuick)this.ui.saveQuick.addEventListener("click",()=>this._save("auto"));

@@ -52,7 +52,7 @@ def main() -> None:
         if not base.exists():
             continue
         for path in sorted(base.rglob("*")):
-            if not path.is_file() or "source" in path.parts:
+            if not path.is_file() or path.name == ".gitkeep" or path.name.startswith(".") or "source" in path.parts:
                 continue
             relative = path.relative_to(APP_ASSETS).as_posix()
             asset_id = relative.replace("/", "_").replace(".", "_").lower()

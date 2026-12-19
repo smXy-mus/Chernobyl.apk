@@ -186,8 +186,10 @@ window.THREE = THREE;
       const p = AssetManager.getProgress();
       showAssetProgress(p);
       if (p.errors.length) {
-        assetStatus.textContent = "Нужен интернет для первой загрузки";
-        assetDetail.textContent = p.errors[0].message + " Уже загруженные файлы сохранены.";
+        const firstError = p.errors[0];
+        assetStatus.textContent = (firstError.code === "OFFLINE_MISS" || firstError.code === "NETWORK" || !navigator.onLine)
+          ? "Нужен интернет для первой загрузки" : "Ошибка подготовки ресурсов";
+        assetDetail.textContent = firstError.message + " Уже загруженные файлы сохранены.";
         retryAssets.classList.remove("hidden");
         return;
       }
@@ -201,7 +203,8 @@ window.THREE = THREE;
       else if (p.warning) assetDetail.textContent = p.warning;
       startGame.disabled = false;
     }).catch(function (e) {
-      assetStatus.textContent = "Нужен интернет для первой загрузки";
+      assetStatus.textContent = (e.code === "OFFLINE_MISS" || e.code === "NETWORK" || !navigator.onLine)
+        ? "Нужен интернет для первой загрузки" : "Ошибка подготовки ресурсов";
       assetDetail.textContent = e.message || "Не удалось подготовить ресурсы.";
       retryAssets.classList.remove("hidden");
     });

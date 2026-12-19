@@ -37,6 +37,6 @@ GitHub Actions installs the pinned Playwright 1.52.0 test dependency and runs `t
 ## Engine smoke tests
 
 - `engine-module-smoke.mjs` imports the full modular engine graph after the pinned Three.js runtime is downloaded and checks the Low/Medium/High framebuffer pixel ceilings.
-- `engine-systems-smoke.mjs` exercises procedural world creation, instancing, AABB collision, ramp height, player movement/jump/crouch, localStorage save/load/delete and zone load/release.
+- `engine-systems-smoke.mjs` exercises procedural world creation, instancing, AABB collision, player movement/jump/crouch, ceiling collision, state restoration, localStorage save/load/delete and zone load/release.
 
 These are Node-side smoke tests. They do not measure actual GPU frame time, WebView RAM, visual quality, touch latency or Android device compatibility.

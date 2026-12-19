@@ -13,7 +13,7 @@ export class QuestManager {
     this.definitions=definitions;
     this.state=state&&typeof state==="object"?state:{};
     this.onChange=onChange;
-    if(!this.state.activeQuest)this.state.activeQuest=definitions[0]?.id||null;
+    if(!Object.prototype.hasOwnProperty.call(this.state,"activeQuest"))this.state.activeQuest=definitions[0]?.id||null;
     if(!Number.isInteger(this.state.stageIndex)||this.state.stageIndex<0)this.state.stageIndex=0;
     if(!this.state.completed||typeof this.state.completed!=="object")this.state.completed={};
     this._normalize();

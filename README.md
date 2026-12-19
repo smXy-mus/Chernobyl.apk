@@ -188,20 +188,25 @@ Install:
 
 ## PC build (Windows)
 
-Install a 64-bit JDK 17, Android SDK Platform 34, Build-Tools 34.0.0, and Gradle 8.9. Then run in PowerShell (replace the JDK path if necessary):
+Install Git, Python 3.11, a 64-bit JDK 17, Android SDK Platform 34, Build-Tools 34.0.0, and Gradle 8.9. The Windows steps below use native PowerShell; no Git Bash is required. If `py -3 --version` reports that no Python runtime is installed, install Python 3.11 and enable the Python Launcher during setup.
+
+Open PowerShell (replace the JDK path if necessary):
 
     $env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
     $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
     $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
     $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:Path"
     java -version
+    py -3 --version
     gradle --version
     sdkmanager --licenses
     sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
     git clone https://github.com/smXy-mus/Chernobyl.apk.git
     cd Chernobyl.apk
-    bash scripts/download-three-addons.sh
-    python3 scripts/build-asset-manifest.py
+    Set-ExecutionPolicy -Scope Process Bypass
+    .\scripts\download-three-addons.ps1
+    py -3 scripts/build-asset-manifest.py
+    py -3 scripts/check-runtime-manifest.py
     gradle :app:assembleDebug
 
 APK: app\build\outputs\apk\debug\app-debug.apk.

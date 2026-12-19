@@ -313,9 +313,10 @@
           });
         }).catch(function () {});
       }
+      var versionCheck = Promise.resolve();
       if (db) {
         storageMode = "indexedDB";
-        return new Promise(function (resolve) {
+        versionCheck = new Promise(function (resolve) {
           try {
             var tx = db.transaction("meta", "readonly");
             var req = tx.objectStore("meta").get("manifestVersion");
@@ -326,17 +327,21 @@
             req.onerror = function () { resolve(); };
           } catch (_) { resolve(); }
         });
+      } else if (cacheApi) {
+        storageMode = "cache";
+      } else {
+        storageMode = "memory";
+        progress.warning = "Постоянный кэш недоступен: офлайн после закрытия приложения не гарантируется.";
       }
-      if (cacheApi) storageMode = "cache";
-      else { storageMode = "memory"; progress.warning = "Постоянный кэш недоступен: офлайн после закрытия приложения не гарантируется."; }
-      var storageEstimate = global.navigator && global.navigator.storage && global.navigator.storage.estimate;
-      if (typeof storageEstimate === "function") {
+      return versionCheck.then(function () {
+        var storageEstimate = global.navigator && global.navigator.storage && global.navigator.storage.estimate;
+        if (typeof storageEstimate !== "function") return;
         return storageEstimate.call(global.navigator.storage).then(function (info) {
           var free = Math.max(0, (info.quota || 0) - (info.usage || 0));
           if (estimate() > free && estimate() > 0)
             progress.warning = "Может не хватить места в хранилище браузера. Очистите кэш или освободите память.";
         }).catch(function () {});
-      }
+      });
     }).then(function () {
       if (db) {
         try {

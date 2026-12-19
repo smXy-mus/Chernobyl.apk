@@ -3,9 +3,9 @@ const V3=new THREE.Vector3(),BOX=new THREE.Box3(),SPHERE=new THREE.Sphere();
 const LOD_HIGH=0,LOD_MID=1,LOD_FAR=2;
 function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,roughness,metalness:0.02});}
 export class World {
-  constructor({scene,renderer,assetRuntime=window.AssetRuntime,manifest=window.ASSET_MANIFEST}){
-    this.scene=scene;this.renderer=renderer;this.runtime=assetRuntime;this.manifest=manifest||{zones:[]};this.zones=new Map();this.activeZone=null;
-    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.lodObjects=[];this.pools=new Map();this.instanced=[];this.elapsed=0;
+  constructor({scene,renderer,assetRuntime=window.AssetRuntime,manifest=window.ASSET_MANIFEST,quality={id:"low",farLod:68,particles:0.5,textureScale:0.5}}){
+    this.scene=scene;this.renderer=renderer;this.runtime=assetRuntime;this.manifest=manifest||{zones:[]};this.quality=quality;this.zones=new Map();this.activeZone=null;
+    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.lodObjects=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;
     this.ambient=new THREE.HemisphereLight(0x9ca99b,0x262b25,1.05);scene.add(this.ambient);
     this.sun=new THREE.DirectionalLight(0xc3c6b6,1.45);this.sun.castShadow=true;this.sun.shadow.mapSize.set(1024,1024);this.sun.shadow.camera.near=1;this.sun.shadow.camera.far=48;this.sun.shadow.camera.left=-18;this.sun.shadow.camera.right=18;this.sun.shadow.camera.top=18;this.sun.shadow.camera.bottom=-18;this.sun.shadow.bias=-0.00025;scene.add(this.sun);scene.add(this.sun.target);
     this.scene.fog=new THREE.FogExp2(0x697267,0.022);
@@ -30,11 +30,13 @@ export class World {
       [-5,3,-8],[-5,3,-25],[-5,3,-42],[-5,3,-59]
     ]);
     this._addInstanced("grass",new THREE.ConeGeometry(.12,.65,3),makeMaterial(0x59644b),this._grassPositions());
-    this._addBillboards();
+    this._addBillboards();this._addDust();
     const anomaly=new THREE.PointLight(0x83a98a,1.6,9,2);anomaly.position.set(4,.8,-14);this.scene.add(anomaly);this.environmentLights.push(anomaly);
     const lamp=new THREE.PointLight(0xd19a58,1.4,13,2);lamp.position.set(-1,4,-21);this.scene.add(lamp);this.environmentLights.push(lamp);
     this._addLODProp([3,0,-10]);
     this.addCollider({type:"sphere",center:[4,0.5,-14],radius:1.15,id:"anomaly"});
+    const note=new THREE.Mesh(new THREE.BoxGeometry(.28,.025,.38),new THREE.MeshStandardMaterial({color:0xc2b99b,roughness:1}));note.position.set(1.7,.78,-5.5);note.rotation.x=-.12;note.name="field-note";note.userData.flag="found_first_note";note.userData.message="Записка добавлена в журнал.";this.scene.add(note);this.interactables.push(note);
+    this.addRamp({minX:2,maxX:5,minZ:-19,maxZ:-15,startY:0,endY:.9,axis:"z"});
   }
   _grassPositions(){const p=[];for(let i=0;i<160;i++){const x=((i*37)%290)/10-14.5,z=-((i*61)%720)/10-2;p.push([x,.32,z]);}return p;}
   _addInstanced(name,geometry,material,positions){
@@ -44,10 +46,21 @@ export class World {
   }
   _addBillboards(){
     const geo=new THREE.PlaneGeometry(1.4,1.2),mat=new THREE.MeshBasicMaterial({color:0x526047,transparent:true,side:THREE.DoubleSide,depthWrite:false});
-    const mesh=new THREE.InstancedMesh(geo,mat,50),dummy=new THREE.Object3D();
-    for(let i=0;i<50;i++){dummy.position.set(((i*19)%270)/10-13.5,.6,-((i*31)%680)/10-4);dummy.rotation.y=(i%4)*Math.PI/2;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
-    mesh.instanceMatrix.needsUpdate=true;mesh.name="vegetation-billboards";this.scene.add(mesh);this.instanced.push(mesh);
+    this.billboardMesh=new THREE.InstancedMesh(geo,mat,50);this.billboardPositions=new Float32Array(150);
+    for(let i=0;i<50;i++){const x=((i*19)%270)/10-13.5,z=-((i*31)%680)/10-4;this.billboardPositions[i*3]=x;this.billboardPositions[i*3+1]=.6;this.billboardPositions[i*3+2]=z;this.billboardDummy.position.set(x,.6,z);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}
+    this.billboardMesh.instanceMatrix.needsUpdate=true;this.billboardMesh.name="vegetation-billboards";this.scene.add(this.billboardMesh);this.instanced.push(this.billboardMesh);
   }
+  _addDust(){
+    const count=Math.max(24,Math.round(180*(this.quality.particles||.5))),positions=new Float32Array(count*3),velocities=new Float32Array(count*3);
+    for(let i=0;i<count;i++){positions[i*3]=((i*31)%180)/10-9;positions[i*3+1]=((i*17)%40)/10+.2;positions[i*3+2]=-((i*43)%220)/10;velocities[i*3]=Math.sin(i*1.7)*.035;velocities[i*3+1]=.025+(i%5)*.004;velocities[i*3+2]=Math.cos(i*.9)*.025;}
+    const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(positions,3));const mat=new THREE.PointsMaterial({color:0xb7b8a4,size:.035,transparent:true,opacity:.22,depthWrite:false,sizeAttenuation:true});this.dust=new THREE.Points(geo,mat);this.dust.userData.velocities=velocities;this.dust.frustumCulled=false;this.scene.add(this.dust);
+  }
+  addRamp(ramp){this.ramps.push(ramp);return ramp;}
+  getGroundHeight(x,z){let y=0;for(let i=0;i<this.ramps.length;i++){const r=this.ramps[i];if(x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ){const t=r.axis==="z"?(z-r.minZ)/(r.maxZ-r.minZ):(x-r.minX)/(r.maxX-r.minX);y=Math.max(y,r.startY+(r.endY-r.startY)*t);}}return y;}
+  createPool(name,factory,count){const items=[];for(let i=0;i<count;i++){const object=factory();object.visible=false;this.scene.add(object);items.push(object);}this.pools.set(name,{items,used:0});return items;}
+  acquire(name){const pool=this.pools.get(name);if(!pool)return null;for(let i=0;i<pool.items.length;i++){const object=pool.items[i];if(!object.visible){object.visible=true;object.position.set(0,0,0);object.rotation.set(0,0,0);object.scale.set(1,1,1);return object;}}return null;}
+  release(name,object){const pool=this.pools.get(name);if(!pool||!object)return;object.visible=false;object.position.set(0,-1000,0);}
+
   _addLODProp(position){
     const group=new THREE.Group();group.position.set(position[0],position[1],position[2]);
     const high=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,1.4),makeMaterial(0x77766b));high.castShadow=true;
@@ -89,11 +102,11 @@ export class World {
     if(window.AssetManager)await window.AssetManager.preloadZone(zoneId);
     const zone={id:zoneId,objects:[],loaded:true};this.zones.set(zoneId,zone);
     for(const id of zoneDef.assets||[]){const asset=(this.manifest.assets||[]).find(a=>a.id===id);if(!asset)continue;
-      if(asset.type==="model"&&this.runtime){const gltf=await this.runtime.loadGLB(id,{renderer:this.renderer,zone:zoneId});this.scene.add(gltf.scene);zone.objects.push(gltf.scene);}
+      const selectedId=asset.variants&&asset.variants[this.quality.id]?asset.variants[this.quality.id]:id;if(asset.type==="model"&&this.runtime){const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});this.scene.add(gltf.scene);zone.objects.push(gltf.scene);}if(asset.type==="texture"&&this.runtime){const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId);zone.textures=zone.textures||[];zone.textures.push(texture);}if(asset.type==="hdri"){try{const module=await import("../../../lib/three/addons/loaders/RGBELoader.js");const bytes=await window.AssetManager.get(selectedId);const url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));const hdr=await new module.RGBELoader().setDataType(THREE.HalfFloatType).loadAsync(url);URL.revokeObjectURL(url);const pmrem=new THREE.PMREMGenerator(this.renderer);const env=pmrem.fromEquirectangular(hdr).texture;this.scene.environment=env;hdr.dispose();pmrem.dispose();zone.hdri=env;}catch(e){console.warn("[World] optional HDRI unavailable; generated sky remains active.",e);}}
     }
     this.activeZone=zoneId;return zone;
   }
   releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}
-  update(dt,player){this.elapsed+=dt;this.updateLOD(player.camera.position,68);this.updateShadowCamera(player.camera.position,player.forward);}
-  dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);for(let i=0;i<this.instanced.length;i++){this.instanced[i].geometry.dispose();this.instanced[i].material.dispose();}this.instanced.length=0;}
+  update(dt,player){this.elapsed+=dt;this.updateLOD(player.camera.position,this.quality.farLod||68);this.updateShadowCamera(player.camera.position,player.forward);if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}
+  dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;}
 }

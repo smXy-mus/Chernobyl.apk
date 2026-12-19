@@ -174,7 +174,11 @@
         retryAssets.classList.remove("hidden");
         return;
       }
-      assetStatus.textContent = "РЕСУРСЫ ГОТОВЫ · ОФЛАЙН ДОСТУПЕН";
+      assetStatus.textContent = p.totalFiles === 0
+        ? "ЯДРО ГОТОВО · 0 ОБЯЗАТЕЛЬНЫХ ЗАГРУЗОК"
+        : "РЕСУРСЫ ГОТОВЫ · ОФЛАЙН ДОСТУПЕН";
+      if (p.totalFiles === 0)
+        assetDetail.textContent = "Исходные ZIP из Части 2 не являются игровыми файлами. Проверенные KTX2/GLB/OGG добавляются через runtime-assets.json.";
       startGame.disabled = false;
     }).catch(function (e) {
       assetStatus.textContent = "Нужен интернет для первой загрузки";

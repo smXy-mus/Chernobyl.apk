@@ -3,7 +3,7 @@ const MOVE=new THREE.Vector3(),SIDE=new THREE.Vector3(),FORWARD=new THREE.Vector
 export class Player {
   constructor({scene,camera,settings={}}){
     this.scene=scene;this.camera=camera;this.position=new THREE.Vector3(0,0,4);this.previousPosition=this.position.clone();this.renderPosition=this.position.clone();this.velocity=new THREE.Vector3();this.forward=new THREE.Vector3(0,0,-1);this.previousYaw=0;this.previousPitch=0;
-    this.yaw=0;this.pitch=0;this.baseHeight=settings.cameraHeight||1.7;this.height=this.baseHeight;this.cameraOffsetY=this.baseHeight;this.crouchHeight=1.12;this.radius=.34;this.bodyHeight=1.75;
+    this.yaw=0;this.pitch=0;this.baseHeight=settings.cameraHeight||1.7;this.height=this.baseHeight;this.cameraOffsetY=this.baseHeight;this.previousCameraOffsetY=this.baseHeight;this.crouchHeight=1.12;this.radius=.34;this.bodyHeight=1.75;
     this.speed=3.1;this.sprintSpeed=4.5;this.jumpVelocity=4.4;this.gravity=12.5;this.grounded=true;this.crouched=false;this.aiming=false;this.weaponVisible=true;this.flashlightOn=false;
     this.swayTime=0;this.jumpShake=0;this.smoothTarget=null;this.smoothTime=0;this.smoothDuration=.32;this.allowMotion=settings.reduceMotion!==true;
     this.camera.rotation.order="YXZ";this.camera.fov=settings.fov||80;this.camera.updateProjectionMatrix();this.camera.position.set(0,this.baseHeight,0);
@@ -19,7 +19,7 @@ export class Player {
   look(dx,dy,sensitivity=0.002,invertY=false){this.yaw-=dx*sensitivity;this.pitch+=(invertY?dy:-dy)*sensitivity;this.pitch=Math.max(-1.35,Math.min(1.35,this.pitch));}
   lookAt(target){this.smoothTarget=target.clone();this.smoothTime=0;}
   update(dt,input,world){
-    this.previousPosition.copy(this.position);this.previousYaw=this.yaw;this.previousPitch=this.pitch;
+    this.previousPosition.copy(this.position);this.previousYaw=this.yaw;this.previousPitch=this.pitch;this.previousCameraOffsetY=this.cameraOffsetY;
     this.crouched=!!input.crouch;this.aiming=!!input.aim;this.height=this.crouched?this.crouchHeight:this.baseHeight;
     if(input.flashlightPressed)this.flashlightOn=!this.flashlightOn;if(input.weaponPressed)this.weaponVisible=!this.weaponVisible;this.flashlight.intensity=this.flashlightOn?2.1:0;
     this.weapon.visible=this.weaponVisible&&!input.hideWeapon;
@@ -48,8 +48,8 @@ export class Player {
     this.weapon.rotation.z=this.allowMotion&&moving?Math.sin(this.swayTime*.5)*.025:0;
     this.forward.set(-Math.sin(this.yaw),0,-Math.cos(this.yaw));
   }
-  interpolate(alpha){const t=Math.max(0,Math.min(1,alpha));this.renderPosition.lerpVectors(this.previousPosition,this.position,t);let dyaw=this.yaw-this.previousYaw;while(dyaw>Math.PI)dyaw-=Math.PI*2;while(dyaw< -Math.PI)dyaw+=Math.PI*2;const yaw=this.previousYaw+dyaw*t,pitch=this.previousPitch+(this.pitch-this.previousPitch)*t;this.camera.position.set(this.renderPosition.x,this.renderPosition.y+this.cameraOffsetY,this.renderPosition.z);this.camera.rotation.set(pitch,yaw,0);}
+  interpolate(alpha){const t=Math.max(0,Math.min(1,alpha));this.renderPosition.lerpVectors(this.previousPosition,this.position,t);let dyaw=this.yaw-this.previousYaw;while(dyaw>Math.PI)dyaw-=Math.PI*2;while(dyaw< -Math.PI)dyaw+=Math.PI*2;const yaw=this.previousYaw+dyaw*t,pitch=this.previousPitch+(this.pitch-this.previousPitch)*t;const cameraOffset=this.previousCameraOffsetY+(this.cameraOffsetY-this.previousCameraOffsetY)*t;this.camera.position.set(this.renderPosition.x,this.renderPosition.y+cameraOffset,this.renderPosition.z);this.camera.rotation.set(pitch,yaw,0);}
   getState(){return {position:[this.position.x,this.position.y,this.position.z],yaw:this.yaw,pitch:this.pitch,height:this.baseHeight};}
-  loadState(state){if(!state)return;if(Array.isArray(state.position)&&state.position.length===3)this.position.fromArray(state.position);this.previousPosition.copy(this.position);this.renderPosition.copy(this.position);this.yaw=Number(state.yaw)||0;this.pitch=Number(state.pitch)||0;this.previousYaw=this.yaw;this.previousPitch=this.pitch;if(state.height)this.baseHeight=state.height;this.height=this.baseHeight;this.cameraOffsetY=this.baseHeight;}
+  loadState(state){if(!state)return;if(Array.isArray(state.position)&&state.position.length===3)this.position.fromArray(state.position);this.previousPosition.copy(this.position);this.renderPosition.copy(this.position);this.yaw=Number(state.yaw)||0;this.pitch=Number(state.pitch)||0;this.previousYaw=this.yaw;this.previousPitch=this.pitch;if(state.height)this.baseHeight=state.height;this.height=this.baseHeight;this.cameraOffsetY=this.baseHeight;this.previousCameraOffsetY=this.baseHeight;}
   dispose(){this.camera.remove(this.weapon,this.flashlight,this.flashlight.target);this.weapon.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
 }

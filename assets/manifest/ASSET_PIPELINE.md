@@ -76,7 +76,7 @@ The 37 ambientCG ZIPs in `asset-sources.json` are source archives, not runtime g
 
 The manager keeps only a small bounded compressed-Blob LRU in RAM. Zone content is fetched by `preloadZone(zoneId)`; after leaving a zone call `releaseZone(zoneId)`. The world streamer must dispose Three.js textures, geometries and materials for the departed zone as well—dropping the manager's byte cache alone cannot free GPU allocations.
 
-KTX2 must be parsed with Three.js `KTX2Loader` and the local Basis transcoder after `detectSupport(renderer)`; do not decode a whole texture set to RGBA in JavaScript. Keep the Basis transcoder local in the APK. GLB parsing is on-demand; use Meshopt/Draco only when the matching local decoder is present. Decode the current/adjacent zone only, and dispose maps/geometry outside the active neighborhood. Do not preload normal, roughness and AO maps for every zone at once.
+KTX2 must be parsed with Three.js `KTX2Loader` and the local Basis transcoder after `detectSupport(renderer)`; do not decode a whole texture set to RGBA in JavaScript. Keep the Basis transcoder local in the APK. GLB parsing is on-demand; use Meshopt/Draco only when the matching local decoder is present. GLB files must embed their buffers and images; the runtime rejects external resource URLs so the loader cannot silently make network requests. Decode the current/adjacent zone only, and dispose maps/geometry outside the active neighborhood. Do not preload normal, roughness and AO maps for every zone at once.
 
 ### First-load UI and tests
 

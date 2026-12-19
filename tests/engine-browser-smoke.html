@@ -46,7 +46,7 @@ try{
   engine.audio.setVolume("effects",0.35);
   if(Math.abs(engine.audio.getState().effectsVolume-0.35)>1e-6)throw new Error("Effects volume bus did not apply");
   await engine.audio.resume();
-  if(engine.audio.available){if(!engine.audio.startAmbience())throw new Error("Procedural ambience did not start");if(!engine.audio.getState().ambienceActive)throw new Error("Procedural ambience state missing");if(!engine.audio.playInteraction(true))throw new Error("Interaction sound did not schedule");if(!engine.audio.playQuestComplete())throw new Error("Quest completion sound did not schedule");}
+  if(engine.audio.available){if(!engine.audio.startAmbience())throw new Error("Procedural ambience did not start");if(!engine.audio.getState().ambienceActive)throw new Error("Procedural ambience state missing");if(!engine.audio.playInteraction(true))throw new Error("Interaction sound did not schedule");if(!engine.audio.playQuestComplete())throw new Error("Quest completion sound did not schedule");if(!engine.audio.playFootstep())throw new Error("Footstep sound did not schedule");if(!engine.audio.playRadioStatic())throw new Error("Radio static sound did not schedule");if(!engine.audio.playDistantCreak())throw new Error("Distant creak sound did not schedule");}
   engine.saves.save("slot1","Browser smoke");
   if(!engine.saves.load("slot1"))throw new Error("Save slot round-trip failed");
   const report=await engine.tests.run();

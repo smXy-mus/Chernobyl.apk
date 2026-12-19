@@ -194,6 +194,7 @@ window.THREE = THREE;
         : "РЕСУРСЫ ГОТОВЫ · ОФЛАЙН ДОСТУПЕН";
       if (p.totalFiles === 0)
         assetDetail.textContent = "Исходные ZIP из Части 2 не являются игровыми файлами. Проверенные KTX2/GLB/OGG добавляются через runtime-assets.json.";
+      if (p.warning) assetDetail.textContent = p.warning;
       startGame.disabled = false;
     }).catch(function (e) {
       assetStatus.textContent = "Нужен интернет для первой загрузки";
@@ -204,7 +205,7 @@ window.THREE = THREE;
 
   function start() {
     if (!window.THREE) {
-      fail("Не найдена локальная Three.js. Проверьте assets/lib/three.min.js.");
+      fail("Не найдена локальная Three.js. Проверьте assets/lib/three.module.js и запустите scripts/download-three-addons.sh.");
       return;
     }
     if (!webgl2Available()) {

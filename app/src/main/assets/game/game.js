@@ -237,14 +237,30 @@ window.THREE = THREE;
     raf = requestAnimationFrame(frame);
   }
 
+  let activeAssetZone = null;
   window.GameApp = {
     onNativeReady: function () {},
     onNativePause: pause,
     onNativeResume: resume,
     onAndroidBack: function () { return false; },
     pause, resume, quality: QUALITY,
-    preloadZone: function (id) { return AssetManager.preloadZone(id); },
-    releaseZone: function (id) { AssetRuntime.releaseZone(id); return AssetManager.releaseZone(id); },
+    preloadZone: function (id) {
+      if (activeAssetZone && activeAssetZone !== id) {
+        AssetRuntime.releaseZone(activeAssetZone);
+        AssetManager.releaseZone(activeAssetZone);
+      }
+      activeAssetZone = id;
+      return AssetManager.preloadZone(id).catch(function (e) {
+        activeAssetZone = null;
+        throw e;
+      });
+    },
+    releaseZone: function (id) {
+      AssetRuntime.releaseZone(id);
+      const result = AssetManager.releaseZone(id);
+      if (activeAssetZone === id) activeAssetZone = null;
+      return result;
+    },
     getAssetProgress: function () { return AssetManager.getProgress(); }
   };
   document.addEventListener("visibilitychange", function () {

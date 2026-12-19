@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090b0a">
+  <title>CHERNOBYL</title>
+  <link rel="stylesheet" href="game/game.css">
+</head>
+<body>
+  <main id="root">
+    <canvas id="game-canvas" width="640" height="360" aria-label="Игровая сцена"></canvas>
+    <section id="boot" class="screen"><h1>CHERNOBYL</h1><p id="boot-status">ПРОВЕРКА ГРАФИЧЕСКОЙ СИСТЕМЫ…</p></section>
+    <section id="error" class="screen hidden"><h1>ГРАФИКА НЕДОСТУПНА</h1><p id="error-message">Это устройство не поддерживает WebGL 2.</p></section>
+    <div id="hud"><span>CHERNOBYL / ZONE</span><span>640 × 360 · LOW</span></div>
+    <div id="joystick" aria-label="Виртуальный джойстик"><div id="stick"></div></div>
+  </main>
+  <script src="lib/three.min.js"></script>
+  <script src="game/game.js"></script>
+</body>
+</html>

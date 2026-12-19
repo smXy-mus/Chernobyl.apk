@@ -1,4 +1,6 @@
+import * as THREE from "../lib/three.module.js";
 import { GameEngine } from "./engine/index.js";
+window.THREE=THREE;
 (function(){
   "use strict";
   const $=id=>document.getElementById(id);

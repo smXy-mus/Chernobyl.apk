@@ -55,7 +55,7 @@ The start zone currently bundles two original low-poly GLTF props: a field radio
 - compileSdk 34, targetSdk 34, minSdk 24
 - Java 17
 - ABIs arm64-v8a and armeabi-v7a
-- No NDK, Cordova, Capacitor, npm, or Node dependency.
+- No NDK, Cordova, Capacitor, npm, or Node dependency in the Android app or runtime. Node.js + Playwright are used only by GitHub Actions smoke tests.
 
 ## Termux build on Android
 

@@ -50,3 +50,42 @@ The hard ceiling for the **final shipped asset payload is 1 GiB (1024 MiB)**:
 - Reserve: 74 MiB.
 
 This is a ceiling, not a goal. Keep source ZIPs, original JPG/PNG maps, WAV masters, Blender source files, and temporary conversion output outside the APK. The 37 ambientCG archives are source staging downloads, not runtime assets. If the final payload approaches 1 GiB, first remove unused texture variants and duplicate materials, then reduce model texture/geometry payload, then shorten optional ambience/music. Never sacrifice LOD or compression just to keep every source asset.
+
+## Runtime asset cache and offline delivery (Part 3)
+
+The runtime manager is `app/src/main/assets/game/asset-manager.js`; its independent API is:
+
+- `init()` — opens storage, handles manifest-version migration, then downloads required verified assets in the background.
+- `get(idOrUrl)` — returns an `ArrayBuffer` after cache lookup and SHA-256 verification.
+- `preloadZone(id)` — queues only the selected zone's verified assets.
+- `getProgress()` — byte/file progress, transfer rate, ETA, active workers and errors.
+- `clearCache()` — clears persistent and RAM copies.
+- `releaseZone(id)` — drops that zone's in-memory Blob copies; keep the persistent copy on disk.
+
+### Why IndexedDB, not localStorage
+
+IndexedDB stores binary `Blob` objects and structured metadata asynchronously. localStorage stores strings synchronously, has a small quota, and would require base64 expansion plus blocking main-thread writes. Cache API is the fallback when IndexedDB is missing or fails. If both are unavailable, the manager warns that persistence/offline guarantees are unavailable; it still serves a successfully downloaded file for the current process.
+
+### Integrity and retry rules
+
+Every enabled remote runtime entry must have a real 64-character SHA-256 and exact byte size. The manager refuses remote entries with no checksum rather than trusting an unverified first download. Downloads use two workers, a 20-second abort timeout, three attempts with 0.5/1/2-second backoff, streaming byte progress, and per-file completion progress. A corrupted cache record is rejected and fetched again. Manifest version changes clear old IndexedDB records and old versioned Cache API buckets.
+
+The 37 ambientCG ZIPs in `asset-sources.json` are source archives, not runtime game files. Their hashes are generated after download by `download-assets.sh`; they remain disabled in the runtime manifest. The manifest builder calculates hashes for actual packaged KTX2/GLB/OGG files. Do not invent remote runtime hashes.
+
+### RAM and compressed formats
+
+The manager keeps only a small bounded compressed-Blob LRU in RAM. Zone content is fetched by `preloadZone(zoneId)`; after leaving a zone call `releaseZone(zoneId)`. The world streamer must dispose Three.js textures, geometries and materials for the departed zone as well—dropping the manager's byte cache alone cannot free GPU allocations.
+
+KTX2 must be parsed with Three.js `KTX2Loader` and the local Basis transcoder after `detectSupport(renderer)`; do not decode a whole texture set to RGBA in JavaScript. Keep the Basis transcoder local in the APK. GLB parsing is on-demand; use Meshopt/Draco only when the matching local decoder is present. Decode the current/adjacent zone only, and dispose maps/geometry outside the active neighborhood. Do not preload normal, roughness and AO maps for every zone at once.
+
+### First-load UI and tests
+
+The game menu and 3D background appear before resource preparation completes. On an empty offline cache the menu reports **«Нужен интернет для первой загрузки»**, retains already cached files, and offers Retry. Debug settings include a simulated-offline toggle. A preflight warning appears above 250 MiB.
+
+Run the browser test from localhost:
+
+```sh
+python3 -m http.server 8080
+```
+
+Open `http://127.0.0.1:8080/tests/asset-manager-offline.html`. It verifies persistent cache reuse in simulated offline mode and asserts that an offline cache miss does not issue another fetch.

@@ -41,4 +41,12 @@ For long ambience, use a seamless loop and stream it instead of decoding every l
 
 ## Size budget
 
-Target final asset payload: **<=150 MB preferred, 250 MB hard ceiling** (excluding engine/runtime code). The 18 selected 1K texture ZIPs are about 121 MB before extraction; do not ship ZIPs or duplicate source maps. After KTX2 conversion, keep only the maps actually referenced by materials. Poly Haven source scans listed in the manifest are too large for direct inclusion and must be replaced with decimated derivatives. Audio target: <=20–30 MB total. If the total exceeds 250 MB, first remove unused texture variants, then replace scanned vegetation with impostors/procedural meshes, then shorten/reduce optional ambience/music. Never raise texture resolution to solve a lighting problem.
+The hard ceiling for the **final shipped asset payload is 1 GiB (1024 MiB)**:
+
+- KTX2/Basis textures: <=350 MiB.
+- GLB/glTF models and LODs: <=400 MiB.
+- OGG sound effects and ambience: <=150 MiB.
+- Music: <=50 MiB.
+- Reserve: 74 MiB.
+
+This is a ceiling, not a goal. Keep source ZIPs, original JPG/PNG maps, WAV masters, Blender source files, and temporary conversion output outside the APK. The 37 ambientCG archives are source staging downloads, not runtime assets. If the final payload approaches 1 GiB, first remove unused texture variants and duplicate materials, then reduce model texture/geometry payload, then shorten optional ambience/music. Never sacrifice LOD or compression just to keep every source asset.

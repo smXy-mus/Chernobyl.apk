@@ -7,6 +7,7 @@ The engine is a browser/WebView Three.js r160 module graph. The Android shell lo
 - `game/engine/core/renderer.js`: WebGL2 renderer, capped framebuffer, ACES, generated environment map, single fullscreen post pass.
 - `game/engine/core/quality.js`: three quality presets and framebuffer pixel budget.
 - `game/engine/core/loop.js`: fixed 60 Hz simulation with interpolated rendering and a bounded catch-up count.
+- `game/engine/core/performance.js`: opt-in FPS/frame-time, draw-call, triangle, geometry/texture count, framebuffer size and JS-heap diagnostics.
 - `game/engine/world/world.js`: procedural greybox start zone, static scene props, instancing, LOD, vegetation billboards, dust, broadphase collision grid, lazy GLB/KTX2/HDRI zone loading and disposal.
 - `game/engine/player/player.js`: first-person camera, view weapon proxy, movement, jump, crouch, gravity, collision response, camera sway and interaction look.
 - `game/engine/input/input.js`: pointer-captured touch joystick/buttons, touch look, WASD, pointer lock, keyboard actions and listener cleanup.

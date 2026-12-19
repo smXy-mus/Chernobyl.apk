@@ -3,6 +3,7 @@
   var ktxLoaderPromise = null, gltfLoaderPromise = null;
   var decodedTextures = new Map(), decodedModels = new Map();
   var textureLoads = new Map(), modelLoads = new Map(), zoneEpochs = new Map();
+  var MAX_DECODED_BYTES = 160 * 1024 * 1024, decodedBytes = 0;
   function epoch(zone) { return zoneEpochs.get(zone || "global") || 0; }
 
   function getKTX2Loader(renderer) {
@@ -21,6 +22,55 @@
       }).catch(function (e) { ktxLoaderPromise = null; throw e; });
     }
     return ktxLoaderPromise;
+  }
+
+  function estimateTextureBytes(texture) {
+    var levels = texture && texture.mipmaps;
+    if (Array.isArray(levels) && levels.length) {
+      var total = levels.reduce(function (sum, level) {
+        return sum + (level && level.data && level.data.byteLength ? level.data.byteLength : 0);
+      }, 0);
+      if (total) return total;
+    }
+    var image = texture && (texture.image || texture.source && texture.source.data);
+    var width = image && (image.width || image.videoWidth) || 0;
+    var height = image && (image.height || image.videoHeight) || 0;
+    return width * height * 4;
+  }
+  function estimateModelBytes(gltf) {
+    var seen = new Set(), total = 0;
+    if (!gltf || !gltf.scene) return 0;
+    gltf.scene.traverse(function (node) {
+      var geometry = node.geometry;
+      if (geometry && !seen.has(geometry)) {
+        seen.add(geometry);
+        Object.keys(geometry.attributes || {}).forEach(function (key) {
+          var attribute = geometry.attributes[key];
+          if (attribute && attribute.array && !seen.has(attribute.array)) {
+            seen.add(attribute.array); total += attribute.array.byteLength || 0;
+          }
+        });
+        if (geometry.index && geometry.index.array && !seen.has(geometry.index.array)) {
+          seen.add(geometry.index.array); total += geometry.index.array.byteLength || 0;
+        }
+      }
+      var materials = node.material ? (Array.isArray(node.material) ? node.material : [node.material]) : [];
+      materials.forEach(function (material) {
+        if (!material) return;
+        Object.keys(material).forEach(function (key) {
+          var value = material[key];
+          if (value && value.isTexture && !seen.has(value)) {
+            seen.add(value); total += estimateTextureBytes(value);
+          }
+        });
+      });
+    });
+    return total;
+  }
+  function reserveDecoded(bytes, kind) {
+    if (decodedBytes + bytes > MAX_DECODED_BYTES)
+      throw new Error("Превышен лимит памяти ресурсов (160 МБ): выгрузите текущую зону перед загрузкой " + kind + ".");
+    decodedBytes += bytes;
   }
 
   function decodeFailure(kind, cause) {
@@ -42,7 +92,10 @@
           disposeTexture(texture);
           throw new Error("Зона выгружена во время декодирования текстуры: " + zone);
         }
-        decodedTextures.set(id, { texture: texture, zone: zone });
+        var bytes = estimateTextureBytes(texture);
+        try { reserveDecoded(bytes, "текстуры"); }
+        catch (limitError) { disposeTexture(texture); throw limitError; }
+        decodedTextures.set(id, { texture: texture, zone: zone, bytes: bytes });
         return texture;
       }, function (e) {
         URL.revokeObjectURL(objectUrl);
@@ -91,7 +144,10 @@
         disposeObject3D(gltf.scene);
         throw new Error("Зона выгружена во время декодирования модели: " + zone);
       }
-      decodedModels.set(id, { gltf: gltf, zone: zone });
+      var bytes = estimateModelBytes(gltf);
+      try { reserveDecoded(bytes, "модели"); }
+      catch (limitError) { disposeObject3D(gltf.scene); throw limitError; }
+      decodedModels.set(id, { gltf: gltf, zone: zone, bytes: bytes });
       return gltf;
     }).catch(function (e) { throw decodeFailure("3D-модели", e); });
     modelLoads.set(id, task);
@@ -133,17 +189,24 @@
     decodedModels.forEach(function (entry, id) {
       if (entry.zone === zoneId) {
         disposeObject3D(entry.gltf.scene);
+        decodedBytes = Math.max(0, decodedBytes - (entry.bytes || 0));
         decodedModels.delete(id);
       }
     });
     decodedTextures.forEach(function (entry, id) {
       if (entry.zone === zoneId) {
         disposeTexture(entry.texture);
+        decodedBytes = Math.max(0, decodedBytes - (entry.bytes || 0));
         decodedTextures.delete(id);
       }
     });
   }
 
+  function getStats() {
+    return { decodedBytes: decodedBytes, decodedLimitBytes: MAX_DECODED_BYTES,
+      textureCount: decodedTextures.size, modelCount: decodedModels.size };
+  }
+
   global.AssetRuntime = { loadKTX2: loadKTX2, loadGLB: loadGLB, decodeAudio: decodeAudio,
-    disposeTexture: disposeTexture, disposeObject3D: disposeObject3D, releaseZone: releaseZone };
+    disposeTexture: disposeTexture, disposeObject3D: disposeObject3D, releaseZone: releaseZone, getStats: getStats };
 }(window));

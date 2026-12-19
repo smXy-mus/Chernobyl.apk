@@ -18,7 +18,7 @@
         <div class="progress-track"><div id="asset-bytes-bar" class="progress-fill"></div></div>
         <div class="progress-track"><div id="asset-files-bar" class="progress-fill"></div></div>
         <div class="progress-meta"><span id="asset-files">Файлы: 0 / 0</span><span id="asset-eta">ETA: —</span></div>
-        <p id="asset-estimate" class="asset-estimate">Расчёт объёма ресурсов…</p><p id="asset-detail" class="asset-detail">Первичная подготовка выполняется в фоне.</p>
+        <p id="asset-estimate" class="asset-estimate">Расчёт объёма ресурсов…</p><p id="asset-detail" class="asset-detail">Игровые ресурсы должны быть включены в APK до сборки. Во время игры сеть не используется.</p>
         <button id="retry-assets" type="button" class="menu-button hidden">ПОВТОРИТЬ</button>
         <button id="start-game" type="button" class="menu-button" disabled>НАЧАТЬ</button>
         <details class="settings-card"><summary>НАСТРОЙКИ</summary>
@@ -49,6 +49,7 @@
     <div id="notice" role="status"></div>
     <div id="test-hotspot" aria-label="Долгое нажатие для автотеста"></div>
   </main>
+  <script>window.CHERNOBYL_OFFLINE_ONLY = true;</script>
   <script src="manifest.js"></script>
   <script src="game/asset-manager.js"></script>
   <script src="game/asset-runtime.js"></script>

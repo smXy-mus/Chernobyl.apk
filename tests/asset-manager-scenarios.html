@@ -42,7 +42,10 @@
   function check(condition, message) { if (!condition) throw new Error(message); }
   try {
     var checksum = await hash(bytes);
-    window.ASSET_MANIFEST = { version: 1, assets: [{
+    window.ASSET_MANIFEST = mode === "package-budget" ? { version: 1, assets: [{
+      id: "packaged-file", url: "models/packaged.glb", type: "model", format: "glb",
+      size: 1024 * 1024 * 1024, checksum: checksum, required: false, enabled: true, bundled: true
+    }] } : { version: 1, assets: [{
       id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
       size: bytes.length, checksum: checksum, required: true, enabled: true, zone: "scenario"
     }] };
@@ -57,6 +60,12 @@
       return Promise.resolve(new Response(payload, { status: 200, headers: { "Content-Type": "application/octet-stream" } }));
     };
     await AssetManager.init();
+    if (mode === "package-budget") {
+      check(AssetManager.getPackagedBytes() === 1024 * 1024 * 1024, "Packaged byte total must include bundled assets exactly.");
+      check(AssetManager.estimateBytes() === 0, "Bundled APK files must not be counted as network cache downloads.");
+      out.textContent = "PASS: bundled asset accounting uses the full 1 GiB package budget and excludes APK files from download estimates.";
+      return;
+    }
     if (mode === "timeout") {
       check(calls === 3, "Timeout should stop after 3 attempts; calls=" + calls);
       check(AssetManager.getProgress().errors.some(function (e) { return e.code === "TIMEOUT"; }), "Timeout error was not surfaced.");

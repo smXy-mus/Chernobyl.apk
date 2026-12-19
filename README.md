@@ -312,3 +312,19 @@ python3 scripts/build-asset-manifest.py
 ```
 
 The manager uses IndexedDB for binary Blobs and metadata; Cache API is fallback. It caps its compressed in-RAM Blob cache at 24 MiB and estimates/caps decoded geometry and texture allocations at 160 MiB for the active zone. `GameApp.preloadZone()`, `releaseZone()`, and `getAssetMemoryStats()` expose zone loading, disposal and memory telemetry. The 350–450 MiB whole-process target still requires measurement on the actual Android device. The build-time loader script downloads all Three.js modules and Basis/Draco/Meshopt decoder files locally; the game does not load scripts or decoders from a CDN. localStorage is deliberately not used for asset payloads. Runtime remote files without a real SHA-256 are rejected. The menu and background scene stay visible while the asset manager initializes. If neither persistent storage backend exists, the UI explicitly warns that offline data will not survive app closure.
+
+
+## Part 4 — first-person game engine
+
+The browser game is now split into modules under `app/src/main/assets/game/engine/`:
+
+- `core/quality.js`, `core/renderer.js`, `core/loop.js`: Low/Medium/High presets, hard render-pixel ceilings, WebGL2, ACES, generated gradient environment/IBL, one vignette + grade + grain post pass, and a 60 Hz fixed-step loop.
+- `world/world.js`: procedural greybox zone, three distance LOD states with hysteresis, instanced trees/grass/poles, >25 m vegetation billboards, dust, point/spot accents, one player-following directional shadow, grid broadphase, AABB/sphere and GLB-authored colliders, ramps, object pools and lazy zone asset loading.
+- `player/player.js`: first-person camera, movement/gravity/jump/crouch, motion-reduction setting, weapon/hand placeholder, flashlight, aim pose and smooth look-at interaction.
+- `input/input.js`: multitouch virtual stick/action buttons, WASD, pointer-lock mouse look, right-mouse aim, sensitivity and Y inversion.
+- `save/save.js`: three manual slots and rolling auto slot in localStorage, 30-second autosave, quicksave, location saves and confirmed deletion.
+- `test/auto-test.js`: long-press the bottom-right corner for scene/zone, spawn, asset API, save-storage, save-slot and volume-config checks; results are printed to console and overlay.
+
+The menu contains quality, FOV (75–85°), camera height (1.65–1.75 m), sensitivity, inversion and reduced-motion settings. The selected quality preset is applied on the next launch so the WebGL context can be created with the correct antialias option.
+
+**Validation boundary:** CI checks JavaScript syntax and the asset-manager browser suite. It does not replace a real Android WebView/GPU run. The world currently starts with a procedural greybox scene; the runtime zone manifest still needs real, converted GLB/KTX2/OGG content. Optional HDRI loading falls back to the generated gradient when the HDR loader or asset is unavailable. The 350–450 MiB whole-process RAM goal, frame rate, shadows, multitouch and touch feel must be profiled on the target Helio G88 phone.

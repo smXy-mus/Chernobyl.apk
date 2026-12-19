@@ -9,6 +9,18 @@
     "models/props/bus-stop-prop-kit.gltf": {
       "required": true,
       "zone": "zone-start"
+    },
+    "models/props/pripyat-bench.gltf": {
+      "required": true,
+      "zone": "zone-start"
+    },
+    "models/props/pripyat-street-lamp.gltf": {
+      "required": true,
+      "zone": "zone-start"
+    },
+    "models/props/pripyat-electrical-cabinet.gltf": {
+      "required": true,
+      "zone": "zone-start"
     }
   }
 }

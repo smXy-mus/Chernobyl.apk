@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 
-const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader"] });
 const base = "http://127.0.0.1:8765";
 const scenarios = ["cache", "idb", "memory", "quota", "retry", "timeout", "version", "offline-first", "size", "clear-cache", "network", "memory-retry", "corrupt-cache"];
 let failures = 0;
@@ -27,6 +27,16 @@ try {
   console.log("offline-integrity: " + result);
   if (result.startsWith("FAIL:")) failures++;
   await offline.close();
+  const enginePage = await browser.newPage();
+  const engineErrors = [];
+  enginePage.on("pageerror", error => engineErrors.push(error.message));
+  enginePage.on("console", message => { if (message.type() === "error") engineErrors.push(message.text()); });
+  await enginePage.goto(base + "/tests/engine-browser-smoke.html");
+  await enginePage.waitForFunction(() => { const value = document.querySelector("#result")?.textContent || ""; return value.startsWith("PASS:") || value.startsWith("FAIL:"); }, null, { timeout: 30000 });
+  const engineResult = await enginePage.locator("#result").textContent();
+  console.log("engine-webgl: " + engineResult);
+  if (!engineResult.startsWith("PASS:") || engineErrors.length) { failures++; console.error("engine browser errors:", engineErrors); }
+  await enginePage.close();
 } finally {
   await browser.close();
 }

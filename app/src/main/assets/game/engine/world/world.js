@@ -161,8 +161,16 @@ export class World {
     const hotel=apartment("hotel-polissya",-27,-31,22,12,5,facadeB,{balconies:false});
     hotel.userData.landmark="Hotel Polissya";
     addBox(hotel,"hotel-central-facade",[5,8,.22],[0,8.5,6.12],facadeC);
+    addBox(hotel,"hotel-roof-penthouse",[6.2,1.45,4.2],[0,14.45,0],facadeC);
+    addBox(hotel,"hotel-roof-sign-panel",[5.6,.72,.2],[0,15.38,2.18],makeMaterial(0x5d625a),false);
+    addBox(hotel,"hotel-entrance-marquee",[7,.24,1.35],[0,3.05,6.5],roofMat,false);
+    for(let i=0;i<5;i++)addBox(hotel,"hotel-entrance-pillar-"+i,[.22,2.65,.22],[-3.1+i*1.55,1.35,6.72],concreteMat,false);
     const palace=lowBuilding("palace-of-culture-energetik",26,-30,34,17,8,facadeC,"civic");
     palace.userData.landmark="Palace of Culture Energetik";
+    addBox(palace,"energetik-main-sign-panel",[12,.72,.16],[0,7.15,8.68],makeMaterial(0x686d65),false);
+    addBox(palace,"energetik-portico-roof",[15,.35,2.4],[0,3.45,10.05],concreteMat,false);
+    for(let i=0;i<7;i++)addBox(palace,"energetik-portico-column-"+i,[.34,3.25,.34],[-7+i*2.33,1.78,10.7],concreteMat,false);
+    for(let i=0;i<5;i++)addBox(palace,"energetik-entry-step-"+i,[17,.12,.58],[0,.12+i*.02,9.3+i*.55],sidewalkMat,false);
     // Vertical window bays on the long public facade.
     const bayMat=new THREE.MeshStandardMaterial({color:0x333b3b,roughness:.5,metalness:.12});
     const bays=new THREE.InstancedMesh(new THREE.BoxGeometry(1.65,5.2,.12),bayMat,9),bd=new THREE.Object3D();
@@ -205,6 +213,10 @@ export class World {
     // Hospital #126 is a larger institutional block on the eastern side of the district.
     const hospital=lowBuilding("pripyat-hospital-126",74,-61,29,18,10,facadeC,"civic");
     hospital.userData.landmark="Pripyat City Hospital No. 126";
+    addBox(hospital,"hospital-entrance-sign",[7,.48,.12],[0,8.1,9.12],makeMaterial(0x666d68),false);
+    addBox(hospital,"hospital-cross-vertical",[.34,1.35,.18],[0,8.95,9.22],makeMaterial(0x8c9288),false);
+    addBox(hospital,"hospital-cross-horizontal",[1.18,.34,.18],[0,8.95,9.22],makeMaterial(0x8c9288),false);
+    addBox(hospital,"hospital-ambulance-canopy",[8,.24,3],[0,3.5,10.1],roofMat,false);
     apartment("jupiter-factory-distant-block",-78,-126,42,20,4,brickMat,{balconies:false}).userData.landmark="Jupiter Factory district silhouette";
 
     // Abandoned tram/bus stops, utility poles, fences and roadside clutter.

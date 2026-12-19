@@ -31,4 +31,6 @@ grep -q 'radio-log' app/src/main/assets/game/engine/quest/quest-manager.js
 grep -q 'hospital-register' app/src/main/assets/game/engine/quest/quest-manager.js
 grep -q 'playFootstep' app/src/main/assets/game/engine/audio/audio-mixer.js
 test -s app/src/main/assets/models/props/field-radio.gltf
+grep -q 'bus-stop-prop-kit.gltf' assets/manifest/runtime-assets.json
+test -s app/src/main/assets/models/props/bus-stop-prop-kit.gltf
 echo "Android manifest/build and Helio G88 rendering contracts: PASS"

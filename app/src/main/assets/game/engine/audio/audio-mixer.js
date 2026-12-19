@@ -36,6 +36,29 @@ export class AudioMixer {
       wind.start();drone.start();this.ambienceNodes=[wind,filter,windGain,drone,droneFilter,droneGain];this.ambienceActive=true;return true;
     }catch(error){this.error=error&&error.message?error.message:String(error);return false;}
   }
+  _noiseBurst(duration,cutoff,volume,type="lowpass"){
+    if(!this.available)return false;
+    try{
+      const ctx=this.context,frames=Math.max(1,Math.floor(ctx.sampleRate*duration)),buffer=ctx.createBuffer(1,frames,ctx.sampleRate),data=buffer.getChannelData(0);
+      for(let i=0;i<frames;i++)data[i]=(Math.random()*2-1)*.7;
+      const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),now=ctx.currentTime;
+      source.buffer=buffer;filter.type=type;filter.frequency.setValueAtTime(cutoff,now);filter.Q.value=type==="bandpass"?1.1:.7;
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.001,volume),now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+      source.connect(filter);filter.connect(gain);gain.connect(this.effectsNode);source.start(now);source.stop(now+duration+.01);
+      source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};return true;
+    }catch(_){return false;}
+  }
+  playFootstep(){return this._noiseBurst(.17,260,.105,"lowpass");}
+  playRadioStatic(){return this._noiseBurst(.72,1450,.075,"bandpass");}
+  playDistantCreak(){
+    if(!this.available)return false;
+    try{
+      const ctx=this.context,now=ctx.currentTime,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+      osc.type="triangle";osc.frequency.setValueAtTime(92,now);osc.frequency.linearRampToValueAtTime(68,now+.8);osc.frequency.linearRampToValueAtTime(104,now+1.6);
+      filter.type="lowpass";filter.frequency.value=260;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.028,now+.2);gain.gain.exponentialRampToValueAtTime(.0001,now+1.8);
+      osc.connect(filter);filter.connect(gain);gain.connect(this.musicNode);osc.start(now);osc.stop(now+1.82);osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();};return true;
+    }catch(_){return false;}
+  }
   playInteraction(important=false){
     if(!this.available)return false;
     try{

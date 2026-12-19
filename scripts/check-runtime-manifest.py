@@ -13,7 +13,7 @@ LIMIT = 1024 * 1024 * 1024
 
 def load_manifest(path):
     source = path.read_text(encoding="utf-8")
-    match = re.search(r"window\\.ASSET_MANIFEST\\s*=\\s*(\\{.*\\});\\s*$", source, re.S)
+    match = re.search(r"window\.ASSET_MANIFEST\s*=\s*(\{.*\});\s*$", source, re.S)
     if not match:
         raise SystemExit(f"Generated manifest assignment not found: {path}")
     return json.loads(match.group(1))

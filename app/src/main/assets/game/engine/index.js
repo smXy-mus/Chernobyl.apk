@@ -53,6 +53,7 @@ export class GameEngine {
   async start(){
     if(this.started)return;
     this.started=true;
+    const audioReady=this.audio.resume().catch(error=>{console.warn("[Audio] resume failed",error);return false;});
     try{
       await this.world.loadZone("zone-start");
     }catch(error){
@@ -61,7 +62,7 @@ export class GameEngine {
       this.saves.stopAutosave();
       throw new Error("Не удалось загрузить обязательную стартовую зону: "+(error.message||error));
     }
-    this.audio.resume().then(()=>this.audio.startAmbience()).catch(error=>console.warn("[Audio] resume failed",error));
+    audioReady.then(()=>this.audio.startAmbience()).catch(error=>console.warn("[Audio] ambience start failed",error));
     this.loop.start();
     this.saves.startAutosave(()=>this.location);
     this._notify("СЦЕНА АКТИВНА · "+this.location+" · "+this.quests.getObjective());

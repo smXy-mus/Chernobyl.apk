@@ -311,4 +311,4 @@ After cloning, download the pinned Three.js loaders once with `bash scripts/down
 python3 scripts/build-asset-manifest.py
 ```
 
-The manager uses IndexedDB for binary Blobs and metadata; Cache API is fallback. The build-time loader script downloads all Three.js modules and Basis/Draco/Meshopt decoder files locally; the game does not load scripts or decoders from a CDN. localStorage is deliberately not used for asset payloads. Runtime remote files without a real SHA-256 are rejected. The menu and background scene stay visible while the asset manager initializes.
+The manager uses IndexedDB for binary Blobs and metadata; Cache API is fallback. It caps its compressed in-RAM Blob cache at 24 MiB and exposes zone release so decoded GPU resources can be disposed as the player moves. The build-time loader script downloads all Three.js modules and Basis/Draco/Meshopt decoder files locally; the game does not load scripts or decoders from a CDN. localStorage is deliberately not used for asset payloads. Runtime remote files without a real SHA-256 are rejected. The menu and background scene stay visible while the asset manager initializes.

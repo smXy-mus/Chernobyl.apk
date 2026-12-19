@@ -205,21 +205,28 @@
     function run() {
       attempt++;
       var controller = global.AbortController ? new AbortController() : null;
-      var timer = global.setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
-      return global.fetch(asset.url, controller ? { signal: controller.signal, cache: "no-store" } : { cache: "no-store" })
+      var timer;
+      var request = global.fetch(asset.url, controller ? { signal: controller.signal, cache: "no-store" } : { cache: "no-store" })
         .then(function (response) {
           if (!response.ok) throw error("HTTP", "Сервер вернул HTTP " + response.status + " для " + asset.id);
           return readResponse(response, asset);
-        }).then(function (blob) {
-          global.clearTimeout(timer);
-          if (asset.size && blob.size !== asset.size)
-            throw error("SIZE", "Размер " + asset.id + " не совпал с манифестом.");
-          return verify(blob, asset).then(function () { return blob; });
-        }).catch(function (e) {
-          global.clearTimeout(timer);
-          if (attempt >= MAX_ATTEMPTS) throw e;
-          return new Promise(function (resolve) { global.setTimeout(resolve, 500 * Math.pow(2, attempt - 1)); }).then(run);
         });
+      var timeout = new Promise(function (_, reject) {
+        timer = global.setTimeout(function () {
+          if (controller) controller.abort();
+          reject(error("TIMEOUT", "Тайм-аут загрузки " + asset.id + " (20 секунд)."));
+        }, TIMEOUT_MS);
+      });
+      return Promise.race([request, timeout]).then(function (blob) {
+        global.clearTimeout(timer);
+        if (asset.size && blob.size !== asset.size)
+          throw error("SIZE", "Размер " + asset.id + " не совпал с манифестом.");
+        return verify(blob, asset).then(function () { return blob; });
+      }).catch(function (e) {
+        global.clearTimeout(timer);
+        if (attempt >= MAX_ATTEMPTS) throw e;
+        return new Promise(function (resolve) { global.setTimeout(resolve, 500 * Math.pow(2, attempt - 1)); }).then(run);
+      });
     }
     return run();
   }

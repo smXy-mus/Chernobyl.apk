@@ -5,3 +5,9 @@
 **/build/
 *.iml
 .DS_Store
+
+# Downloaded source archives and generated local checksum sidecars
+/app/src/main/assets/textures/source/*.zip
+/assets/manifest/source-checksums.sha256
+__pycache__/
+*.pyc

@@ -9,3 +9,19 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 #hud { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; justify-content: space-between; padding: 12px 15px; color: rgba(195,198,184,.65); font-size: 10px; letter-spacing: .12em; pointer-events: none; text-shadow: 0 1px 3px #000; }
 #joystick { position: absolute; z-index: 3; left: max(22px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); width: 116px; height: 116px; border: 2px solid rgba(190,195,180,.28); border-radius: 50%; background: rgba(20,25,21,.24); touch-action: none; }
 #stick { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border: 1px solid rgba(210,214,195,.6); border-radius: 50%; background: rgba(120,128,112,.45); }
+
+.menu-screen { z-index: 4; background: linear-gradient(180deg,rgba(5,7,6,.45),rgba(5,7,6,.88)); pointer-events: auto; }
+.menu-card { width: min(440px,88vw); padding: 26px 24px; border: 1px solid rgba(180,188,166,.18); background: rgba(8,11,9,.82); text-align: left; }
+.menu-card h1 { margin: 8px 0 18px; font-size: clamp(26px,7vw,42px); letter-spacing: .2em; }
+.menu-card p { max-width: none; margin: 8px 0; }
+.menu-card .eyebrow { color: #777f70; font-size: 9px; letter-spacing: .2em; }
+.progress-track { width: 100%; height: 5px; margin-top: 16px; background: #252b25; overflow: hidden; }
+.progress-fill { width: 0; height: 100%; background: #89917e; transition: width .18s linear; }
+.progress-meta { display: flex; justify-content: space-between; margin-top: 7px; color: #858b7e; font-size: 10px; }
+.asset-detail { min-height: 34px; color: #858b7e; font-size: 11px; }
+.menu-button { display: block; width: 100%; margin-top: 12px; padding: 13px; border: 1px solid #68705f; background: #252d24; color: #d1d4c8; letter-spacing: .16em; font-size: 11px; }
+.menu-button:disabled { opacity: .35; }
+.debug-settings { margin-top: 18px; color: #858b7e; font-size: 10px; }
+.debug-settings summary { padding: 7px 0; letter-spacing: .12em; }
+.debug-settings label { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+.debug-settings input { accent-color: #89917e; }

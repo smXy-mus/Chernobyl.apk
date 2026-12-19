@@ -16,6 +16,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Download pinned local Three.js r160 modules and decoders
+        run: bash scripts/download-three-addons.sh
+
       - name: Set up Node.js for source tests
         uses: actions/setup-node@v4
         with:

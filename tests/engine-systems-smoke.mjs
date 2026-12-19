@@ -53,6 +53,15 @@ player.update(1/60,{moveX:0,moveY:0,jumpPressed:true,crouch:false,sprint:false,a
 assert.ok(player.position.y>0,"jump impulse failed");
 player.update(1/60,{moveX:0,moveY:0,crouch:true,sprint:false,aim:false},world);
 assert.equal(player.height,1.12,"crouch camera height failed");
+const ceilingPlayer=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});
+const ceilingWorld={getGroundHeight:()=>0,collides:(p,r,h)=>p.y+h>2.05&&p.y<2.25};
+let ceilingMaxY=0;
+for(let i=0;i<60;i++){ceilingPlayer.update(1/60,{moveX:0,moveY:0,jumpPressed:i===0,crouch:false,sprint:false,aim:false},ceilingWorld);ceilingMaxY=Math.max(ceilingMaxY,ceilingPlayer.position.y);}
+assert.ok(ceilingMaxY<0.4,"vertical collision allowed the player to pass through a low ceiling");
+ceilingPlayer.loadState({position:[1,0,1],yaw:0.2,pitch:9,height:1.7});
+assert.equal(ceilingPlayer.grounded,true,"loaded player must reset to grounded state");
+assert.ok(Math.abs(ceilingPlayer.pitch)<=1.35,"loaded pitch was not clamped");
+ceilingPlayer.dispose();
 player.interpolate(.5);
 assert.ok(Math.abs((camera.position.y-player.renderPosition.y)-((player.previousCameraOffsetY+player.cameraOffsetY)*.5))<1e-6,"crouch camera height interpolation failed");
 const lodGroup=world.lodGroups[0],lodOrigin=lodGroup.center.clone();

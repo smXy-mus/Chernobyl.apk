@@ -34,6 +34,8 @@ try{
   jump.dispatchEvent(new PointerEvent("pointerdown",{pointerId:12,pointerType:"touch",bubbles:true,cancelable:true}));
   if(!input.sample().jumpPressed)throw new Error("Touch jump action failed");
   jump.dispatchEvent(new PointerEvent("pointerup",{pointerId:12,pointerType:"touch",bubbles:true}));
+  engine.audio.setVolume("effects",0.35);
+  if(Math.abs(engine.audio.getState().effectsVolume-0.35)>1e-6)throw new Error("Effects volume bus did not apply");
   engine.saves.save("slot1","Browser smoke");
   if(!engine.saves.load("slot1"))throw new Error("Save slot round-trip failed");
   const report=await engine.tests.run();

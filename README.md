@@ -272,7 +272,7 @@ Never lose the release JKS keystore.
     test -s app/src/main/assets/game/game.css
     unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/'
 
-The Activity loads file:///android_asset/index.html. Keep paths relative and case-correct. Do not add INTERNET permission to fix local asset paths.
+The Activity loads file:///android_asset/index.html. Keep paths relative and case-correct. The app includes INTERNET permission only for first-time verified HTTPS asset downloads; local APK paths do not require it. The WebView client blocks non-HTTPS network requests.
 
 ## Status
 

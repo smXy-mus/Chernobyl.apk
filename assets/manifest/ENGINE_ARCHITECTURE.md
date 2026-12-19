@@ -32,8 +32,8 @@ A successful CI run is not an Android device benchmark. SwiftShader is a softwar
 
 ## Current content limitations — do not mistake the engine for a finished game
 
-- The first playable area is a procedural Pripyat central-district blockout. It uses real landmark relationships and photo references, but it is not a surveyed 1:1 reconstruction. One original low-poly field-radio GLTF is bundled; most architecture and props remain procedural primitives, with deterministic procedural surface-noise textures.
-- `assets/manifest/runtime-assets.json` currently assigns one checksum-verified field-radio model to `zone-start`; the full GLB/KTX2 environment set is still pending.
+- The first playable area is a procedural Pripyat central-district blockout. It uses real landmark relationships and photo references, but it is not a surveyed 1:1 reconstruction. Two original low-poly GLTF props (field radio and bus-stop prop kit with collider extras) are bundled; most architecture and props remain procedural primitives, with deterministic procedural surface-noise textures.
+- `assets/manifest/runtime-assets.json` currently assigns two checksum-verified low-poly models to `zone-start`; the full GLB/KTX2 environment set is still pending.
 - Texture resolution variants are selected by manifest `variants.low/medium/high`; no automatic resampling of a single KTX2 file occurs at runtime.
 - Original procedural wind/drone ambience, footsteps, radio static, distant metal creaks and UI/quest cues are integrated. Licensed field recordings and composed music are not yet integrated.
 - The weapon and hand are temporary geometric first-person placeholders, not final authored models or a combat system.

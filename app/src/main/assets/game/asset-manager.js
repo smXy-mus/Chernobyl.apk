@@ -221,8 +221,8 @@
   function download(asset) {
     if (!asset.checksum || !/^[a-f0-9]{64}$/i.test(asset.checksum))
       return Promise.reject(error("NO_CHECKSUM", "Для " + asset.id + " ещё не задан SHA-256; загрузка заблокирована ради целостности."));
-    if (options.simulateOffline || global.navigator && global.navigator.onLine === false)
-      return Promise.reject(error("OFFLINE_MISS", "Нет сети, а файл ещё не сохранён: " + asset.id));
+    if (global.CHERNOBYL_OFFLINE_ONLY || options.simulateOffline || global.navigator && global.navigator.onLine === false)
+      return Promise.reject(error("OFFLINE_MISS", "Ресурс не включён в APK или кэш: " + asset.id + ". Подготовьте runtime-assets перед сборкой."));
     var attempt = 0;
     function run() {
       attempt++;

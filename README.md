@@ -301,7 +301,7 @@ Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PN
 - `scripts/build-asset-manifest.py` — calculates SHA-256 and exact byte sizes for local runtime files and writes `manifest.js`.
 - `app/src/main/assets/game/asset-manager.js` — IndexedDB/Cache API cache, integrity checks, retry queue, progress, and zone API.
 - `app/src/main/assets/game/asset-runtime.js` — lazy KTX2/Basis, GLB, Draco and Meshopt adapters.
-- `assets/manifest/runtime-assets.json` — verified remote runtime entries with exact size and SHA-256.
+- `assets/manifest/runtime-assets.json` — verified remote runtime entries with exact size and SHA-256, plus local zone metadata.
 - `scripts/download-three-addons.sh` — downloads pinned Three.js r160 modules and local decoders before building.
 - `tests/asset-manager-offline.html` — browser test for persistent cache and zero network fetches on an offline cache miss.
 

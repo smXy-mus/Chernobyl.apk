@@ -30,6 +30,21 @@ def digest(path: Path) -> str:
 def main() -> None:
     source_data = json.loads(SOURCE_LIST.read_text(encoding="utf-8"))
     assets = list(source_data.get("assets", []))
+    checksum_file = ROOT / "assets/manifest/source-checksums.sha256"
+    source_hashes = {}
+    if checksum_file.exists():
+        for line in checksum_file.read_text(encoding="utf-8").splitlines():
+            parts = line.strip().split(None, 1)
+            if len(parts) == 2:
+                source_hashes[Path(parts[1].lstrip("*")).name] = parts[0]
+    source_dir = APP_ASSETS / "textures/source"
+    for item in assets:
+        filename = item["url"].split("file=")[-1]
+        local_file = source_dir / filename
+        if local_file.is_file():
+            item["size"] = local_file.stat().st_size
+            item["checksum"] = source_hashes.get(filename) or digest(local_file)
+            item["sourceDownloaded"] = True
     seen = {item["id"] for item in assets}
 
     for folder, kind in RUNTIME_DIRS.items():

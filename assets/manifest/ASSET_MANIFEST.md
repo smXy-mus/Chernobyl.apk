@@ -109,12 +109,13 @@ No third-party music is selected or bundled. The initial game build uses procedu
 
 ## Count and budget
 
-- 37 CC0 texture source packs (each archive contains multiple PBR maps).
+- 37 CC0 ambientCG texture source packs (source ZIPs; not runtime KTX2 files).
 - 5 Poly Haven model source candidates; oversized scans are reference-only and must be converted to optimized derivatives.
-- 15 audio slots with per-file license verification required before import.
-- 3 music slots, original or individually verified CC0 only.
+- 5 individually verified CC0 audio source candidates; not yet converted or bundled.
+- 2 Poly Haven CC0 HDRI/sky candidates; exact 1K file size and checksum still need to be recorded before bundling.
+- 0 music files selected or shipped; the runtime uses procedural ambience only.
 
-The catalog contains 60 planned slots. It does not claim that all 60 are already downloaded or integrated.
+There are 49 catalogued source candidates across textures, models, audio and sky. This is a source manifest, not a claim that the files are all downloaded or integrated. The runtime APK currently contains only two original low-poly GLTF props.
 
 ### Final shipped asset budget: 1 GiB (1024 MiB) maximum
 

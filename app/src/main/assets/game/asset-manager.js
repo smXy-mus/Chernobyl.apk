@@ -3,7 +3,8 @@
 
   var DB_NAME = "chernobyl_asset_cache";
   var DB_VERSION = 1;
-  var CACHE_NAME = "chernobyl-assets-v1";
+  var CACHE_PREFIX = "chernobyl-assets-v";
+  var CACHE_NAME = CACHE_PREFIX + "1";
   var MAX_RAM_BYTES = 24 * 1024 * 1024;
   var PARALLEL = 2;
   var TIMEOUT_MS = 20000;
@@ -170,6 +171,30 @@
       });
     });
   }
+  function readResponse(response, asset) {
+    asset._progressBytes = 0;
+    if (response.body && typeof response.body.getReader === "function") {
+      var reader = response.body.getReader();
+      var chunks = [];
+      function readNext() {
+        return reader.read().then(function (part) {
+          if (part.done) return new Blob(chunks, { type: response.headers.get("content-type") || "application/octet-stream" });
+          chunks.push(part.value);
+          asset._progressBytes += part.value.byteLength;
+          progress.loadedBytes += part.value.byteLength;
+          notify();
+          return readNext();
+        });
+      }
+      return readNext();
+    }
+    return response.arrayBuffer().then(function (buffer) {
+      asset._progressBytes = buffer.byteLength;
+      progress.loadedBytes += buffer.byteLength;
+      notify();
+      return new Blob([buffer], { type: response.headers.get("content-type") || "application/octet-stream" });
+    });
+  }
   function download(asset) {
     if (!asset.checksum || !/^[a-f0-9]{64}$/i.test(asset.checksum))
       return Promise.reject(error("NO_CHECKSUM", "Для " + asset.id + " ещё не задан SHA-256; загрузка заблокирована ради целостности."));
@@ -183,7 +208,7 @@
       return global.fetch(asset.url, controller ? { signal: controller.signal, cache: "no-store" } : { cache: "no-store" })
         .then(function (response) {
           if (!response.ok) throw error("HTTP", "Сервер вернул HTTP " + response.status + " для " + asset.id);
-          return response.blob();
+          return readResponse(response, asset);
         }).then(function (blob) {
           global.clearTimeout(timer);
           if (asset.size && blob.size !== asset.size)
@@ -198,6 +223,7 @@
     return run();
   }
   function loadAsset(asset) {
+    asset._progressBytes = 0;
     var inRam = memory.get(asset.id);
     if (inRam) return Promise.resolve(inRam.blob.arrayBuffer());
     if (asset.bundled) {
@@ -240,7 +266,9 @@
         running++; progress.active = running; notify();
         loadAsset(job.asset).then(function (data) {
           progress.completedFiles++;
-          progress.loadedBytes += job.asset.size || data.byteLength;
+          var expectedBytes = job.asset.size || data.byteLength;
+          var missingBytes = Math.max(0, expectedBytes - (job.asset._progressBytes || 0));
+          progress.loadedBytes += missingBytes;
           job.resolve(data);
         }).catch(function (e) {
           progress.errors.push({ id: job.asset.id, code: e.code || "ERROR", message: e.message });
@@ -262,17 +290,27 @@
     if (!Array.isArray(manifest.assets)) manifest.assets = [];
     records.clear();
     manifest.assets.forEach(function (a) { records.set(a.id, a); });
-    progress = { totalBytes: estimate(), loadedBytes: 0, totalFiles: manifest.assets.filter(function (a) {
-      return a.enabled !== false && !!a.checksum;
-    }).length, completedFiles: 0, startedAt: Date.now(), bytesPerSecond: 0, etaSeconds: null,
+    var requiredAssets = manifest.assets.filter(function (a) {
+      return a.required && a.enabled !== false && !!a.checksum;
+    });
+    progress = { totalBytes: requiredAssets.reduce(function (sum, a) { return sum + (a.size || 0); }, 0),
+    loadedBytes: 0, totalFiles: requiredAssets.length, completedFiles: 0, startedAt: Date.now(), bytesPerSecond: 0, etaSeconds: null,
     active: 0, errors: [], warning: "" };
     return openDatabase().then(function (database) {
       db = database;
+      CACHE_NAME = CACHE_PREFIX + String(manifest.version);
       if (global.caches && typeof global.caches.open === "function") {
         return global.caches.open(CACHE_NAME).then(function (c) { cacheApi = c; })
           .catch(function () { cacheApi = null; });
       }
     }).then(function () {
+      if (global.caches && typeof global.caches.keys === "function") {
+        global.caches.keys().then(function (keys) {
+          keys.forEach(function (key) {
+            if (key.indexOf(CACHE_PREFIX) === 0 && key !== CACHE_NAME) global.caches.delete(key);
+          });
+        }).catch(function () {});
+      }
       if (db) {
         storageMode = "indexedDB";
         return new Promise(function (resolve) {
@@ -340,7 +378,9 @@
     clearCache: clearCache, releaseZone: releaseZone,
     setSimulateOffline: function (value) { options.simulateOffline = !!value; },
     estimateBytes: estimate,
-    getStorageMode: function () { return storageMode; }
+    getStorageMode: function () { return storageMode; },
+    getMemoryBytes: function () { return memoryBytes; },
+    getVersion: function () { return manifest ? manifest.version : null; }
   };
   global.AssetManager = AssetManager;
 }(window));

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><title>Engine browser smoke</title>
-<body style="margin:0;background:#111"><canvas id="game-canvas" width="640" height="360"></canvas><div id="joystick" style="position:absolute;left:10px;bottom:10px;width:100px;height:100px"><div id="stick"></div></div><button id="jump" style="position:absolute;right:10px;bottom:10px">jump</button><pre id="result">RUNNING</pre>
+<body style="margin:0;background:#111"><canvas id="game-canvas" width="640" height="360"></canvas><div id="joystick" style="position:absolute;left:10px;bottom:10px;width:100px;height:100px"><div id="stick"></div></div><button id="jump" style="position:absolute;right:10px;bottom:10px">jump</button><input id="performance-toggle" type="checkbox"><span id="performance-label" hidden></span><pre id="result">RUNNING</pre>
 <script>
 window.ASSET_MANIFEST={version:1,assets:[],zones:[]};
 window.AssetManager={preloadZone:async()=>{},releaseZone:()=>{},getProgress:()=>({completedFiles:0,totalFiles:0,errors:[]}),get:async()=>new Uint8Array(),setSimulateOffline:()=>{},getStorageMode:()=>"memory"};
@@ -12,13 +12,18 @@ import { GameEngine } from "../app/src/main/assets/game/engine/index.js";
 const out=document.getElementById("result");
 let engine=null;
 try{
-  engine=new GameEngine({canvas:document.getElementById("game-canvas"),joystick:document.getElementById("joystick"),stick:document.getElementById("stick"),ui:{buttons:{jump:document.getElementById("jump")}}});
+  engine=new GameEngine({canvas:document.getElementById("game-canvas"),joystick:document.getElementById("joystick"),stick:document.getElementById("stick"),ui:{buttons:{jump:document.getElementById("jump")},performanceToggle:document.getElementById("performance-toggle"),performance:document.getElementById("performance-label")}});
   if(!engine.scene.children.includes(engine.camera))throw new Error("First-person camera is not attached to the scene");
   if(!engine.camera.children.includes(engine.player.weapon))throw new Error("First-person weapon is not attached to camera");
   await engine.start();
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   engine.pause();
   const gl=engine.renderer.getContext();
+  const perfToggle=document.getElementById("performance-toggle"),perfLabel=document.getElementById("performance-label");
+  perfToggle.checked=true;perfToggle.dispatchEvent(new Event("change"));
+  engine.performanceMonitor.frame(performance.now()+700);
+  if(perfLabel.hidden||!perfLabel.textContent.includes("FPS"))throw new Error("On-device performance overlay did not update");
+  if(engine.getPerformanceStats().width<=0)throw new Error("Performance monitor framebuffer stats missing");
   const glError=gl.getError();if(glError!==gl.NO_ERROR)throw new Error("WebGL error after first rendered frames: "+glError);
   if(!engine.renderer.info.programs||engine.renderer.info.programs.length<2)throw new Error("Scene/postprocess shader programs did not compile");
   const input=engine.input;

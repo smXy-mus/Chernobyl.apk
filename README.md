@@ -328,3 +328,6 @@ The browser game is now split into modules under `app/src/main/assets/game/engin
 The menu contains quality, FOV (75–85°), camera height (1.65–1.75 m), sensitivity, inversion and reduced-motion settings. The selected quality preset is applied on the next launch so the WebGL context can be created with the correct antialias option. The render loop interpolates the first-person camera between fixed physics ticks.
 
 **Validation boundary:** CI checks JavaScript syntax and the asset-manager browser suite. It does not replace a real Android WebView/GPU run. The world currently starts with a procedural greybox scene; the runtime zone manifest still needs real, converted GLB/KTX2/OGG content. Optional HDRI loading falls back to the generated gradient when the HDR loader or asset is unavailable. The 350–450 MiB whole-process RAM goal, frame rate, shadows, multitouch and touch feel must be profiled on the target Helio G88 phone.
+
+
+- Engine architecture and current verification limits: [ENGINE_ARCHITECTURE.md](assets/manifest/ENGINE_ARCHITECTURE.md)

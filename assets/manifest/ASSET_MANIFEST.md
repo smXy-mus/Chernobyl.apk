@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — Asset manifest (Part 2)
 
-Status: **partially populated runtime drop**. One original low-poly GLTF field radio is bundled in `models/props/field-radio.gltf`; Pripyat surface noise maps are generated procedurally at runtime. The ambientCG entries below remain source ZIP candidates, not claimed runtime textures. The script downloads the verified ambientCG texture archives into this repository's asset tree; Poly Haven and audio entries below are source records pending deliberate low-poly/audio selection.
+Status: **partially populated runtime drop**. Two original low-poly GLTF props are bundled in `models/props/field-radio.gltf` and `models/props/bus-stop-prop-kit.gltf`; Pripyat surface noise maps are generated procedurally at runtime. The ambientCG entries below remain source ZIP candidates, not claimed runtime textures. The script downloads the verified ambientCG texture archives into this repository's asset tree; Poly Haven and audio entries below are source records pending deliberate low-poly/audio selection.
 
 ## Current packaged runtime content
 

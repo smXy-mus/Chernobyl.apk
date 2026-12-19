@@ -12,7 +12,7 @@ The engine is a browser/WebView Three.js r160 module graph. The Android shell lo
 - `game/engine/player/player.js`: first-person camera, view weapon proxy, movement, jump, crouch, gravity, collision response, camera sway and interaction look.
 - `game/engine/input/input.js`: pointer-captured touch joystick/buttons, touch look, WASD, pointer lock, keyboard actions and listener cleanup.
 - `game/engine/save/save.js`: three manual slots, auto slot, localStorage snapshots, autosave timer, quick save and confirmed deletion.
-- `game/engine/audio/audio-mixer.js`: Web Audio master/effects/music gain graph and volume state.
+- `game/engine/audio/audio-mixer.js`: Web Audio master/effects/music gain graph, wind/drone ambience, footstep loops, radio static, distant structural creaks, interaction and chapter-completion cues.
 - `game/engine/test/auto-test.js`: in-app self-test overlay, long-press hotspot, zone/asset/player/save/audio checks.
 - `game/engine/index.js`: lifecycle and integration.
 - `game/game.js`: app bootstrap and HTML integration.
@@ -31,10 +31,10 @@ A successful CI run is not an Android device benchmark. SwiftShader is a softwar
 
 ## Current content limitations — do not mistake the engine for a finished game
 
-- The first playable area is now a procedural Pripyat central-district blockout. It uses real landmark relationships and photo references, but it is not a surveyed 1:1 reconstruction and still uses primitive geometry rather than final assets.
-- `assets/manifest/runtime-assets.json` must contain actual, checksum-verified runtime assets before model/texture streaming can be considered content-complete.
+- The first playable area is a procedural Pripyat central-district blockout. It uses real landmark relationships and photo references, but it is not a surveyed 1:1 reconstruction. One original low-poly field-radio GLTF is bundled; most architecture and props remain procedural primitives, with deterministic procedural surface-noise textures.
+- `assets/manifest/runtime-assets.json` currently assigns one checksum-verified field-radio model to `zone-start`; the full GLB/KTX2 environment set is still pending.
 - Texture resolution variants are selected by manifest `variants.low/medium/high`; no automatic resampling of a single KTX2 file occurs at runtime.
-- Audio buses are implemented and tested, but there are not yet integrated sound/music sources.
+- Original procedural wind/drone ambience, footsteps, radio static, distant metal creaks and UI/quest cues are integrated. Licensed field recordings and composed music are not yet integrated.
 - The weapon and hand are temporary geometric first-person placeholders, not final authored models or a combat system.
 - FPS, RAM, thermal behavior, GPU compatibility, touch latency and offline behavior still require physical Android testing on the target device.
 

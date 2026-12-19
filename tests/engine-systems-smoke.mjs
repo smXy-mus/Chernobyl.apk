@@ -28,6 +28,12 @@ assert.ok(world.collides(new THREE.Vector3(31,0,-24),.3,1.7), "Hotel Polissya AA
 assert.ok(world.landmarks.some(x=>x.id==="fairground") && world.landmarks.some(x=>x.id==="energetik"), "Pripyat landmark metadata missing");
 assert.ok(world.interactables.some(x=>x.userData.questTarget==="field-note"), "field note quest interaction missing");
 assert.ok(world.interactables.some(x=>x.userData.questTarget==="bus-stop-timetable"), "bus timetable quest interaction missing");
+for (const target of ["radio-log","hospital-register","cinema-poster","park-map"])
+  assert.ok(world.interactables.some(x=>x.userData.questTarget===target), target+" story evidence interaction missing");
+const timetable=world.interactables.find(x=>x.userData.questTarget==="bus-stop-timetable");
+const timetableWorld=new THREE.Vector3();timetable.getWorldPosition(timetableWorld);
+assert.ok(Math.abs(timetableWorld.x+11.25)<1e-6&&Math.abs(timetableWorld.z+7.92)<1e-6,"nested bus timetable world transform incorrect");
+assert.ok(scene.getObjectByName("pripyat-ground").material.map?.isTexture,"procedural ground texture missing");
 assert.ok(scene.getObjectByName("ferris-wheel-rim"), "Pripyat fairground Ferris wheel blockout missing");
 assert.ok(scene.getObjectByName("abandoned-playground"), "residential playground missing");
 assert.ok(scene.getObjectByName("courtyard-west-worn-paving"), "residential courtyard paving missing");

@@ -110,11 +110,11 @@ The catalog contains 60 planned slots. It does not claim that all 60 are already
 
 | Category | Maximum allocation |
 |---|---:|
-| KTX2/Basis textures | 350 MiB |
-| GLB/glTF models, LODs, vegetation | 400 MiB |
-| OGG sound effects and ambience | 150 MiB |
-| Music | 50 MiB |
-| Reserve | 74 MiB |
-| **Total** | **1024 MiB** |
+| KTX2/Basis textures | 110 MiB |
+| GLB/glTF models, LODs, vegetation | 90 MiB |
+| OGG sound effects and ambience | 35 MiB |
+| Music | 10 MiB |
+| Reserve | 5 MiB |
+| **Total** | **250 MiB** |
 
 This is a hard ceiling for optimized, shipped game assets, not a target to fill. The source ZIP shortlist is approximately 250 MB before extraction; do not include those ZIPs in the APK. Select only a small subset of maps and models so the final runtime payload stays below the 250 MiB ceiling. Keep source ZIPs, editable Blender files, WAV masters, and temporary conversion outputs out of the APK. The current 37 texture source archives are staging downloads and do not count as final runtime payload. Prefer a much smaller first-level payload where possible.

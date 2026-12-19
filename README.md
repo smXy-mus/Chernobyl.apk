@@ -6,14 +6,14 @@ Offline Android first-person 3D game foundation. Native shell: Java + Android We
 
 Target class: MediaTek Helio G88 / Mali-G52 MP2, 8 GB device RAM.
 
-- Fixed internal framebuffer: 640×360 (Low), stretched to the display by CSS.
+- Internal framebuffer is calculated from the real WebView window size, never upscaled by devicePixelRatio above 1: Low max 640×360, Medium max 720×405, High max 960×540; CSS stretches it to the display.
 - Frame pacing target: approximately 30 FPS; actual performance depends on thermal state and WebView/GPU drivers.
 - Whole-process runtime memory target: 350–450 MB; must be measured on-device.
 - Dynamic shadow-casting lights: maximum 1; disabled in the initial Low profile.
 - Static lights: maximum 4–6.
 - Draw calls: target <=180 per frame (design budget 150–200).
-- LOD distance bands are defined as 12 / 28 / 55 world units for future mesh simplification/culling.
-- No MSAA, no post-processing stack, no real-time shadow maps in Low.
+- LOD transitions use a 15 m near band and a quality-dependent far transition (Low 42 m, Medium 68 m, High 95 m) with 3 m hysteresis.
+- Low: no dynamic shadows and no full-screen post pass. Medium: 1024 shadow map, no post pass. High: 2048 shadow map and one grade/vignette/grain pass. PCF shadows only; no PCFSoft, bloom, SSAO or volumetrics.
 - Future level content must merge static geometry, atlas materials, reuse materials, pool effects, and limit transparency/particles.
 
 These are design budgets, not a claim that the placeholder already contains a complete LOD system or has been benchmarked.
@@ -271,7 +271,7 @@ Never lose the release JKS keystore.
     test -s app/src/main/assets/game/game.css
     unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/'
 
-The Activity loads file:///android_asset/index.html. Keep paths relative and case-correct. The app includes INTERNET permission only for first-time verified HTTPS asset downloads; local APK paths do not require it. The WebView client blocks non-HTTPS network requests.
+The Activity loads file:///android_asset/index.html. Keep paths relative and case-correct. The APK manifest deliberately contains no INTERNET or ACCESS_NETWORK_STATE permission. The WebView also blocks network loads; all runtime assets must be bundled locally and verified before APK assembly.
 
 ## Status
 
@@ -279,7 +279,7 @@ The source now contains the Android shell, resource set, WebView lifecycle hooks
 
 ## Asset pipeline (Part 2)
 
-The curated CC0 asset shortlist and optimization rules are tracked in the repository:
+The current source shortlist and optimization rules are tracked in the repository. Current verified scope: 37 ambientCG 1K JPG source ZIP candidates; these are not yet converted runtime textures, and no finished runtime model/audio pack is included.
 
 - `assets/manifest/ASSET_MANIFEST.md` — 60-slot asset catalog, verified CC0 texture packs, Poly Haven source candidates, and audio/music acceptance criteria.
 - `assets/manifest/CREDITS.md` — ready-to-use credits text and attribution policy.
@@ -292,7 +292,7 @@ Run from the repository root:
 bash scripts/download-assets.sh
 ```
 
-Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PNG maps or ZIPs into the final APK. Convert only selected maps to KTX2/Basis, validate on the Mali-G52 target, and keep the shipped asset payload at or below 1 GiB (1024 MiB), using the category allocations in `assets/manifest/ASSET_MANIFEST.md`. The source archives are staging downloads and are not included in the APK; use only optimized maps and models required by the level.
+Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PNG maps or ZIPs into the final APK. Convert only selected maps to KTX2/Basis, validate on the Mali-G52 target, and keep the shipped asset payload at or below 250 MiB. The source archives are staging downloads and are not included in the APK; use only optimized maps and models required by the level.
 
 ## Offline asset system (Part 3)
 
@@ -301,7 +301,7 @@ Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PN
 - `scripts/build-asset-manifest.py` — calculates SHA-256 and exact byte sizes for local runtime files and writes `manifest.js`.
 - `app/src/main/assets/game/asset-manager.js` — IndexedDB/Cache API cache, integrity checks, retry queue, progress, and zone API.
 - `app/src/main/assets/game/asset-runtime.js` — lazy KTX2/Basis, GLB, Draco and Meshopt adapters.
-- `assets/manifest/runtime-assets.json` — verified remote runtime entries with exact size and SHA-256, plus local zone metadata.
+- `assets/manifest/runtime-assets.json` — local runtime file metadata. Runtime entries must point to a real file under `app/src/main/assets/{textures,models,audio}` and match its exact size and SHA-256.
 - `scripts/download-three-addons.sh` — downloads pinned Three.js r160 modules and local decoders before building.
 - `tests/asset-manager-offline.html` and `tests/run-asset-tests.mjs` — browser integration tests for cache fallbacks, quota, network interruption, offline-first startup, checksum/size failures, version changes and zone cache clearing.
 
@@ -311,16 +311,16 @@ After cloning, download the pinned Three.js loaders once with `bash scripts/down
 python3 scripts/build-asset-manifest.py
 ```
 
-The manager uses IndexedDB for binary Blobs and metadata; Cache API is fallback. It caps its compressed in-RAM Blob cache at 24 MiB and estimates/caps decoded geometry and texture allocations at 160 MiB for the active zone. `GameApp.preloadZone()`, `releaseZone()`, and `getAssetMemoryStats()` expose zone loading, disposal and memory telemetry. The 350–450 MiB whole-process target still requires measurement on the actual Android device. The build-time loader script downloads all Three.js modules and Basis/Draco/Meshopt decoder files locally; the game does not load scripts or decoders from a CDN. localStorage is deliberately not used for asset payloads. Runtime remote files without a real SHA-256 are rejected. The menu and background scene stay visible while the asset manager initializes. If neither persistent storage backend exists, the UI explicitly warns that offline data will not survive app closure.
+The manager uses IndexedDB for binary Blobs and metadata; Cache API is fallback. It caps its compressed in-RAM Blob cache at 24 MiB and estimates/caps decoded geometry and texture allocations at 160 MiB for the active zone. `GameApp.preloadZone()`, `releaseZone()`, and `getAssetMemoryStats()` expose zone loading, disposal and memory telemetry. The 350–450 MiB whole-process target still requires measurement on the actual Android device. The build-time loader script downloads all Three.js modules and Basis/Draco/Meshopt decoder files locally; the game does not load scripts or decoders from a CDN. localStorage is deliberately not used for asset payloads. Runtime remote files without a real SHA-256 are rejected. The menu stays visible while the local asset manager initializes; the world is created when the player starts the game. If neither persistent storage backend exists, the UI explicitly warns that offline data will not survive app closure.
 
 
 ## Part 4 — first-person game engine
 
 The browser game is now split into modules under `app/src/main/assets/game/engine/`:
 
-- `core/quality.js`, `core/renderer.js`, `core/loop.js`: Low/Medium/High presets, hard render-pixel ceilings, WebGL2, ACES, generated gradient environment/IBL, one vignette + grade + grain post pass, and a 60 Hz fixed-step loop.
-- `world/world.js`: procedural greybox zone, three distance LOD states with hysteresis, instanced trees/grass/poles, >25 m vegetation billboards, dust, point/spot accents, one player-following directional shadow, grid broadphase, AABB/sphere and GLB-authored colliders, ramps, object pools and lazy zone asset loading.
-- `player/player.js`: first-person camera, movement/gravity/jump/crouch, motion-reduction setting, weapon/hand placeholder, flashlight, aim pose and smooth look-at interaction.
+- `core/quality.js`, `core/renderer.js`, `core/loop.js`: Low/Medium/High presets, hard render-pixel ceilings, WebGL2, ACES, generated gradient environment/IBL, no post pass on Low/Medium, one vignette + grade + grain pass on High, and a 60 Hz fixed-step loop.
+- `world/world.js`: procedural greybox zone, three distance LOD states with hysteresis, instanced trees/grass/poles, >25 m vegetation billboards, dust, point/spot accents, one player-following directional shadow on Medium/High (disabled on Low), grid broadphase, AABB/sphere and GLB-authored colliders, ramps, object pools and lazy zone asset loading.
+- `player/player.js`: first-person camera, movement/gravity/jump/crouch, motion-reduction setting, a temporary held-item visual, flashlight, aim pose and smooth look-at interaction.
 - `input/input.js`: multitouch virtual stick/action buttons, WASD, pointer-lock mouse look, right-mouse aim, sensitivity and Y inversion.
 - `save/save.js`: three manual slots and rolling auto slot in localStorage, 30-second autosave, quicksave, location saves and confirmed deletion.
 - `test/auto-test.js`: long-press the bottom-right corner for scene/zone, spawn, asset API, save-storage, save-slot and volume-config checks; results are printed to console and overlay.

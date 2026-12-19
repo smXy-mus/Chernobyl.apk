@@ -225,6 +225,9 @@
       }).catch(function (e) {
         global.clearTimeout(timer);
         if (attempt >= MAX_ATTEMPTS) throw e;
+        progress.loadedBytes = Math.max(0, progress.loadedBytes - (asset._progressBytes || 0));
+        asset._progressBytes = 0;
+        notify();
         return new Promise(function (resolve) { global.setTimeout(resolve, 500 * Math.pow(2, attempt - 1)); }).then(run);
       });
     }
@@ -323,7 +326,7 @@
     records.clear();
     manifest.assets.forEach(function (a) { records.set(a.id, a); });
     var requiredAssets = manifest.assets.filter(function (a) {
-      return a.required && a.enabled !== false && !!a.checksum;
+      return a.required && a.enabled !== false && (a.bundled || !!a.checksum);
     });
     trackedAssets.clear(); completedAssets.clear(); inFlight.clear();
     progress = { totalBytes: 0, loadedBytes: 0, totalFiles: 0, completedFiles: 0, startedAt: Date.now(), bytesPerSecond: 0, etaSeconds: null,
@@ -385,7 +388,7 @@
       initialized = true;
       notify();
       var required = manifest.assets.filter(function (a) {
-        return a.required && a.enabled !== false && a.checksum;
+        return a.required && a.enabled !== false && (a.bundled || !!a.checksum);
       });
       return settleAll(required.map(enqueue)).catch(function () {});
     }).then(function () { return AssetManager; });

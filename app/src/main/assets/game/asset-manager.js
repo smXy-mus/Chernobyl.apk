@@ -1,0 +1,338 @@
+(function (global) {
+  "use strict";
+
+  var DB_NAME = "chernobyl_asset_cache";
+  var DB_VERSION = 1;
+  var CACHE_NAME = "chernobyl-assets-v1";
+  var MAX_RAM_BYTES = 24 * 1024 * 1024;
+  var PARALLEL = 2;
+  var TIMEOUT_MS = 20000;
+  var MAX_ATTEMPTS = 3;
+  var manifest, db = null, cacheApi = null, storageMode = "none";
+  var memory = new Map(), memoryBytes = 0, queue = [], running = 0;
+  var records = new Map(), progress = {
+    totalBytes: 0, loadedBytes: 0, totalFiles: 0, completedFiles: 0,
+    startedAt: 0, bytesPerSecond: 0, etaSeconds: null, active: 0,
+    errors: [], warning: ""
+  };
+  var options = { simulateOffline: false, onProgress: null };
+  var initialized = false;
+
+  function error(code, message) {
+    var e = new Error(message);
+    e.code = code;
+    return e;
+  }
+  function notify() {
+    var elapsed = Math.max(0.25, (Date.now() - progress.startedAt) / 1000);
+    progress.bytesPerSecond = progress.loadedBytes / elapsed;
+    var remain = Math.max(0, progress.totalBytes - progress.loadedBytes);
+    progress.etaSeconds = progress.bytesPerSecond > 0 ? Math.ceil(remain / progress.bytesPerSecond) : null;
+    if (typeof options.onProgress === "function") {
+      try { options.onProgress(getProgress()); } catch (_) {}
+    }
+    var event;
+    try {
+      event = new CustomEvent("assetprogress", { detail: getProgress() });
+      global.dispatchEvent(event);
+    } catch (_) {}
+  }
+  function getProgress() {
+    return {
+      totalBytes: progress.totalBytes, loadedBytes: progress.loadedBytes,
+      totalFiles: progress.totalFiles, completedFiles: progress.completedFiles,
+      bytesPercent: progress.totalBytes ? Math.min(100, progress.loadedBytes / progress.totalBytes * 100) : 100,
+      filesPercent: progress.totalFiles ? Math.min(100, progress.completedFiles / progress.totalFiles * 100) : 100,
+      bytesPerSecond: progress.bytesPerSecond, etaSeconds: progress.etaSeconds,
+      active: progress.active, errors: progress.errors.slice(), warning: progress.warning
+    };
+  }
+  function sha256(buffer) {
+    if (!global.crypto || !global.crypto.subtle)
+      return Promise.reject(error("NO_CRYPTO", "На устройстве недоступна проверка SHA-256."));
+    return global.crypto.subtle.digest("SHA-256", buffer).then(function (digest) {
+      return Array.prototype.map.call(new Uint8Array(digest), function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    });
+  }
+  function openDatabase() {
+    return new Promise(function (resolve) {
+      if (!global.indexedDB) { resolve(null); return; }
+      var request;
+      try { request = global.indexedDB.open(DB_NAME, DB_VERSION); }
+      catch (_) { resolve(null); return; }
+      request.onupgradeneeded = function () {
+        var database = request.result;
+        if (!database.objectStoreNames.contains("files"))
+          database.createObjectStore("files", { keyPath: "id" });
+        if (!database.objectStoreNames.contains("meta"))
+          database.createObjectStore("meta", { keyPath: "key" });
+      };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { resolve(null); };
+      request.onblocked = function () { resolve(null); };
+    });
+  }
+  function idbGet(id) {
+    return new Promise(function (resolve) {
+      if (!db) { resolve(null); return; }
+      try {
+        var tx = db.transaction("files", "readonly");
+        var req = tx.objectStore("files").get(id);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      } catch (_) { resolve(null); }
+    });
+  }
+  function idbPut(record) {
+    return new Promise(function (resolve, reject) {
+      if (!db) { reject(error("NO_IDB", "IndexedDB недоступна.")); return; }
+      try {
+        var tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").put(record);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = tx.onabort = function () { reject(tx.error || error("QUOTA", "Не удалось записать кэш.")); };
+      } catch (e) { reject(e); }
+    });
+  }
+  function idbClear() {
+    return new Promise(function (resolve) {
+      if (!db) { resolve(); return; }
+      try {
+        var tx = db.transaction(["files", "meta"], "readwrite");
+        tx.objectStore("files").clear();
+        tx.objectStore("meta").clear();
+        tx.oncomplete = tx.onerror = tx.onabort = function () { resolve(); };
+      } catch (_) { resolve(); }
+    });
+  }
+  function cacheMatch(url) {
+    if (!cacheApi) return Promise.resolve(null);
+    return cacheApi.match(url).then(function (response) {
+      return response ? response.blob() : null;
+    }).catch(function () { return null; });
+  }
+  function persist(record) {
+    if (db) return idbPut(record).then(function () { storageMode = "indexedDB"; })
+      .catch(function (e) {
+        progress.warning = "Кэш IndexedDB заполнен или недоступен. Пробуем Cache API.";
+        if (!cacheApi) throw error("QUOTA", "Не хватает места для кэша. Освободите память устройства.");
+        return cacheApi.put(record.url, new Response(record.blob, {
+          headers: { "X-Asset-SHA256": record.checksum, "X-Asset-Version": String(manifest.version) }
+        })).then(function () { storageMode = "cache"; }).catch(function () {
+          throw error("QUOTA", "Не удалось сохранить файл: нехватка места или запрет кэша.");
+        });
+      });
+    if (cacheApi) return cacheApi.put(record.url, new Response(record.blob, {
+      headers: { "X-Asset-SHA256": record.checksum, "X-Asset-Version": String(manifest.version) }
+    })).then(function () { storageMode = "cache"; });
+    return Promise.reject(error("NO_STORAGE", "Нет IndexedDB и Cache API. Файл можно использовать только до закрытия приложения."));
+  }
+  function cached(asset) {
+    return idbGet(asset.id).then(function (record) {
+      if (record && record.version === manifest.version && record.checksum === asset.checksum && record.blob)
+        return record.blob;
+      if (record && db) {
+        try { db.transaction("files", "readwrite").objectStore("files").delete(asset.id); } catch (_) {}
+      }
+      return cacheMatch(asset.url).then(function (blob) {
+        if (!blob) return null;
+        return blob.arrayBuffer().then(function (buf) {
+          return sha256(buf).then(function (hash) {
+            if (hash !== asset.checksum) return null;
+            return blob;
+          });
+        }).catch(function () { return null; });
+      });
+    });
+  }
+  function remember(asset, blob) {
+    var old = memory.get(asset.id);
+    if (old) memoryBytes -= old.size;
+    if (blob.size <= MAX_RAM_BYTES) {
+      memory.set(asset.id, { blob: blob, size: blob.size, zone: asset.zone || "global" });
+      memoryBytes += blob.size;
+      while (memoryBytes > MAX_RAM_BYTES && memory.size) {
+        var firstKey = memory.keys().next().value;
+        var first = memory.get(firstKey);
+        memory.delete(firstKey);
+        memoryBytes -= first.size;
+      }
+    }
+  }
+  function verify(blob, asset) {
+    return blob.arrayBuffer().then(function (buffer) {
+      return sha256(buffer).then(function (hash) {
+        if (hash.toLowerCase() !== String(asset.checksum).toLowerCase())
+          throw error("CHECKSUM", "Файл " + asset.id + " повреждён: SHA-256 не совпадает.");
+        return blob;
+      });
+    });
+  }
+  function download(asset) {
+    if (!asset.checksum || !/^[a-f0-9]{64}$/i.test(asset.checksum))
+      return Promise.reject(error("NO_CHECKSUM", "Для " + asset.id + " ещё не задан SHA-256; загрузка заблокирована ради целостности."));
+    if (options.simulateOffline || global.navigator && global.navigator.onLine === false)
+      return Promise.reject(error("OFFLINE_MISS", "Нет сети, а файл ещё не сохранён: " + asset.id));
+    var attempt = 0;
+    function run() {
+      attempt++;
+      var controller = global.AbortController ? new AbortController() : null;
+      var timer = global.setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
+      return global.fetch(asset.url, controller ? { signal: controller.signal, cache: "no-store" } : { cache: "no-store" })
+        .then(function (response) {
+          if (!response.ok) throw error("HTTP", "Сервер вернул HTTP " + response.status + " для " + asset.id);
+          return response.blob();
+        }).then(function (blob) {
+          global.clearTimeout(timer);
+          if (asset.size && blob.size !== asset.size)
+            throw error("SIZE", "Размер " + asset.id + " не совпал с манифестом.");
+          return verify(blob, asset).then(function () { return blob; });
+        }).catch(function (e) {
+          global.clearTimeout(timer);
+          if (attempt >= MAX_ATTEMPTS) throw e;
+          return new Promise(function (resolve) { global.setTimeout(resolve, 500 * Math.pow(2, attempt - 1)); }).then(run);
+        });
+    }
+    return run();
+  }
+  function loadAsset(asset) {
+    var inRam = memory.get(asset.id);
+    if (inRam) return Promise.resolve(inRam.blob.arrayBuffer());
+    return cached(asset).then(function (blob) {
+      if (blob) {
+        return verify(blob, asset).then(function () {
+          remember(asset, blob);
+          return blob.arrayBuffer();
+        }).catch(function () { return download(asset); });
+      }
+      return download(asset).then(function (fresh) {
+        var record = { id: asset.id, url: asset.url, blob: fresh, checksum: asset.checksum,
+          version: manifest.version, zone: asset.zone || "global", size: fresh.size };
+        return persist(record).catch(function (e) {
+          progress.warning = e.message;
+          if (e.code === "QUOTA" || e.code === "NO_STORAGE") throw e;
+        }).then(function () {
+          remember(asset, fresh);
+          return fresh.arrayBuffer();
+        });
+      });
+    });
+  }
+  function enqueue(asset) {
+    return new Promise(function (resolve, reject) {
+      queue.push({ asset: asset, resolve: resolve, reject: reject });
+      pump();
+    });
+  }
+  function pump() {
+    while (running < PARALLEL && queue.length) {
+      (function (job) {
+        running++; progress.active = running; notify();
+        loadAsset(job.asset).then(function (data) {
+          progress.completedFiles++;
+          progress.loadedBytes += job.asset.size || data.byteLength;
+          job.resolve(data);
+        }).catch(function (e) {
+          progress.errors.push({ id: job.asset.id, code: e.code || "ERROR", message: e.message });
+          job.reject(e);
+        }).then(function () {
+          running--; progress.active = running; notify(); pump();
+        });
+      }(queue.shift()));
+    }
+  }
+  function estimate() {
+    return manifest.assets.reduce(function (sum, a) {
+      return sum + (a.enabled !== false && a.checksum ? (a.size || 0) : 0);
+    }, 0);
+  }
+  function init(opts) {
+    options = Object.assign(options, opts || {});
+    manifest = global.ASSET_MANIFEST || { version: 1, assets: [], zones: [] };
+    if (!Array.isArray(manifest.assets)) manifest.assets = [];
+    records.clear();
+    manifest.assets.forEach(function (a) { records.set(a.id, a); });
+    progress = { totalBytes: estimate(), loadedBytes: 0, totalFiles: manifest.assets.filter(function (a) {
+      return a.enabled !== false && !!a.checksum;
+    }).length, completedFiles: 0, startedAt: Date.now(), bytesPerSecond: 0, etaSeconds: null,
+    active: 0, errors: [], warning: "" };
+    return openDatabase().then(function (database) {
+      db = database;
+      if (global.caches && typeof global.caches.open === "function") {
+        return global.caches.open(CACHE_NAME).then(function (c) { cacheApi = c; })
+          .catch(function () { cacheApi = null; });
+      }
+    }).then(function () {
+      if (db) {
+        storageMode = "indexedDB";
+        return new Promise(function (resolve) {
+          try {
+            var tx = db.transaction("meta", "readonly");
+            var req = tx.objectStore("meta").get("manifestVersion");
+            req.onsuccess = function () {
+              var old = req.result && req.result.value;
+              if (old !== manifest.version) idbClear().then(resolve); else resolve();
+            };
+            req.onerror = function () { resolve(); };
+          } catch (_) { resolve(); }
+        });
+      }
+      if (cacheApi) storageMode = "cache";
+      else { storageMode = "memory"; progress.warning = "Постоянный кэш недоступен: офлайн после закрытия приложения не гарантируется."; }
+    }).then(function () {
+      if (db) {
+        try {
+          var tx = db.transaction("meta", "readwrite");
+          tx.objectStore("meta").put({ key: "manifestVersion", value: manifest.version });
+        } catch (_) {}
+      }
+      initialized = true;
+      notify();
+      var required = manifest.assets.filter(function (a) {
+        return a.required && a.enabled !== false && a.checksum;
+      });
+      return Promise.all(required.map(enqueue)).catch(function () {});
+    }).then(function () { return AssetManager; });
+  }
+  function get(urlOrId) {
+    if (!initialized) return Promise.reject(error("NOT_INIT", "AssetManager.init() ещё не вызван."));
+    var asset = records.get(urlOrId);
+    if (!asset) {
+      manifest.assets.some(function (a) { if (a.url === urlOrId) { asset = a; return true; } return false; });
+    }
+    if (!asset) return Promise.reject(error("NOT_FOUND", "Ассет не найден в манифесте: " + urlOrId));
+    return enqueue(asset);
+  }
+  function preloadZone(id) {
+    if (!initialized) return Promise.reject(error("NOT_INIT", "AssetManager.init() ещё не вызван."));
+    var list = manifest.assets.filter(function (a) {
+      return (a.zone === id || a.zoneId === id) && a.enabled !== false && !!a.checksum;
+    });
+    progress.totalFiles += list.length;
+    progress.totalBytes += list.reduce(function (s, a) { return s + (a.size || 0); }, 0);
+    notify();
+    return Promise.all(list.map(enqueue));
+  }
+  function releaseZone(id) {
+    memory.forEach(function (item, key) {
+      if (item.zone === id) { memory.delete(key); memoryBytes -= item.size; }
+    });
+  }
+  function clearCache() {
+    memory.clear(); memoryBytes = 0;
+    var tasks = [idbClear()];
+    if (global.caches && typeof global.caches.delete === "function")
+      tasks.push(global.caches.delete(CACHE_NAME).then(function () { cacheApi = null; }).catch(function () {}));
+    return Promise.all(tasks);
+  }
+  var AssetManager = {
+    init: init, get: get, preloadZone: preloadZone, getProgress: getProgress,
+    clearCache: clearCache, releaseZone: releaseZone,
+    setSimulateOffline: function (value) { options.simulateOffline = !!value; },
+    estimateBytes: estimate,
+    getStorageMode: function () { return storageMode; }
+  };
+  global.AssetManager = AssetManager;
+}(window));

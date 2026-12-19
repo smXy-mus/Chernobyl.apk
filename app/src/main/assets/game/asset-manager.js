@@ -352,6 +352,12 @@
       return sum + (a.enabled !== false && !a.bundled && a.checksum ? (a.size || 0) : 0);
     }, 0);
   }
+  function packagedBytes() {
+    var current = manifest || global.ASSET_MANIFEST || { assets: [] };
+    return current.assets.reduce(function (sum, a) {
+      return sum + (a.enabled !== false && a.bundled ? (a.size || 0) : 0);
+    }, 0);
+  }
   function init(opts) {
     options = Object.assign(options, opts || {});
     manifest = global.ASSET_MANIFEST || { version: 1, assets: [], zones: [] };
@@ -370,8 +376,8 @@
     progress = { totalBytes: 0, loadedBytes: 0, totalFiles: 0, completedFiles: 0, startedAt: Date.now(), bytesPerSecond: 0, etaSeconds: null,
     active: 0, errors: [], warning: "" };
     requiredAssets.forEach(trackAsset);
-    if (estimate() > 250 * 1024 * 1024)
-      progress.warning = "Внимание: первичная загрузка превышает 250 МБ.";
+    if (packagedBytes() > 1024 * 1024 * 1024)
+      progress.warning = "Пакет игровых ресурсов превышает лимит 1 ГиБ. Пересоберите и оптимизируйте ресурсы.";
     return openDatabase().then(function (database) {
       db = database;
       CACHE_NAME = CACHE_PREFIX + String(manifest.version);
@@ -405,7 +411,7 @@
         storageMode = "cache";
       } else {
         storageMode = "memory";
-        progress.warning = "Постоянный кэш недоступен: офлайн после закрытия приложения не гарантируется.";
+        progress.warning = "Постоянный кэш недоступен; кэш браузерных загрузок не сохранится. Встроенные ресурсы APK остаются доступны офлайн.";
       }
       return versionCheck.then(function () {
         var storageEstimate = global.navigator && global.navigator.storage && global.navigator.storage.estimate;
@@ -472,6 +478,7 @@
     clearCache: clearCache, releaseZone: releaseZone,
     setSimulateOffline: function (value) { options.simulateOffline = !!value; },
     estimateBytes: estimate,
+    getPackagedBytes: packagedBytes,
     getStorageMode: function () { return storageMode; },
     getMemoryBytes: function () { return memoryBytes; },
     getVersion: function () { return manifest ? manifest.version : null; }

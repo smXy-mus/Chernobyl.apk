@@ -1,0 +1,31 @@
+name: Asset validation
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate manifest sources and generator
+        run: |
+          python -m py_compile scripts/build-asset-manifest.py
+          python -m json.tool assets/manifest/asset-sources.json >/dev/null
+          python -m json.tool assets/manifest/runtime-assets.json >/dev/null
+      - name: Check JavaScript syntax
+        run: |
+          node --check app/src/main/assets/game/asset-manager.js
+          node --check app/src/main/assets/game/asset-runtime.js
+          node --input-type=module --check < app/src/main/assets/game/game.js
+      - name: Check download scripts
+        run: |
+          bash -n scripts/download-assets.sh
+          bash -n scripts/download-three-addons.sh

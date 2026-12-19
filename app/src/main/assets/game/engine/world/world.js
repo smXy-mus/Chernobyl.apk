@@ -229,44 +229,14 @@ export class World {
     this._addInstancedLOD("pripyat-birch-and-poplar",new THREE.ConeGeometry(.22,5.8,5),new THREE.ConeGeometry(.2,4.6,4),new THREE.PlaneGeometry(1.7,4.6),makeMaterial(0x3e4b3b),treePositions);
 
     // Street furniture, courtyards and everyday traces make the district read as a lived-in city.
-    const addBench=(name,x,z,rotation=0)=>{
-      const g=new THREE.Group();g.name=name;g.position.set(x,0,z);g.rotation.y=rotation;this.scene.add(g);
-      const wood=makeMaterial(0x655a48),metal=makeMaterial(0x454c47);
-      addBox(g,name+"-seat",[1.75,.12,.42],[0,.52,0],wood,false);
-      addBox(g,name+"-back",[1.75,.12,.12],[0,.92,-.17],wood,false);
-      for(const side of [-.68,.68]){addBox(g,name+"-leg",[.1,.5,.1],[side,.25,0],metal,false);addBox(g,name+"-back-support",[.08,.72,.08],[side,.75,-.16],metal,false);}
-    };
-    const addStreetLamp=(name,x,z)=>{
-      const g=new THREE.Group();g.name=name;g.position.set(x,0,z);this.scene.add(g);
-      addBox(g,name+"-pole",[.13,5.4,.13],[0,2.7,0],poleMat,false);
-      addBox(g,name+"-arm",[1.05,.1,.1],[.45,5.2,0],poleMat,false);
-      addBox(g,name+"-hood",[.62,.16,.34],[.78,5.08,0],makeMaterial(0x65685e),false);
-    };
-    const addCar=(name,x,z,rotation,color)=>{
-      const g=new THREE.Group();g.name=name;g.position.set(x,0,z);g.rotation.y=rotation;this.scene.add(g);
-      const bodyMat=makeMaterial(color,.82),glassMat=new THREE.MeshStandardMaterial({color:0x303a39,roughness:.5,metalness:.08}),rubber=makeMaterial(0x252825);
-      addBox(g,name+"-body",[3.65,.78,1.58],[0,.72,0],bodyMat);
-      addBox(g,name+"-cabin",[1.95,.76,1.35],[-.12,1.43,0],bodyMat);
-      addBox(g,name+"-windshield",[.08,.55,1.16],[.88,1.47,0],glassMat,false);
-      addBox(g,name+"-rear-glass",[.08,.5,1.12],[-1.12,1.47,0],glassMat,false);
-      for(const side of [-.72,.72])addBox(g,name+"-side-glass",[1.5,.43,.045],[-.12,1.48,side],glassMat,false);
-      for(const axle of [-1.12,1.12])for(const side of [-.83,.83]){
-        const wheelMesh=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,10),rubber);wheelMesh.rotation.x=Math.PI/2;wheelMesh.position.set(axle,.38,side);wheelMesh.name=name+"-wheel";g.add(wheelMesh);
-      }
-      addBox(g,name+"-front-bumper",[.12,.16,1.72],[1.87,.52,0],makeMaterial(0x62645c),false);
-      addBox(g,name+"-rear-bumper",[.12,.16,1.72],[-1.87,.52,0],makeMaterial(0x62645c),false);
-    };
-    const addFence=(name,x1,z1,x2,z2,segments=12)=>{
-      const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),angle=Math.atan2(-dx,dz),g=new THREE.Group();g.name=name;this.scene.add(g);
-      for(let i=0;i<=segments;i++){
-        const t=i/segments,px=x1+dx*t,pz=z1+dz*t,post=addBox(g,name+"-post-"+i,[.12,1.35,.12],[px,.68,pz],poleMat,false);
-        post.rotation.y=angle;
-      }
-      for(const y of [.35,1.05]){
-        const rail=addBox(g,name+"-rail-"+y,[.08,.08,len],[0,y,0],poleMat,false);
-        rail.position.set((x1+x2)/2,y,(z1+z2)/2);rail.rotation.y=angle;
-      }
-    };
+    const benchInstances=[];
+    const addBench=(name,x,z,rotation=0)=>benchInstances.push({name,x,z,rotation});
+    const lampInstances=[];
+    const addStreetLamp=(name,x,z)=>lampInstances.push({name,x,z});
+    const carInstances=[];
+    const addCar=(name,x,z,rotation,color)=>carInstances.push({name,x,z,rotation,color});
+    const fenceLines=[];
+    const addFence=(name,x1,z1,x2,z2,segments=12)=>fenceLines.push({name,x1,z1,x2,z2,segments});
     // Small residential courtyards between slab blocks: paths, benches and worn play areas.
     const courtyardMat=makeMaterial(0x50564e),sandMat=makeMaterial(0x766e5b);
     const courtyard=(name,x,z,w,d)=>{
@@ -310,6 +280,68 @@ export class World {
     for(let i=0;i<8;i++){const z=12-i*17;addStreetLamp("lenin-avenue-lamp-"+i,-8.7,z);addStreetLamp("lenin-avenue-lamp-east-"+i,8.7,z);}
     addStreetLamp("square-lamp-west",-38,-31);addStreetLamp("square-lamp-east",38,-31);
     addBench("square-bench-west",-35,-26,.2);addBench("square-bench-east",35,-26,-.2);
+    // Batch repeated street furniture into instanced draws for the mobile GPU.
+    const transformPart=(x,z,rotation,ox,oy,oz)=>{
+      const parent=new THREE.Object3D();parent.position.set(x,0,z);parent.rotation.y=rotation;parent.updateMatrix();
+      const child=new THREE.Object3D();child.position.set(ox,oy,oz);child.updateMatrix();return parent.matrix.clone().multiply(child.matrix);
+    };
+    const benchSeatGeo=new THREE.BoxGeometry(1.75,.12,.42),benchBackGeo=new THREE.BoxGeometry(1.75,.12,.12);
+    const benchLegGeo=new THREE.BoxGeometry(.1,.5,.1),benchSupportGeo=new THREE.BoxGeometry(.08,.72,.08);
+    const benchWood=makeMaterial(0x655a48),benchMetal=makeMaterial(0x454c47);
+    const benchSeats=new THREE.InstancedMesh(benchSeatGeo,benchWood,benchInstances.length),benchBacks=new THREE.InstancedMesh(benchBackGeo,benchWood,benchInstances.length);
+    const benchLegs=new THREE.InstancedMesh(benchLegGeo,benchMetal,benchInstances.length*2),benchSupports=new THREE.InstancedMesh(benchSupportGeo,benchMetal,benchInstances.length*2);
+    for(let i=0;i<benchInstances.length;i++){const b=benchInstances[i];
+      benchSeats.setMatrixAt(i,transformPart(b.x,b.z,b.rotation,0,.52,0));benchBacks.setMatrixAt(i,transformPart(b.x,b.z,b.rotation,0,.92,-.17));
+      for(let s=0;s<2;s++){const side=s? .68:-.68;benchLegs.setMatrixAt(i*2+s,transformPart(b.x,b.z,b.rotation,side,.25,0));benchSupports.setMatrixAt(i*2+s,transformPart(b.x,b.z,b.rotation,side,.75,-.16));}
+    }
+    for(const mesh of [benchSeats,benchBacks,benchLegs,benchSupports]){mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=true;mesh.receiveShadow=true;this.scene.add(mesh);}
+    benchSeats.name="residential-benches-seats";benchBacks.name="residential-benches-backs";benchLegs.name="residential-benches-legs";benchSupports.name="residential-benches-supports";
+    const lampPole=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,5.4,.13),poleMat,lampInstances.length);
+    const lampArms=new THREE.InstancedMesh(new THREE.BoxGeometry(1.05,.1,.1),poleMat,lampInstances.length);
+    const lampHoods=new THREE.InstancedMesh(new THREE.BoxGeometry(.62,.16,.34),makeMaterial(0x65685e),lampInstances.length);
+    for(let i=0;i<lampInstances.length;i++){const l=lampInstances[i];
+      lampPole.setMatrixAt(i,transformPart(l.x,l.z,0,0,2.7,0));
+      lampArms.setMatrixAt(i,transformPart(l.x,l.z,0,.45,5.2,0));
+      lampHoods.setMatrixAt(i,transformPart(l.x,l.z,0,.78,5.08,0));
+    }
+    for(const mesh of [lampPole,lampArms,lampHoods]){mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=true;mesh.receiveShadow=true;this.scene.add(mesh);}
+    lampPole.name="avenue-lamp-poles";lampArms.name="avenue-lamp-arms";lampHoods.name="avenue-lamp-hoods";
+    // Fences share only two draw calls: posts and scaled horizontal rails.
+    const fencePosts=[],fenceRails=[];
+    for(const fline of fenceLines){const dx=fline.x2-fline.x1,dz=fline.z2-fline.z1,len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz);
+      for(let i=0;i<=fline.segments;i++){const t=i/fline.segments;fencePosts.push({x:fline.x1+dx*t,z:fline.z1+dz*t,angle});}
+      fenceRails.push({x:(fline.x1+fline.x2)/2,z:(fline.z1+fline.z2)/2,angle,len,y:.35});
+      fenceRails.push({x:(fline.x1+fline.x2)/2,z:(fline.z1+fline.z2)/2,angle,len,y:1.05});
+    }
+    const fencePostMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.12,1.35,.12),poleMat,fencePosts.length);
+    const fenceRailMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.08,.08,1),poleMat,fenceRails.length);
+    const fenceDummy=new THREE.Object3D();
+    for(let i=0;i<fencePosts.length;i++){const p=fencePosts[i];fenceDummy.position.set(p.x,.68,p.z);fenceDummy.rotation.y=p.angle;fenceDummy.updateMatrix();fencePostMesh.setMatrixAt(i,fenceDummy.matrix);}
+    for(let i=0;i<fenceRails.length;i++){const r=fenceRails[i];fenceDummy.position.set(r.x,r.y,r.z);fenceDummy.rotation.y=r.angle;fenceDummy.scale.set(1,1,r.len);fenceDummy.updateMatrix();fenceRailMesh.setMatrixAt(i,fenceDummy.matrix);}
+    for(const mesh of [fencePostMesh,fenceRailMesh]){mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=true;mesh.receiveShadow=true;this.scene.add(mesh);}
+    fencePostMesh.name="pripyat-fence-posts";fenceRailMesh.name="pripyat-fence-rails";
+    // Five derelict car silhouettes use a handful of instanced component meshes.
+    const carBodyGeo=new THREE.BoxGeometry(3.65,.78,1.58),carCabinGeo=new THREE.BoxGeometry(1.95,.76,1.35);
+    const carGlassGeo=new THREE.BoxGeometry(.08,.55,1.16),carRearGlassGeo=new THREE.BoxGeometry(.08,.5,1.12);
+    const carSideGlassGeo=new THREE.BoxGeometry(1.5,.43,.045),carWheelGeo=new THREE.CylinderGeometry(.34,.34,.18,10);
+    const carBumperGeo=new THREE.BoxGeometry(.12,.16,1.72),carGlass= new THREE.MeshStandardMaterial({color:0x303a39,roughness:.5,metalness:.08});
+    const carTire=makeMaterial(0x252825),carMetal=makeMaterial(0x62645c);
+    const carBodies=new THREE.InstancedMesh(carBodyGeo,makeMaterial(0x62645b),carInstances.length);
+    const carCabins=new THREE.InstancedMesh(carCabinGeo,makeMaterial(0x62645b),carInstances.length);
+    const carWindshields=new THREE.InstancedMesh(carGlassGeo,carGlass,carInstances.length),carRearWindows=new THREE.InstancedMesh(carRearGlassGeo,carGlass,carInstances.length);
+    const carSideWindows=new THREE.InstancedMesh(carSideGlassGeo,carGlass,carInstances.length*2),carWheels=new THREE.InstancedMesh(carWheelGeo,carTire,carInstances.length*4);
+    const carBumpers=new THREE.InstancedMesh(carBumperGeo,carMetal,carInstances.length*2);
+    for(let i=0;i<carInstances.length;i++){const car=carInstances[i],rot=car.rotation;
+      carBodies.setMatrixAt(i,transformPart(car.x,car.z,rot,0,.72,0));carBodies.setColorAt(i,new THREE.Color(car.color));
+      carCabins.setMatrixAt(i,transformPart(car.x,car.z,rot,-.12,1.43,0));carCabins.setColorAt(i,new THREE.Color(car.color));
+      carWindshields.setMatrixAt(i,transformPart(car.x,car.z,rot,.88,1.47,0));carRearWindows.setMatrixAt(i,transformPart(car.x,car.z,rot,-1.12,1.47,0));
+      for(let s=0;s<2;s++)carSideWindows.setMatrixAt(i*2+s,transformPart(car.x,car.z,rot,-.12,1.48,s? .72:-.72));
+      let wi=0;for(let axle of [-1.12,1.12])for(let side of [-.83,.83]){carWheels.setMatrixAt(i*4+wi++,transformPart(car.x,car.z,rot,axle,.38,side));}
+      carBumpers.setMatrixAt(i*2,transformPart(car.x,car.z,rot,1.87,.52,0));carBumpers.setMatrixAt(i*2+1,transformPart(car.x,car.z,rot,-1.87,.52,0));
+    }
+    for(const mesh of [carBodies,carCabins,carWindshields,carRearWindows,carSideWindows,carWheels,carBumpers]){mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=true;mesh.receiveShadow=true;this.scene.add(mesh);}
+    carBodies.name="soviet-sedan-fleet-bodies";carCabins.name="soviet-sedan-fleet-cabins";carWindshields.name="soviet-sedan-fleet-windshields";carRearWindows.name="soviet-sedan-fleet-rear-windows";carSideWindows.name="soviet-sedan-fleet-side-windows";carWheels.name="soviet-sedan-fleet-wheels";carBumpers.name="soviet-sedan-fleet-bumpers";
+
 
     this._addInstanced("roadside-grass",new THREE.ConeGeometry(.13,.62,3),makeMaterial(0x59634a),this._grassPositions());
     this._addBillboards();this._addDust();

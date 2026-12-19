@@ -332,6 +332,8 @@
     manifest = global.ASSET_MANIFEST || { version: 1, assets: [], zones: [] };
     if (!Array.isArray(manifest.assets)) manifest.assets = [];
     records.clear();
+    memory.clear(); memoryBytes = 0;
+    cacheApi = null; db = null;
     manifest.assets.forEach(function (a) { records.set(a.id, a); });
     var requiredAssets = manifest.assets.filter(function (a) {
       return a.required && a.enabled !== false && (a.bundled || !!a.checksum);

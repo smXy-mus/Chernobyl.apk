@@ -2,7 +2,8 @@
   "use strict";
   var ktxLoaderPromise = null, gltfLoaderPromise = null;
   var decodedTextures = new Map(), decodedModels = new Map();
-  var textureLoads = new Map(), modelLoads = new Map();
+  var textureLoads = new Map(), modelLoads = new Map(), zoneEpochs = new Map();
+  function epoch(zone) { return zoneEpochs.get(zone || "global") || 0; }
 
   function getKTX2Loader(renderer) {
     if (!renderer) return Promise.reject(new Error("WebGLRenderer нужен для определения поддерживаемого сжатия."));
@@ -32,11 +33,16 @@
   function loadKTX2(id, renderer, zoneId) {
     if (decodedTextures.has(id)) return Promise.resolve(decodedTextures.get(id).texture);
     if (textureLoads.has(id)) return textureLoads.get(id);
+    var zone = zoneId || "global", startedAt = epoch(zone);
     var task = Promise.all([getKTX2Loader(renderer), global.AssetManager.get(id)]).then(function (parts) {
       var objectUrl = URL.createObjectURL(new Blob([parts[1]], { type: "image/ktx2" }));
       return parts[0].loadAsync(objectUrl).then(function (texture) {
         URL.revokeObjectURL(objectUrl);
-        decodedTextures.set(id, { texture: texture, zone: zoneId || "global" });
+        if (epoch(zone) !== startedAt) {
+          disposeTexture(texture);
+          throw new Error("Зона выгружена во время декодирования текстуры: " + zone);
+        }
+        decodedTextures.set(id, { texture: texture, zone: zone });
         return texture;
       }, function (e) {
         URL.revokeObjectURL(objectUrl);
@@ -72,6 +78,7 @@
         return { loader: loader, draco: draco };
       }).catch(function (e) { gltfLoaderPromise = null; throw e; });
     }
+    var zone = options.zone || "global", startedAt = epoch(zone);
     var ktxPromise = options.renderer ? getKTX2Loader(options.renderer) : Promise.resolve(null);
     var task = Promise.all([gltfLoaderPromise, ktxPromise, global.AssetManager.get(id)]).then(function (parts) {
       if (parts[1]) parts[0].loader.setKTX2Loader(parts[1]);
@@ -80,7 +87,11 @@
         catch (e) { reject(e); }
       });
     }).then(function (gltf) {
-      decodedModels.set(id, { gltf: gltf, zone: options.zone || "global" });
+      if (epoch(zone) !== startedAt) {
+        disposeObject3D(gltf.scene);
+        throw new Error("Зона выгружена во время декодирования модели: " + zone);
+      }
+      decodedModels.set(id, { gltf: gltf, zone: zone });
       return gltf;
     }).catch(function (e) { throw decodeFailure("3D-модели", e); });
     modelLoads.set(id, task);
@@ -118,6 +129,7 @@
   }
 
   function releaseZone(zoneId) {
+    zoneEpochs.set(zoneId || "global", epoch(zoneId) + 1);
     decodedModels.forEach(function (entry, id) {
       if (entry.zone === zoneId) {
         disposeObject3D(entry.gltf.scene);

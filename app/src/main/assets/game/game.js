@@ -156,6 +156,7 @@ window.THREE = THREE;
     simulateOffline.addEventListener("change", function () {
       AssetManager.setSimulateOffline(simulateOffline.checked);
       assetDetail.textContent = simulateOffline.checked ? "Офлайн-режим включён для проверки. Новые файлы не запрашиваются." : "Симуляция офлайна выключена.";
+      runAssetInit();
     });
     startGame.addEventListener("click", function () { mainMenu.classList.add("hidden"); });
     retryAssets.addEventListener("click", function () { retryAssets.classList.add("hidden"); runAssetInit(); });

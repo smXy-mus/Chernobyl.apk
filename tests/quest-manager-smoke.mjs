@@ -21,5 +21,7 @@ assert.equal(quests.getCurrent().questId,"empty-park","third story chapter did n
 assert.equal(quests.onInteract("cinema-poster"),false,"out-of-order poster interaction advanced quest");
 const restored=new QuestManager({state:JSON.parse(JSON.stringify(quests.state))});
 assert.equal(restored.getCurrent().questId,"empty-park","active story chapter did not survive save/restore");
+const legacySave=new QuestManager({state:{activeQuest:null,stageIndex:0,completed:{"last-shift":true}}});
+assert.equal(legacySave.getCurrent().questId,"echo-of-district","legacy save did not migrate to the next chapter");
 assert.equal(changes.length,6,"quest stage callbacks mismatch");
 console.log("Quest order, interaction gates, reach trigger and persistence: PASS");

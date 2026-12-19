@@ -68,7 +68,7 @@ IndexedDB stores binary `Blob` objects and structured metadata asynchronously. l
 
 ### Integrity and retry rules
 
-Every enabled remote runtime entry must have a real 64-character SHA-256 and exact byte size. The manager refuses remote entries with no checksum rather than trusting an unverified first download. Downloads use two workers, a 20-second abort timeout, three attempts with 0.5/1/2-second backoff, streaming byte progress, and per-file completion progress. A corrupted cache record is rejected and fetched again. Manifest version changes clear old IndexedDB records and old versioned Cache API buckets.
+Every enabled remote runtime entry must have a real 64-character SHA-256 and exact byte size. The manager refuses remote entries with no checksum rather than trusting an unverified first download. Downloads use two workers, a 20-second abort timeout, three attempts with 0.5/1-second exponential pauses between attempts, streaming byte progress, and per-file completion progress. A corrupted cache record is rejected and fetched again. Manifest version changes clear old IndexedDB records and old versioned Cache API buckets.
 
 The 37 ambientCG ZIPs in `asset-sources.json` are source archives, not runtime game files. Their hashes are generated after download by `download-assets.sh`; they remain disabled in the runtime manifest. The manifest builder calculates hashes for actual packaged KTX2/GLB/OGG files. Do not invent remote runtime hashes.
 
@@ -92,3 +92,22 @@ Open `http://127.0.0.1:8080/tests/asset-manager-offline.html`. It verifies persi
 
 
 The verified remote runtime list is `assets/manifest/runtime-assets.json`; its `localAssets` map can assign a `zone` and `required` flag to packaged local paths such as `textures/zone-a/walls.ktx2`. It is deliberately empty until finalized KTX2/GLB/OGG files have a hosting URL, exact byte size and real SHA-256. Remote hosts must serve CORS headers allowing the WebView file origin (use `Access-Control-Allow-Origin: *` for these public immutable assets). The source ZIP list is not used as a runtime download list. The `game/asset-runtime.js` adapter accepts the `ArrayBuffer` from AssetManager, lazily loads local KTX2Loader/GLTFLoader decoders, caches decoded models/textures by zone, and exposes disposal helpers. The pinned local dependencies are fetched by `scripts/download-three-addons.sh` (Three.js r160, KTX2Loader/Basis, GLTFLoader, DRACOLoader, MeshoptDecoder and their helper modules). `asset-runtime.js` imports these modules lazily: KTX2 transcoding and GLB/Draco/Meshopt decoding happen only when the corresponding asset is requested.
+
+
+### Zone streaming call pattern
+
+```js
+await GameApp.preloadZone("forest-edge");
+const tree = await AssetRuntime.loadGLB("pine-tree-near", {
+  renderer: renderer,
+  zone: "forest-edge"
+});
+scene.add(tree.scene);
+const ground = await AssetRuntime.loadKTX2("forest-ground", renderer, "forest-edge");
+groundMesh.material.map = ground;
+
+// When the player leaves this zone:
+GameApp.releaseZone("forest-edge");
+```
+
+The example is the intended integration contract; the current placeholder world does not yet contain zone geometry or a player-distance streamer. `clearCache()` refuses to run while downloads are active to avoid racing a write.

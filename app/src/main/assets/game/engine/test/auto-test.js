@@ -45,9 +45,12 @@ export class AutoTest {
     const autoKey="chernobyl-save-v1:auto";let oldAuto=null;
     try{
       oldAuto=localStorage.getItem(autoKey);
+      const originalState=this.saves.getState();
       this.saves.save("auto","AUTOTEST");
-      slotOk=!!this.saves.list().find(slot=>slot.slot==="auto"&&slot.exists);
-      slotDetail="auto slot write/list";
+      const loaded=this.saves.load("auto");
+      slotOk=!!loaded&&!!this.saves.list().find(slot=>slot.slot==="auto"&&slot.exists)&&loaded.location==="AUTOTEST";
+      if(originalState)this.saves.loadState(originalState);
+      slotDetail="auto slot save/load round-trip";
     }catch(error){slotDetail=error.message||String(error);}
     finally{
       try{if(oldAuto===null)localStorage.removeItem(autoKey);else localStorage.setItem(autoKey,oldAuto);this.saves.onSlotsChanged(this.saves.list());}

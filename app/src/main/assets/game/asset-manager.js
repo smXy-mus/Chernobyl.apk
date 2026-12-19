@@ -200,6 +200,14 @@
   function loadAsset(asset) {
     var inRam = memory.get(asset.id);
     if (inRam) return Promise.resolve(inRam.blob.arrayBuffer());
+    if (asset.bundled) {
+      return global.fetch(asset.url).then(function (response) {
+        if (!response.ok) throw error("BUNDLED_MISSING", "Не найден локальный файл " + asset.url);
+        return response.blob();
+      }).then(function (blob) {
+        return verify(blob, asset).then(function () { remember(asset, blob); return blob.arrayBuffer(); });
+      });
+    }
     return cached(asset).then(function (blob) {
       if (blob) {
         return verify(blob, asset).then(function () {
@@ -212,7 +220,7 @@
           version: manifest.version, zone: asset.zone || "global", size: fresh.size };
         return persist(record).catch(function (e) {
           progress.warning = e.message;
-          if (e.code === "QUOTA" || e.code === "NO_STORAGE") throw e;
+          if (e.code === "QUOTA" || e.code === "NO_STORAGE") progress.warning = e.message + " Файл доступен до закрытия приложения.";
         }).then(function () {
           remember(asset, fresh);
           return fresh.arrayBuffer();

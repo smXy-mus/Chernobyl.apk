@@ -1,0 +1,62 @@
+import * as THREE from "../../lib/three.module.js";
+import { createRenderer, } from "./core/renderer.js";
+import { getQuality } from "./core/quality.js";
+import { FixedLoop } from "./core/loop.js";
+import { World } from "./world/world.js";
+import { Player } from "./player/player.js";
+import { Input } from "./input/input.js";
+import { SaveManager } from "./save/save.js";
+import { AutoTest } from "./test/auto-test.js";
+function readSettings(){let stored={};try{stored=JSON.parse(localStorage.getItem("chernobyl-settings")||"{}")||{};}catch(_){}return Object.assign({quality:"low",fov:80,cameraHeight:1.7,sensitivity:1,invertY:false,reduceMotion:false},stored);}
+function writeSettings(settings){try{localStorage.setItem("chernobyl-settings",JSON.stringify(settings));}catch(e){console.warn("[Settings] save failed",e);}}
+export class GameEngine {
+  constructor({canvas,joystick,stick,ui,manifest=window.ASSET_MANIFEST}){
+    this.canvas=canvas;this.joystick=joystick;this.stick=stick;this.ui=ui||{};this.manifest=manifest;this.settings=readSettings();this.quality=getQuality(this.settings.quality);
+    this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x697267);this.camera=new THREE.PerspectiveCamera(this.settings.fov,1,.08,140);
+    this.renderContext=createRenderer(canvas,this.settings.quality);this.renderer=this.renderContext.renderer;this.scene.background=this.renderContext.sky.background;this.scene.environment=this.renderContext.sky.environment;
+    this.world=new World({scene:this.scene,renderer:this.renderer,manifest:this.manifest});
+    this.world.sun.shadow.mapSize.set(this.quality.shadowMap,this.quality.shadowMap);
+    this.player=new Player({scene:this.scene,camera:this.camera,settings:this.settings});
+    this.input=new Input({canvas,joystick,stick,buttons:ui.buttons,settings:this.settings});this.input.onLookCallback=(dx,dy,invert)=>this.player.look(dx,dy,.002,invert);
+    this.gameState={health:100,radiation:0,inventory:[],questFlags:{},story:{},gameTimeSeconds:0,completion:0};
+    this.saves=new SaveManager({getState:()=>this._snapshot(),loadState:data=>this._restore(data),onSlotsChanged:()=>this._renderSlots()});
+    this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audioLevels});
+    this.audioLevels={masterVolume:1,effectsVolume:1,musicVolume:1};
+    this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now)});
+    this.started=false;this.lastInteraction=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this.renderContext.resize();
+    window.addEventListener("resize",this._onResize=()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();});
+  }
+  _snapshot(){return {player:this.player.getState(),health:this.gameState.health,radiation:this.gameState.radiation,inventory:this.gameState.inventory,questFlags:this.gameState.questFlags,story:this.gameState.story,gameTime:this.gameState.gameTimeSeconds/60,gameTimeSeconds:this.gameState.gameTimeSeconds,completion:this.gameState.completion};}
+  _restore(data){this.player.loadState(data.player);this.gameState.health=data.health??100;this.gameState.radiation=data.radiation??0;this.gameState.inventory=data.inventory||[];this.gameState.questFlags=data.questFlags||{};this.gameState.story=data.story||{};this.gameState.gameTimeSeconds=data.gameTimeSeconds||data.gameTime*60||0;this.gameState.completion=data.completion||0;this.location=data.location||this.location;}
+  _bindUI(){
+    const q=this.ui.quality;if(q){q.value=this.settings.quality;q.addEventListener("change",()=>{this.settings.quality=q.value;writeSettings(this.settings);window.location.reload();});}
+    const bindRange=(el,key,parse,apply)=>{if(!el)return;el.value=String(this.settings[key]);el.addEventListener("input",()=>{this.settings[key]=parse(el.value);writeSettings(this.settings);apply&&apply(this.settings[key]);});};
+    bindRange(this.ui.fov,"fov",v=>Math.max(75,Math.min(85,Number(v))),v=>{this.camera.fov=v;this.camera.updateProjectionMatrix();});
+    bindRange(this.ui.height,"cameraHeight",v=>Math.max(1.65,Math.min(1.75,Number(v))),v=>this.player.setSettings({cameraHeight:v}));
+    bindRange(this.ui.sensitivity,"sensitivity",v=>Math.max(.3,Math.min(2.5,Number(v))));
+    if(this.ui.invert){this.ui.invert.checked=this.settings.invertY;this.ui.invert.addEventListener("change",()=>{this.settings.invertY=this.ui.invert.checked;this.input.settings.invertY=this.settings.invertY;writeSettings(this.settings);});}
+    if(this.ui.reduceMotion){this.ui.reduceMotion.checked=this.settings.reduceMotion;this.ui.reduceMotion.addEventListener("change",()=>{this.settings.reduceMotion=this.ui.reduceMotion.checked;this.player.setSettings({reduceMotion:this.settings.reduceMotion});writeSettings(this.settings);});}
+    if(this.ui.saveQuick)this.ui.saveQuick.addEventListener("click",()=>this._save("auto"));
+    if(this.ui.saveOpen)this.ui.saveOpen.addEventListener("click",()=>this.ui.savePanel?.classList.toggle("visible"));
+    if(this.ui.slots){this.ui.slots.addEventListener("click",e=>{const b=e.target.closest("[data-save-action]");if(!b)return;const slot=b.dataset.slot,action=b.dataset.saveAction;try{if(action==="save")this._save(slot);if(action==="load"){const d=this.saves.load(slot);if(d)this._notify("Загружено: "+d.location);}if(action==="delete")this.saves.delete(slot);this._renderSlots();}catch(err){this._notify(err.message);}});}
+    if(this.ui.testRun)this.ui.testRun.addEventListener("click",()=>this.tests.run().then(r=>this._notify("Автотест: "+r.passed+" PASS / "+r.failed+" FAIL")));
+  }
+  _notify(message){if(this.ui.notice){this.ui.notice.textContent=message;this.ui.notice.classList.add("visible");clearTimeout(this.noticeTimer);this.noticeTimer=setTimeout(()=>this.ui.notice.classList.remove("visible"),2600);}else console.info(message);}
+  _renderSlots(){if(!this.ui.slots)return;const slots=this.saves?this.saves.list():[];this.ui.slots.innerHTML=slots.map(s=>{const label=s.exists?this.saves.formatSlot(s):s.slot.toUpperCase()+" · ПУСТО";return '<div class="save-row"><span>'+label.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</span><div><button data-save-action="save" data-slot="'+s.slot+'">СОХР.</button><button data-save-action="load" data-slot="'+s.slot+'" '+(s.exists?"":"disabled")+'>ЗАГР.</button>'+(s.slot!=="auto"?'<button data-save-action="delete" data-slot="'+s.slot+'" '+(s.exists?"":"disabled")+'>УДАЛ.</button>':"")+'</div></div>';}).join("");}
+  _save(slot){try{this.saves.save(slot,this.location);this._notify("Игра сохранена.");}catch(e){this._notify(e.message);}}
+  async start(){if(this.started)return;this.started=true;this.loop.start();this.saves.startAutosave(()=>this.location);try{await this.world.loadZone("zone-start");}catch(e){console.warn("[World] zone preload failed",e);}this._notify("СЦЕНА АКТИВНА · "+this.location);}
+  _update(dt){const input=this.input.sample();this.player.update(dt,input,this.world);this.world.update(dt,this.player);this.gameState.gameTimeSeconds+=dt;
+    if(input.flashlightPressed)this._notify(this.player.flashlightOn?"Фонарь включён":"Фонарь выключен");
+    if(input.weaponPressed)this._notify("Снаряжение готово");
+    if(input.interactPressed)this._interact();
+  }
+  _interact(){const now=performance.now();if(now-this.lastInteraction<300)return;this.lastInteraction=now;let nearest=null,dist=2.8;const items=this.world.interactables||[];for(let i=0;i<items.length;i++){const d=items[i].position.distanceTo(this.player.position);if(d<dist){dist=d;nearest=items[i];}}if(nearest){this.player.lookAt(nearest.position);this.gameState.questFlags[nearest.userData.flag||nearest.name]=true;this._notify(nearest.userData.message||"Вы осмотрели объект.");}else this._notify("Рядом нет объектов для взаимодействия.");}
+  _render(alpha,now){this.renderContext.render(this.scene,this.camera,now);const calls=this.renderer.info.render.calls;if(calls>200&&Math.floor(now/5000)!==this.lastDrawWarning){this.lastDrawWarning=Math.floor(now/5000);console.warn("[Performance] draw calls:",calls);}}
+  pause(){this.loop.stop();this.saves.stopAutosave();}
+  resume(){if(!this.started)return;this.loop.start();this.saves.startAutosave(()=>this.location);}
+  setLocation(location){if(location!==this.location){this.location=location;this._save("auto");}}
+  async loadZone(id,location){await this.world.loadZone(id);if(location)this.setLocation(location);}
+  getAssetMemoryStats(){return window.AssetRuntime?.getStats()||null;}
+  getAssetProgress(){return window.AssetManager?.getProgress()||null;}
+  dispose(){this.pause();this.tests.dispose();this.input.dispose();this.player.dispose();this.world.dispose();this.renderContext.dispose();window.removeEventListener("resize",this._onResize);}
+}

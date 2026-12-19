@@ -51,7 +51,7 @@ export class GameEngine {
     if(input.interactPressed)this._interact();
   }
   _interact(){const now=performance.now();if(now-this.lastInteraction<300)return;this.lastInteraction=now;let nearest=null,dist=2.8;const items=this.world.interactables||[];for(let i=0;i<items.length;i++){const d=items[i].position.distanceTo(this.player.position);if(d<dist){dist=d;nearest=items[i];}}if(nearest){this.player.lookAt(nearest.position);this.gameState.questFlags[nearest.userData.flag||nearest.name]=true;this._notify(nearest.userData.message||"Вы осмотрели объект.");}else this._notify("Рядом нет объектов для взаимодействия.");}
-  _render(alpha,now){this.player.interpolate(alpha);this.renderContext.render(this.scene,this.camera,now);const calls=this.renderer.info.render.calls;if(calls>200&&Math.floor(now/5000)!==this.lastDrawWarning){this.lastDrawWarning=Math.floor(now/5000);console.warn("[Performance] draw calls:",calls);}}
+  _render(alpha,now){this.player.interpolate(alpha);this.renderContext.render(this.scene,this.camera,now);const calls=this.renderer.info.render.calls;if(calls>180&&Math.floor(now/5000)!==this.lastDrawWarning){this.lastDrawWarning=Math.floor(now/5000);console.warn("[Performance] draw calls:",calls);}}
   pause(){this.loop.stop();this.saves.stopAutosave();}
   resume(){if(!this.started)return;this.loop.start();this.saves.startAutosave(()=>this.location);}
   setLocation(location){if(location!==this.location){this.location=location;this._save("auto");}}

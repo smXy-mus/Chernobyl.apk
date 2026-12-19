@@ -1,6 +1,6 @@
-Place the local Three.js browser build here as three.min.js.
+Three.js r160 module build and local loader dependencies are prepared here.
 
-From the repository root:
-wget -O app/src/main/assets/lib/three.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js
+From the repository root, run:
+bash scripts/download-three-addons.sh
 
-The game loads this bundled file offline. No runtime network permission is used.
+The script downloads three.module.js, KTX2Loader + Basis transcoder, GLTFLoader, DRACOLoader, MeshoptDecoder, and their helper files into this directory. These files are packaged in the APK. No CDN is contacted at runtime.

@@ -199,8 +199,7 @@ Install a 64-bit JDK 17, Android SDK Platform 34, Build-Tools 34.0.0, and Gradle
     sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
     git clone https://github.com/smXy-mus/Chernobyl.apk.git
     cd Chernobyl.apk
-    New-Item -ItemType Directory -Force app/src/main/assets/lib | Out-Null
-    Invoke-WebRequest -Uri "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" -OutFile "app/src/main/assets/lib/three.min.js"
+    bash scripts/download-three-addons.sh
     gradle :app:assembleDebug
 
 APK: app\build\outputs\apk\debug\app-debug.apk.

@@ -57,6 +57,7 @@ assert.equal(lodGroup.current,1,"LOD hysteresis should prevent switching back at
 world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,11)),42);
 assert.equal(lodGroup.current,0,"LOD1 should return to LOD0 inside 12m");
 world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,46)),42);
+world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,46)),42);
 assert.equal(lodGroup.current,2,"LOD1 should transition to LOD2 beyond 45m");
 world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,39)),42);
 assert.equal(lodGroup.current,2,"Far LOD hysteresis should retain LOD2 at 39m");

@@ -16,6 +16,8 @@ const world = new World({scene,renderer:{},assetRuntime:null,manifest:{assets:[]
 assert.ok(world.instanced.length >= 4, "instanced vegetation/props missing");
 assert.ok(world.collides(new THREE.Vector3(31,0,-24),.3,1.7), "Hotel Polissya AABB collision failed");
 assert.ok(world.landmarks.some(x=>x.id==="fairground") && world.landmarks.some(x=>x.id==="energetik"), "Pripyat landmark metadata missing");
+assert.ok(world.interactables.some(x=>x.userData.questTarget==="field-note"), "field note quest interaction missing");
+assert.ok(world.interactables.some(x=>x.userData.questTarget==="bus-stop-timetable"), "bus timetable quest interaction missing");
 assert.ok(scene.getObjectByName("ferris-wheel-rim"), "Pripyat fairground Ferris wheel blockout missing");
 assert.ok(scene.getObjectByName("abandoned-playground"), "residential playground missing");
 assert.ok(scene.getObjectByName("courtyard-west-worn-paving"), "residential courtyard paving missing");

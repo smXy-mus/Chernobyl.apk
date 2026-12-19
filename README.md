@@ -64,7 +64,7 @@ Allow approximately 2.5–3 GB free storage and internet for the first setup/bui
 
     pkg update -y
     pkg upgrade -y
-    pkg install -y openjdk-17 wget unzip zip git
+    pkg install -y openjdk-17 wget unzip zip git python
     java -version
 
 ### 2. Set JDK environment

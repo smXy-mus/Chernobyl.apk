@@ -80,31 +80,32 @@ Poly Haven's asset library is CC0 (see [license](https://polyhaven.com/license))
 
 No rig is advertised for these static nature props. LOD availability varies by source asset; do not assume it exists in the exported glTF. No bus, car, weapon, or human model is approved by this manifest yet. Build simple environment props (pipes, rails, doors, windows, boxes, furniture) from modular low-poly geometry in the project rather than importing oversized scans.
 
-## Audio and music
+## Audio source candidates — verified individual CC0 pages
 
-Only import audio after verifying the individual file's license and creator on its own source page. A pack landing page is not sufficient proof of every file's license. CC-BY-NC is excluded. No unverified direct file URLs or invented filenames are included in this manifest.
+These are source recordings, not files currently shipped in the APK. Their source-page size and format are listed exactly; the proposed OGG names are project output names. Output sizes are estimates until the files are actually encoded and measured. CC0 does not require attribution, but the project will retain courtesy credits.
 
-For this project, create the initial ambience from original procedural layers in code (wind filtered noise, distant electrical hum, sparse metal creaks) until individual CC0 recordings are checked in. Do not ship long uncompressed WAVs. Do not include firearm or combat sound effects in this teen-oriented asset set.
+| Runtime slot / planned file | Exact source title / page | Source format, duration, size | License / author | Planned conversion |
+|---|---|---|---|---|
+| `wind_loop` → `audio/ambience/wind-winter.ogg` | [Winter Wind.wav](https://freesound.org/people/a23spyro/sounds/329002/) | WAV, 17:34.630, 177.4 MB, 44.1 kHz, 16-bit, stereo | CC0 1.0 / a23spyro | Select a clean 30–45 s section, mono OGG Vorbis 64 kbps; target about 240–360 KB |
+| `forest_bed` → `audio/ambience/forest-bed.ogg` | [Forest Ambience 1](https://freesound.org/people/deadrobotmusic/sounds/687053/) | WAV, 0:50.149, 16.9 MB, 44.1 kHz, 32-bit, stereo | CC0 1.0 / deadrobotmusic | Mono OGG Vorbis 80 kbps; target about 500 KB |
+| `metal_creak` → `audio/effects/metal-door-creak.ogg` | [Metal Door Squeaking 8 (Medium)](https://freesound.org/people/MathewHenry/sounds/700705/) | WAV, 0:01.875, 243.9 KB, 44.1 kHz, 24-bit, mono | CC0 1.0 / MathewHenry | Mono OGG Vorbis 64 kbps; target about 15 KB |
+| `water_drips` → `audio/effects/water-drips.ogg` | [Medium-light Dripping water](https://freesound.org/people/Sadiquecat/sounds/850743/) | WAV, 0:22.697, 3.1 MB, 48 kHz, 24-bit, mono | CC0 1.0 / Sadiquecat | Mono OGG Vorbis 64 kbps; target about 182 KB |
+| `fire_crackle` → `audio/ambience/fireplace-low.ogg` | [Fireplace](https://freesound.org/people/aunrea/sounds/495660/) | WAV, 0:32.289, 4.4 MB, 48 kHz, 24-bit, mono | CC0 1.0 / aunrea | Mono OGG Vorbis 64 kbps; target about 258 KB; optional ambience only |
 
-| Sound slot | Target source file | Required final format | Use / implementation |
-|---|---|---|---|
-| wind_loop | select a verified CC0 wind recording from OpenGameArt/Freesound | OGG mono, 48–96 kbps, loop | stream; 20–60 s seamless loop |
-| leaves_loop | select verified CC0 foliage ambience | OGG mono, 48–96 kbps | low-volume outdoor bed |
-| metal_creak_01 | select verified CC0 metal creak | OGG mono, 64–96 kbps | 1–3 s positional one-shot |
-| water_drips_01 | select verified CC0 drip recording | OGG mono, 64–96 kbps | sparse positional one-shots |
-| grass_rustle_01 | select verified CC0 foliage/footstep recording | OGG mono, 64–96 kbps | randomized short one-shots |
-| steps_concrete | record/create original | OGG mono, 64–96 kbps | 4–6 variations |
-| steps_dirt | record/create original | OGG mono, 64–96 kbps | 4–6 variations |
-| steps_shallow_water | record/create original | OGG mono, 64–96 kbps | 3–4 variations |
-| reactor_hum_loop | create original layered low-frequency ambience | OGG mono, 48–64 kbps | streamed; seamless 30–90 s |
-| radio_static_loop | create original filtered-noise layer | OGG mono, 48–64 kbps | low-volume loop, duck under dialogue |
-| fire_crackle_loop | select verified CC0 fire ambience | OGG mono, 48–64 kbps | streamed loop |
-| dosimeter_click | create original short UI sound | OGG mono, 64 kbps | non-positional UI event |
-| phantom_sting | create original abstract tonal sting | OGG mono, 64–96 kbps | one-shot, no startling extreme peak |
-| distant_wind_rattle | select verified CC0 recording | OGG mono, 64–96 kbps | positional one-shot |
-| distant_building_groan | create original layered creak | OGG mono, 64–96 kbps | positional one-shot |
+The Freesound pages identify each work's CC0 status and creator. Do not copy the full WAV sources into the APK: trim/loop only what is needed, encode to OGG, listen-check the loop seam, then calculate the actual output size and SHA-256 before adding it to `runtime-assets.json`. The current runtime uses synthesized wind/drone, footsteps, static and creaks; none of the recordings in this table is yet bundled.
 
-Music: use 2–3 original ambient beds composed for this project, or only import tracks whose individual page explicitly confirms CC0. Do not treat a general OpenGameArt/Freesound search page as a license grant. Initial runtime may ship with no music to keep size and licensing risk low.
+## HDRI / sky source candidates
+
+| Asset / target file | Source page | Source format and published download size | License / author | Runtime plan |
+|---|---|---|---|---|
+| `cloudy_vondelpark_1k.hdr` | [Cloudy Vondelpark](https://polyhaven.com/a/cloudy_vondelpark) | HDR/EXR; Poly Haven lists a 28.79 MB full asset download and 1K–16K variants; exact 1K file size must be read from its file manifest before download | CC0 1.0 / Greg Zaal | Preferred muted overcast sky; use 1K HDR only if measured GPU/RAM cost is acceptable |
+| `overcast_soil_puresky_1k.hdr` | [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) | HDR/EXR; Poly Haven lists a 69.07 MB full asset download and 1K–16K variants; exact 1K file size must be read from its file manifest before download | CC0 1.0 / original Sergej Majboroda, sky edit Jarod Guest | Alternate sky-only overcast environment; prefer 1K and retain generated sky fallback |
+
+Both Poly Haven pages identify CC0 licensing. The project currently uses a generated gradient sky and fog; no HDRI is bundled. Do not add a 4K/8K/16K source file to the APK merely because it is available. The final chosen 1K file must have its exact filename, byte size and SHA-256 recorded after download.
+
+## Music
+
+No third-party music is selected or bundled. The initial game build uses procedural environmental ambience and has no music tracks. Reserve soundtrack slots for original compositions created specifically for CHERNOBYL_FP; do not copy commercial songs or use a general search result as proof of a music license. A track becomes a runtime asset only after its author, rights, exact filename, encoded format, byte size and checksum are recorded.
 
 ## Count and budget
 

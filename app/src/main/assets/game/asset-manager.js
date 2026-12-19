@@ -123,12 +123,16 @@
         return cacheApi.put(record.url, new Response(record.blob, {
           headers: { "X-Asset-SHA256": record.checksum, "X-Asset-Version": String(manifest.version) }
         })).then(function () { storageMode = "cache"; }).catch(function () {
+          storageMode = "memory";
           throw error("QUOTA", "Не удалось сохранить файл: нехватка места или запрет кэша.");
         });
       });
     if (cacheApi) return cacheApi.put(record.url, new Response(record.blob, {
       headers: { "X-Asset-SHA256": record.checksum, "X-Asset-Version": String(manifest.version) }
-    })).then(function () { storageMode = "cache"; });
+    })).then(function () { storageMode = "cache"; }).catch(function (e) {
+      storageMode = "memory";
+      throw error("QUOTA", "Cache API не смог сохранить файл: " + (e.message || "нехватка квоты"));
+    });
     return Promise.reject(error("NO_STORAGE", "Нет IndexedDB и Cache API. Файл можно использовать только до закрытия приложения."));
   }
   function cached(asset) {
@@ -182,6 +186,10 @@
           if (part.done) return new Blob(chunks, { type: response.headers.get("content-type") || "application/octet-stream" });
           chunks.push(part.value);
           asset._progressBytes += part.value.byteLength;
+          if (asset.size && asset._progressBytes > asset.size) {
+            try { reader.cancel(); } catch (_) {}
+            throw error("SIZE", "Сервер передал слишком большой файл " + asset.id + ".");
+          }
           progress.loadedBytes += part.value.byteLength;
           notify();
           return readNext();

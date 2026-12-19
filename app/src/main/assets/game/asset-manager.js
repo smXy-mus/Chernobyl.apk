@@ -296,6 +296,8 @@
     progress = { totalBytes: requiredAssets.reduce(function (sum, a) { return sum + (a.size || 0); }, 0),
     loadedBytes: 0, totalFiles: requiredAssets.length, completedFiles: 0, startedAt: Date.now(), bytesPerSecond: 0, etaSeconds: null,
     active: 0, errors: [], warning: "" };
+    if (estimate() > 250 * 1024 * 1024)
+      progress.warning = "Внимание: первичная загрузка превышает 250 МБ.";
     return openDatabase().then(function (database) {
       db = database;
       CACHE_NAME = CACHE_PREFIX + String(manifest.version);
@@ -327,6 +329,14 @@
       }
       if (cacheApi) storageMode = "cache";
       else { storageMode = "memory"; progress.warning = "Постоянный кэш недоступен: офлайн после закрытия приложения не гарантируется."; }
+      var storageEstimate = global.navigator && global.navigator.storage && global.navigator.storage.estimate;
+      if (typeof storageEstimate === "function") {
+        return storageEstimate.call(global.navigator.storage).then(function (info) {
+          var free = Math.max(0, (info.quota || 0) - (info.usage || 0));
+          if (estimate() > free && estimate() > 0)
+            progress.warning = "Может не хватить места в хранилище браузера. Очистите кэш или освободите память.";
+        }).catch(function () {});
+      }
     }).then(function () {
       if (db) {
         try {

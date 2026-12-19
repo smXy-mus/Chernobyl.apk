@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
 const base = "http://127.0.0.1:8765";
-const scenarios = ["cache", "idb", "memory", "quota", "retry", "timeout", "version", "offline-first", "size", "clear-cache"];
+const scenarios = ["cache", "idb", "memory", "quota", "retry", "timeout", "version", "offline-first", "size", "clear-cache", "network"];
 let failures = 0;
 try {
   for (const mode of scenarios) {

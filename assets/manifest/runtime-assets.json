@@ -1,5 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
   "assets": [],
-  "localAssets": {}
+  "localAssets": {
+    "models/props/field-radio.gltf": {
+      "required": true,
+      "zone": "zone-start"
+    }
+  }
 }

@@ -35,8 +35,18 @@ The asset pages below were checked for their exact IDs and CC0 license. Direct a
 | Fabric001 | [ZIP](https://ambientcg.com/get?file=Fabric001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Fabric001) | 6 MB | JPG PBR maps in ZIP | CC0 / ambientCG | dusty cloth / curtains |
 | Fabric086 | [ZIP](https://ambientcg.com/get?file=Fabric086_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Fabric086) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | canvas-like cloth variation |
 | Ground111 | [ZIP](https://ambientcg.com/get?file=Ground111_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Ground111) | 9 MB | JPG PBR maps in ZIP | CC0 / ambientCG | rubble and dirt |
+| Bricks100 | [ZIP](https://ambientcg.com/get?file=Bricks100_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Bricks100) | 5 MB | JPG PBR maps in ZIP | CC0 / ambientCG | old brick walls |
+| Metal001 | [ZIP](https://ambientcg.com/get?file=Metal001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Metal001) | 4 MB | JPG PBR maps in ZIP | CC0 / ambientCG | bare steel props |
+| Metal010 | [ZIP](https://ambientcg.com/get?file=Metal010_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Metal010) | 5 MB | JPG PBR maps in ZIP | CC0 / ambientCG | scratched metal |
+| Metal012 | [ZIP](https://ambientcg.com/get?file=Metal012_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Metal012) | 4 MB | JPG PBR maps in ZIP | CC0 / ambientCG | brushed metal |
+| Metal021 | [ZIP](https://ambientcg.com/get?file=Metal021_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Metal021) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | old stained/leaking metal |
+| Metal028 | [ZIP](https://ambientcg.com/get?file=Metal028_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Metal028) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | dark painted steel |
+| MetalPlates001 | [ZIP](https://ambientcg.com/get?file=MetalPlates001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=MetalPlates001) | 5 MB | JPG PBR maps in ZIP | CC0 / ambientCG | plate panels / doors |
+| Ground002 | [ZIP](https://ambientcg.com/get?file=Ground002_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Ground002) | 8 MB | JPG PBR maps in ZIP | CC0 / ambientCG | gravel and pebbles |
+| Ground010 | [ZIP](https://ambientcg.com/get?file=Ground010_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Ground010) | 8 MB | JPG PBR maps in ZIP | CC0 / ambientCG | dry dirt |
+| Ground012 | [ZIP](https://ambientcg.com/get?file=Ground012_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Ground012) | 9 MB | JPG PBR maps in ZIP | CC0 / ambientCG | wet/muddy forest floor |
 
-The 18 source archives total approximately **121 MB** before extraction. Download only selected variants; do not keep both 1K and 2K tiers in the APK. The pack pages identify PBR maps; map filenames inside each ZIP must be read from the archive rather than guessed.
+The 28 source archives total approximately **189 MB** before extraction. Download only selected variants; do not keep both 1K and 2K tiers in the APK. The pack pages identify PBR maps; map filenames inside each ZIP must be read from the archive rather than guessed.
 
 ## 3D source candidates — Poly Haven CC0
 
@@ -80,7 +90,7 @@ Music: use 2–3 original ambient beds composed for this project, or only import
 
 ## Count and budget
 
-- 18 verified texture packs (18 archives; each contains multiple PBR map files).
+- 28 verified texture packs (28 archives; each contains multiple PBR map files, typically base color/normal/roughness/AO or equivalent).
 - 5 Poly Haven model source candidates, of which 4 are reference-only due to excessive source size/geometry.
 - 15 audio slots, all with explicit acceptance criteria; not yet downloadable assets.
 - 2–3 music slots, original/verified-CC0 only.

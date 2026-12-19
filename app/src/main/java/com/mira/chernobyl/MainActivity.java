@@ -154,6 +154,7 @@ public final class MainActivity extends Activity {
                 WebView view, WebResourceRequest request) {
             String scheme = request.getUrl().getScheme();
             if ("file".equalsIgnoreCase(scheme) || "data".equalsIgnoreCase(scheme)
+                    || "blob".equalsIgnoreCase(scheme)
                     || "about".equalsIgnoreCase(scheme)) {
                 return super.shouldInterceptRequest(view, request);
             }

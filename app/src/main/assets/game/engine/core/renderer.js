@@ -12,14 +12,14 @@ export function createRenderer(canvas,presetId="low") {
   const quality=getQuality(presetId);
   const renderer=new THREE.WebGLRenderer({canvas,context:canvas.getContext("webgl2",{alpha:false,antialias:quality.antialias,powerPreference:"low-power"}),antialias:quality.antialias,alpha:false,depth:true,stencil:false,powerPreference:"low-power",preserveDrawingBuffer:false});
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.info.autoReset=true;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.info.autoReset=false;
   const sky=makeSkyEnvironment(renderer);
   const postScene=new THREE.Scene(),postCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   const postMaterial=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},uAmount:{value:quality.postAmount},uTime:{value:0}},vertexShader:POST_VERTEX,fragmentShader:POST_FRAGMENT,depthTest:false,depthWrite:false,toneMapped:false});
   const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMaterial);postScene.add(quad);
   const target=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false});target.texture.colorSpace=THREE.SRGBColorSpace;
   function resize(){const w=window.innerWidth,h=window.innerHeight,size=getRenderSize(w,h,presetId,Math.min(window.devicePixelRatio||1,2));renderer.setPixelRatio(1);renderer.setSize(size.width,size.height,false);canvas.style.width=w+"px";canvas.style.height=h+"px";target.setSize(size.width,size.height);return size;}
-  function render(scene,camera,time){postMaterial.uniforms.uTime.value=time*0.001;renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,camera);renderer.setRenderTarget(null);postMaterial.uniforms.tDiffuse.value=target.texture;renderer.render(postScene,postCamera);}
+  function render(scene,camera,time){renderer.info.reset();postMaterial.uniforms.uTime.value=time*0.001;renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,camera);renderer.setRenderTarget(null);postMaterial.uniforms.tDiffuse.value=target.texture;renderer.render(postScene,postCamera);}
   let size=resize();
   function onResize(){size=resize();return size;}
   return {renderer,quality,sky,resize:onResize,render,dispose(){target.dispose();quad.geometry.dispose();postMaterial.dispose();renderer.dispose();sky.dispose();},getSize:()=>size};

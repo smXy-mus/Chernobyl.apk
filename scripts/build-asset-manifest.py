@@ -92,7 +92,7 @@ def main() -> None:
             seen.add(asset_id)
 
     manifest = {
-        "version": int(source_data.get("version", 1)),
+        "version": max(int(source_data.get("version", 1)), int(runtime_data.get("version", 1))),
         "generatedAt": "build-time",
         "assets": assets,
         "zones": sorted({a.get("zone", "global") for a in assets if a.get("enabled")}),

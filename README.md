@@ -35,7 +35,7 @@ These are design budgets, not a claim that the placeholder already contains a co
     app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
     app/src/main/res/mipmap-anydpi/ic_launcher.xml
     app/src/main/assets/index.html
-    app/src/main/assets/lib/three.min.js
+    app/src/main/assets/lib/three.module.js
     app/src/main/assets/game/game.js
     app/src/main/assets/game/game.css
     app/src/main/assets/game/asset-manager.js
@@ -45,7 +45,7 @@ These are design budgets, not a claim that the placeholder already contains a co
     app/src/main/assets/models/
     app/src/main/assets/audio/
 
-Three.js is downloaded as a local dependency. The app does not fetch it at runtime.
+Three.js r160 and the KTX2/Basis, GLTF, Draco and Meshopt modules are downloaded into the APK assets at build preparation time. The app does not fetch these libraries at runtime.
 
 ## Toolchain
 
@@ -114,8 +114,8 @@ If sdkmanager cannot run on-device because the official Android command-line too
     git clone https://github.com/smXy-mus/Chernobyl.apk.git
     cd Chernobyl.apk
     mkdir -p app/src/main/assets/lib app/src/main/assets/textures app/src/main/assets/models app/src/main/assets/audio
-    wget -O app/src/main/assets/lib/three.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js
-    test -s app/src/main/assets/lib/three.min.js && wc -c app/src/main/assets/lib/three.min.js
+    bash scripts/download-three-addons.sh
+    test -s app/src/main/assets/lib/three.module.js && wc -c app/src/main/assets/lib/three.module.js
 
 ### 6. Install Gradle 8.9
 
@@ -267,7 +267,7 @@ Never lose the release JKS keystore.
 ### WebView cannot load local assets
 
     test -s app/src/main/assets/index.html
-    test -s app/src/main/assets/lib/three.min.js
+    test -s app/src/main/assets/lib/three.module.js
     test -s app/src/main/assets/game/game.js
     test -s app/src/main/assets/game/game.css
     unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/'
@@ -303,7 +303,7 @@ Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PN
 - `app/src/main/assets/game/asset-manager.js` — IndexedDB/Cache API cache, integrity checks, retry queue, progress, and zone API.
 - `tests/asset-manager-offline.html` — browser test for persistent cache and zero network fetches on an offline cache miss.
 
-After downloading source packs and converting only selected maps/models/audio into the runtime folders, run:
+After cloning, download the pinned Three.js loaders once with `bash scripts/download-three-addons.sh`. After downloading source packs and converting only selected maps/models/audio into the runtime folders, run:
 
 ```sh
 python3 scripts/build-asset-manifest.py

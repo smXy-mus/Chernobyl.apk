@@ -18,8 +18,13 @@
 
   function loadKTX2(id, renderer) {
     return Promise.all([getKTX2Loader(renderer), global.AssetManager.get(id)]).then(function (parts) {
-      return new Promise(function (resolve, reject) {
-        try { parts[0].parse(parts[1], resolve, reject); } catch (e) { reject(e); }
+      var objectUrl = URL.createObjectURL(new Blob([parts[1]], { type: "image/ktx2" }));
+      return parts[0].loadAsync(objectUrl).then(function (texture) {
+        URL.revokeObjectURL(objectUrl);
+        return texture;
+      }, function (e) {
+        URL.revokeObjectURL(objectUrl);
+        throw e;
       });
     });
   }

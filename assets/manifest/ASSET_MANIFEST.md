@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — Asset manifest (Part 2)
 
-Status: **partially populated runtime drop**. Five original low-poly GLTF props are bundled in `models/props/field-radio.gltf` and `models/props/bus-stop-prop-kit.gltf`; Pripyat surface noise maps are generated procedurally at runtime. The ambientCG entries below remain source ZIP candidates, not claimed runtime textures. The script downloads the verified ambientCG texture archives into this repository's asset tree; Poly Haven and audio entries below are source records pending deliberate low-poly/audio selection.
+Status: **partially populated runtime drop**. Five original low-poly GLTF props are bundled in `models/props/`: field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet; Pripyat surface noise maps are generated procedurally at runtime. The ambientCG entries below remain source ZIP candidates, not claimed runtime textures. The script downloads the verified ambientCG texture archives into this repository's asset tree; Poly Haven and audio entries below are source records pending deliberate low-poly/audio selection.
 
 ## Current packaged runtime content
 
@@ -9,7 +9,7 @@ Status: **partially populated runtime drop**. Five original low-poly GLTF props 
 | `models/props/field-radio.gltf` | glTF 2.0 with embedded geometry | 2,020 bytes | `4212543cbffb209e5fc2cec9b0c270fbb410592168cbdd044a38ed0736ea39ba` | `zone-start` | Original CHERNOBYL_FP project asset; CC0 dedication |
 | `models/props/bus-stop-prop-kit.gltf` | glTF 2.0 with embedded geometry and collider extras | 3,078 bytes | `1109050c3f3b6980ee04768906c69da95d66934d95412a77ada79a0e450e8132` | `zone-start` | Original CHERNOBYL_FP project asset; CC0 dedication |\n| `models/props/pripyat-bench.gltf` | glTF 2.0, embedded low-poly bench geometry | 2,663 bytes | `bbf1ab0152b8cce55fce457cff7cceef2a592a7611846a97d7598d466a1d2eea` | `zone-start` | Original CHERNOBYL_FP project asset; CC0 dedication |\n| `models/props/pripyat-street-lamp.gltf` | glTF 2.0, embedded low-poly street lamp geometry | 2,662 bytes | `df5e3da14804c7f494b56a4db71ed9452f4df4c1623ec276ad5607f9d7503ecc` | `zone-start` | Original CHERNOBYL_FP project asset; CC0 dedication |\n| `models/props/pripyat-electrical-cabinet.gltf` | glTF 2.0, embedded low-poly electrical cabinet geometry and collider extras | 2,538 bytes | `243a348167071acb0aeb6ad2b8c2595c89c370f224f446e58925a372d204d01b` | `zone-start` | Original CHERNOBYL_FP project asset; CC0 dedication |
 
-The two models are deliberately low-poly static props: a field radio and a bus-stop prop kit containing crates, a service cabinet, rubble and a faded panel. Collider metadata is included for the solid kit props. They are not a substitute for the full environmental model set; remaining world architecture is procedural blockout geometry.
+The five models are deliberately low-poly static props: a field radio, a bus-stop prop kit containing crates, a service cabinet, rubble and a faded panel, a park bench, a street lamp and an outdoor electrical cabinet. Collider metadata is included for the solid kit props. They are not a substitute for the full environmental model set; remaining world architecture is procedural blockout geometry.
 
 ## Runtime rules (Helio G88 / Mali-G52 MP2)
 
@@ -115,7 +115,7 @@ No third-party music is selected or bundled. The initial game build uses procedu
 - 2 Poly Haven CC0 HDRI/sky candidates; exact 1K file size and checksum still need to be recorded before bundling.
 - 0 music files selected or shipped; the runtime uses procedural ambience only.
 
-There are 49 catalogued source candidates across textures, models, audio and sky. This is a source manifest, not a claim that the files are all downloaded or integrated. The runtime APK currently contains only two original low-poly GLTF props.
+There are 49 catalogued source candidates across textures, models, audio and sky. This is a source manifest, not a claim that the files are all downloaded or integrated. The runtime APK currently contains five original low-poly GLTF props.
 
 ### Final shipped asset budget: 1 GiB (1024 MiB) maximum
 

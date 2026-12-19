@@ -189,12 +189,14 @@ window.THREE = THREE;
         retryAssets.classList.remove("hidden");
         return;
       }
+      const persistentCache = AssetManager.getStorageMode() !== "memory";
       assetStatus.textContent = p.totalFiles === 0
         ? "ЯДРО ГОТОВО · 0 ОБЯЗАТЕЛЬНЫХ ЗАГРУЗОК"
-        : "РЕСУРСЫ ГОТОВЫ · ОФЛАЙН ДОСТУПЕН";
+        : (persistentCache ? "РЕСУРСЫ ГОТОВЫ · ОФЛАЙН ДОСТУПЕН" : "РЕСУРСЫ ГОТОВЫ · ДО ЗАКРЫТИЯ ПРИЛОЖЕНИЯ");
       if (p.totalFiles === 0)
         assetDetail.textContent = "Исходные ZIP из Части 2 не являются игровыми файлами. Проверенные KTX2/GLB/OGG добавляются через runtime-assets.json.";
-      if (p.warning) assetDetail.textContent = p.warning;
+      if (!persistentCache) assetDetail.textContent = p.warning || "Постоянное хранилище недоступно: после закрытия приложения ресурсы придётся загрузить снова.";
+      else if (p.warning) assetDetail.textContent = p.warning;
       startGame.disabled = false;
     }).catch(function (e) {
       assetStatus.textContent = "Нужен интернет для первой загрузки";

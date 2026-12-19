@@ -19,8 +19,7 @@ fetch "build/three.module.js" "$OUT/three.module.js"
 fetch "LICENSE" "$THREE/LICENSE"
 fetch "examples/jsm/loaders/KTX2Loader.js" "$THREE/addons/loaders/KTX2Loader.js"
 fetch "examples/jsm/loaders/GLTFLoader.js" "$THREE/addons/loaders/GLTFLoader.js"
-fetch "examples/jsm/loaders/DRACOLoader.js" "$THREE/addons/loaders/DRACOLoader.js" \
-  "$THREE/addons/loaders/RGBELoader.js"
+fetch "examples/jsm/loaders/DRACOLoader.js" "$THREE/addons/loaders/DRACOLoader.js"
 fetch "examples/jsm/loaders/RGBELoader.js" "$THREE/addons/loaders/RGBELoader.js"
 fetch "examples/jsm/utils/WorkerPool.js" "$THREE/addons/utils/WorkerPool.js"
 fetch "examples/jsm/utils/BufferGeometryUtils.js" "$THREE/addons/utils/BufferGeometryUtils.js"
@@ -37,7 +36,8 @@ fetch "examples/jsm/libs/draco/gltf/draco_decoder.wasm" "$THREE/addons/libs/drac
 sed -i "s/from 'three';/from '..\/..\/..\/three.module.js';/" \
   "$THREE/addons/loaders/KTX2Loader.js" \
   "$THREE/addons/loaders/GLTFLoader.js" \
-  "$THREE/addons/loaders/DRACOLoader.js"
+  "$THREE/addons/loaders/DRACOLoader.js" \
+  "$THREE/addons/loaders/RGBELoader.js"
 sed -i "s/from 'three';/from '..\/..\/..\/three.module.js';/" \
   "$THREE/addons/utils/BufferGeometryUtils.js"
 

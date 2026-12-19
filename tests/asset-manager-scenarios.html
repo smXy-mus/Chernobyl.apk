@@ -99,6 +99,17 @@
     var expectedMode = { memory: "memory", quota: "memory", cache: "cache", idb: "indexedDB" }[mode];
     check(AssetManager.getStorageMode() === expectedMode, "Expected storage mode " + expectedMode + ", got " + AssetManager.getStorageMode());
     if (mode === "quota") check(AssetManager.getProgress().warning.length > 0, "Quota failure should show a warning.");
+    if (mode === "clear-cache") {
+      await AssetManager.clearCache();
+      AssetManager.setSimulateOffline(true);
+      var clearedMiss = false;
+      try { await AssetManager.get("scenario-file"); } catch (e) { clearedMiss = e.code === "OFFLINE_MISS"; }
+      check(clearedMiss, "clearCache did not remove persistent and RAM copies.");
+      check(calls === 1, "clearCache offline test made a network request.");
+      out.textContent = "PASS: clearCache removes persistent and RAM copies.";
+      return;
+    }
+    await AssetManager.preloadZone("scenario");
     AssetManager.releaseZone("scenario");
     AssetManager.setSimulateOffline(true);
     if (mode === "memory" || mode === "quota") {

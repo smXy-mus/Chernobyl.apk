@@ -33,6 +33,8 @@ export class World {
     this._addBillboards();this._addDust();
     const anomaly=new THREE.PointLight(0x83a98a,1.6,9,2);anomaly.position.set(4,.8,-14);this.scene.add(anomaly);this.environmentLights.push(anomaly);
     const lamp=new THREE.PointLight(0xd19a58,1.4,13,2);lamp.position.set(-1,4,-21);this.scene.add(lamp);this.environmentLights.push(lamp);
+    const spot=new THREE.SpotLight(0xb7c1ad,1.8,24,Math.PI/8,.35,1.3);spot.position.set(-5,5,-8);spot.target.position.set(0,0,-18);this.scene.add(spot,spot.target);this.environmentLights.push(spot);
+    this.fireLight=new THREE.PointLight(0xc8783e,1.15,7,2);this.fireLight.position.set(-7,.7,-34);this.scene.add(this.fireLight);this.environmentLights.push(this.fireLight);
     this._addLODProp([3,0,-10]);
     this.addCollider({type:"sphere",center:[4,0.5,-14],radius:1.15,id:"anomaly"});
     const note=new THREE.Mesh(new THREE.BoxGeometry(.28,.025,.38),new THREE.MeshStandardMaterial({color:0xc2b99b,roughness:1}));note.position.set(1.7,.78,-5.5);note.rotation.x=-.12;note.name="field-note";note.userData.flag="found_first_note";note.userData.message="Записка добавлена в журнал.";this.scene.add(note);this.interactables.push(note);
@@ -63,7 +65,7 @@ export class World {
 
   _addLODProp(position){
     const group=new THREE.Group();group.position.set(position[0],position[1],position[2]);
-    const high=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,1.4),makeMaterial(0x77766b));high.castShadow=true;
+    const high=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,1.4,3,2,3),makeMaterial(0x77766b));high.castShadow=true;
     const mid=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,1.4),makeMaterial(0x77766b));
     const far=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.5),new THREE.MeshBasicMaterial({color:0x77766b,side:THREE.DoubleSide}));
     group.add(high,mid,far);group.userData.level=LOD_HIGH;group.userData.levels=[high,mid,far];this.scene.add(group);this.lodObjects.push(group);
@@ -107,6 +109,6 @@ export class World {
     this.activeZone=zoneId;return zone;
   }
   releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}
-  update(dt,player){this.elapsed+=dt;this.updateLOD(player.camera.position,this.quality.farLod||68);this.updateShadowCamera(player.camera.position,player.forward);if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}
+  update(dt,player){this.elapsed+=dt;if(this.fireLight)this.fireLight.intensity=1.05+Math.sin(this.elapsed*8)*.16+Math.sin(this.elapsed*17)*.07;this.updateLOD(player.camera.position,this.quality.farLod||68);this.updateShadowCamera(player.camera.position,player.forward);if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}
   dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;}
 }

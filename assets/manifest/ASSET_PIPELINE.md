@@ -64,7 +64,7 @@ The runtime manager is `app/src/main/assets/game/asset-manager.js`; its independ
 
 ### Why IndexedDB, not localStorage
 
-IndexedDB stores binary `Blob` objects and structured metadata asynchronously. localStorage stores strings synchronously, has a small quota, and would require base64 expansion plus blocking main-thread writes. Cache API is the fallback when IndexedDB is missing or fails. If both are unavailable, the manager warns that persistence/offline guarantees are unavailable; it still serves a successfully downloaded file for the current process.
+IndexedDB stores binary `Blob` objects and structured metadata asynchronously. localStorage stores strings synchronously, has a small quota, and would require base64 expansion plus blocking main-thread writes. Cache API is the fallback when IndexedDB is missing or fails. If both are unavailable, the manager warns only when browser-staging downloads need persistent storage; bundled APK files remain readable through the local XHR path and stay available offline.
 
 ### Integrity and retry rules
 
@@ -115,7 +115,7 @@ The example is the intended integration contract; the current placeholder world 
 
 ### Current implementation boundary
 
-The runtime cache and local asset adapters are present, but `assets/manifest/runtime-assets.json` currently contains no finished game-content records and the placeholder scene does not yet stream real world zones. Therefore the repository is not yet a complete offline game-content package: once final KTX2/GLB/OGG files exist, list every asset needed for offline play in the manifest, generate exact hashes, and run the tests on Android WebView. Do not claim a full offline playthrough until the content manifest is populated and tested.
+The runtime cache and local asset adapters are present, and `zone-start` now streams the bundled field-radio GLTF through the local decoder path. The current playable world remains primarily procedural blockout geometry; the full environment model/texture/audio set is not yet populated. Therefore the repository is not yet a complete offline game-content package: once final KTX2/GLB/OGG files exist, list every asset needed for offline play in the manifest, generate exact hashes, and run the tests on Android WebView. Do not claim a full offline playthrough until the content manifest is populated and tested.
 
 
 ### RAM guard

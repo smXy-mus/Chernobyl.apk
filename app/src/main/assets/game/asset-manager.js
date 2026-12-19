@@ -411,7 +411,8 @@
         storageMode = "cache";
       } else {
         storageMode = "memory";
-        progress.warning = "Постоянный кэш недоступен; кэш браузерных загрузок не сохранится. Встроенные ресурсы APK остаются доступны офлайн.";
+        if (estimate() > 0)
+          progress.warning = "Постоянный кэш браузерных загрузок недоступен. Встроенные ресурсы APK остаются доступны офлайн.";
       }
       return versionCheck.then(function () {
         var storageEstimate = global.navigator && global.navigator.storage && global.navigator.storage.estimate;

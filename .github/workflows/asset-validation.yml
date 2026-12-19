@@ -20,6 +20,8 @@ jobs:
           python -m py_compile scripts/build-asset-manifest.py
           python -m json.tool assets/manifest/asset-sources.json >/dev/null
           python -m json.tool assets/manifest/runtime-assets.json >/dev/null
+          python scripts/build-asset-manifest.py
+          git diff --exit-code -- assets/manifest.js app/src/main/assets/manifest.js
       - name: Check JavaScript syntax
         run: |
           node --check app/src/main/assets/game/asset-manager.js

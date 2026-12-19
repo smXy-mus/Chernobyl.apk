@@ -45,7 +45,7 @@ These are design budgets, not a claim that the placeholder already contains a co
     app/src/main/assets/models/
     app/src/main/assets/audio/
 
-The start zone currently bundles five original low-poly GLTF props: a field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet; the solid prop kits include collision metadata. the world also builds deterministic tiled surface-noise textures procedurally. Three.js r160 and the KTX2/Basis, GLTF, Draco and Meshopt modules are downloaded into the APK assets at build preparation time. The downloader rewrites addon imports to local relative paths; no bundler, import map or runtime CDN is used.
+The start zone currently bundles five original low-poly GLTF props: a field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet; the solid prop kits include collision metadata. The world also builds deterministic tiled surface-noise textures procedurally. Three.js r160 and the KTX2/Basis, GLTF, Draco and Meshopt modules are downloaded into the APK assets at build preparation time. The downloader rewrites addon imports to local relative paths; no bundler, import map or runtime CDN is used.
 
 ## Toolchain
 

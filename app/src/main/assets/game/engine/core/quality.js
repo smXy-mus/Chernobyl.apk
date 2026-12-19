@@ -1,0 +1,12 @@
+export const QUALITY_PRESETS = Object.freeze({
+  low: Object.freeze({ id:"low", renderScale:0.72, maxPixels:1200000, shadowMap:512, farLod:42, particles:0.45, textureScale:0.5, postAmount:0.65, antialias:false }),
+  medium: Object.freeze({ id:"medium", renderScale:0.9, maxPixels:2000000, shadowMap:1024, farLod:68, particles:0.75, textureScale:0.75, postAmount:0.8, antialias:false }),
+  high: Object.freeze({ id:"high", renderScale:1, maxPixels:2000000, shadowMap:1024, farLod:95, particles:1, textureScale:1, postAmount:1, antialias:true })
+});
+export function getQuality(id) { return QUALITY_PRESETS[id] || QUALITY_PRESETS.low; }
+export function getRenderSize(width,height,preset,deviceRatio=1) {
+  const q=getQuality(preset), ratio=Math.min(Math.max(0.5,deviceRatio),2)*q.renderScale;
+  const cap=Math.sqrt(q.maxPixels/Math.max(1,width*height));
+  const pixelRatio=Math.min(ratio,cap);
+  return { width:Math.max(1,Math.floor(width*pixelRatio)), height:Math.max(1,Math.floor(height*pixelRatio)), pixelRatio };
+}

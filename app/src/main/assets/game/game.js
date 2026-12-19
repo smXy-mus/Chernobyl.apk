@@ -16,7 +16,7 @@
     antialias: false, shadowsEnabled: false
   });
 
-  let renderer, scene, camera, cube;
+  let renderer, scene, camera, cubeLod;
   let raf = 0, active = true, lastFrame = 0;
   let moveX = 0, moveY = 0, pointerId = null, yaw = 0;
 
@@ -52,10 +52,20 @@
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
 
-    cube = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2),
-      new THREE.MeshLambertMaterial({ color: 0x62685d }));
-    cube.position.set(0, 1, -5);
-    scene.add(cube);
+    // Real distance-based LOD from the first scene object. Only one level is
+    // rendered at a time; production assets should use progressively cheaper meshes.
+    cubeLod = new THREE.LOD();
+    const lodMaterial = new THREE.MeshLambertMaterial({ color: 0x62685d });
+    const high = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2, 2, 2, 2), lodMaterial);
+    const medium = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), lodMaterial);
+    const low = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), lodMaterial);
+    const impostor = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), lodMaterial);
+    cubeLod.addLevel(high, 0);
+    cubeLod.addLevel(medium, QUALITY.lodDistances[0]);
+    cubeLod.addLevel(low, QUALITY.lodDistances[1]);
+    cubeLod.addLevel(impostor, QUALITY.lodDistances[2]);
+    cubeLod.position.set(0, 1, -5);
+    scene.add(cubeLod);
 
     renderer = new THREE.WebGLRenderer({
       canvas, antialias: QUALITY.antialias, alpha: false, depth: true,
@@ -104,7 +114,7 @@
     camera.rotation.y = yaw;
     camera.position.x += Math.sin(yaw) * (-moveY) * dt * 2;
     camera.position.z += Math.cos(yaw) * (-moveY) * dt * 2;
-    cube.rotation.y += dt * 0.18;
+    cubeLod.rotation.y += dt * 0.18;
     renderer.render(scene, camera);
     if (renderer.info.render.calls > QUALITY.maxDrawCalls)
       console.warn("Draw-call budget exceeded:", renderer.info.render.calls);

@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP_ASSETS = ROOT / "app/src/main/assets"
 SOURCE_LIST = ROOT / "assets/manifest/asset-sources.json"
+RUNTIME_LIST = ROOT / "assets/manifest/runtime-assets.json"
 OUTPUT = APP_ASSETS / "manifest.js"
 RUNTIME_DIRS = {
     "textures": "texture",
@@ -45,6 +46,23 @@ def main() -> None:
             item["size"] = local_file.stat().st_size
             item["checksum"] = source_hashes.get(filename) or digest(local_file)
             item["sourceDownloaded"] = True
+    runtime_data = json.loads(RUNTIME_LIST.read_text(encoding="utf-8")) if RUNTIME_LIST.exists() else {"assets": []}
+    for item in runtime_data.get("assets", []):
+        required_fields = ("id", "url", "type", "format", "size", "checksum", "required")
+        missing = [field for field in required_fields if field not in item]
+        if missing:
+            raise SystemExit(f"Runtime asset {item.get('id', '<unnamed>')} missing: {', '.join(missing)}")
+        if item["type"] not in ("texture", "model", "audio"):
+            raise SystemExit(f"Invalid asset type for {item['id']}")
+        if not isinstance(item["size"], int) or item["size"] < 0:
+            raise SystemExit(f"Invalid byte size for {item['id']}")
+        if not isinstance(item["checksum"], str) or len(item["checksum"]) != 64:
+            raise SystemExit(f"Runtime asset {item['id']} needs a real SHA-256")
+        item.setdefault("enabled", True)
+        item.setdefault("bundled", False)
+        item.setdefault("zone", "global")
+        assets.append(item)
+
     seen = {item["id"] for item in assets}
 
     for folder, kind in RUNTIME_DIRS.items():
@@ -87,7 +105,8 @@ def main() -> None:
     OUTPUT.write_text(payload, encoding="utf-8")
     print(f"Wrote {OUTPUT.relative_to(ROOT)}: {len(assets)} records")
     print(f"Verified local runtime files: {sum(1 for a in assets if a.get('bundled'))}")
-    print("Remote source-only records have checksum=null and enabled=false until real runtime files are staged.")
+    print("Source-only archives remain disabled as runtime assets; their hashes are filled after download.")
+    print("Remote runtime records are accepted only with exact size and a real SHA-256.")
 
 
 if __name__ == "__main__":

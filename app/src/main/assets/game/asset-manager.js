@@ -278,6 +278,16 @@
     task.then(function () { inFlight.delete(asset.id); }, function () { inFlight.delete(asset.id); });
     return task;
   }
+  function settleAll(tasks) {
+    return Promise.all(tasks.map(function (task) {
+      return task.then(function (value) { return { value: value }; },
+        function (reason) { return { error: reason }; });
+    })).then(function (results) {
+      var failed = results.find(function (item) { return item.error; });
+      if (failed) throw failed.error;
+      return results.map(function (item) { return item.value; });
+    });
+  }
   function pump() {
     while (running < PARALLEL && queue.length) {
       (function (job) {
@@ -377,7 +387,7 @@
       var required = manifest.assets.filter(function (a) {
         return a.required && a.enabled !== false && a.checksum;
       });
-      return Promise.all(required.map(enqueue)).catch(function () {});
+      return settleAll(required.map(enqueue)).catch(function () {});
     }).then(function () { return AssetManager; });
   }
   function get(urlOrId) {
@@ -399,7 +409,7 @@
     });
     list.forEach(trackAsset);
     notify();
-    return Promise.all(list.map(enqueue));
+    return settleAll(list.map(enqueue));
   }
   function releaseZone(id) {
     memory.forEach(function (item, key) {

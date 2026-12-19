@@ -24,6 +24,8 @@
       return nativeSetTimeout(fn, delay === 20000 ? 5 : delay);
     };
   }
+  if (mode === "offline-first")
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
 }());
 </script>
 <script src="../app/src/main/assets/game/asset-manager.js"></script>
@@ -50,13 +52,26 @@
         options.signal.addEventListener("abort", function () { reject(new DOMException("Aborted", "AbortError")); });
       });
       if (mode === "retry" && calls < 3) return Promise.reject(new TypeError("Simulated interrupted connection"));
-      return Promise.resolve(new Response(bytes, { status: 200, headers: { "Content-Type": "application/octet-stream" } }));
+      var payload = mode === "size" ? new Uint8Array(bytes.length + 1) : bytes;
+      return Promise.resolve(new Response(payload, { status: 200, headers: { "Content-Type": "application/octet-stream" } }));
     };
     await AssetManager.init();
     if (mode === "timeout") {
       check(calls === 3, "Timeout should stop after 3 attempts; calls=" + calls);
       check(AssetManager.getProgress().errors.some(function (e) { return e.code === "TIMEOUT"; }), "Timeout error was not surfaced.");
       out.textContent = "PASS: timeout is retried three times and surfaced.";
+      return;
+    }
+    if (mode === "offline-first") {
+      check(calls === 0, "Offline first launch attempted a network request.");
+      check(AssetManager.getProgress().errors.some(function (e) { return e.code === "OFFLINE_MISS"; }), "Offline first launch did not expose a cache-miss error.");
+      out.textContent = "PASS: empty-cache offline startup makes zero network requests and surfaces a retryable error.";
+      return;
+    }
+    if (mode === "size") {
+      check(calls === 3, "Oversized payload should be rejected after 3 attempts; calls=" + calls);
+      check(AssetManager.getProgress().errors.some(function (e) { return e.code === "SIZE"; }), "Size mismatch error was not surfaced.");
+      out.textContent = "PASS: oversized payload rejected after three attempts.";
       return;
     }
     if (mode === "retry") {

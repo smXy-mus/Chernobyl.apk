@@ -45,7 +45,7 @@ These are design budgets, not a claim that the placeholder already contains a co
     app/src/main/assets/models/
     app/src/main/assets/audio/
 
-Three.js r160 and the KTX2/Basis, GLTF, Draco and Meshopt modules are downloaded into the APK assets at build preparation time. The downloader rewrites addon imports to local relative paths; no bundler, import map or runtime CDN is used.
+The start zone currently bundles one original low-poly GLTF field radio prop; the world also builds deterministic tiled surface-noise textures procedurally. Three.js r160 and the KTX2/Basis, GLTF, Draco and Meshopt modules are downloaded into the APK assets at build preparation time. The downloader rewrites addon imports to local relative paths; no bundler, import map or runtime CDN is used.
 
 ## Toolchain
 
@@ -115,6 +115,7 @@ If sdkmanager cannot run on-device because the official Android command-line too
     cd Chernobyl.apk
     mkdir -p app/src/main/assets/lib app/src/main/assets/textures app/src/main/assets/models app/src/main/assets/audio
     bash scripts/download-three-addons.sh
+    python3 scripts/build-asset-manifest.py
     test -s app/src/main/assets/lib/three.module.js && wc -c app/src/main/assets/lib/three.module.js
 
 ### 6. Install Gradle 8.9
@@ -200,6 +201,7 @@ Install a 64-bit JDK 17, Android SDK Platform 34, Build-Tools 34.0.0, and Gradle
     git clone https://github.com/smXy-mus/Chernobyl.apk.git
     cd Chernobyl.apk
     bash scripts/download-three-addons.sh
+    python3 scripts/build-asset-manifest.py
     gradle :app:assembleDebug
 
 APK: app\build\outputs\apk\debug\app-debug.apk.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090b0a">
+  <title>CHERNOBYL_FP</title>
+  <link rel="stylesheet" href="styles/game.css">
+</head>
+<body>
+  <main id="game-root">
+    <canvas id="game-canvas" aria-label="Игровая сцена"></canvas>
+    <section id="boot-screen" class="overlay">
+      <div class="boot-title">CHERNOBYL</div>
+      <div id="boot-status">ЗАПУСК СИСТЕМЫ…</div>
+    </section>
+    <section id="error-screen" class="overlay hidden">
+      <div class="error-title">ОШИБКА ГРАФИКИ</div>
+      <p id="error-message">WebGL2 недоступен на этом устройстве.</p>
+    </section>
+    <div id="hud" class="hidden">
+      <div class="hud-mark">CHERNOBYL / ZONE</div>
+      <div class="hud-status">СИГНАЛ: НЕТ ДАННЫХ</div>
+    </div>
+  </main>
+  <script src="vendor/three.min.js"></script>
+  <script src="scripts/game.js"></script>
+</body>
+</html>

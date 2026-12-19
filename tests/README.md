@@ -32,3 +32,11 @@ The manifest builder rejects missing hashes or sizes. Keep the 37 Part 2 source 
 ## Automated browser matrix
 
 GitHub Actions runs `tests/run-asset-tests.mjs` in headless Chromium. It checks Cache API-only fallback, IndexedDB-only fallback, no persistent storage, quota/write failure, interrupted connections, timeout retries, exhausted network errors, oversized payload rejection, manifest-version invalidation, checksum corruption, offline-first startup with zero requests, zone preloading, explicit cache clearing, and zero-network offline cache hit/miss behavior. To run locally after `npm install --no-save playwright@1.52.0` and `npx playwright install chromium`, start `python3 -m http.server 8765` and run `node tests/run-asset-tests.mjs`.
+
+
+## Engine smoke tests
+
+- `engine-module-smoke.mjs` imports the full modular engine graph after the pinned Three.js runtime is downloaded and checks the Low/Medium/High framebuffer pixel ceilings.
+- `engine-systems-smoke.mjs` exercises procedural world creation, instancing, AABB collision, ramp height, player movement/jump/crouch, localStorage save/load/delete and zone load/release.
+
+These are Node-side smoke tests. They do not measure actual GPU frame time, WebView RAM, visual quality, touch latency or Android device compatibility.

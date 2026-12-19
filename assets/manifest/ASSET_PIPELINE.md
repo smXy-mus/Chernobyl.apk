@@ -41,15 +41,15 @@ For long ambience, use a seamless loop and stream it instead of decoding every l
 
 ## Size budget
 
-The hard ceiling for the **final shipped asset payload is 250 MiB**:
+The hard ceiling for the **final shipped asset payload is 1 GiB (1024 MiB)**:
 
-- KTX2/Basis textures: <=110 MiB.
-- GLB/glTF models and LODs: <=90 MiB.
-- OGG sound effects and ambience: <=35 MiB.
-- Music: <=10 MiB.
-- Reserve: 5 MiB.
+- KTX2/Basis textures: <=450 MiB.
+- GLB/glTF models and LODs: <=350 MiB.
+- OGG sound effects and ambience: <=150 MiB.
+- Music: <=30 MiB.
+- Reserve: 44 MiB.
 
-This is a ceiling, not a goal. Keep source ZIPs, original JPG/PNG maps, WAV masters, Blender source files, and temporary conversion output outside the APK. The 37 ambientCG archives are source staging downloads, not runtime assets. If the final payload approaches 250 MiB, first remove unused texture variants and duplicate materials, then reduce model texture/geometry payload, then shorten optional ambience/music. Never sacrifice LOD or compression just to keep every source asset.
+This is a ceiling, not a goal. Keep source ZIPs, original JPG/PNG maps, WAV masters, Blender source files, and temporary conversion output outside the APK. The 37 ambientCG archives are source staging downloads, not runtime assets. If the final payload approaches 1024 MiB, first remove unused texture variants and duplicate materials, then reduce model texture/geometry payload, then shorten optional ambience/music. Never sacrifice LOD or compression just to keep every source asset.
 
 ## Runtime asset cache and offline delivery (Part 3)
 
@@ -80,7 +80,7 @@ KTX2 is passed to Three.js `KTX2Loader.loadAsync()` through a temporary in-memor
 
 ### First-load UI and tests
 
-The game menu and 3D background appear before resource preparation completes. On an empty offline cache the menu reports **«Нужен интернет для первой загрузки»**, retains already cached files, and offers Retry. Debug settings include a simulated-offline toggle. A preflight warning appears above 250 MiB. The debug offline checkbox reruns initialization immediately so an empty cache can be tested without network.
+The game menu and 3D background appear before resource preparation completes. On an empty offline cache the menu reports **«Нужен интернет для первой загрузки»**, retains already cached files, and offers Retry. Debug settings include a simulated-offline toggle. A preflight warning appears above 1024 MiB. The debug offline checkbox reruns initialization immediately so an empty cache can be tested without network.
 
 Run the browser test from localhost:
 

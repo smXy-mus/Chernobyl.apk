@@ -7,6 +7,7 @@ import { Player } from "./player/player.js";
 import { Input } from "./input/input.js";
 import { SaveManager } from "./save/save.js";
 import { AutoTest } from "./test/auto-test.js";
+import { AudioMixer } from "./audio/audio-mixer.js";
 function readSettings(){let stored={};try{stored=JSON.parse(localStorage.getItem("chernobyl-settings")||"{}")||{};}catch(_){}return Object.assign({quality:"low",fov:80,cameraHeight:1.7,sensitivity:1,invertY:false,reduceMotion:false},stored);}
 function writeSettings(settings){try{localStorage.setItem("chernobyl-settings",JSON.stringify(settings));}catch(e){console.warn("[Settings] save failed",e);}}
 export class GameEngine {
@@ -20,8 +21,8 @@ export class GameEngine {
     this.input=new Input({canvas,joystick,stick,buttons:ui.buttons,settings:this.settings});this.input.onLookCallback=(dx,dy,invert)=>this.player.look(dx,dy,.002,invert);
     this.gameState={health:100,radiation:0,inventory:[],questFlags:{},story:{},gameTimeSeconds:0,completion:0};
     this.saves=new SaveManager({getState:()=>this._snapshot(),loadState:data=>this._restore(data),onSlotsChanged:()=>this._renderSlots()});
-    this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audioLevels});
-    this.audioLevels={masterVolume:1,effectsVolume:1,musicVolume:1};
+    this.audio=new AudioMixer(this.settings.audio||{});
+    this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audio.getState()});
     this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now)});
     this.started=false;this.lastInteraction=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
     window.addEventListener("resize",this._onResize=()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();});
@@ -44,7 +45,7 @@ export class GameEngine {
   _notify(message){if(this.ui.notice){this.ui.notice.textContent=message;this.ui.notice.classList.add("visible");clearTimeout(this.noticeTimer);this.noticeTimer=setTimeout(()=>this.ui.notice.classList.remove("visible"),2600);}else console.info(message);}
   _renderSlots(){if(!this.ui.slots)return;const slots=this.saves?this.saves.list():[];this.ui.slots.innerHTML=slots.map(s=>{const label=s.exists?this.saves.formatSlot(s):s.slot.toUpperCase()+" · ПУСТО";return '<div class="save-row"><span>'+label.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</span><div><button data-save-action="save" data-slot="'+s.slot+'">СОХР.</button><button data-save-action="load" data-slot="'+s.slot+'" '+(s.exists?"":"disabled")+'>ЗАГР.</button>'+(s.slot!=="auto"?'<button data-save-action="delete" data-slot="'+s.slot+'" '+(s.exists?"":"disabled")+'>УДАЛ.</button>':"")+'</div></div>';}).join("");}
   _save(slot){try{this.saves.save(slot,this.location);this._notify("Игра сохранена.");}catch(e){this._notify(e.message);}}
-  async start(){if(this.started)return;this.started=true;this.loop.start();this.saves.startAutosave(()=>this.location);try{await this.world.loadZone("zone-start");}catch(e){console.warn("[World] zone preload failed",e);}this._notify("СЦЕНА АКТИВНА · "+this.location);}
+  async start(){if(this.started)return;this.started=true;this.audio.resume().catch(e=>console.warn("[Audio] resume failed",e));this.loop.start();this.saves.startAutosave(()=>this.location);try{await this.world.loadZone("zone-start");}catch(e){console.warn("[World] zone preload failed",e);}this._notify("СЦЕНА АКТИВНА · "+this.location);}
   _update(dt){const input=this.input.sample();this.player.update(dt,input,this.world);this.world.update(dt,this.player);this.gameState.gameTimeSeconds+=dt;
     if(input.flashlightPressed)this._notify(this.player.flashlightOn?"Фонарь включён":"Фонарь выключен");
     if(input.weaponPressed)this._notify("Снаряжение готово");
@@ -58,5 +59,5 @@ export class GameEngine {
   async loadZone(id,location){await this.world.loadZone(id);if(location)this.setLocation(location);}
   getAssetMemoryStats(){return window.AssetRuntime?.getStats()||null;}
   getAssetProgress(){return window.AssetManager?.getProgress()||null;}
-  dispose(){this.pause();this.tests.dispose();this.input.dispose();this.player.dispose();this.world.dispose();this.renderContext.dispose();window.removeEventListener("resize",this._onResize);}
+  dispose(){this.pause();this.tests.dispose();this.input.dispose();this.player.dispose();this.world.dispose();this.audio.dispose();this.renderContext.dispose();window.removeEventListener("resize",this._onResize);}
 }

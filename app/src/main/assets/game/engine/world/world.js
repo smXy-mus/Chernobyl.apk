@@ -66,14 +66,39 @@ export class World {
         dummy.position.set((side?1:-1)*(w/2+.045),1.15+floor*2.72,-d/2+.9+row*(d-1.8));dummy.updateMatrix();endWindows.setMatrixAt(ei++,dummy.matrix);
       }
       endWindows.count=ei;endWindows.instanceMatrix.needsUpdate=true;group.add(endWindows);
+      // Weathered facade rhythm: slab bands, balcony decks/rails, drain pipes and roof vents.
+      const slabBand=new THREE.InstancedMesh(new THREE.BoxGeometry(w+.08,.075,.09),makeMaterial(0x696b62),Math.max(1,floors-1));
+      for(let floor=1;floor<floors;floor++){dummy.position.set(0,floor*2.72,d/2+.035);dummy.updateMatrix();slabBand.setMatrixAt(floor-1,dummy.matrix);}
+      slabBand.count=Math.max(1,floors-1);slabBand.instanceMatrix.needsUpdate=true;slabBand.name=name+"-floor-bands";group.add(slabBand);
       if(opts.balconies){
-        const balconyMat=makeMaterial(0x77766b),balGeo=new THREE.BoxGeometry(1.05,.08,.42);
+        const balconyMat=makeMaterial(0x77766b),balGeo=new THREE.BoxGeometry(1.05,.1,.42);
         const balconies=new THREE.InstancedMesh(balGeo,balconyMat,cols*Math.max(1,floors-1));let bi=0;
+        const railGeo=new THREE.BoxGeometry(1.02,.055,.055);
+        const rails=new THREE.InstancedMesh(railGeo,makeMaterial(0x555b56),cols*Math.max(1,floors-1));let ri=0;
+        const bars=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,.62,.045),makeMaterial(0x555b56),cols*Math.max(1,floors-1)*5);let rbi=0;
         for(let floor=1;floor<floors;floor++)for(let col=0;col<cols;col++){
-          dummy.position.set(-w/2+(col+.5)*w/cols,floor*2.72+.65,d/2+.24);dummy.updateMatrix();balconies.setMatrixAt(bi++,dummy.matrix);
+          const bx=-w/2+(col+.5)*w/cols,by=floor*2.72+.65,bz=d/2+.24;
+          dummy.position.set(bx,by,bz);dummy.updateMatrix();balconies.setMatrixAt(bi++,dummy.matrix);
+          dummy.position.set(bx,by+.34,bz+.19);dummy.updateMatrix();rails.setMatrixAt(ri++,dummy.matrix);
+          for(let bar=0;bar<5;bar++){dummy.position.set(bx-.46+bar*.23,by+.04,bz+.19);dummy.updateMatrix();bars.setMatrixAt(rbi++,dummy.matrix);}
         }
         balconies.count=bi;balconies.instanceMatrix.needsUpdate=true;group.add(balconies);
+        rails.count=ri;rails.instanceMatrix.needsUpdate=true;group.add(rails);
+        bars.count=rbi;bars.instanceMatrix.needsUpdate=true;group.add(bars);
       }
+      const pipes=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,h,.13),makeMaterial(0x5b625d),Math.max(2,Math.floor(w/10))*2),pipeDummy=new THREE.Object3D();let pi=0;
+      for(let side=0;side<2;side++)for(let n=0;n<Math.max(1,Math.floor(w/10));n++){
+        pipeDummy.position.set(-w/2+.6+n*(w/Math.max(1,Math.floor(w/10)-1)),h/2,(side?1:-1)*(d/2+.09));pipeDummy.updateMatrix();pipes.setMatrixAt(pi++,pipeDummy.matrix);
+      }
+      pipes.count=pi;pipes.instanceMatrix.needsUpdate=true;pipes.name=name+"-rainwater-pipes";group.add(pipes);
+      const roofVentMat=makeMaterial(0x565d58);
+      for(let v=0;v<Math.max(1,Math.floor(w/12));v++){
+        const vent=addBox(group,name+"-roof-vent-"+v,[.8,.65,.8],[-w/2+3+v*10,h+.48,0],roofVentMat,false);
+      }
+      // A recessed entrance and worn canopy give each slab a human-scale ground floor.
+      addBox(group,name+"-entrance-recess",[Math.min(3.2,w*.16),2.25,.12],[0,1.12,d/2+.065],makeMaterial(0x333a36),false);
+      addBox(group,name+"-entrance-canopy",[Math.min(4.2,w*.2),.16,1.05],[0,2.34,d/2+.48],concreteMat,false);
+      addBox(group,name+"-entrance-step",[Math.min(4.4,w*.22),.16,.85],[0,.08,d/2+.66],sidewalkMat,false);
       this.scene.add(group);addColliderBox(name,x,z,w+.5,d+.5,h);return group;
     };
     const lowBuilding=(name,x,z,w,d,h,mat,style="civic")=>{
@@ -90,7 +115,13 @@ export class World {
         addBox(group,name+"-entrance",[w*.22,2.7,.65],[0,1.35,d/2+.32],concreteMat);
         addBox(group,name+"-canopy",[w*.3,.18,1.3],[0,2.8,d/2+.7],roofMat);
         for(let s=0;s<4;s++)addBox(group,name+"-steps-"+s,[w*.34,.16,.55],[0,.12+s*.02,d/2+.95+s*.48],sidewalkMat,false);
+        const columns=new THREE.InstancedMesh(new THREE.BoxGeometry(.34,Math.min(h-1,5.4),.42),concreteMat,Math.max(2,Math.floor(w/5)));
+        for(let i=0;i<columns.count;i++){dummy.position.set(-w/2+2.5+i*5,Math.min(h-1,5.4)/2,d/2+.16);dummy.updateMatrix();columns.setMatrixAt(i,dummy.matrix);}
+        columns.instanceMatrix.needsUpdate=true;columns.name=name+"-facade-pilasters";group.add(columns);
       }
+      const vents=new THREE.InstancedMesh(new THREE.BoxGeometry(.75,.55,.75),makeMaterial(0x535a55),Math.max(1,Math.floor(w/8)));
+      for(let i=0;i<vents.count;i++){dummy.position.set(-w/2+4+i*8,h+.42,0);dummy.updateMatrix();vents.setMatrixAt(i,dummy.matrix);}
+      vents.instanceMatrix.needsUpdate=true;vents.name=name+"-roof-plant";group.add(vents);
       this.scene.add(group);addColliderBox(name,x,z,w+.5,d+.5,h);return group;
     };
     const cylinderBetween=(parent,name,a,b,r,mat,segments=8)=>{

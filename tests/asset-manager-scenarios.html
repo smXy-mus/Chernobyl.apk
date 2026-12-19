@@ -4,9 +4,9 @@
 <script>
 (function () {
   var mode = new URLSearchParams(location.search).get("mode") || "memory";
-  if (mode === "memory" || mode === "quota" || mode === "cache")
+  if (mode === "memory" || mode === "quota" || mode === "cache" || mode === "memory-retry")
     Object.defineProperty(window, "indexedDB", { configurable: true, value: undefined });
-  if (mode === "memory" || mode === "idb")
+  if (mode === "memory" || mode === "idb" || mode === "memory-retry")
     Object.defineProperty(window, "caches", { configurable: true, value: undefined });
   if (mode === "quota") {
     Object.defineProperty(window, "caches", { configurable: true, value: {
@@ -85,6 +85,15 @@
       check(calls === 3, "Interrupted connection should recover on attempt 3; calls=" + calls);
       check(AssetManager.getProgress().completedFiles === 1, "Recovered file was not marked complete.");
       out.textContent = "PASS: interrupted network recovered after exactly three attempts.";
+      return;
+    }
+    if (mode === "memory-retry") {
+      AssetManager.setSimulateOffline(true);
+      await AssetManager.init();
+      var afterRetry = await AssetManager.get("scenario-file");
+      check(new TextDecoder().decode(afterRetry) === "asset-test-v1", "RAM-cached file was lost during same-version retry.");
+      check(calls === 1, "Same-version retry made another network request: " + calls);
+      out.textContent = "PASS: same-version retry preserves verified RAM cache without network.";
       return;
     }
     if (mode === "version") {

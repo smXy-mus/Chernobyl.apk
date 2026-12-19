@@ -10,21 +10,47 @@
 <body>
   <main id="root">
     <canvas id="game-canvas" width="640" height="360" aria-label="Игровая сцена"></canvas>
-    <section id="boot" class="screen"><h1>CHERNOBYL</h1><p id="boot-status">ПОДГОТОВКА СЦЕНЫ…</p></section>
-<section id="main-menu" class="screen menu-screen"><div class="menu-card"><p class="eyebrow">EXCLUSION ZONE · OFFLINE BUILD</p><h1>CHERNOBYL</h1><p id="asset-status">Проверка локальных ресурсов…</p><div class="progress-track" aria-label="Прогресс по байтам"><div id="asset-bytes-bar" class="progress-fill"></div></div><div class="progress-track" aria-label="Прогресс по файлам"><div id="asset-files-bar" class="progress-fill"></div></div><div class="progress-meta"><span id="asset-files">Файлы: 0 / 0</span><span id="asset-eta">ETA: —</span></div><p id="asset-estimate" class="asset-detail">Расчёт объёма ресурсов…</p><p id="asset-detail" class="asset-detail">Первичная подготовка выполняется в фоне.</p><button id="retry-assets" type="button" class="menu-button hidden">ПОВТОРИТЬ</button><button id="start-game" type="button" class="menu-button" disabled>НАЧАТЬ</button><details class="debug-settings"><summary>НАСТРОЙКИ ОТЛАДКИ</summary><label><input id="simulate-offline" type="checkbox"> Симулировать отсутствие сети</label><button id="clear-asset-cache" type="button" class="menu-button">ОЧИСТИТЬ КЭШ РЕСУРСОВ</button></details></div></section>
+    <section id="boot" class="screen"><h1>CHERNOBYL</h1><p id="boot-status">ПОДГОТОВКА ДВИЖКА…</p></section>
+    <section id="main-menu" class="screen menu-screen">
+      <div class="menu-card">
+        <p class="eyebrow">EXCLUSION ZONE · OFFLINE BUILD</p><h1>CHERNOBYL</h1>
+        <p id="asset-status">Проверка локальных ресурсов…</p>
+        <div class="progress-track"><div id="asset-bytes-bar" class="progress-fill"></div></div>
+        <div class="progress-track"><div id="asset-files-bar" class="progress-fill"></div></div>
+        <div class="progress-meta"><span id="asset-files">Файлы: 0 / 0</span><span id="asset-eta">ETA: —</span></div>
+        <p id="asset-estimate" class="asset-estimate">Расчёт объёма ресурсов…</p><p id="asset-detail" class="asset-detail">Первичная подготовка выполняется в фоне.</p>
+        <button id="retry-assets" type="button" class="menu-button hidden">ПОВТОРИТЬ</button>
+        <button id="start-game" type="button" class="menu-button" disabled>НАЧАТЬ</button>
+        <details class="settings-card"><summary>НАСТРОЙКИ</summary>
+          <label>Качество <select id="quality"><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option></select></label>
+          <label>FOV <input id="fov" type="range" min="75" max="85" step="1" value="80"></label>
+          <label>Высота камеры <input id="camera-height" type="range" min="1.65" max="1.75" step="0.01" value="1.70"></label>
+          <label>Чувствительность <input id="sensitivity" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
+          <label><input id="invert-y" type="checkbox"> Инверсия вертикального взгляда</label>
+          <label><input id="reduce-motion" type="checkbox"> Уменьшить покачивание и тряску</label>
+        </details>
+        <details class="settings-card"><summary>ОТЛАДКА</summary><label><input id="simulate-offline" type="checkbox"> Симулировать отсутствие сети</label><button id="clear-asset-cache" type="button" class="menu-button">ОЧИСТИТЬ КЭШ РЕСУРСОВ</button></details>
+      </div>
+    </section>
     <section id="error" class="screen hidden"><h1>ГРАФИКА НЕДОСТУПНА</h1><p id="error-message">Это устройство не поддерживает WebGL 2.</p></section>
-    <div id="hud"><span>CHERNOBYL / ZONE</span><span>640 × 360 · LOW</span></div>
+    <div id="hud"><span>CHERNOBYL / ZONE</span><span id="quality-label">LOW · WEBGL2</span></div>
     <div id="joystick" aria-label="Виртуальный джойстик"><div id="stick"></div></div>
+    <div id="touch-controls" aria-label="Действия игрока">
+      <button data-action="aim" aria-label="Прицеливание">ПРИЦЕЛ</button>
+      <button data-action="jump" aria-label="Прыжок">ПРЫЖОК</button>
+      <button data-action="crouch" aria-label="Присесть">ПРИСЕСТЬ</button>
+      <button data-action="interact" aria-label="Взаимодействие">E</button>
+      <button data-action="weapon" aria-label="Оружие">СНАРЯЖ.</button>
+      <button data-action="flashlight" aria-label="Фонарь">ФОНАРЬ</button>
+    </div>
+    <div id="game-actions"><button id="quick-save" type="button">QUICK SAVE</button><button id="open-saves" type="button">СОХРАНЕНИЯ</button></div>
+    <section id="save-panel" class="panel"><div class="panel-inner"><h2>СОХРАНЕНИЯ</h2><div id="save-slots"></div><button id="close-saves" type="button">ЗАКРЫТЬ</button></div></section>
+    <div id="notice" role="status"></div>
+    <div id="test-hotspot" aria-label="Долгое нажатие для автотеста"></div>
   </main>
   <script src="manifest.js"></script>
   <script src="game/asset-manager.js"></script>
   <script src="game/asset-runtime.js"></script>
-  <script type="module">
-    import("./game/game.js").catch(function (error) {
-      document.getElementById("boot").classList.add("hidden");
-      document.getElementById("error-message").textContent = "Не удалось загрузить локальные 3D-модули: " + (error && error.message ? error.message : String(error));
-      document.getElementById("error").classList.remove("hidden");
-    });
-  </script>
+  <script type="module" src="game/game.js"></script>
 </body>
 </html>

@@ -280,7 +280,8 @@
     }
   }
   function estimate() {
-    return manifest.assets.reduce(function (sum, a) {
+    var current = manifest || global.ASSET_MANIFEST || { assets: [] };
+    return current.assets.reduce(function (sum, a) {
       return sum + (a.enabled !== false && !a.bundled && a.checksum ? (a.size || 0) : 0);
     }, 0);
   }

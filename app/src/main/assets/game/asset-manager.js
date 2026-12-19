@@ -232,11 +232,15 @@
         return verify(blob, asset).then(function () { return blob; });
       }).catch(function (e) {
         global.clearTimeout(timer);
-        progress.loadedBytes = Math.max(0, progress.loadedBytes - (asset._progressBytes || 0));
-        asset._progressBytes = 0;
-        notify();
-        if (attempt >= MAX_ATTEMPTS) throw e;
-        return new Promise(function (resolve) { global.setTimeout(resolve, 500 * Math.pow(2, attempt - 1)); }).then(run);
+        if (controller) controller.abort();
+        var settled = controller ? request.catch(function () {}) : Promise.resolve();
+        return settled.then(function () {
+          progress.loadedBytes = Math.max(0, progress.loadedBytes - (asset._progressBytes || 0));
+          asset._progressBytes = 0;
+          notify();
+          if (attempt >= MAX_ATTEMPTS) throw e;
+          return new Promise(function (resolve) { global.setTimeout(resolve, 500 * Math.pow(2, attempt - 1)); }).then(run);
+        });
       });
     }
     return run();

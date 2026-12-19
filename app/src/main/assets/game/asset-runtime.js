@@ -2,7 +2,7 @@
   "use strict";
   var ktxLoaderPromise = null, gltfLoaderPromise = null;
 
-  function loadKTX2(id, renderer) {
+  function getKTX2Loader(renderer) {
     if (!renderer) return Promise.reject(new Error("WebGLRenderer нужен для определения поддерживаемого сжатия."));
     if (!ktxLoaderPromise) {
       ktxLoaderPromise = import("../lib/three/addons/loaders/KTX2Loader.js").then(function (module) {
@@ -13,7 +13,11 @@
         return loader;
       }).catch(function (e) { ktxLoaderPromise = null; throw e; });
     }
-    return Promise.all([ktxLoaderPromise, global.AssetManager.get(id)]).then(function (parts) {
+    return ktxLoaderPromise;
+  }
+
+  function loadKTX2(id, renderer) {
+    return Promise.all([getKTX2Loader(renderer), global.AssetManager.get(id)]).then(function (parts) {
       return new Promise(function (resolve, reject) {
         try { parts[0].parse(parts[1], resolve, reject); } catch (e) { reject(e); }
       });
@@ -42,9 +46,11 @@
         return { loader: loader, draco: draco };
       }).catch(function (e) { gltfLoaderPromise = null; throw e; });
     }
-    return Promise.all([gltfLoaderPromise, global.AssetManager.get(id)]).then(function (parts) {
+    var ktxPromise = options.renderer ? getKTX2Loader(options.renderer) : Promise.resolve(null);
+    return Promise.all([gltfLoaderPromise, ktxPromise, global.AssetManager.get(id)]).then(function (parts) {
+      if (parts[1]) parts[0].loader.setKTX2Loader(parts[1]);
       return new Promise(function (resolve, reject) {
-        try { parts[0].loader.parse(parts[1], options.resourcePath || "", resolve, reject); }
+        try { parts[0].loader.parse(parts[2], options.resourcePath || "", resolve, reject); }
         catch (e) { reject(e); }
       });
     });

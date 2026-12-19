@@ -2,13 +2,19 @@
 <html lang="en"><meta charset="utf-8"><title>Engine browser smoke</title>
 <body style="margin:0;background:#111"><canvas id="game-canvas" width="640" height="360"></canvas><div id="joystick" style="position:absolute;left:10px;bottom:10px;width:100px;height:100px"><div id="stick"></div></div><button id="jump" style="position:absolute;right:10px;bottom:10px">jump</button><input id="performance-toggle" type="checkbox"><span id="performance-label" hidden></span><div id="quest-objective"></div><pre id="result">RUNNING</pre>
 <script>
-window.ASSET_MANIFEST={version:1,assets:[],zones:[]};
-window.AssetManager={preloadZone:async()=>{},releaseZone:()=>{},getProgress:()=>({completedFiles:0,totalFiles:0,errors:[]}),get:async()=>new Uint8Array(),setSimulateOffline:()=>{},getStorageMode:()=>"memory"};
-window.AssetRuntime=null;
+window.CHERNOBYL_OFFLINE_ONLY=true;
+window.ASSET_MANIFEST={version:2,assets:[
+{id:"models_props_field-radio_gltf",url:"../app/src/main/assets/models/props/field-radio.gltf",type:"model",format:"gltf",size:2020,checksum:"4212543cbffb209e5fc2cec9b0c270fbb410592168cbdd044a38ed0736ea39ba",required:true,enabled:true,zone:"zone-start",bundled:true},
+{id:"models_props_bus-stop-prop-kit_gltf",url:"../app/src/main/assets/models/props/bus-stop-prop-kit.gltf",type:"model",format:"gltf",size:3078,checksum:"1109050c3f3b6980ee04768906c69da95d66934d95412a77ada79a0e450e8132",required:true,enabled:true,zone:"zone-start",bundled:true}
+],zones:[{id:"zone-start",assets:["models_props_field-radio_gltf","models_props_bus-stop-prop-kit_gltf"]}]};
 HTMLElement.prototype.setPointerCapture=function(){};
 </script>
+<script src="../app/src/main/assets/game/asset-manager.js"></script>
+<script src="../app/src/main/assets/game/asset-runtime.js"></script>
 <script type="module">
+import * as THREE from "../app/src/main/assets/lib/three.module.js";
 import { GameEngine } from "../app/src/main/assets/game/engine/index.js";
+window.THREE=THREE;
 const out=document.getElementById("result");
 let engine=null;
 try{
@@ -18,7 +24,13 @@ try{
   if(!document.getElementById("quest-objective").textContent.includes("расписание"))throw new Error("Quest HUD did not update after interaction");
   if(!engine.scene.children.includes(engine.camera))throw new Error("First-person camera is not attached to the scene");
   if(!engine.camera.children.includes(engine.player.weapon))throw new Error("First-person weapon is not attached to camera");
+  const collidersBeforeAssets=engine.world.colliders.length;
+  await AssetManager.init();
+  if(AssetManager.getProgress().errors.length)throw new Error("Bundled asset integrity check failed: "+AssetManager.getProgress().errors.map(e=>e.message).join("; "));
   await engine.start();
+  if(!engine.scene.getObjectByName("field-radio-body"))throw new Error("Bundled field radio GLTF was not loaded");
+  if(!engine.scene.getObjectByName("bus-stop-crate-a"))throw new Error("Bundled bus-stop prop kit GLTF was not loaded");
+  if(engine.world.colliders.length<=collidersBeforeAssets)throw new Error("GLTF collider extras were not registered in the world");
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   engine.pause();
   const gl=engine.renderer.getContext();

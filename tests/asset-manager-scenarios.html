@@ -52,6 +52,7 @@
         options.signal.addEventListener("abort", function () { reject(new DOMException("Aborted", "AbortError")); });
       });
       if (mode === "retry" && calls < 3) return Promise.reject(new TypeError("Simulated interrupted connection"));
+      if (mode === "network") return Promise.reject(new TypeError("No route to host"));
       var payload = mode === "size" ? new Uint8Array(bytes.length + 1) : bytes;
       return Promise.resolve(new Response(payload, { status: 200, headers: { "Content-Type": "application/octet-stream" } }));
     };
@@ -60,6 +61,12 @@
       check(calls === 3, "Timeout should stop after 3 attempts; calls=" + calls);
       check(AssetManager.getProgress().errors.some(function (e) { return e.code === "TIMEOUT"; }), "Timeout error was not surfaced.");
       out.textContent = "PASS: timeout is retried three times and surfaced.";
+      return;
+    }
+    if (mode === "network") {
+      check(calls === 3, "Network failure should stop after 3 attempts; calls=" + calls);
+      check(AssetManager.getProgress().errors.some(function (e) { return e.code === "NETWORK"; }), "Network failure was not classified for the UI.");
+      out.textContent = "PASS: unavailable network is classified after three attempts.";
       return;
     }
     if (mode === "offline-first") {

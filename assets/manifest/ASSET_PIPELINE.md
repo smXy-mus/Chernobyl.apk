@@ -25,7 +25,7 @@ These are conversion examples, not proof that the selected encoder emits native 
 
 ## glTF model processing
 
-- Keep glTF/GLB. Use Meshopt or Draco only if the matching decoder is bundled and enabled in the Three.js loader. The current game shell does not yet include GLTFLoader/DRACOLoader/MeshoptDecoder.
+- Keep glTF/GLB. Use Meshopt or Draco only if the matching decoder is bundled and enabled in the Three.js loader. The Android build preparation downloads GLTFLoader/DRACOLoader/MeshoptDecoder locally.
 - Blender: decimate environment props to 20k–40k triangles for a major close object; small props <=2k–8k; vegetation <=1k–6k per near tree.
 - Create explicit LOD0/LOD1/LOD2/impostor meshes and switch around 12/28/55 world units. The current placeholder LOD meshes are not production asset LODs.
 - Apply transforms, remove hidden geometry, merge static meshes by material, bake AO, use atlases, and keep draw calls below 180.

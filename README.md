@@ -39,6 +39,7 @@ These are design budgets, not a claim that the placeholder already contains a co
     app/src/main/assets/game/game.js
     app/src/main/assets/game/game.css
     app/src/main/assets/game/asset-manager.js
+    app/src/main/assets/game/asset-runtime.js
     app/src/main/assets/manifest.js
     app/src/main/assets/textures/
     app/src/main/assets/models/

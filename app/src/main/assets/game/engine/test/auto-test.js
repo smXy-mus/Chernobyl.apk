@@ -1,9 +1,86 @@
 export class AutoTest {
-  constructor({world,player,saveManager,assetManager=window.AssetManager,audioState=()=>({masterVolume:1,effectsVolume:1,musicVolume:1})}){this.world=world;this.player=player;this.saves=saveManager;this.assets=assetManager;this.audioState=audioState;this.results=[];this.overlay=null;this.hotspot=null;this.holdTimer=0;this._installHotspot();}
-  _installHotspot(){this.hotspot=document.getElementById("test-hotspot");if(!this.hotspot)return;const start=()=>{this.holdTimer=window.setTimeout(()=>this.show(),900);};const cancel=()=>{if(this.holdTimer)clearTimeout(this.holdTimer);this.holdTimer=0;};this.hotspot.addEventListener("pointerdown",start);["pointerup","pointercancel","pointerleave"].forEach(e=>this.hotspot.addEventListener(e,cancel));}
-  _record(name,ok,detail){this.results.push({name,ok:!!ok,detail:String(detail||"")});const method=ok?"log":"error";console[method]("[CHERNOBYL TEST] "+(ok?"PASS":"FAIL")+" · "+name+" · "+detail);}
-  async run(){this.results.length=0;this._record("scene",!!(this.world&&this.world.scene&&this.world.scene.isScene),"Three.js scene available");let zoneOk=false;try{const previousZone=this.world.activeZone,zone=await this.world.loadZone("autotest-zone");zoneOk=!!(zone&&zone.loaded);this.world.releaseZone("autotest-zone");if(previousZone)await this.world.loadZone(previousZone);}catch(e){this._record("zone-streaming",false,e.message);}if(!this.results.some(x=>x.name==="zone-streaming"))this._record("zone-streaming",zoneOk,"zone load/release round-trip");this._record("asset-manager",!!(this.assets&&this.assets.getProgress),"asset manager API present");let assetOk=false;try{const required=(window.ASSET_MANIFEST&&window.ASSET_MANIFEST.assets||[]).filter(a=>a.required&&a.enabled!==false);if(required.length){await this.assets.get(required[0].id);assetOk=true;}else assetOk=true;this._record("asset-load",assetOk,required.length?"loaded "+required[0].id:"no mandatory runtime assets configured yet");}catch(e){this._record("asset-load",false,e.message);}const p=this.player;this._record("player-spawn",!!(p&&Number.isFinite(p.position.x)&&Number.isFinite(p.position.y)&&Number.isFinite(p.position.z)),"spawn="+(p?p.position.toArray().join(","):"missing"));let saveOk=false;try{const old=localStorage.getItem("__chernobyl_test__");localStorage.setItem("__chernobyl_test__",JSON.stringify({ok:true}));saveOk=JSON.parse(localStorage.getItem("__chernobyl_test__")).ok===true;if(old===null)localStorage.removeItem("__chernobyl_test__");else localStorage.setItem("__chernobyl_test__",old);}catch(e){this._record("save-storage",false,e.message);}if(!this.results.some(x=>x.name==="save-storage"))this._record("save-storage",saveOk,"localStorage write/read");let slotOk=false;try{const original=this.saves.getState(),oldAuto=localStorage.getItem("chernobyl-save-v1:auto");this.saves.save("auto","TEST");slotOk=!!this.saves.list().find(s=>s.slot==="auto"&&s.exists);if(oldAuto===null)localStorage.removeItem("chernobyl-save-v1:auto");else localStorage.setItem("chernobyl-save-v1:auto",oldAuto);if(original)this.saves.loadState(original);this.saves.onSlotsChanged(this.saves.list());}catch(e){this._record("save-manager",false,e.message);}if(!this.results.some(x=>x.name==="save-manager"))this._record("save-manager",slotOk,"auto slot round-trip");const progress=this.assets&&this.assets.getProgress?this.assets.getProgress():null;this._record("asset-progress",!!progress,progress?"files "+progress.completedFiles+"/"+progress.totalFiles:"no progress API");const volume=this.audioState()||{};const volumeOk=volume.available===true&&volume.gainGraphConnected===true&&["masterVolume","effectsVolume","musicVolume"].every(k=>Number.isFinite(volume[k])&&volume[k]>=0&&volume[k]<=1);this._record("volume-report",volumeOk,JSON.stringify(volume));return {passed:this.results.filter(x=>x.ok).length,failed:this.results.filter(x=>!x.ok).length,results:this.results.slice()};}
-  show(){if(!this.overlay){this.overlay=document.createElement("section");this.overlay.id="test-overlay";this.overlay.innerHTML='<div class="test-card"><h2>АВТОТЕСТ CHERNOBYL</h2><pre id="test-output"></pre><button id="test-run" type="button">ЗАПУСТИТЬ</button><button id="test-close" type="button">ЗАКРЫТЬ</button></div>';document.body.appendChild(this.overlay);this.overlay.querySelector("#test-close").addEventListener("click",()=>this.overlay.classList.remove("visible"));this.overlay.querySelector("#test-run").addEventListener("click",()=>this.run().then(r=>this._display(r)));}this.overlay.classList.add("visible");this.run().then(r=>this._display(r));}
-  _display(report){const out=this.overlay&&this.overlay.querySelector("#test-output");if(!out)return;out.textContent=report.results.map(x=>(x.ok?"PASS":"FAIL")+" · "+x.name+" · "+x.detail).join("\n")+"\n\nИТОГО: "+report.passed+" PASS / "+report.failed+" FAIL";}
-  dispose(){if(this.holdTimer)clearTimeout(this.holdTimer);if(this.overlay)this.overlay.remove();if(this.hotspot)this.hotspot.replaceWith(this.hotspot.cloneNode(true));}
+  constructor({world,player,saveManager,assetManager=window.AssetManager,audioState=()=>({})}){
+    this.world=world;this.player=player;this.saves=saveManager;this.assets=assetManager;this.audioState=audioState;
+    this.results=[];this.overlay=null;this.hotspot=null;this.holdTimer=0;this.hotspotHandlers=null;this._installHotspot();
+  }
+  _installHotspot(){
+    this.hotspot=document.getElementById("test-hotspot");if(!this.hotspot)return;
+    const start=()=>{if(this.holdTimer)clearTimeout(this.holdTimer);this.holdTimer=window.setTimeout(()=>this.show(),900);};
+    const cancel=()=>{if(this.holdTimer)clearTimeout(this.holdTimer);this.holdTimer=0;};
+    this.hotspotHandlers={start,cancel};
+    this.hotspot.addEventListener("pointerdown",start);
+    ["pointerup","pointercancel","pointerleave"].forEach(type=>this.hotspot.addEventListener(type,cancel));
+  }
+  _record(name,ok,detail){this.results.push({name,ok:!!ok,skip:false,detail:String(detail||"")});const method=ok?"log":"error";console[method]("[CHERNOBYL TEST] "+(ok?"PASS":"FAIL")+" · "+name+" · "+detail);}
+  _skip(name,detail){this.results.push({name,ok:true,skip:true,detail:String(detail||"")});console.info("[CHERNOBYL TEST] SKIP · "+name+" · "+detail);}
+  async run(){
+    this.results.length=0;
+    this._record("scene",!!(this.world&&this.world.scene&&this.world.scene.isScene),"Three.js scene available");
+    const zoneDefs=this.world.manifest&&this.world.manifest.zones||[];
+    const populatedZone=zoneDefs.find(zone=>Array.isArray(zone.assets)&&zone.assets.length>0);
+    if(populatedZone){
+      const previousZone=this.world.activeZone;let zoneOk=false,detail="";
+      try{
+        const zone=await this.world.loadZone(populatedZone.id);
+        zoneOk=!!(zone&&zone.loaded&&(zone.objects.length+zone.textures.length)>0);
+        detail="loaded "+populatedZone.id+" · models "+(zone?.objects.length||0)+" · textures "+(zone?.textures.length||0);
+      }catch(error){detail=error.message||String(error);}
+      finally{if(this.world.activeZone)this.world.releaseZone(this.world.activeZone);if(previousZone)try{await this.world.loadZone(previousZone);}catch(error){detail+=" · restore failed: "+(error.message||error);zoneOk=false;}}
+      this._record("zone-streaming",zoneOk,detail);
+    }else this._skip("zone-streaming","No populated runtime zone is configured yet.");
+    const manifestAssets=this.world.manifest&&this.world.manifest.assets||[];
+    const required=manifestAssets.filter(asset=>asset.required&&asset.enabled!==false);
+    this._record("asset-manager",!!(this.assets&&typeof this.assets.getProgress==="function"),"AssetManager progress API");
+    if(required.length){
+      try{await this.assets.get(required[0].id);this._record("asset-load",true,"loaded required asset "+required[0].id);}
+      catch(error){this._record("asset-load",false,error.message||String(error));}
+    }else this._skip("asset-load","No required runtime assets are present in runtime-assets.json.");
+    const player=this.player;
+    this._record("player-spawn",!!(player&&Number.isFinite(player.position.x)&&Number.isFinite(player.position.y)&&Number.isFinite(player.position.z)),player?"spawn="+player.position.toArray().join(","):"player missing");
+    let storageOk=false;
+    try{const old=localStorage.getItem("__chernobyl_test__");localStorage.setItem("__chernobyl_test__",JSON.stringify({ok:true}));storageOk=JSON.parse(localStorage.getItem("__chernobyl_test__")).ok===true;if(old===null)localStorage.removeItem("__chernobyl_test__");else localStorage.setItem("__chernobyl_test__",old);}
+    catch(error){storageOk=false;}
+    this._record("save-storage",storageOk,"localStorage write/read/restore");
+    let slotOk=false,slotDetail="";
+    const autoKey="chernobyl-save-v1:auto";let oldAuto=null;
+    try{
+      oldAuto=localStorage.getItem(autoKey);
+      this.saves.save("auto","AUTOTEST");
+      slotOk=!!this.saves.list().find(slot=>slot.slot==="auto"&&slot.exists);
+      slotDetail="auto slot write/list";
+    }catch(error){slotDetail=error.message||String(error);}
+    finally{
+      try{if(oldAuto===null)localStorage.removeItem(autoKey);else localStorage.setItem(autoKey,oldAuto);this.saves.onSlotsChanged(this.saves.list());}
+      catch(error){slotOk=false;slotDetail+=" · restore failed: "+(error.message||String(error));}
+    }
+    this._record("save-manager",slotOk,slotDetail);
+    const progress=this.assets&&this.assets.getProgress?this.assets.getProgress():null;
+    this._record("asset-progress",!!progress,progress?"files "+progress.completedFiles+"/"+progress.totalFiles:"no progress API");
+    const volume=this.audioState()||{};
+    const volumeOk=volume.available===true&&volume.gainGraphConnected===true&&["masterVolume","effectsVolume","musicVolume"].every(key=>Number.isFinite(volume[key])&&volume[key]>=0&&volume[key]<=1);
+    this._record("volume-report",volumeOk,JSON.stringify(volume));
+    return {passed:this.results.filter(result=>result.ok&&!result.skip).length,failed:this.results.filter(result=>!result.ok).length,skipped:this.results.filter(result=>result.skip).length,results:this.results.slice()};
+  }
+  show(){
+    if(!this.overlay){
+      this.overlay=document.createElement("section");this.overlay.id="test-overlay";
+      this.overlay.innerHTML='<div class="test-card"><h2>АВТОТЕСТ CHERNOBYL</h2><pre id="test-output"></pre><button id="test-run" type="button">ЗАПУСТИТЬ</button><button id="test-close" type="button">ЗАКРЫТЬ</button></div>';
+      document.body.appendChild(this.overlay);
+      this.overlay.querySelector("#test-close").addEventListener("click",()=>this.overlay.classList.remove("visible"));
+      this.overlay.querySelector("#test-run").addEventListener("click",()=>this.run().then(report=>this._display(report)));
+    }
+    this.overlay.classList.add("visible");this.run().then(report=>this._display(report));
+  }
+  _display(report){
+    const output=this.overlay&&this.overlay.querySelector("#test-output");if(!output)return;
+    output.textContent=report.results.map(result=>(result.skip?"SKIP":result.ok?"PASS":"FAIL")+" · "+result.name+" · "+result.detail).join("\n")+"\n\nИТОГО: "+report.passed+" PASS / "+report.failed+" FAIL / "+report.skipped+" SKIP";
+  }
+  dispose(){
+    if(this.holdTimer)clearTimeout(this.holdTimer);
+    if(this.hotspot&&this.hotspotHandlers){
+      this.hotspot.removeEventListener("pointerdown",this.hotspotHandlers.start);
+      ["pointerup","pointercancel","pointerleave"].forEach(type=>this.hotspot.removeEventListener(type,this.hotspotHandlers.cancel));
+    }
+    if(this.overlay)this.overlay.remove();
+  }
 }

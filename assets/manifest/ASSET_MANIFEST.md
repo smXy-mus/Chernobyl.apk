@@ -1,8 +1,8 @@
 # CHERNOBYL_FP — Asset manifest (Part 2)
 
-Status: **source shortlist and download pipeline**, not yet a fully populated game asset drop. No binary pack is silently claimed to be in the APK. The script downloads the verified ambientCG texture archives into this repository's asset tree; Poly Haven and audio entries below are source records pending deliberate low-poly/audio selection.
+Status: **partially populated runtime drop**. One original low-poly GLTF field radio is bundled in `models/props/field-radio.gltf`; Pripyat surface noise maps are generated procedurally at runtime. The ambientCG entries below remain source ZIP candidates, not claimed runtime textures. The script downloads the verified ambientCG texture archives into this repository's asset tree; Poly Haven and audio entries below are source records pending deliberate low-poly/audio selection.
 
-## Runtime rules (Helio G88 / Mali-G52 MP2)
+## Current packaged runtime content\n\n| File | Format | Exact size | SHA-256 | Zone | License / author |\n|---|---|---:|---|---|---|\n| `models/props/field-radio.gltf` | glTF 2.0 with embedded geometry | 2,020 bytes | `4212543cbffb209e5fc2cec9b0c270fbb410592168cbdd044a38ed0736ea39ba` | `zone-start` | Original CHERNOBYL_FP project asset; CC0 dedication |\n\nThe model is a deliberately low-poly static prop. It is not a substitute for the full environmental model set; remaining world architecture is procedural blockout geometry.\n\n## Runtime rules (Helio G88 / Mali-G52 MP2)
 
 - Runtime texture input must be KTX2/Basis; source archives are staging only. Do not load PNG/JPG into the game.
 - Default texture tier: 1K for repeated surfaces, 2K only for hero surfaces. No 4K in Low.

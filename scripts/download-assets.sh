@@ -1,0 +1,30 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# CHERNOBYL_FP asset staging. Run from repository root.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TEX="$ROOT/app/src/main/assets/textures/source"
+mkdir -p "$TEX"
+
+# Verified ambientCG 1K JPG PBR archives. Source ZIPs are staging only.
+IDS=(
+  Concrete043B Concrete041B Concrete034 Concrete036 Concrete035
+  Plaster001 Plaster002 Rust001 Rust004 PaintedMetal001
+  Asphalt001 Asphalt019 Grass001 Wood001 Wood078 Fabric001
+  Fabric086 Ground111
+)
+
+for id in "${IDS[@]}"; do
+  file="${id}_1K-JPG.zip"
+  url="https://ambientcg.com/get?file=${file}"
+  echo "==> $file"
+  curl -fL --retry 3 --retry-delay 2 "$url" -o "$TEX/$file"
+  test -s "$TEX/$file"
+done
+
+echo
+echo "Downloaded source archives:"
+du -h "$TEX"/*.zip
+echo
+echo "Next: inspect ZIP contents, convert maps to KTX2, and move only optimized runtime files"
+echo "into app/src/main/assets/textures/. Do not load source JPGs in the game."

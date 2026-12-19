@@ -1,6 +1,8 @@
 (function (global) {
   "use strict";
   var ktxLoaderPromise = null, gltfLoaderPromise = null;
+  var decodedTextures = new Map(), decodedModels = new Map();
+  var textureLoads = new Map(), modelLoads = new Map();
 
   function getKTX2Loader(renderer) {
     if (!renderer) return Promise.reject(new Error("WebGLRenderer нужен для определения поддерживаемого сжатия."));
@@ -27,21 +29,29 @@
     return cause instanceof Error ? cause : new Error(message);
   }
 
-  function loadKTX2(id, renderer) {
-    return Promise.all([getKTX2Loader(renderer), global.AssetManager.get(id)]).then(function (parts) {
+  function loadKTX2(id, renderer, zoneId) {
+    if (decodedTextures.has(id)) return Promise.resolve(decodedTextures.get(id).texture);
+    if (textureLoads.has(id)) return textureLoads.get(id);
+    var task = Promise.all([getKTX2Loader(renderer), global.AssetManager.get(id)]).then(function (parts) {
       var objectUrl = URL.createObjectURL(new Blob([parts[1]], { type: "image/ktx2" }));
       return parts[0].loadAsync(objectUrl).then(function (texture) {
         URL.revokeObjectURL(objectUrl);
+        decodedTextures.set(id, { texture: texture, zone: zoneId || "global" });
         return texture;
       }, function (e) {
         URL.revokeObjectURL(objectUrl);
         throw decodeFailure("KTX2-текстуры", e);
       });
     }).catch(function (e) { throw decodeFailure("KTX2-текстуры", e); });
+    textureLoads.set(id, task);
+    task.then(function () { textureLoads.delete(id); }, function () { textureLoads.delete(id); });
+    return task;
   }
 
   function loadGLB(id, options) {
     options = options || {};
+    if (decodedModels.has(id)) return Promise.resolve(decodedModels.get(id).gltf);
+    if (modelLoads.has(id)) return modelLoads.get(id);
     if (!gltfLoaderPromise) {
       gltfLoaderPromise = Promise.all([
         import("../lib/three/addons/loaders/GLTFLoader.js"),
@@ -63,13 +73,19 @@
       }).catch(function (e) { gltfLoaderPromise = null; throw e; });
     }
     var ktxPromise = options.renderer ? getKTX2Loader(options.renderer) : Promise.resolve(null);
-    return Promise.all([gltfLoaderPromise, ktxPromise, global.AssetManager.get(id)]).then(function (parts) {
+    var task = Promise.all([gltfLoaderPromise, ktxPromise, global.AssetManager.get(id)]).then(function (parts) {
       if (parts[1]) parts[0].loader.setKTX2Loader(parts[1]);
       return new Promise(function (resolve, reject) {
         try { parts[0].loader.parse(parts[2], options.resourcePath || "", resolve, reject); }
         catch (e) { reject(e); }
       });
+    }).then(function (gltf) {
+      decodedModels.set(id, { gltf: gltf, zone: options.zone || "global" });
+      return gltf;
     }).catch(function (e) { throw decodeFailure("3D-модели", e); });
+    modelLoads.set(id, task);
+    task.then(function () { modelLoads.delete(id); }, function () { modelLoads.delete(id); });
+    return task;
   }
 
   function decodeAudio(id, audioContext) {
@@ -86,6 +102,7 @@
 
   function disposeObject3D(root) {
     if (!root || typeof root.traverse !== "function") return;
+    if (root.parent) root.parent.remove(root);
     root.traverse(function (node) {
       if (node.geometry && typeof node.geometry.dispose === "function") node.geometry.dispose();
       var materials = node.material ? (Array.isArray(node.material) ? node.material : [node.material]) : [];
@@ -100,6 +117,21 @@
     });
   }
 
+  function releaseZone(zoneId) {
+    decodedModels.forEach(function (entry, id) {
+      if (entry.zone === zoneId) {
+        disposeObject3D(entry.gltf.scene);
+        decodedModels.delete(id);
+      }
+    });
+    decodedTextures.forEach(function (entry, id) {
+      if (entry.zone === zoneId) {
+        disposeTexture(entry.texture);
+        decodedTextures.delete(id);
+      }
+    });
+  }
+
   global.AssetRuntime = { loadKTX2: loadKTX2, loadGLB: loadGLB, decodeAudio: decodeAudio,
-    disposeTexture: disposeTexture, disposeObject3D: disposeObject3D };
+    disposeTexture: disposeTexture, disposeObject3D: disposeObject3D, releaseZone: releaseZone };
 }(window));

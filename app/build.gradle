@@ -4,6 +4,9 @@ plugins {
 android {
     namespace "com.mira.chernobyl"
     compileSdk 34
+    buildFeatures {
+        buildConfig true
+    }
     defaultConfig {
         applicationId "com.mira.chernobyl"
         minSdk 24

@@ -65,6 +65,22 @@
       out.textContent = "PASS: interrupted network recovered after exactly three attempts.";
       return;
     }
+    if (mode === "version") {
+      var old = await AssetManager.get("scenario-file");
+      check(new TextDecoder().decode(old) === "asset-test-v1", "Initial manifest payload mismatch.");
+      bytes = new TextEncoder().encode("asset-test-v2");
+      var nextHash = await hash(bytes);
+      window.ASSET_MANIFEST = { version: 2, assets: [{
+        id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
+        size: bytes.length, checksum: nextHash, required: true, enabled: true, zone: "scenario"
+      }] };
+      await AssetManager.init();
+      var updated = await AssetManager.get("scenario-file");
+      check(new TextDecoder().decode(updated) === "asset-test-v2", "Old version was returned from RAM or persistent cache.");
+      check(calls === 2, "Version change should fetch new content once; calls=" + calls);
+      out.textContent = "PASS: manifest version change invalidates stale cached content.";
+      return;
+    }
     var expectedMode = { memory: "memory", quota: "memory", cache: "cache", idb: "indexedDB" }[mode];
     check(AssetManager.getStorageMode() === expectedMode, "Expected storage mode " + expectedMode + ", got " + AssetManager.getStorageMode());
     if (mode === "quota") check(AssetManager.getProgress().warning.length > 0, "Quota failure should show a warning.");

@@ -41,15 +41,15 @@ For long ambience, use a seamless loop and stream it instead of decoding every l
 
 ## Size budget
 
-The hard ceiling for the **final shipped asset payload is 1 GiB (1024 MiB)**:
+The hard ceiling for the **final shipped asset payload is 210 MiB (250 MiB)**:
 
-- KTX2/Basis textures: <=350 MiB.
-- GLB/glTF models and LODs: <=400 MiB.
-- OGG sound effects and ambience: <=150 MiB.
+- KTX2/Basis textures: <=110 MiB.
+- GLB/glTF models and LODs: <=90 MiB.
+- OGG sound effects and ambience: <=35 MiB.
 - Music: <=50 MiB.
-- Reserve: 74 MiB.
+- Reserve: 5 MiB.
 
-This is a ceiling, not a goal. Keep source ZIPs, original JPG/PNG maps, WAV masters, Blender source files, and temporary conversion output outside the APK. The 37 ambientCG archives are source staging downloads, not runtime assets. If the final payload approaches 1 GiB, first remove unused texture variants and duplicate materials, then reduce model texture/geometry payload, then shorten optional ambience/music. Never sacrifice LOD or compression just to keep every source asset.
+This is a ceiling, not a goal. Keep source ZIPs, original JPG/PNG maps, WAV masters, Blender source files, and temporary conversion output outside the APK. The 37 ambientCG archives are source staging downloads, not runtime assets. If the final payload approaches 250 MiB, first remove unused texture variants and duplicate materials, then reduce model texture/geometry payload, then shorten optional ambience/music. Never sacrifice LOD or compression just to keep every source asset.
 
 ## Runtime asset cache and offline delivery (Part 3)
 

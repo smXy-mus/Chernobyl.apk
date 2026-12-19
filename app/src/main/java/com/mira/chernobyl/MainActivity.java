@@ -158,12 +158,9 @@ public final class MainActivity extends Activity {
                     || "about".equalsIgnoreCase(scheme)) {
                 return super.shouldInterceptRequest(view, request);
             }
-            if ("https".equalsIgnoreCase(scheme) && "GET".equalsIgnoreCase(request.getMethod())) {
-                return super.shouldInterceptRequest(view, request);
-            }
             return new android.webkit.WebResourceResponse(
                     "text/plain", "UTF-8", 403, "Blocked", null,
-                    new java.io.ByteArrayInputStream("Only HTTPS GET asset requests are allowed".getBytes()));
+                    new java.io.ByteArrayInputStream("Only bundled local assets are allowed".getBytes()));
         }
         @Override public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);

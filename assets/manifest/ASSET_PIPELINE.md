@@ -68,7 +68,7 @@ IndexedDB stores binary `Blob` objects and structured metadata asynchronously. l
 
 ### Integrity and retry rules
 
-Every enabled remote runtime entry must have a real 64-character SHA-256 and exact byte size. The manager refuses remote entries with no checksum rather than trusting an unverified first download. Downloads use two workers, a 20-second abort timeout, three attempts with 0.5/1-second exponential pauses between attempts, streaming byte progress, and per-file completion progress. A corrupted cache record is rejected and fetched again. Manifest version changes clear old IndexedDB records and old versioned Cache API buckets.
+Every enabled remote runtime entry must have a real 64-character SHA-256 and exact byte size. The manager refuses remote entries with no checksum rather than trusting an unverified first download. Downloads use two workers, a 20-second abort timeout, three attempts with 0.5/1-second exponential pauses between attempts, streaming byte progress (failed-attempt bytes are rolled back from the displayed total), and per-file completion progress. A corrupted cache record is rejected and fetched again. Manifest version changes clear old IndexedDB records and old versioned Cache API buckets.
 
 The 37 ambientCG ZIPs in `asset-sources.json` are source archives, not runtime game files. Their hashes are generated after download by `download-assets.sh`; they remain disabled in the runtime manifest. The manifest builder calculates hashes for actual packaged KTX2/GLB/OGG files. Do not invent remote runtime hashes.
 

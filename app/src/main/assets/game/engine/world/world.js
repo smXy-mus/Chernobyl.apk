@@ -5,7 +5,7 @@ function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({
 export class World {
   constructor({scene,renderer,assetRuntime=window.AssetRuntime,manifest=window.ASSET_MANIFEST,quality={id:"low",farLod:68,particles:0.5,textureScale:0.5}}){
     this.scene=scene;this.renderer=renderer;this.runtime=assetRuntime;this.manifest=manifest||{zones:[]};this.quality=quality;this.defaultEnvironment=scene.environment;this.geometryCache=new Map();this.textureCache=new Map();this.zones=new Map();this.activeZone=null;
-    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.lodObjects=[];this.lodGroups=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;
+    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.queryStamp=0;this.lodObjects=[];this.lodGroups=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;
     this.ambient=new THREE.HemisphereLight(0x9ca99b,0x262b25,1.05);scene.add(this.ambient);
     this.sun=new THREE.DirectionalLight(0xc3c6b6,1.45);this.sun.castShadow=true;this.sun.shadow.mapSize.set(1024,1024);this.sun.shadow.camera.near=1;this.sun.shadow.camera.far=48;this.sun.shadow.camera.left=-18;this.sun.shadow.camera.right=18;this.sun.shadow.camera.top=18;this.sun.shadow.camera.bottom=-18;this.sun.shadow.bias=-0.00025;scene.add(this.sun);scene.add(this.sun.target);
     this.scene.fog=new THREE.FogExp2(0x697267,0.022);
@@ -76,15 +76,15 @@ export class World {
     group.add(high,mid,far);group.userData.level=LOD_HIGH;group.userData.levels=[high,mid,far];this.scene.add(group);this.lodObjects.push(group);
   }
   addCollider(collider){
-    const c=Object.assign({id:"c"+this.colliders.length,type:"aabb",min:null,max:null,center:null,radius:0},collider);
-    this.colliders.push(c);const x=c.type==="sphere"?c.center[0]:(c.min[0]+c.max[0])*.5,z=c.type==="sphere"?c.center[2]:(c.min[2]+c.max[2])*.5;
-    const key=this._cellKey(x,z);let bucket=this.grid.get(key);if(!bucket){bucket=[];this.grid.set(key,bucket);}bucket.push(c);return c;
+    const c=Object.assign({id:"c"+this.colliders.length,type:"aabb",min:null,max:null,center:null,radius:0,_queryStamp:0},collider);this.colliders.push(c);
+    const minX=c.type==="sphere"?c.center[0]-c.radius:c.min[0],maxX=c.type==="sphere"?c.center[0]+c.radius:c.max[0],minZ=c.type==="sphere"?c.center[2]-c.radius:c.min[2],maxZ=c.type==="sphere"?c.center[2]+c.radius:c.max[2];
+    for(let x=Math.floor(minX/this.gridSize);x<=Math.floor(maxX/this.gridSize);x++)for(let z=Math.floor(minZ/this.gridSize);z<=Math.floor(maxZ/this.gridSize);z++){const key=x+":"+z;let bucket=this.grid.get(key);if(!bucket){bucket=[];this.grid.set(key,bucket);}bucket.push(c);}return c;
   }
-  _rebuildGrid(){this.grid.clear();for(let i=0;i<this.colliders.length;i++){const c=this.colliders[i],x=c.type==="sphere"?c.center[0]:(c.min[0]+c.max[0])*.5,z=c.type==="sphere"?c.center[2]:(c.min[2]+c.max[2])*.5,key=this._cellKey(x,z);let bucket=this.grid.get(key);if(!bucket){bucket=[];this.grid.set(key,bucket);}bucket.push(c);}}
+  _rebuildGrid(){this.grid.clear();for(let i=0;i<this.colliders.length;i++){const c=this.colliders[i],minX=c.type==="sphere"?c.center[0]-c.radius:c.min[0],maxX=c.type==="sphere"?c.center[0]+c.radius:c.max[0],minZ=c.type==="sphere"?c.center[2]-c.radius:c.min[2],maxZ=c.type==="sphere"?c.center[2]+c.radius:c.max[2];for(let x=Math.floor(minX/this.gridSize);x<=Math.floor(maxX/this.gridSize);x++)for(let z=Math.floor(minZ/this.gridSize);z<=Math.floor(maxZ/this.gridSize);z++){const key=x+":"+z;let bucket=this.grid.get(key);if(!bucket){bucket=[];this.grid.set(key,bucket);}bucket.push(c);}}}
   _cellKey(x,z){return Math.floor(x/this.gridSize)+":"+Math.floor(z/this.gridSize);}
   getCollisionCandidates(x,z){
-    this.candidateBuffer.length=0;const cx=Math.floor(x/this.gridSize),cz=Math.floor(z/this.gridSize);
-    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const bucket=this.grid.get((cx+dx)+":"+(cz+dz));if(bucket)for(let i=0;i<bucket.length;i++)this.candidateBuffer.push(bucket[i]);}
+    this.candidateBuffer.length=0;const cx=Math.floor(x/this.gridSize),cz=Math.floor(z/this.gridSize),stamp=++this.queryStamp;
+    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const bucket=this.grid.get((cx+dx)+":"+(cz+dz));if(bucket)for(let i=0;i<bucket.length;i++){const c=bucket[i];if(c._queryStamp!==stamp){c._queryStamp=stamp;this.candidateBuffer.push(c);}}}
     return this.candidateBuffer;
   }
   collides(position,radius,height){

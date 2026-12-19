@@ -1,33 +1,276 @@
 # CHERNOBYL_FP
 
-Offline-first first-person 3D story game set in the Chernobyl Exclusion Zone.
+Offline Android first-person 3D game foundation. Native shell: Java + Android WebView. Game: HTML/CSS/JavaScript + Three.js WebGL2.
 
-## Target
-- Android: MediaTek Helio G88 / Mali-G52 MP2 class devices.
-- Expected performance: about 20–30 FPS in ordinary scenes and 15–25 FPS in heavier scenes; actual results depend on device thermals and WebView/GPU drivers.
-- Runtime memory target: 350–450 MB maximum.
-- Landscape only.
-- Android package: `com.mira.chernobyl`.
+## Hardware target and renderer budget
 
-## Stack
-- Native Android shell: Java + Android WebView.
-- Game: HTML/CSS/JavaScript + Three.js, WebGL2.
-- Build: Gradle, Android Gradle Plugin; no Cordova, Capacitor, npm, or Node.
-- All runtime assets are local. Network access is not requested by the app.
+Target class: MediaTek Helio G88 / Mali-G52 MP2, 8 GB device RAM.
 
-## Build
-Install a JDK 17 and Android SDK platform/build-tools 35, then run from the project root:
+- Fixed internal framebuffer: 640×360 (Low), stretched to the display by CSS.
+- Frame pacing target: approximately 30 FPS; actual performance depends on thermal state and WebView/GPU drivers.
+- Whole-process runtime memory target: 350–450 MB; must be measured on-device.
+- Dynamic shadow-casting lights: maximum 1; disabled in the initial Low profile.
+- Static lights: maximum 4–6.
+- Draw calls: target <=180 per frame (design budget 150–200).
+- LOD distance bands are defined as 12 / 28 / 55 world units for future mesh simplification/culling.
+- No MSAA, no post-processing stack, no real-time shadow maps in Low.
+- Future level content must merge static geometry, atlas materials, reuse materials, pool effects, and limit transparency/particles.
 
-```sh
-gradle :app:assembleDebug
-```
+These are design budgets, not a claim that the placeholder already contains a complete LOD system or has been benchmarked.
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+## Project structure
 
-If Gradle cannot find the Android SDK, set `ANDROID_HOME` to its location and install platform 35 plus build-tools 35.0.0.
+    settings.gradle
+    build.gradle
+    gradle.properties
+    app/build.gradle
+    app/proguard-rules.pro
+    app/src/main/AndroidManifest.xml
+    app/src/main/java/com/mira/chernobyl/MainActivity.java
+    app/src/main/res/values/strings.xml
+    app/src/main/res/values/styles.xml
+    app/src/main/res/values/colors.xml
+    app/src/main/res/drawable/ic_launcher_foreground.xml
+    app/src/main/res/drawable/ic_launcher_background.xml
+    app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+    app/src/main/res/mipmap-anydpi/ic_launcher.xml
+    app/src/main/assets/index.html
+    app/src/main/assets/lib/three.min.js
+    app/src/main/assets/game/game.js
+    app/src/main/assets/game/game.css
+    app/src/main/assets/textures/
+    app/src/main/assets/models/
+    app/src/main/assets/audio/
 
-## Current foundation
-The Android shell opens the bundled WebView game page in immersive landscape mode. The browser-side bootstrap creates a minimal foggy Three.js scene at a deliberately low internal resolution. This is a technical foundation, not a finished level or gameplay loop.
+Three.js is downloaded as a local dependency. The app does not fetch it at runtime.
 
-## Architecture
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+## Toolchain
+
+- JDK 17
+- Android Gradle Plugin 8.7.3
+- Gradle 8.9
+- compileSdk 34, targetSdk 34, minSdk 24
+- Java 17
+- ABIs arm64-v8a and armeabi-v7a
+- No NDK, Cordova, Capacitor, npm, or Node dependency.
+
+## Termux build on Android
+
+Allow approximately 2.5–3 GB free storage and internet for the first setup/build. The installed game itself is offline.
+
+### 1. Install packages
+
+    pkg update -y
+    pkg upgrade -y
+    pkg install -y openjdk-17 wget unzip zip git
+    java -version
+
+### 2. Set JDK environment
+
+    export JAVA_HOME="$PREFIX/lib/jvm/java-17-openjdk"
+    export PATH="$JAVA_HOME/bin:$PATH"
+    java -version
+    javac -version
+
+Persist the variables:
+
+    printf '\nexport JAVA_HOME="$PREFIX/lib/jvm/java-17-openjdk"\nexport PATH="$JAVA_HOME/bin:$PATH"\n' >> "$HOME/.bashrc"
+    source "$HOME/.bashrc"
+
+### 3. Install Android SDK command-line tools
+
+    mkdir -p "$PREFIX/android-sdk/cmdline-tools"
+    cd "$PREFIX"
+    wget -O commandlinetools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+    mkdir -p sdk-tmp
+    unzip -q commandlinetools.zip -d sdk-tmp
+    mkdir -p "$PREFIX/android-sdk/cmdline-tools/latest"
+    cp -R sdk-tmp/cmdline-tools/. "$PREFIX/android-sdk/cmdline-tools/latest/"
+    rm -rf sdk-tmp commandlinetools.zip
+    export ANDROID_HOME="$PREFIX/android-sdk"
+    export ANDROID_SDK_ROOT="$ANDROID_HOME"
+    export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+    sdkmanager --version
+
+Persist SDK variables:
+
+    printf '\nexport ANDROID_HOME="$PREFIX/android-sdk"\nexport ANDROID_SDK_ROOT="$ANDROID_HOME"\nexport PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"\n' >> "$HOME/.bashrc"
+    source "$HOME/.bashrc"
+
+### 4. Accept licenses and install SDK packages
+
+    yes | sdkmanager --licenses
+    sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+    sdkmanager --list_installed
+
+If sdkmanager cannot run on-device because the official Android command-line tools require a host environment unsupported by the current Termux build, use the PC build path below or a supported Linux environment. Do not install patched SDK binaries from untrusted sources.
+
+### 5. Clone project and download Three.js
+
+    cd "$HOME"
+    git clone https://github.com/smXy-mus/Chernobyl.apk.git
+    cd Chernobyl.apk
+    mkdir -p app/src/main/assets/lib app/src/main/assets/textures app/src/main/assets/models app/src/main/assets/audio
+    wget -O app/src/main/assets/lib/three.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js
+    test -s app/src/main/assets/lib/three.min.js && wc -c app/src/main/assets/lib/three.min.js
+
+### 6. Install Gradle 8.9
+
+    cd "$HOME"
+    wget -O gradle-8.9-bin.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+    mkdir -p "$HOME/.gradle-dist"
+    unzip -q gradle-8.9-bin.zip -d "$HOME/.gradle-dist"
+    rm gradle-8.9-bin.zip
+    export PATH="$HOME/.gradle-dist/gradle-8.9/bin:$PATH"
+    gradle --version
+
+Persist the path:
+
+    printf '\nexport PATH="$HOME/.gradle-dist/gradle-8.9/bin:$PATH"\n' >> "$HOME/.bashrc"
+    source "$HOME/.bashrc"
+
+### 7. Build debug APK
+
+    cd "$HOME/Chernobyl.apk"
+    export JAVA_HOME="$PREFIX/lib/jvm/java-17-openjdk"
+    export ANDROID_HOME="$PREFIX/android-sdk"
+    export ANDROID_SDK_ROOT="$ANDROID_HOME"
+    export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$HOME/.gradle-dist/gradle-8.9/bin:$PATH"
+    gradle --no-daemon --max-workers=1 :app:assembleDebug
+    ls -lh app/build/outputs/apk/debug/app-debug.apk
+
+APK output: app/build/outputs/apk/debug/app-debug.apk.
+
+### 8. Install debug APK
+
+For ADB installation with USB debugging:
+
+    adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+For direct installation on the same phone:
+
+    termux-setup-storage
+    cp app/build/outputs/apk/debug/app-debug.apk "$HOME/storage/downloads/CHERNOBYL-debug.apk"
+
+Then install CHERNOBYL-debug.apk from Downloads and approve installation from that source if Android asks.
+
+### 9. Create release keystore once
+
+Do not lose this JKS file or its passwords. Keep a secure backup. If it is lost, updates cannot be signed with the same key.
+
+    mkdir -p "$HOME/keys"
+    keytool -genkeypair -v -keystore "$HOME/keys/chernobyl-release.jks" -alias chernobyl -keyalg RSA -keysize 4096 -validity 10000
+
+### 10. Build, align, sign, and verify release APK
+
+    cd "$HOME/Chernobyl.apk"
+    gradle --no-daemon --max-workers=1 :app:assembleRelease
+
+Align before signing:
+
+    "$ANDROID_HOME/build-tools/34.0.0/zipalign" -f -v 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/app-release-aligned.apk
+
+Sign:
+
+    "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign --ks "$HOME/keys/chernobyl-release.jks" --ks-key-alias chernobyl --out app/build/outputs/apk/release/CHERNOBYL-release.apk app/build/outputs/apk/release/app-release-aligned.apk
+
+Verify:
+
+    "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/CHERNOBYL-release.apk
+
+Install:
+
+    adb install -r app/build/outputs/apk/release/CHERNOBYL-release.apk
+
+## PC build (Windows)
+
+Install a 64-bit JDK 17, Android SDK Platform 34, Build-Tools 34.0.0, and Gradle 8.9. Then run in PowerShell (replace the JDK path if necessary):
+
+    $env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
+    $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+    $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+    $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:Path"
+    java -version
+    gradle --version
+    sdkmanager --licenses
+    sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+    git clone https://github.com/smXy-mus/Chernobyl.apk.git
+    cd Chernobyl.apk
+    New-Item -ItemType Directory -Force app/src/main/assets/lib | Out-Null
+    Invoke-WebRequest -Uri "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" -OutFile "app/src/main/assets/lib/three.min.js"
+    gradle :app:assembleDebug
+
+APK: app\build\outputs\apk\debug\app-debug.apk.
+
+## Troubleshooting
+
+### Low memory / Gradle stops
+
+Close other apps and reduce Gradle heap/workers:
+
+    gradle --stop
+    gradle --no-daemon --max-workers=1 -Dorg.gradle.jvmargs="-Xmx1024m -XX:MaxMetaspaceSize=384m -Dfile.encoding=UTF-8" :app:assembleDebug
+    free -h
+    cat /proc/swaps
+
+Termux cannot reliably create or enable system zram without root. Inspect existing zram if present:
+
+    cat /sys/block/zram0/disksize 2>/dev/null
+    cat /proc/swaps
+
+Do not run swapon or write to /sys/block/zram0 on a non-rooted phone; Android controls those facilities. A swapfile in ordinary Termux storage is not a dependable replacement for system swap and may be blocked by Android/filesystem policy.
+
+### SDK license errors
+
+    yes | sdkmanager --licenses
+    sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+Verify ANDROID_HOME points to the SDK root and that the directory is writable.
+
+### Gradle / Java / AGP mismatch
+
+Use JDK 17 + AGP 8.7.3 + Gradle 8.9:
+
+    java -version
+    gradle --version
+    grep -n "com.android.application" build.gradle
+
+### Slow first build
+
+The first build downloads Gradle, Android Gradle Plugin dependencies, SDK components, and build tools. Keep internet available until it finishes. Later builds can use cached dependencies.
+
+### White screen / WebGL2 unavailable
+
+Inspect Android logs:
+
+    adb logcat -c
+    adb logcat -s CHERNOBYL_WEB chromium AndroidRuntime System.err
+
+On a PC with USB debugging, open Chrome and navigate to:
+
+    chrome://inspect/#devices
+
+Inspect the WebView Console. Update Android System WebView / Chrome. The game page displays an explicit message if WebGL2 is unavailable.
+
+### APK install fails: signature conflict
+
+Debug and release APKs use different signing keys. Uninstall the old package (this deletes app data) or install an update signed with the same key:
+
+    adb uninstall com.mira.chernobyl
+    adb install app/build/outputs/apk/debug/app-debug.apk
+
+Never lose the release JKS keystore.
+
+### WebView cannot load local assets
+
+    test -s app/src/main/assets/index.html
+    test -s app/src/main/assets/lib/three.min.js
+    test -s app/src/main/assets/game/game.js
+    test -s app/src/main/assets/game/game.css
+    unzip -l app/build/outputs/apk/debug/app-debug.apk | grep 'assets/'
+
+The Activity loads file:///android_asset/index.html. Keep paths relative and case-correct. Do not add INTERNET permission to fix local asset paths.
+
+## Status
+
+The source now contains the Android shell, resource set, WebView lifecycle hooks, WebGL2 startup check, touch joystick, and low-resolution placeholder scene. Compilation and real-device performance have not yet been verified in this environment. A successful build and on-device profiling are still required before describing this scaffold as production-verified.

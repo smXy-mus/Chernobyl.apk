@@ -37,7 +37,7 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(9, 11, 10));
         setContentView(root);
 
-        gameView = new WebView(getApplicationContext());
+        gameView = new WebView(this);
         gameView.setBackgroundColor(Color.rgb(9, 11, 10));
         gameView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         WebSettings settings = gameView.getSettings();
@@ -65,7 +65,7 @@ public final class MainActivity extends Activity {
                 }
             });
         } else {
-            gameView.setWebChromeClient(new WebChromeClient());
+            gameView.setWebChromeClient(null);
         }
 
         root.addView(gameView, new FrameLayout.LayoutParams(

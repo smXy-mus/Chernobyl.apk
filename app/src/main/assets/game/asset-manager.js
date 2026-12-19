@@ -263,15 +263,28 @@
     }
     return run();
   }
+  function readBundled(asset) {
+    return new Promise(function (resolve, reject) {
+      var request = new XMLHttpRequest();
+      request.open("GET", asset.url, true);
+      request.responseType = "arraybuffer";
+      request.onload = function () {
+        if ((request.status >= 200 && request.status < 300) || (request.status === 0 && request.response))
+          resolve(new Blob([request.response], { type: "application/octet-stream" }));
+        else reject(error("BUNDLED_MISSING", "Не найден локальный файл " + asset.url + " (HTTP " + request.status + ")."));
+      };
+      request.onerror = function () { reject(error("BUNDLED_MISSING", "Не удалось прочитать локальный файл APK: " + asset.url)); };
+      request.onabort = function () { reject(error("BUNDLED_MISSING", "Чтение локального файла отменено: " + asset.url)); };
+      try { request.send(); } catch (e) { reject(error("BUNDLED_MISSING", "Ошибка чтения локального файла " + asset.url + ": " + e.message)); }
+    });
+  }
   function loadAsset(asset) {
     asset._progressBytes = 0;
     var inRam = memory.get(asset.id);
     if (inRam) return Promise.resolve(inRam.blob.arrayBuffer());
     if (asset.bundled) {
-      return global.fetch(asset.url).then(function (response) {
-        if (!response.ok) throw error("BUNDLED_MISSING", "Не найден локальный файл " + asset.url);
-        return response.blob();
-      }).then(function (blob) {
+      return readBundled(asset).then(function (blob) {
+        if (asset.size && blob.size !== asset.size) throw error("SIZE", "Размер локального файла " + asset.id + " не совпал с манифестом.");
         return verify(blob, asset).then(function () { remember(asset, blob); return blob.arrayBuffer(); });
       });
     }

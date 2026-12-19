@@ -51,11 +51,15 @@ def main() -> None:
             item["sizeEstimated"] = False
     runtime_data = json.loads(RUNTIME_LIST.read_text(encoding="utf-8")) if RUNTIME_LIST.exists() else {"assets": []}
     local_asset_metadata = runtime_data.get("localAssets", {})
+    seen = {item["id"] for item in assets}
+    runtime_paths = set()
     for item in runtime_data.get("assets", []):
         required_fields = ("id", "url", "type", "format", "size", "checksum", "required")
         missing = [field for field in required_fields if field not in item]
         if missing:
             raise SystemExit(f"Runtime asset {item.get('id', '<unnamed>')} missing: {', '.join(missing)}")
+        if item["id"] in seen:
+            raise SystemExit(f"Duplicate runtime asset id: {item['id']}")
         if item["type"] not in ("texture", "model", "audio"):
             raise SystemExit(f"Invalid asset type for {item['id']}")
         relative = Path(item["url"])
@@ -73,8 +77,9 @@ def main() -> None:
         item["enabled"] = True
         item["bundled"] = True
         item.setdefault("zone", "global")
-
-    seen = {item["id"] for item in assets}
+        assets.append(item)
+        seen.add(item["id"])
+        runtime_paths.add(relative.as_posix())
 
     for folder, kind in RUNTIME_DIRS.items():
         base = APP_ASSETS / folder
@@ -85,9 +90,12 @@ def main() -> None:
                 continue
             relative = path.relative_to(APP_ASSETS).as_posix()
             asset_id = relative.replace("/", "_").replace(".", "_").lower()
+            if relative in runtime_paths:
+                continue
             if asset_id in seen:
                 raise SystemExit(f"Duplicate asset id: {asset_id}")
             suffix = path.suffix.lower().lstrip(".") or "bin"
+            metadata = local_asset_metadata.get(relative, {})
             assets.append({
                 "id": asset_id,
                 "url": relative,
@@ -95,10 +103,11 @@ def main() -> None:
                 "format": suffix,
                 "size": path.stat().st_size,
                 "checksum": digest(path),
-                "required": bool(local_asset_metadata.get(relative, {}).get("required", False)),
+                "required": bool(metadata.get("required", False)),
                 "enabled": True,
-                "zone": local_asset_metadata.get(relative, {}).get("zone", "global"),
+                "zone": metadata.get("zone", "global"),
                 "bundled": True,
+                **{key: metadata[key] for key in ("target", "slot", "variants") if key in metadata},
             })
             seen.add(asset_id)
 

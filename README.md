@@ -45,7 +45,7 @@ These are design budgets, not a claim that the placeholder already contains a co
     app/src/main/assets/models/
     app/src/main/assets/audio/
 
-The start zone currently bundles two original low-poly GLTF props: a field radio and a bus-stop prop kit with collision metadata; the world also builds deterministic tiled surface-noise textures procedurally. Three.js r160 and the KTX2/Basis, GLTF, Draco and Meshopt modules are downloaded into the APK assets at build preparation time. The downloader rewrites addon imports to local relative paths; no bundler, import map or runtime CDN is used.
+The start zone currently bundles five original low-poly GLTF props: a field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet; the solid prop kits include collision metadata. the world also builds deterministic tiled surface-noise textures procedurally. Three.js r160 and the KTX2/Basis, GLTF, Draco and Meshopt modules are downloaded into the APK assets at build preparation time. The downloader rewrites addon imports to local relative paths; no bundler, import map or runtime CDN is used.
 
 ## Toolchain
 
@@ -286,7 +286,7 @@ The source now contains the Android shell, resource set, WebView lifecycle hooks
 
 ## Asset pipeline (Part 2)
 
-The current source shortlist and optimization rules are tracked in the repository. Current verified scope: 37 ambientCG 1K JPG source ZIP candidates; these are not yet converted runtime textures, and no finished runtime model/audio pack is included.
+The current source shortlist and optimization rules are tracked in the repository. Current verified scope: 37 ambientCG 1K JPG source ZIP candidates plus five original, checksum-verified GLTF props in the APK. The ambientCG archives are not yet converted runtime textures; licensed field recordings and composed music are not yet included.
 
 - `assets/manifest/ASSET_MANIFEST.md` — 60-slot asset catalog, verified CC0 texture packs, Poly Haven source candidates, and audio/music acceptance criteria.
 - `assets/manifest/CREDITS.md` — ready-to-use credits text and attribution policy.
@@ -334,7 +334,7 @@ The browser game is now split into modules under `app/src/main/assets/game/engin
 
 The menu contains quality, FOV (75–85°), camera height (1.65–1.75 m), sensitivity, inversion and reduced-motion settings. The selected quality preset is applied on the next launch so the WebGL context can be created with the correct antialias option. The render loop interpolates the first-person camera between fixed physics ticks.
 
-**Validation boundary:** GitHub Actions downloads the pinned local Three.js modules, runs quest/engine Node tests and the Playwright Chromium asset/WebGL smoke suite, generates and verifies the asset manifest, checks Android/game contracts, and builds debug/release APKs. These automated tests are regression checks, not a substitute for a real Android WebView/GPU run. The start zone now includes two checksum-verified original GLTF props (field radio and bus-stop prop kit) and deterministic procedural surface textures; the wider city remains a procedural greybox and still needs authored GLB/KTX2 environment assets. The story has three linked exploration chapters with interaction and landmark objectives. Wind/drone ambience, footsteps, radio static and distant structural creaks are synthesized locally; licensed field recordings and composed music are not yet integrated. Optional HDRI loading falls back to the generated gradient when the HDR loader or asset is unavailable. The 350–450 MiB whole-process RAM goal, frame rate, shadows, multitouch, touch feel and full offline playthrough must be profiled on the target Helio G88 phone.
+**Validation boundary:** GitHub Actions downloads the pinned local Three.js modules, runs quest/engine Node tests and the Playwright Chromium asset/WebGL smoke suite, generates and verifies the asset manifest, checks Android/game contracts, and builds debug/release APKs. These automated tests are regression checks, not a substitute for a real Android WebView/GPU run. The start zone now includes five checksum-verified original GLTF props (field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet) and deterministic procedural surface textures; the wider city remains a procedural greybox and still needs authored GLB/KTX2 environment assets. The story has three linked exploration chapters with interaction and landmark objectives. Wind/drone ambience, footsteps, radio static and distant structural creaks are synthesized locally; licensed field recordings and composed music are not yet integrated. Optional HDRI loading falls back to the generated gradient when the HDR loader or asset is unavailable. The 350–450 MiB whole-process RAM goal, frame rate, shadows, multitouch, touch feel and full offline playthrough must be profiled on the target Helio G88 phone.
 
 
 - Engine architecture and current verification limits: [ENGINE_ARCHITECTURE.md](assets/manifest/ENGINE_ARCHITECTURE.md)

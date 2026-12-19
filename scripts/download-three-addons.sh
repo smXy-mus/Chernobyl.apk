@@ -31,6 +31,14 @@ fetch "examples/jsm/libs/draco/gltf/draco_decoder.js" "$THREE/addons/libs/draco/
 fetch "examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js" "$THREE/addons/libs/draco/gltf/draco_wasm_wrapper.js"
 fetch "examples/jsm/libs/draco/gltf/draco_decoder.wasm" "$THREE/addons/libs/draco/gltf/draco_decoder.wasm"
 
+# Remove the bare "three" package specifier: this app has no bundler/import map.
+sed -i "s/from 'three';/from '..\/..\/..\/three.module.js';/" \
+  "$THREE/addons/loaders/KTX2Loader.js" \
+  "$THREE/addons/loaders/GLTFLoader.js" \
+  "$THREE/addons/loaders/DRACOLoader.js"
+sed -i "s/from 'three';/from '..\/..\/three.module.js';/" \
+  "$THREE/addons/utils/BufferGeometryUtils.js"
+
 echo
 echo "Three.js r160 + KTX2/Basis + GLTF/Draco/Meshopt installed locally."
 echo "These files are packaged in the APK; runtime loading does not contact a CDN."

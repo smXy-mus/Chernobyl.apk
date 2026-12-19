@@ -115,6 +115,19 @@
       return response ? response.blob() : null;
     }).catch(function () { return null; });
   }
+  function deleteCached(asset) {
+    var tasks = [];
+    if (db) tasks.push(new Promise(function (resolve) {
+      try {
+        var tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").delete(asset.id);
+        tx.oncomplete = tx.onerror = tx.onabort = function () { resolve(); };
+      } catch (_) { resolve(); }
+    }));
+    if (cacheApi && typeof cacheApi.delete === "function")
+      tasks.push(cacheApi.delete(asset.url).catch(function () {}));
+    return Promise.all(tasks);
+  }
   function persist(record) {
     if (db) return idbPut(record).then(function () { storageMode = "indexedDB"; })
       .catch(function (e) {
@@ -146,7 +159,8 @@
         if (!blob) return null;
         return blob.arrayBuffer().then(function (buf) {
           return sha256(buf).then(function (hash) {
-            if (hash !== String(asset.checksum).toLowerCase()) return null;
+            if (hash !== String(asset.checksum).toLowerCase())
+              return deleteCached(asset).then(function () { return null; });
             return blob;
           });
         }).catch(function () { return null; });
@@ -266,7 +280,10 @@
         return verify(blob, asset).then(function () {
           remember(asset, blob);
           return blob.arrayBuffer();
-        }).catch(function () { return download(asset); });
+        }).catch(function (e) {
+          if (e && e.code !== "CHECKSUM") throw e;
+          return deleteCached(asset).then(function () { return download(asset); });
+        });
       }
       return download(asset).then(function (fresh) {
         var record = { id: asset.id, url: asset.url, blob: fresh, checksum: asset.checksum,

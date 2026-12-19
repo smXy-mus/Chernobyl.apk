@@ -19,7 +19,7 @@ export class QuestManager {
     this._normalize();
   }
   _quest(){return this.definitions.find(q=>q.id===this.state.activeQuest)||null;}
-  _normalize(){const q=this._quest();if(!q){this.state.activeQuest=this.definitions[0]?.id||null;this.state.stageIndex=0;return;}if(this.state.stageIndex>=q.stages.length){this.state.completed[q.id]=true;this.state.activeQuest=null;this.state.stageIndex=0;}}
+  _normalize(){if(this.state.activeQuest===null)return;const q=this._quest();if(!q){this.state.activeQuest=this.definitions[0]?.id||null;this.state.stageIndex=0;return;}if(this.state.stageIndex>=q.stages.length){this.state.completed[q.id]=true;this.state.activeQuest=null;this.state.stageIndex=0;}}
   getCurrent(){const q=this._quest();if(!q)return null;const stage=q.stages[this.state.stageIndex];return stage?{questId:q.id,title:q.title,stageId:stage.id,objective:stage.objective,index:this.state.stageIndex+1,total:q.stages.length}:null;}
   getObjective(){const current=this.getCurrent();return current?current.objective:"Активных заданий нет.";}
   _advance(stage){const q=this._quest();if(!q)return false;this.state.stageIndex++;if(this.state.stageIndex>=q.stages.length){this.state.completed[q.id]=true;this.state.activeQuest=null;this.state.stageIndex=0;}this.onChange({type:"stage-completed",questId:q.id,stage,objective:this.getObjective(),completed:!!this.state.completed[q.id]});return true;}

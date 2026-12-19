@@ -7,6 +7,15 @@
   const errorMessage = document.getElementById("error-message");
   const joystick = document.getElementById("joystick");
   const stick = document.getElementById("stick");
+  const mainMenu = document.getElementById("main-menu");
+  const assetStatus = document.getElementById("asset-status");
+  const assetDetail = document.getElementById("asset-detail");
+  const assetBytesBar = document.getElementById("asset-bytes-bar");
+  const assetFiles = document.getElementById("asset-files");
+  const assetEta = document.getElementById("asset-eta");
+  const retryAssets = document.getElementById("retry-assets");
+  const startGame = document.getElementById("start-game");
+  const simulateOffline = document.getElementById("simulate-offline");
 
   // Fixed internal framebuffer, CSS-stretched to viewport.
   const QUALITY = Object.freeze({
@@ -120,6 +129,56 @@
       console.warn("Draw-call budget exceeded:", renderer.info.render.calls);
   }
 
+
+  function formatBytes(value) {
+    if (!value) return "0 Б";
+    if (value < 1024) return value + " Б";
+    if (value < 1024 * 1024) return (value / 1024).toFixed(1) + " КБ";
+    return (value / (1024 * 1024)).toFixed(1) + " МБ";
+  }
+  function showAssetProgress(p) {
+    assetBytesBar.style.width = p.bytesPercent.toFixed(1) + "%";
+    assetFiles.textContent = "Файлы: " + p.completedFiles + " / " + p.totalFiles;
+    assetEta.textContent = p.etaSeconds == null ? "ETA: —" : "ETA: " + p.etaSeconds + " с";
+    assetDetail.textContent = p.warning || (formatBytes(p.loadedBytes) + " / " + formatBytes(p.totalBytes) + " · " + (p.active ? "загрузка…" : "проверка кэша"));
+  }
+  function setupAssetLoading() {
+    if (!window.AssetManager) {
+      assetStatus.textContent = "Модуль ресурсов не найден.";
+      assetDetail.textContent = "Проверьте game/asset-manager.js.";
+      retryAssets.classList.remove("hidden");
+      return;
+    }
+    simulateOffline.addEventListener("change", function () {
+      AssetManager.setSimulateOffline(simulateOffline.checked);
+      assetDetail.textContent = simulateOffline.checked ? "Офлайн-режим включён для проверки. Новые файлы не запрашиваются." : "Симуляция офлайна выключена.";
+    });
+    startGame.addEventListener("click", function () { mainMenu.classList.add("hidden"); });
+    retryAssets.addEventListener("click", function () { retryAssets.classList.add("hidden"); runAssetInit(); });
+    runAssetInit();
+  }
+  function runAssetInit() {
+    assetStatus.textContent = "ПОДГОТОВКА РЕСУРСОВ…";
+    startGame.disabled = true;
+    retryAssets.classList.add("hidden");
+    AssetManager.init({ onProgress: showAssetProgress }).then(function () {
+      const p = AssetManager.getProgress();
+      showAssetProgress(p);
+      if (p.errors.length) {
+        assetStatus.textContent = "Нужен интернет для первой загрузки";
+        assetDetail.textContent = p.errors[0].message + " Уже загруженные файлы сохранены.";
+        retryAssets.classList.remove("hidden");
+        return;
+      }
+      assetStatus.textContent = "РЕСУРСЫ ГОТОВЫ · ОФЛАЙН ДОСТУПЕН";
+      startGame.disabled = false;
+    }).catch(function (e) {
+      assetStatus.textContent = "Нужен интернет для первой загрузки";
+      assetDetail.textContent = e.message || "Не удалось подготовить ресурсы.";
+      retryAssets.classList.remove("hidden");
+    });
+  }
+
   function start() {
     if (!window.THREE) {
       fail("Не найдена локальная Three.js. Проверьте assets/lib/three.min.js.");
@@ -135,6 +194,7 @@
       status.textContent = "СЦЕНА ЗАГРУЖЕНА";
       boot.classList.add("hidden");
       raf = requestAnimationFrame(frame);
+      setupAssetLoading();
     } catch (e) {
       fail("Ошибка запуска 3D: " + (e && e.message ? e.message : String(e)));
     }
@@ -156,7 +216,10 @@
     onNativePause: pause,
     onNativeResume: resume,
     onAndroidBack: function () { return false; },
-    pause, resume, quality: QUALITY
+    pause, resume, quality: QUALITY,
+    preloadZone: function (id) { return AssetManager.preloadZone(id); },
+    releaseZone: function (id) { return AssetManager.releaseZone(id); },
+    getAssetProgress: function () { return AssetManager.getProgress(); }
   };
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) pause(); else resume();

@@ -160,7 +160,7 @@ export class World {
     lowBuilding("fairground-ticket-building",31,-81,12,7,3.4,facadeB,"plain");
     const pathMat=makeMaterial(0x55584f);
     addBox(parkGroup,"fairground-path",[22,.06,3],[0,.01,11],pathMat,false);
-    const parkTrees=[];for(let i=0;i<34;i++){const a=i*2.399,r=11+(i%5)*2;parkTrees.push([Math.cos(a)*r,3.2,Math.sin(a)*r+7]);}
+    const parkTrees=[];for(let i=0;i<34;i++){const a=i*2.399,r=11+(i%5)*2;parkTrees.push([31+Math.cos(a)*r,3.2,-72+Math.sin(a)*r+7]);}
     this._addInstancedLOD("fairground-trees",new THREE.ConeGeometry(1.2,6,7),new THREE.ConeGeometry(1.1,5,5),new THREE.PlaneGeometry(2,5),makeMaterial(0x39493a),parkTrees);
 
     // Avangard stadium: oval field and a modest concrete grandstand.

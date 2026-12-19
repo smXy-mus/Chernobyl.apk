@@ -57,20 +57,21 @@ def main() -> None:
             raise SystemExit(f"Runtime asset {item.get('id', '<unnamed>')} missing: {', '.join(missing)}")
         if item["type"] not in ("texture", "model", "audio"):
             raise SystemExit(f"Invalid asset type for {item['id']}")
-        if not isinstance(item["url"], str) or not item["url"].startswith("https://"):
-            raise SystemExit(f"Runtime asset {item['id']} must use an HTTPS URL")
-        if not isinstance(item["format"], str) or not item["format"]:
-            raise SystemExit(f"Runtime asset {item['id']} needs a format")
-        if not isinstance(item["size"], int) or item["size"] <= 0:
-            raise SystemExit(f"Invalid byte size for {item['id']}")
-        if not isinstance(item["checksum"], str) or not re.fullmatch(r"[a-fA-F0-9]{64}", item["checksum"]):
-            raise SystemExit(f"Runtime asset {item['id']} needs a real SHA-256")
-        if not isinstance(item["required"], bool):
-            raise SystemExit(f"Runtime asset {item['id']} needs required=true/false")
-        item.setdefault("enabled", True)
-        item.setdefault("bundled", False)
+        relative = Path(item["url"])
+        if relative.is_absolute() or ".." in relative.parts or not relative.parts or relative.parts[0] not in RUNTIME_DIRS:
+            raise SystemExit(f"Runtime asset {item['id']} must use a local textures/models/audio path")
+        local_file = APP_ASSETS / relative
+        if not local_file.is_file():
+            raise SystemExit(f"Runtime asset {item['id']} is missing from APK assets: {relative}")
+        actual_size = local_file.stat().st_size
+        actual_hash = digest(local_file)
+        if item["size"] != actual_size or item["checksum"].lower() != actual_hash:
+            raise SystemExit(f"Runtime asset {item['id']} size/SHA-256 does not match local file")
+        if item["type"] != RUNTIME_DIRS[relative.parts[0]]:
+            raise SystemExit(f"Runtime asset {item['id']} type does not match its local folder")
+        item["enabled"] = True
+        item["bundled"] = True
         item.setdefault("zone", "global")
-        assets.append(item)
 
     seen = {item["id"] for item in assets}
 
@@ -116,7 +117,7 @@ def main() -> None:
         print(f"Wrote {output.relative_to(ROOT)}: {len(assets)} records")
     print(f"Verified local runtime files: {sum(1 for a in assets if a.get('bundled'))}")
     print("Source-only archives remain disabled as runtime assets; their hashes are filled after download.")
-    print("Remote runtime records are accepted only with exact size and a real SHA-256.")
+    print("Runtime assets are local-only; every packaged file is verified by exact size and SHA-256.")
 
 
 if __name__ == "__main__":

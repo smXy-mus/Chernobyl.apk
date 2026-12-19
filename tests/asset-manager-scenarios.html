@@ -87,6 +87,39 @@
       out.textContent = "PASS: interrupted network recovered after exactly three attempts.";
       return;
     }
+    if (mode === "corrupt-cache") {
+      check(AssetManager.getStorageMode() === "indexedDB", "Corrupt-cache scenario requires IndexedDB.");
+      var db = await new Promise(function (resolve, reject) {
+        var request = indexedDB.open("chernobyl_asset_cache", 1);
+        request.onsuccess = function () { resolve(request.result); };
+        request.onerror = function () { reject(request.error); };
+      });
+      await new Promise(function (resolve, reject) {
+        var tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").put({
+          id: "scenario-file", url: "/scenario/file.bin",
+          blob: new Blob(["corrupt-cache-payload"]), checksum: checksum,
+          version: 1, zone: "scenario", size: 21
+        });
+        tx.oncomplete = resolve; tx.onerror = tx.onabort = function () { reject(tx.error); };
+      });
+      AssetManager.releaseZone("scenario");
+      AssetManager.setSimulateOffline(true);
+      var corruptMiss = false;
+      try { await AssetManager.get("scenario-file"); } catch (e) { corruptMiss = e.code === "OFFLINE_MISS"; }
+      check(corruptMiss, "Corrupt persistent entry was not rejected while offline.");
+      check(calls === 1, "Corrupt-cache offline test issued a network request.");
+      var remaining = await new Promise(function (resolve) {
+        var tx = db.transaction("files", "readonly");
+        var req = tx.objectStore("files").get("scenario-file");
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      });
+      db.close();
+      check(!remaining, "Corrupt IndexedDB entry was not evicted.");
+      out.textContent = "PASS: corrupt IndexedDB entry is evicted and never used offline.";
+      return;
+    }
     if (mode === "memory-retry") {
       AssetManager.setSimulateOffline(true);
       await AssetManager.init();

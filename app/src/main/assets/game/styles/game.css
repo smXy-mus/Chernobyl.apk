@@ -1,0 +1,84 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #game-root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #090b0a;
+}
+
+body {
+  color: #b7b9b1;
+  font-family: Arial, sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #111512;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(5, 7, 6, 0.72);
+  text-align: center;
+  letter-spacing: 0.16em;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.boot-title {
+  color: #c1c0b5;
+  font-size: clamp(24px, 5vw, 42px);
+  letter-spacing: 0.28em;
+}
+
+#boot-status, .hud-status {
+  color: #777d73;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.error-title {
+  color: #b8a49a;
+  font-size: 18px;
+}
+
+#error-message {
+  max-width: 80%;
+  color: #8e9288;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+#hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 14px 18px;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000;
+}
+
+.hud-mark {
+  color: rgba(190, 192, 178, 0.65);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+}

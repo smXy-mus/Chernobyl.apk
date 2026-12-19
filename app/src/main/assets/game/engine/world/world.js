@@ -32,32 +32,181 @@ export class World {
   }
   getGeometry(key,factory){if(!this.geometryCache.has(key))this.geometryCache.set(key,factory());return this.geometryCache.get(key);}
   _buildProceduralZone(){
-    const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),makeMaterial(0x333a32));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.position.y=-0.04;this.scene.add(ground);
-    const road=new THREE.Mesh(new THREE.PlaneGeometry(7,150),makeMaterial(0x292e2b));road.rotation.x=-Math.PI/2;road.position.set(0,0.005,-35);this.scene.add(road);
-    const buildingMat=makeMaterial(0x55584f),roofMat=makeMaterial(0x343a35),windowMat=new THREE.MeshStandardMaterial({color:0x9a8055,emissive:0x49351d,emissiveIntensity:0.55,roughness:0.5});
-    const geo=new THREE.BoxGeometry(1,1,1);
-    const building=new THREE.Group();building.name="ruined-building";
-    const shell=new THREE.Mesh(new THREE.BoxGeometry(12,6,8),buildingMat);shell.position.set(0,3,-23);shell.castShadow=true;shell.receiveShadow=true;building.add(shell);
-    const roof=new THREE.Mesh(new THREE.BoxGeometry(12.4,.35,8.4),roofMat);roof.position.set(0,6.1,-23);roof.castShadow=true;building.add(roof);
-    for(let i=0;i<5;i++){const win=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,.08),windowMat);win.position.set(-4+i*2,3.8,-18.94);building.add(win);}
-    this.scene.add(building);
-    this.addCollider({type:"aabb",min:[-6,0,-27],max:[6,6,-19],id:"building"});
-    this._addInstancedLOD("trees",new THREE.ConeGeometry(1.15,5,8),new THREE.ConeGeometry(1.15,5,5),new THREE.PlaneGeometry(2.1,5),makeMaterial(0x38483a),[
-      [-11,2.5,-8],[-14,2.5,-17],[11,2.5,-14],[15,2.5,-32],[-17,2.5,-40],[8,2.5,-49],[-9,2.5,-56],[18,2.5,-62]
-    ]);
-    this._addInstanced("poles",new THREE.CylinderGeometry(.09,.13,6,6),makeMaterial(0x454941),[
-      [-5,3,-8],[-5,3,-25],[-5,3,-42],[-5,3,-59]
-    ]);
-    this._addInstanced("grass",new THREE.ConeGeometry(.12,.65,3),makeMaterial(0x59644b),this._grassPositions());
+    // Pripyat central district blockout. Layout is based on the real street plan
+    // and photo references; dimensions are gameplay-scale approximations.
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,280),makeMaterial(0x30372f));
+    ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.position.y=-0.08;ground.name="pripyat-ground";this.scene.add(ground);
+    const roadMat=makeMaterial(0x242925),sidewalkMat=makeMaterial(0x62645a),concreteMat=makeMaterial(0x77786e),roofMat=makeMaterial(0x353a36);
+    const facadeA=makeMaterial(0x77796f),facadeB=makeMaterial(0x8a8170),facadeC=makeMaterial(0x777b79),brickMat=makeMaterial(0x795b4b);
+    const windowMat=new THREE.MeshStandardMaterial({color:0x252d2c,roughness:.82,metalness:.08});
+    const brokenWindowMat=new THREE.MeshStandardMaterial({color:0x343936,roughness:.9});
+    const darkGlass=new THREE.MeshStandardMaterial({color:0x333a37,roughness:.48,metalness:.12});
+    const addBox=(parent,name,size,pos,mat,cast=true)=>{
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(size[0],size[1],size[2]),mat);
+      mesh.name=name;mesh.position.set(pos[0],pos[1],pos[2]);mesh.castShadow=cast;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+    };
+    const addColliderBox=(id,x,z,w,d,h)=>this.addCollider({type:"aabb",id,min:[x-w/2,0,z-d/2],max:[x+w/2,h,z+d/2]});
+    const apartment=(name,x,z,w,d,floors,mat,opts={})=>{
+      const h=floors*2.72,group=new THREE.Group();group.name=name;group.position.set(x,0,z);
+      addBox(group,name+"-shell",[w,h,d],[0,h/2,0],mat);
+      addBox(group,name+"-roof",[w+.35,.28,d+.35],[0,h+.14,0],roofMat);
+      const winGeo=new THREE.BoxGeometry(Math.max(.58,w/Math.max(4,Math.round(w/3.2))*.42),1.02,.075);
+      const windows=new THREE.InstancedMesh(winGeo,windowMat,Math.max(1,Math.floor(w/3.1))*floors*2);
+      const dummy=new THREE.Object3D();let wi=0;
+      const cols=Math.max(2,Math.floor(w/3.1));
+      for(let floor=0;floor<floors;floor++)for(let col=0;col<cols;col++){
+        const wx=-w/2+(col+.5)*w/cols,wy=1.15+floor*2.72;
+        dummy.position.set(wx,wy,d/2+.045);dummy.updateMatrix();windows.setMatrixAt(wi++,dummy.matrix);
+        dummy.position.set(wx,wy,-d/2-.045);dummy.updateMatrix();windows.setMatrixAt(wi++,dummy.matrix);
+      }
+      windows.count=wi;windows.instanceMatrix.needsUpdate=true;windows.name=name+"-window-bands";group.add(windows);
+      // Narrow end-wall windows keep the slab silhouette readable without hundreds of draw calls.
+      const endWindows=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,1.02,.72),windowMat,floors*4);let ei=0;
+      for(let floor=0;floor<floors;floor++)for(let side=0;side<2;side++)for(let row=0;row<2;row++){
+        dummy.position.set((side?1:-1)*(w/2+.045),1.15+floor*2.72,-d/2+.9+row*(d-1.8));dummy.updateMatrix();endWindows.setMatrixAt(ei++,dummy.matrix);
+      }
+      endWindows.count=ei;endWindows.instanceMatrix.needsUpdate=true;group.add(endWindows);
+      if(opts.balconies){
+        const balconyMat=makeMaterial(0x77766b),balGeo=new THREE.BoxGeometry(1.05,.08,.42);
+        const balconies=new THREE.InstancedMesh(balGeo,balconyMat,cols*Math.max(1,floors-1));let bi=0;
+        for(let floor=1;floor<floors;floor++)for(let col=0;col<cols;col++){
+          dummy.position.set(-w/2+(col+.5)*w/cols,floor*2.72+.65,d/2+.24);dummy.updateMatrix();balconies.setMatrixAt(bi++,dummy.matrix);
+        }
+        balconies.count=bi;balconies.instanceMatrix.needsUpdate=true;group.add(balconies);
+      }
+      this.scene.add(group);addColliderBox(name,x,z,w+.5,d+.5,h);return group;
+    };
+    const lowBuilding=(name,x,z,w,d,h,mat,style="civic")=>{
+      const group=new THREE.Group();group.name=name;group.position.set(x,0,z);
+      addBox(group,name+"-body",[w,h,d],[0,h/2,0],mat);
+      addBox(group,name+"-flat-roof",[w+.45,.32,d+.45],[0,h+.16,0],roofMat);
+      const cols=Math.max(3,Math.floor(w/2.5)),winGeo=new THREE.BoxGeometry(.95,Math.min(2.15,h*.48),.08);
+      const wins=new THREE.InstancedMesh(winGeo,darkGlass,cols*2);const dummy=new THREE.Object3D();let n=0;
+      for(let c=0;c<cols;c++)for(let floor=0;floor<2;floor++){
+        dummy.position.set(-w/2+(c+.5)*w/cols,Math.min(h-1.1,1.2+floor*2.25),d/2+.055);dummy.updateMatrix();wins.setMatrixAt(n++,dummy.matrix);
+      }
+      wins.count=n;wins.instanceMatrix.needsUpdate=true;group.add(wins);
+      if(style==="civic"){
+        addBox(group,name+"-entrance",[w*.22,2.7,.65],[0,1.35,d/2+.32],concreteMat);
+        addBox(group,name+"-canopy",[w*.3,.18,1.3],[0,2.8,d/2+.7],roofMat);
+        for(let s=0;s<4;s++)addBox(group,name+"-steps-"+s,[w*.34,.16,.55],[0,.12+s*.02,d/2+.95+s*.48],sidewalkMat,false);
+      }
+      this.scene.add(group);addColliderBox(name,x,z,w+.5,d+.5,h);return group;
+    };
+    const cylinderBetween=(parent,name,a,b,r,mat,segments=8)=>{
+      const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),dir=new THREE.Vector3().subVectors(vb,va);
+      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,dir.length(),segments),mat);
+      mesh.name=name;mesh.position.copy(va).add(vb).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());mesh.castShadow=true;parent.add(mesh);return mesh;
+    };
+
+    // Main avenues, side streets, sidewalks and the open central square.
+    const road=(name,w,d,x,z)=>{const m=addBox(this.scene,name,[w,.045,d],[x,-.015,z],roadMat,false);m.rotation.x=0;};
+    road("lenin-avenue",12,184,0,-49);
+    road("central-cross-street",126,10,0,-35);
+    road("residential-east-road",8,96,39,-77);
+    road("residential-west-road",8,92,-42,-78);
+    road("square-paving",76,.08,0,-31,0);
+    const sidewalk=(name,w,d,x,z)=>addBox(this.scene,name,[w,.16,d],[x,.045,z],sidewalkMat,false);
+    sidewalk("west-sidewalk",2,184,-7.2,-49);sidewalk("east-sidewalk",2,184,7.2,-49);
+    sidewalk("square-north-walk",76,2,0,-24);sidewalk("square-south-walk",76,2,0,-39);
+    sidewalk("crosswalk-west",2,10,-15,-35);sidewalk("crosswalk-east",2,10,15,-35);
+    // Faded lane markings are one instanced draw call.
+    const dash=new THREE.InstancedMesh(new THREE.BoxGeometry(.16,.018,2.2),makeMaterial(0x8b8c7d),28),dashDummy=new THREE.Object3D();
+    for(let i=0;i<28;i++){dashDummy.position.set(0,.025,37-i*6.2);dashDummy.updateMatrix();dash.setMatrixAt(i,dashDummy.matrix);}
+    dash.instanceMatrix.needsUpdate=true;dash.name="worn-road-markings";this.scene.add(dash);
+
+    // Dense but legible Soviet residential fabric around the civic centre.
+    apartment("microdistrict-1-block-a",-22,-12,34,10,5,facadeB,{balconies:true});
+    apartment("microdistrict-1-block-b",23,-12,34,10,5,facadeA,{balconies:true});
+    apartment("microdistrict-2-nine-storey-west",-27,-58,42,12,9,facadeC,{balconies:true});
+    apartment("microdistrict-2-nine-storey-east",28,-61,42,12,9,facadeB,{balconies:true});
+    apartment("microdistrict-3-nine-storey-north",-25,-104,38,12,9,facadeA,{balconies:true});
+    apartment("microdistrict-3-nine-storey-north-east",27,-106,40,12,9,brickMat,{balconies:true});
+    apartment("sixteen-storey-tower",-58,-80,18,14,16,facadeC,{balconies:true});
+    apartment("residential-slab-west",-64,-30,30,10,5,facadeB,{balconies:true});
+    apartment("residential-slab-east",63,-31,30,10,5,facadeA,{balconies:true});
+
+    // Central square landmarks: Hotel Polissya, Energetik Palace and Prometheus cinema.
+    const hotel=apartment("hotel-polissya",-27,-31,22,12,5,facadeB,{balconies:false});
+    hotel.userData.landmark="Hotel Polissya";
+    addBox(hotel,"hotel-central-facade",[5,8,.22],[0,8.5,6.12],facadeC);
+    const palace=lowBuilding("palace-of-culture-energetik",26,-30,34,17,8,facadeC,"civic");
+    palace.userData.landmark="Palace of Culture Energetik";
+    // Vertical window bays on the long public facade.
+    const bayMat=new THREE.MeshStandardMaterial({color:0x333b3b,roughness:.5,metalness:.12});
+    const bays=new THREE.InstancedMesh(new THREE.BoxGeometry(1.65,5.2,.12),bayMat,9),bd=new THREE.Object3D();
+    for(let i=0;i<9;i++){bd.position.set(-14+i*3.5,4.35,8.58);bd.updateMatrix();bays.setMatrixAt(i,bd.matrix);}
+    bays.instanceMatrix.needsUpdate=true;bays.name="energetik-window-bays";palace.add(bays);
+    const cinema=lowBuilding("cinema-prometheus",1,-53,22,13,5.5,facadeB,"civic");
+    cinema.userData.landmark="Cinema Prometheus";
+    const mosaicRing=new THREE.Mesh(new THREE.TorusGeometry(2.15,.22,6,28),new THREE.MeshStandardMaterial({color:0x89745d,roughness:.95}));
+    mosaicRing.position.set(0,3.55,6.65);cinema.add(mosaicRing);
+    const mosaicCore=new THREE.Mesh(new THREE.CircleGeometry(1.92,28),new THREE.MeshBasicMaterial({color:0x596b68,side:THREE.DoubleSide}));
+    mosaicCore.position.set(0,3.55,6.61);cinema.add(mosaicCore);
+
+    // The fairground lies beyond the civic square: wheel, low ticket pavilion and paths.
+    const parkGroup=new THREE.Group();parkGroup.name="pripyat-amusement-park";parkGroup.position.set(31,0,-72);this.scene.add(parkGroup);
+    const wheelMat=new THREE.MeshStandardMaterial({color:0x9a8b58,metalness:.42,roughness:.7});
+    const wheel=new THREE.Mesh(new THREE.TorusGeometry(6.6,.16,7,40),wheelMat);wheel.name="ferris-wheel-rim";wheel.position.set(0,8.1,0);parkGroup.add(wheel);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.8,12),wheelMat);hub.rotation.x=Math.PI/2;hub.position.set(0,8.1,0);parkGroup.add(hub);
+    const spokes=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,6.55,.075),wheelMat,12),sd=new THREE.Object3D();
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;sd.position.set(Math.sin(a)*3.25,8.1+Math.cos(a)*3.25,0);sd.rotation.z=-a;sd.updateMatrix();spokes.setMatrixAt(i,sd.matrix);}
+    spokes.instanceMatrix.needsUpdate=true;spokes.name="ferris-wheel-spokes";parkGroup.add(spokes);
+    cylinderBetween(parkGroup,"wheel-support-left",[-3.4,.15,.25],[0,8.1,.25],.2,wheelMat);
+    cylinderBetween(parkGroup,"wheel-support-right",[3.4,.15,.25],[0,8.1,.25],.2,wheelMat);
+    const gondolas=new THREE.InstancedMesh(new THREE.BoxGeometry(.75,.72,.68),makeMaterial(0xb6a66b),12),gd=new THREE.Object3D();
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;gd.position.set(Math.sin(a)*6.6,8.1+Math.cos(a)*6.6,.12);gd.updateMatrix();gondolas.setMatrixAt(i,gd.matrix);}
+    gondolas.instanceMatrix.needsUpdate=true;gondolas.name="ferris-wheel-gondolas";parkGroup.add(gondolas);
+    lowBuilding("fairground-ticket-building",31,-81,12,7,3.4,facadeB,"plain");
+    const pathMat=makeMaterial(0x55584f);
+    addBox(parkGroup,"fairground-path",[22,.06,3],[0,.01,11],pathMat,false);
+    const parkTrees=[];for(let i=0;i<34;i++){const a=i*2.399,r=11+(i%5)*2;parkTrees.push([Math.cos(a)*r,3.2,Math.sin(a)*r+7]);}
+    this._addInstancedLOD("fairground-trees",new THREE.ConeGeometry(1.2,6,7),new THREE.ConeGeometry(1.1,5,5),new THREE.PlaneGeometry(2,5),makeMaterial(0x39493a),parkTrees);
+
+    // Avangard stadium: oval field and a modest concrete grandstand.
+    const stadium=new THREE.Group();stadium.name="avangard-stadium";stadium.position.set(57,0,-112);this.scene.add(stadium);
+    const field=new THREE.Mesh(new THREE.CircleGeometry(19,40),makeMaterial(0x424e3b));field.rotation.x=-Math.PI/2;field.position.y=.02;stadium.add(field);
+    const track=new THREE.Mesh(new THREE.RingGeometry(20,25,48),makeMaterial(0x554e43));track.rotation.x=-Math.PI/2;track.position.y=.03;stadium.add(track);
+    addBox(stadium,"stadium-grandstand",[31,5,5],[0,2.5,-25],concreteMat);
+    for(let row=0;row<4;row++)addBox(stadium,"stadium-terrace-"+row,[29,.22,1.1],[0,1+row*.8,-22-row*.7],sidewalkMat,false);
+    addColliderBox("avangard-stadium-grandstand",57,-137,32,6,5);
+
+    // Hospital #126 is a larger institutional block on the eastern side of the district.
+    const hospital=lowBuilding("pripyat-hospital-126",74,-61,29,18,10,facadeC,"civic");
+    hospital.userData.landmark="Pripyat City Hospital No. 126";
+    apartment("jupiter-factory-distant-block",-78,-126,42,20,4,brickMat,{balconies:false}).userData.landmark="Jupiter Factory district silhouette";
+
+    // Abandoned tram/bus stops, utility poles, fences and roadside clutter.
+    const poleMat=makeMaterial(0x494e47),poles=[];
+    for(let i=0;i<13;i++){const z=18-i*12;poles.push([-9,4,z], [9,4,z]);}
+    this._addInstanced("avenue-utility-poles",new THREE.CylinderGeometry(.09,.13,8,6),poleMat,poles);
+    const treePositions=[];
+    for(let i=0;i<105;i++){const side=i%2?1:-1,z=18-Math.floor(i/2)*3.15,x=side*(11+(i%7)*1.6);if(Math.abs(x)<20&&z>-5)continue;treePositions.push([x,3.1,z]);}
+    for(let i=0;i<46;i++){const a=i*2.399,r=55+(i%8)*5;treePositions.push([Math.cos(a)*r,3.2,-57+Math.sin(a)*r]);}
+    this._addInstancedLOD("pripyat-birch-and-poplar",new THREE.ConeGeometry(.22,5.8,5),new THREE.ConeGeometry(.2,4.6,4),new THREE.PlaneGeometry(1.7,4.6),makeMaterial(0x3e4b3b),treePositions);
+    this._addInstanced("roadside-grass",new THREE.ConeGeometry(.13,.62,3),makeMaterial(0x59634a),this._grassPositions());
     this._addBillboards();this._addDust();
-    const anomaly=new THREE.PointLight(0x83a98a,1.6,9,2);anomaly.position.set(4,.8,-14);this.scene.add(anomaly);this.environmentLights.push(anomaly);
-    const lamp=new THREE.PointLight(0xd19a58,1.4,13,2);lamp.position.set(-1,4,-21);this.scene.add(lamp);this.environmentLights.push(lamp);
-    const spot=new THREE.SpotLight(0xb7c1ad,1.8,24,Math.PI/8,.35,1.3);spot.position.set(-5,5,-8);spot.target.position.set(0,0,-18);this.scene.add(spot,spot.target);this.environmentLights.push(spot);
-    this.fireLight=new THREE.PointLight(0xc8783e,1.15,7,2);this.fireLight.position.set(-7,.7,-34);this.scene.add(this.fireLight);this.environmentLights.push(this.fireLight);
-    this._addLODProp([3,0,-10]);
-    this.addCollider({type:"sphere",center:[4,0.5,-14],radius:1.15,id:"anomaly"});
-    const note=new THREE.Mesh(new THREE.BoxGeometry(.28,.025,.38),new THREE.MeshStandardMaterial({color:0xc2b99b,roughness:1}));note.position.set(1.7,.78,-5.5);note.rotation.x=-.12;note.name="field-note";note.userData.flag="found_first_note";note.userData.message="Записка добавлена в журнал.";this.scene.add(note);this.interactables.push(note);
-    this.addRamp({minX:2,maxX:5,minZ:-19,maxZ:-15,startY:0,endY:.9,axis:"z"});
+
+    // Small points of interest and environmental lights; no combat encounter is implied.
+    const busStop=new THREE.Group();busStop.name="abandoned-bus-stop";busStop.position.set(-10,0,-8);this.scene.add(busStop);
+    addBox(busStop,"bus-stop-roof",[4,.16,1.4],[0,2.55,0],roofMat);
+    for(const x of [-1.8,1.8])addBox(busStop,"bus-stop-post",[.12,2.5,.12],[x,1.25,0],poleMat);
+    addBox(busStop,"bus-stop-bench",[2,.18,.42],[0,.55,-.25],makeMaterial(0x625747),false);
+    const note=new THREE.Mesh(new THREE.BoxGeometry(.28,.025,.38),new THREE.MeshStandardMaterial({color:0xb9b39c,roughness:1}));
+    note.position.set(-3,.76,5.4);note.rotation.x=-.12;note.name="field-note";note.userData.flag="found_first_note";note.userData.message="Записка добавлена в журнал.";this.scene.add(note);this.interactables.push(note);
+    const anomaly=new THREE.PointLight(0x78927c,.35,7,2);anomaly.position.set(5,.8,-61);this.scene.add(anomaly);this.environmentLights.push(anomaly);
+    const lamp=new THREE.PointLight(0xb59a69,.32,11,2);lamp.position.set(-27,4,-31);this.scene.add(lamp);this.environmentLights.push(lamp);
+    this.fireLight=new THREE.PointLight(0x9c7951,.22,7,2);this.fireLight.position.set(31,.8,-82);this.scene.add(this.fireLight);this.environmentLights.push(this.fireLight);
+    this.scene.fog=new THREE.FogExp2(0x697267,0.0135);
+    // Clear metadata for level select, map/debug overlays and future quest scripting.
+    this.landmarks=[
+      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[-27,0,-31]},
+      {id:"energetik",name:"Дворец культуры «Энергетик»",position:[26,0,-30]},
+      {id:"prometheus",name:"Кинотеатр «Прометей»",position:[1,0,-53]},
+      {id:"fairground",name:"Парк аттракционов",position:[31,0,-72]},
+      {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
+      {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]}
+    ];
   }
   _grassPositions(){const p=[];for(let i=0;i<160;i++){const x=((i*37)%290)/10-14.5,z=-((i*61)%720)/10-2;p.push([x,.32,z]);}return p;}
   _addInstanced(name,geometry,material,positions){

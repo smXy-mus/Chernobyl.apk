@@ -28,7 +28,12 @@
         import("../lib/three/addons/loaders/DRACOLoader.js"),
         import("../lib/three/addons/libs/meshopt_decoder.module.js")
       ]).then(function (modules) {
-        var loader = new modules[0].GLTFLoader();
+        var manager = new global.THREE.LoadingManager();
+        manager.setURLModifier(function (url) {
+          if (/^(data:|blob:)/i.test(url)) return url;
+          throw new Error("GLB должен содержать все ресурсы внутри файла; внешние URL запрещены для офлайна: " + url);
+        });
+        var loader = new modules[0].GLTFLoader(manager);
         var draco = new modules[1].DRACOLoader();
         draco.setDecoderPath("lib/three/addons/libs/draco/gltf/");
         draco.setWorkerLimit(1);

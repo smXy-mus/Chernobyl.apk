@@ -33,7 +33,9 @@ jobs:
           node --experimental-default-type=module tests/engine-module-smoke.mjs
           node --experimental-default-type=module tests/engine-systems-smoke.mjs
           node --experimental-default-type=module tests/quest-manager-smoke.mjs
-      - name: Check Android and G88 runtime contracts\n        run: bash scripts/check-project-contracts.sh\n      - name: Check JavaScript syntax
+      - name: Check Android and G88 runtime contracts
+        run: bash scripts/check-project-contracts.sh
+      - name: Check JavaScript syntax
         run: |
           node --check app/src/main/assets/game/asset-manager.js
           node --check app/src/main/assets/game/asset-runtime.js

@@ -45,7 +45,7 @@ These are design budgets, not a claim that the placeholder already contains a co
     app/src/main/assets/models/
     app/src/main/assets/audio/
 
-Three.js r160 and the KTX2/Basis, GLTF, Draco and Meshopt modules are downloaded into the APK assets at build preparation time. The app does not fetch these libraries at runtime.
+Three.js r160 and the KTX2/Basis, GLTF, Draco and Meshopt modules are downloaded into the APK assets at build preparation time. The downloader rewrites addon imports to local relative paths; no bundler, import map or runtime CDN is used.
 
 ## Toolchain
 

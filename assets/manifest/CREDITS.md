@@ -2,7 +2,8 @@
 
 ## Assets
 
-**CHERNOBYL_FP project** — original low-poly field radio model (`models/props/field-radio.gltf`), deterministic procedural surface textures, and procedural environmental sound synthesis. Project-created assets are dedicated to CC0 1.0 Universal.\n
+**CHERNOBYL_FP project** — original low-poly field radio model (`models/props/field-radio.gltf`), deterministic procedural surface textures, and procedural environmental sound synthesis. Project-created assets are dedicated to CC0 1.0 Universal.
+
 **ambientCG** — PBR material library. Selected material packs are released under CC0 1.0 Universal. Attribution is not required; credit is provided as a courtesy.  
 https://ambientcg.com/  
 License: https://docs.ambientcg.com/license/

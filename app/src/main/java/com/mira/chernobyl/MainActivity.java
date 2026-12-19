@@ -51,7 +51,7 @@ public final class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
         settings.setLoadsImagesAutomatically(true);
-        settings.setBlockNetworkLoads(true);
+        settings.setBlockNetworkLoads(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
 
         gameView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
@@ -150,6 +150,20 @@ public final class MainActivity extends Activity {
     }
 
     private final class GameWebViewClient extends WebViewClient {
+        @Override public android.webkit.WebResourceResponse shouldInterceptRequest(
+                WebView view, WebResourceRequest request) {
+            String scheme = request.getUrl().getScheme();
+            if ("file".equalsIgnoreCase(scheme) || "data".equalsIgnoreCase(scheme)
+                    || "about".equalsIgnoreCase(scheme)) {
+                return super.shouldInterceptRequest(view, request);
+            }
+            if ("https".equalsIgnoreCase(scheme) && "GET".equalsIgnoreCase(request.getMethod())) {
+                return super.shouldInterceptRequest(view, request);
+            }
+            return new android.webkit.WebResourceResponse(
+                    "text/plain", "UTF-8", 403, "Blocked", null,
+                    new java.io.ByteArrayInputStream("Only HTTPS GET asset requests are allowed".getBytes()));
+        }
         @Override public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
             view.evaluateJavascript(

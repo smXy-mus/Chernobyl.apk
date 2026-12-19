@@ -36,7 +36,7 @@ sed -i "s/from 'three';/from '..\/..\/..\/three.module.js';/" \
   "$THREE/addons/loaders/KTX2Loader.js" \
   "$THREE/addons/loaders/GLTFLoader.js" \
   "$THREE/addons/loaders/DRACOLoader.js"
-sed -i "s/from 'three';/from '..\/..\/three.module.js';/" \
+sed -i "s/from 'three';/from '..\/..\/..\/three.module.js';/" \
   "$THREE/addons/utils/BufferGeometryUtils.js"
 
 echo

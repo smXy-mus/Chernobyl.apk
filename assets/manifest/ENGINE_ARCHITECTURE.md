@@ -20,15 +20,15 @@ The engine is a browser/WebView Three.js r160 module graph. The Android shell lo
 
 ## Verification
 
-GitHub Actions runs:
-1. Manifest generator and JSON validation.
-2. Local Three.js/addon import validation.
-3. JavaScript syntax checks.
-4. Engine module and system smoke tests.
-5. Asset manager browser scenarios.
-6. Chromium WebGL2/SwiftShader browser smoke test for renderer/post-process compilation, camera and weapon hierarchy, touch/keyboard input, save round-trip, in-app self-test and zone lifecycle.
+The current GitHub Actions workflow:
+1. Downloads pinned Three.js r160 modules and local KTX2/GLTF/Draco/Meshopt decoders.
+2. Regenerates the runtime manifest, verifies every packaged file's exact size and SHA-256, and enforces the 1 GiB ceiling.
+3. Runs Android/game source contract checks.
+4. Builds debug and unsigned release APKs and uploads both artifacts.
 
-A successful CI run is not an Android device benchmark. SwiftShader is a software renderer and does not represent Mali-G52 performance.
+Browser harnesses are available under `tests/`: asset-manager fallback/offline scenarios, quest-manager tests, engine systems tests and a Chromium WebGL2/SwiftShader smoke page that loads both bundled GLTF props and checks collider metadata. The Playwright runner is a separate developer test harness and is not currently invoked by the Android build workflow.
+
+A successful Android Gradle build is not an Android device benchmark. SwiftShader is a software renderer and does not represent Mali-G52 performance.
 
 ## Current content limitations — do not mistake the engine for a finished game
 

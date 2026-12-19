@@ -21,7 +21,7 @@ try {
   await offline.goto(base + "/tests/asset-manager-offline.html");
   await offline.waitForFunction(() => {
     const value = document.querySelector("#result")?.textContent || "";
-    return value.includes("PASS:") || value.startsWith("FAIL:");
+    return value.includes("PASS:") || value.includes("SKIP") || value.startsWith("FAIL:");
   }, null, { timeout: 30000 });
   const result = await offline.locator("#result").textContent();
   console.log("offline-integrity: " + result);

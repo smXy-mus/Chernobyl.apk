@@ -274,3 +274,20 @@ The Activity loads file:///android_asset/index.html. Keep paths relative and cas
 ## Status
 
 The source now contains the Android shell, resource set, WebView lifecycle hooks, WebGL2 startup check, touch joystick, and low-resolution placeholder scene. Compilation and real-device performance have not yet been verified in this environment. A successful build and on-device profiling are still required before describing this scaffold as production-verified.
+
+## Asset pipeline (Part 2)
+
+The curated CC0 asset shortlist and optimization rules are tracked in the repository:
+
+- `assets/manifest/ASSET_MANIFEST.md` — 60-slot asset catalog, verified CC0 texture packs, Poly Haven source candidates, and audio/music acceptance criteria.
+- `assets/manifest/CREDITS.md` — ready-to-use credits text and attribution policy.
+- `assets/manifest/ASSET_PIPELINE.md` — KTX2/Basis, glTF/LOD, OGG, and size-budget workflow.
+- `scripts/download-assets.sh` — downloads the 37 selected 1K ambientCG source archives into `app/src/main/assets/textures/source/`.
+
+Run from the repository root:
+
+```sh
+bash scripts/download-assets.sh
+```
+
+Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PNG maps or ZIPs into the final APK. Convert only selected maps to KTX2/Basis, validate on the Mali-G52 target, and keep the shipped asset payload below 250 MB (preferred <=150 MB). The complete source shortlist is approximately 250 MB before extraction, so downloading every source pack reaches the hard staging ceiling; use a subset for the first playable level.

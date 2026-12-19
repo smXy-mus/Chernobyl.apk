@@ -215,6 +215,93 @@ export class World {
     for(let i=0;i<105;i++){const side=i%2?1:-1,z=18-Math.floor(i/2)*3.15,x=side*(11+(i%7)*1.6);if(Math.abs(x)<20&&z>-5)continue;treePositions.push([x,3.1,z]);}
     for(let i=0;i<46;i++){const a=i*2.399,r=55+(i%8)*5;treePositions.push([Math.cos(a)*r,3.2,-57+Math.sin(a)*r]);}
     this._addInstancedLOD("pripyat-birch-and-poplar",new THREE.ConeGeometry(.22,5.8,5),new THREE.ConeGeometry(.2,4.6,4),new THREE.PlaneGeometry(1.7,4.6),makeMaterial(0x3e4b3b),treePositions);
+
+    // Street furniture, courtyards and everyday traces make the district read as a lived-in city.
+    const addBench=(name,x,z,rotation=0)=>{
+      const g=new THREE.Group();g.name=name;g.position.set(x,0,z);g.rotation.y=rotation;this.scene.add(g);
+      const wood=makeMaterial(0x655a48),metal=makeMaterial(0x454c47);
+      addBox(g,name+"-seat",[1.75,.12,.42],[0,.52,0],wood,false);
+      addBox(g,name+"-back",[1.75,.12,.12],[0,.92,-.17],wood,false);
+      for(const side of [-.68,.68]){addBox(g,name+"-leg",[.1,.5,.1],[side,.25,0],metal,false);addBox(g,name+"-back-support",[.08,.72,.08],[side,.75,-.16],metal,false);}
+    };
+    const addStreetLamp=(name,x,z)=>{
+      const g=new THREE.Group();g.name=name;g.position.set(x,0,z);this.scene.add(g);
+      addBox(g,name+"-pole",[.13,5.4,.13],[0,2.7,0],poleMat,false);
+      addBox(g,name+"-arm",[1.05,.1,.1],[.45,5.2,0],poleMat,false);
+      addBox(g,name+"-hood",[.62,.16,.34],[.78,5.08,0],makeMaterial(0x65685e),false);
+    };
+    const addCar=(name,x,z,rotation,color)=>{
+      const g=new THREE.Group();g.name=name;g.position.set(x,0,z);g.rotation.y=rotation;this.scene.add(g);
+      const bodyMat=makeMaterial(color,.82),glassMat=new THREE.MeshStandardMaterial({color:0x303a39,roughness:.5,metalness:.08}),rubber=makeMaterial(0x252825);
+      addBox(g,name+"-body",[3.65,.78,1.58],[0,.72,0],bodyMat);
+      addBox(g,name+"-cabin",[1.95,.76,1.35],[-.12,1.43,0],bodyMat);
+      addBox(g,name+"-windshield",[.08,.55,1.16],[.88,1.47,0],glassMat,false);
+      addBox(g,name+"-rear-glass",[.08,.5,1.12],[-1.12,1.47,0],glassMat,false);
+      for(const side of [-.72,.72])addBox(g,name+"-side-glass",[1.5,.43,.045],[-.12,1.48,side],glassMat,false);
+      for(const axle of [-1.12,1.12])for(const side of [-.83,.83]){
+        const wheelMesh=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,10),rubber);wheelMesh.rotation.x=Math.PI/2;wheelMesh.position.set(axle,.38,side);wheelMesh.name=name+"-wheel";g.add(wheelMesh);
+      }
+      addBox(g,name+"-front-bumper",[.12,.16,1.72],[1.87,.52,0],makeMaterial(0x62645c),false);
+      addBox(g,name+"-rear-bumper",[.12,.16,1.72],[-1.87,.52,0],makeMaterial(0x62645c),false);
+    };
+    const addFence=(name,x1,z1,x2,z2,segments=12)=>{
+      const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),angle=Math.atan2(-dx,dz),g=new THREE.Group();g.name=name;this.scene.add(g);
+      for(let i=0;i<=segments;i++){
+        const t=i/segments,px=x1+dx*t,pz=z1+dz*t,post=addBox(g,name+"-post-"+i,[.12,1.35,.12],[px,.68,pz],poleMat,false);
+        post.rotation.y=angle;
+      }
+      for(const y of [.35,1.05]){
+        const rail=addBox(g,name+"-rail-"+y,[.08,.08,len],[0,y,0],poleMat,false);
+        rail.position.set((x1+x2)/2,y,(z1+z2)/2);rail.rotation.y=angle;
+      }
+    };
+    // Small residential courtyards between slab blocks: paths, benches and worn play areas.
+    const courtyardMat=makeMaterial(0x50564e),sandMat=makeMaterial(0x766e5b);
+    const courtyard=(name,x,z,w,d)=>{
+      addBox(this.scene,name+"-worn-paving",[w,.055,d],[x,-.005,z],courtyardMat,false);
+      addBox(this.scene,name+"-sandbox",[4,.18,3],[x-w*.24,.08,z+d*.18],makeMaterial(0x625e50),false);
+      addBox(this.scene,name+"-sand",[3.65,.08,2.65],[x-w*.24,.18,z+d*.18],sandMat,false);
+      addBench(name+"-bench-a",x+w*.25,z-d*.22,.15);
+      addBench(name+"-bench-b",x-w*.28,z-d*.28,-.2);
+    };
+    courtyard("courtyard-west", -23,-20,18,12);
+    courtyard("courtyard-east", 24,-19,18,12);
+    courtyard("courtyard-north", -23,-82,20,13);
+    courtyard("courtyard-east-north", 26,-84,20,13);
+    // Fenced children's playground, deliberately quiet and overgrown rather than destroyed.
+    const playground=new THREE.Group();playground.name="abandoned-playground";playground.position.set(-21,0,-84);this.scene.add(playground);
+    const playMetal=makeMaterial(0x555d57),paint=makeMaterial(0x77705a);
+    for(const x of [-3,3]){cylinderBetween(playground,"climbing-frame-upright-"+x,[x,.15,-1],[x,2.8,-1],.075,playMetal,6);}
+    for(let i=0;i<7;i++)cylinderBetween(playground,"climbing-frame-rung-"+i,[-3,.45+i*.36,-1],[3,.45+i*.36,-1],.055,playMetal,6);
+    for(const x of [-2.4,2.4])cylinderBetween(playground,"swing-frame-leg-"+x,[x,.1,2],[x,2.7,2],.07,playMetal,6);
+    cylinderBetween(playground,"swing-frame-top",[-2.4,2.7,2],[2.4,2.7,2],.08,playMetal,8);
+    for(const x of [-1.1,1.1]){
+      cylinderBetween(playground,"swing-chain-a",[x,2.65,2],[x,1.1,2],.025,playMetal,5);
+      cylinderBetween(playground,"swing-chain-b",[x+.34,2.65,2],[x+.34,1.1,2],.025,playMetal,5);
+      addBox(playground,"swing-seat",[.62,.09,.3],[x+.17,1.02,2],paint,false);
+    }
+    addFence("playground-fence-north",-27,-88,-15,-88,8);
+    addFence("playground-fence-west",-27,-88,-27,-79,6);
+    addFence("playground-fence-east",-15,-88,-15,-79,6);
+    // The amusement park has a low perimeter fence and a clear pedestrian entrance.
+    addFence("fairground-fence-west",17,-84,17,-61,12);
+    addFence("fairground-fence-north",17,-61,27,-61,6);
+    addFence("fairground-fence-east",43,-61,45,-84,12);
+    addFence("fairground-fence-south",17,-84,25,-84,5);
+    // Parked cars and abandoned curbside transport add scale to the broad streets.
+    addCar("soviet-sedan-west-01",-10,-17,Math.PI/2,0x59605a);
+    addCar("soviet-sedan-east-01",10,-47,-Math.PI/2,0x6a6255);
+    addCar("soviet-sedan-residential-01",-45,-62,0,0x66685f);
+    addCar("soviet-sedan-hospital-01",54,-55,Math.PI/2,0x575e59);
+    addCar("soviet-van-park-01",8,-91,Math.PI/2,0x6c6a5e);
+    // Repeated lamp silhouettes are cheap meshes; only the existing single dynamic light casts illumination.
+    for(let i=0;i<8;i++){const z=12-i*17;addStreetLamp("lenin-avenue-lamp-"+i,-8.7,z);addStreetLamp("lenin-avenue-lamp-east-"+i,8.7,z);}
+    addStreetLamp("square-lamp-west",-38,-31);addStreetLamp("square-lamp-east",38,-31);
+    addBench("square-bench-west",-35,-26,.2);addBench("square-bench-east",35,-26,-.2);
+    // Bus stop gets a timetable panel and a faded route plate.
+    addBox(busStop,"bus-stop-timetable",[.56,.82,.055],[-1.25,1.38,.08],makeMaterial(0x77796e),false);
+    addBox(busStop,"bus-stop-route-plate",[.68,.22,.07],[0,2.25,.04],makeMaterial(0x7a755f),false);
+
     this._addInstanced("roadside-grass",new THREE.ConeGeometry(.13,.62,3),makeMaterial(0x59634a),this._grassPositions());
     this._addBillboards();this._addDust();
 

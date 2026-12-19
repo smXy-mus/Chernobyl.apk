@@ -292,7 +292,7 @@ Run from the repository root:
 bash scripts/download-assets.sh
 ```
 
-Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PNG maps or ZIPs into the final APK. Convert only selected maps to KTX2/Basis, validate on the Mali-G52 target, and keep the shipped asset payload at or below 250 MiB. The source archives are staging downloads and are not included in the APK; use only optimized maps and models required by the level.
+Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PNG maps or ZIPs into the final APK. Convert only selected maps to KTX2/Basis, validate on the Mali-G52 target, and keep the shipped asset payload at or below 1 GiB (1024 MiB). The source archives are staging downloads and are not included in the APK; use only optimized maps and models required by the level.
 
 ## Offline asset system (Part 3)
 

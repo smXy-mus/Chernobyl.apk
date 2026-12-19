@@ -224,10 +224,10 @@
         return verify(blob, asset).then(function () { return blob; });
       }).catch(function (e) {
         global.clearTimeout(timer);
-        if (attempt >= MAX_ATTEMPTS) throw e;
         progress.loadedBytes = Math.max(0, progress.loadedBytes - (asset._progressBytes || 0));
         asset._progressBytes = 0;
         notify();
+        if (attempt >= MAX_ATTEMPTS) throw e;
         return new Promise(function (resolve) { global.setTimeout(resolve, 500 * Math.pow(2, attempt - 1)); }).then(run);
       });
     }

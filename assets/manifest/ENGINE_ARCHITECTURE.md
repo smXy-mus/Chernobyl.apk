@@ -12,6 +12,7 @@ The engine is a browser/WebView Three.js r160 module graph. The Android shell lo
 - `game/engine/player/player.js`: first-person camera, view weapon proxy, movement, jump, crouch, gravity, collision response, camera sway and interaction look.
 - `game/engine/input/input.js`: pointer-captured touch joystick/buttons, touch look, WASD, pointer lock, keyboard actions and listener cleanup.
 - `game/engine/save/save.js`: three manual slots, auto slot, localStorage snapshots, autosave timer, quick save and confirmed deletion.
+- `game/engine/quest/quest-manager.js`: three linked exploration chapters, ordered interaction/reach gates, completion tracking and migration from older save states.
 - `game/engine/audio/audio-mixer.js`: Web Audio master/effects/music gain graph, wind/drone ambience, footstep loops, radio static, distant structural creaks, interaction and chapter-completion cues.
 - `game/engine/test/auto-test.js`: in-app self-test overlay, long-press hotspot, zone/asset/player/save/audio checks.
 - `game/engine/index.js`: lifecycle and integration.

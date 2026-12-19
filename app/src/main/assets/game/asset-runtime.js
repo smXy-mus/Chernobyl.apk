@@ -9,7 +9,7 @@
     if (!ktxLoaderPromise) {
       ktxLoaderPromise = import("../lib/three/addons/loaders/KTX2Loader.js").then(function (module) {
         var astc = renderer.extensions.has("WEBGL_compressed_texture_astc");
-        var etc2 = renderer.extensions.has("WEBGL_compressed_texture_etc");
+        var etc2 = renderer.capabilities.isWebGL2 || renderer.extensions.has("WEBGL_compressed_texture_etc");
         if (!astc && !etc2)
           throw new Error("GPU не поддерживает ASTC/ETC2. Отказ от распаковки KTX2 в несжатый RGBA ради экономии RAM.");
         var loader = new module.KTX2Loader();

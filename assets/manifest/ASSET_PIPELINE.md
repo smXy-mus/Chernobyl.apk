@@ -80,7 +80,7 @@ KTX2 must be parsed with Three.js `KTX2Loader` and the local Basis transcoder af
 
 ### First-load UI and tests
 
-The game menu and 3D background appear before resource preparation completes. On an empty offline cache the menu reports **«Нужен интернет для первой загрузки»**, retains already cached files, and offers Retry. Debug settings include a simulated-offline toggle. A preflight warning appears above 250 MiB.
+The game menu and 3D background appear before resource preparation completes. On an empty offline cache the menu reports **«Нужен интернет для первой загрузки»**, retains already cached files, and offers Retry. Debug settings include a simulated-offline toggle. A preflight warning appears above 250 MiB. The debug offline checkbox reruns initialization immediately so an empty cache can be tested without network.
 
 Run the browser test from localhost:
 

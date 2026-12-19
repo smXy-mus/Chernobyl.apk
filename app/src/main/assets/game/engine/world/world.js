@@ -5,7 +5,7 @@ function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({
 export class World {
   constructor({scene,renderer,assetRuntime=window.AssetRuntime,manifest=window.ASSET_MANIFEST,quality={id:"low",farLod:68,particles:0.5,textureScale:0.5}}){
     this.scene=scene;this.renderer=renderer;this.runtime=assetRuntime;this.manifest=manifest||{zones:[]};this.quality=quality;this.defaultEnvironment=scene.environment;this.geometryCache=new Map();this.textureCache=new Map();this.zones=new Map();this.activeZone=null;
-    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.lodObjects=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;
+    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.lodObjects=[];this.lodGroups=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;
     this.ambient=new THREE.HemisphereLight(0x9ca99b,0x262b25,1.05);scene.add(this.ambient);
     this.sun=new THREE.DirectionalLight(0xc3c6b6,1.45);this.sun.castShadow=true;this.sun.shadow.mapSize.set(1024,1024);this.sun.shadow.camera.near=1;this.sun.shadow.camera.far=48;this.sun.shadow.camera.left=-18;this.sun.shadow.camera.right=18;this.sun.shadow.camera.top=18;this.sun.shadow.camera.bottom=-18;this.sun.shadow.bias=-0.00025;scene.add(this.sun);scene.add(this.sun.target);
     this.scene.fog=new THREE.FogExp2(0x697267,0.022);
@@ -24,7 +24,7 @@ export class World {
     for(let i=0;i<5;i++){const win=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,.08),windowMat);win.position.set(-4+i*2,3.8,-18.94);building.add(win);}
     this.scene.add(building);
     this.addCollider({type:"aabb",min:[-6,0,-27],max:[6,6,-19],id:"building"});
-    this._addInstanced("trees",new THREE.ConeGeometry(1.15,5,5),makeMaterial(0x38483a),[
+    this._addInstancedLOD("trees",new THREE.ConeGeometry(1.15,5,8),new THREE.ConeGeometry(1.15,5,5),new THREE.PlaneGeometry(2.1,5),makeMaterial(0x38483a),[
       [-11,2.5,-8],[-14,2.5,-17],[11,2.5,-14],[15,2.5,-32],[-17,2.5,-40],[8,2.5,-49],[-9,2.5,-56],[18,2.5,-62]
     ]);
     this._addInstanced("poles",new THREE.CylinderGeometry(.09,.13,6,6),makeMaterial(0x454941),[
@@ -46,6 +46,10 @@ export class World {
     const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();
     for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%6.28;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
     mesh.instanceMatrix.needsUpdate=true;mesh.name=name;mesh.castShadow=name!=="grass";mesh.receiveShadow=true;this.scene.add(mesh);this.instanced.push(mesh);return mesh;
+  }
+  _addInstancedLOD(name,highGeometry,midGeometry,farGeometry,material,positions){
+    const levels=[highGeometry,midGeometry,farGeometry].map((geometry,index)=>{const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%Math.PI;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}mesh.instanceMatrix.needsUpdate=true;mesh.name=name+"-lod-"+index;mesh.castShadow=index===0;mesh.receiveShadow=true;mesh.visible=index===0;this.scene.add(mesh);this.instanced.push(mesh);return mesh;});
+    const center=new THREE.Vector3();for(let i=0;i<positions.length;i++)center.add(new THREE.Vector3(positions[i][0],positions[i][1],positions[i][2]));center.multiplyScalar(1/Math.max(1,positions.length));this.lodGroups.push({name,center,levels,current:0});return levels;
   }
   _addBillboards(){
     const geo=new THREE.PlaneGeometry(1.4,1.2),mat=new THREE.MeshBasicMaterial({color:0x526047,transparent:true,side:THREE.DoubleSide,depthWrite:false});
@@ -94,7 +98,7 @@ export class World {
       if(old===LOD_HIGH){if(d>14)next=LOD_MID;}else if(old===LOD_MID){if(d<11)next=LOD_HIGH;else if(d>30)next=LOD_FAR;}else if(d<26)next=LOD_MID;
       obj.userData.level=next;const levels=obj.userData.levels;for(let j=0;j<levels.length;j++)levels[j].visible=j===next;
     }
-    for(let i=0;i<this.instanced.length;i++)this.instanced[i].visible=this.instanced[i].position.distanceTo(cameraPosition)<farDistance+25;
+    for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],d=group.center.distanceTo(cameraPosition),farAt=Math.min(54,farDistance*.72);let next=group.current;if(next===0&&d>22)next=1;else if(next===1){if(d<18)next=0;else if(d>farAt)next=2;}else if(d<farAt-6)next=1;group.current=next;for(let j=0;j<3;j++)group.levels[j].visible=j===next;}
   }
   updateShadowCamera(position,direction){
     this.sun.position.set(position.x- direction.x*13,position.y+18,position.z-direction.z*13);this.sun.target.position.set(position.x,position.y,position.z-8);this.sun.target.updateMatrixWorld();this.sun.shadow.camera.position.copy(this.sun.position);this.sun.shadow.camera.lookAt(this.sun.target.position);this.sun.shadow.camera.updateProjectionMatrix();

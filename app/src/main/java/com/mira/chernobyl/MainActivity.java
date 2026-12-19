@@ -51,7 +51,7 @@ public final class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
         settings.setLoadsImagesAutomatically(true);
-        settings.setBlockNetworkLoads(false);
+        settings.setBlockNetworkLoads(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
 
         gameView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");

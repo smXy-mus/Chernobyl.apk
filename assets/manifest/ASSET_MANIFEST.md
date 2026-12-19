@@ -1,0 +1,88 @@
+# CHERNOBYL_FP — Asset manifest (Part 2)
+
+Status: **source shortlist and download pipeline**, not yet a fully populated game asset drop. No binary pack is silently claimed to be in the APK. The script downloads the verified ambientCG texture archives into this repository's asset tree; Poly Haven and audio entries below are source records pending deliberate low-poly/audio selection.
+
+## Runtime rules (Helio G88 / Mali-G52 MP2)
+
+- Runtime texture input must be KTX2/Basis; source archives are staging only. Do not load PNG/JPG into the game.
+- Default texture tier: 1K for repeated surfaces, 2K only for hero surfaces. No 4K in Low.
+- One shared material atlas where possible; use tiling/reuse, baked AO, no real-time shadow maps in Low.
+- No HDRI is enabled in the current scene. Keep code-generated dark overcast sky/fog until a measured need for IBL exists.
+- Models must be authored/decimated to the budgets below before shipping. Source model polygon counts are not runtime budgets.
+- Audio is mono OGG for positional effects; long ambience is streamed/looped. Keep music optional and compressed.
+
+## Textures — verified ambientCG CC0 packs
+
+The asset pages below were checked for their exact IDs and CC0 license. Direct archive URL format is the one linked by the page's 1K-JPG download control: `https://ambientcg.com/get?file=<ID>_1K-JPG.zip`. Sizes are the page-listed archive sizes; they are source ZIP sizes, not final KTX2 sizes. Author: ambientCG project / ambientCG contributors (individual per-material author is not exposed on these pages). Attribution is not required by CC0.
+
+| Name / exact pack | Direct archive | Page | Source size | Format | License / author | Use |
+|---|---|---|---:|---|---|---|
+| Concrete043B | [ZIP](https://ambientcg.com/get?file=Concrete043B_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete043B) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | damaged concrete, rubble |
+| Concrete041B | [ZIP](https://ambientcg.com/get?file=Concrete041B_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete041B) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | worn concrete walls |
+| Concrete034 | [ZIP](https://ambientcg.com/get?file=Concrete034_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete034) | 3 MB | JPG PBR maps in ZIP | CC0 / ambientCG | pale plaster/concrete interior |
+| Concrete036 | [ZIP](https://ambientcg.com/get?file=Concrete036_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete036) | 6 MB | JPG PBR maps in ZIP | CC0 / ambientCG | dark old plaster |
+| Concrete035 | [ZIP](https://ambientcg.com/get?file=Concrete035_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete035) | 4 MB | JPG PBR maps in ZIP | CC0 / ambientCG | rough plaster |
+| Plaster001 | [ZIP](https://ambientcg.com/get?file=Plaster001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Plaster001) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | cracked/aged wall base |
+| Plaster002 | [ZIP](https://ambientcg.com/get?file=Plaster002_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Plaster002) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | interior wall variation |
+| Rust001 | [ZIP](https://ambientcg.com/get?file=Rust001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Rust001) | 3 MB | JPG PBR maps in ZIP | CC0 / ambientCG | rust decals / corroded metal |
+| Rust004 | [ZIP](https://ambientcg.com/get?file=Rust004_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Rust004) | 8 MB | JPG PBR maps in ZIP | CC0 / ambientCG | industrial rust |
+| PaintedMetal001 | [ZIP](https://ambientcg.com/get?file=PaintedMetal001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=PaintedMetal001) | 9 MB | JPG PBR maps in ZIP | CC0 / ambientCG | chipped painted panels |
+| Asphalt001 | [ZIP](https://ambientcg.com/get?file=Asphalt001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Asphalt001) | 5 MB | JPG PBR maps in ZIP | CC0 / ambientCG | road surface |
+| Asphalt019 | [ZIP](https://ambientcg.com/get?file=Asphalt019_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Asphalt019) | 8 MB | JPG PBR maps in ZIP | CC0 / ambientCG | damaged road |
+| Grass001 | [ZIP](https://ambientcg.com/get?file=Grass001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Grass001) | 10 MB | JPG PBR maps in ZIP | CC0 / ambientCG | ground cover / grass patch |
+| Wood001 | [ZIP](https://ambientcg.com/get?file=Wood001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Wood001) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | boards, furniture |
+| Wood078 | [ZIP](https://ambientcg.com/get?file=Wood078_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Wood078) | 8 MB | JPG PBR maps in ZIP | CC0 / ambientCG | weathered timber |
+| Fabric001 | [ZIP](https://ambientcg.com/get?file=Fabric001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Fabric001) | 6 MB | JPG PBR maps in ZIP | CC0 / ambientCG | dusty cloth / curtains |
+| Fabric086 | [ZIP](https://ambientcg.com/get?file=Fabric086_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Fabric086) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | canvas-like cloth variation |
+| Ground111 | [ZIP](https://ambientcg.com/get?file=Ground111_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Ground111) | 9 MB | JPG PBR maps in ZIP | CC0 / ambientCG | rubble and dirt |
+
+The 18 source archives total approximately **121 MB** before extraction. Download only selected variants; do not keep both 1K and 2K tiers in the APK. The pack pages identify PBR maps; map filenames inside each ZIP must be read from the archive rather than guessed.
+
+## 3D source candidates — Poly Haven CC0
+
+Poly Haven's asset library is CC0 (see [license](https://polyhaven.com/license)). These are source pages, not approved runtime meshes. Download glTF where offered, then inspect and decimate in Blender; preserve source attribution in this manifest.
+
+| Asset | Source page | Format offered | Source size / geometry | Runtime treatment |
+|---|---|---|---|---|
+| Tree Stump 02 | https://polyhaven.com/a/tree_stump_02 | glTF, Blend, USD, FBX | 66.89 MB download; source mesh must be inspected | decimate to <=8k tris; make 3 LODs |
+| Pine Roots | https://polyhaven.com/a/pine_roots | glTF, Blend, USD, FBX | 354.6 MB; 163k tris | do not ship source; bake to 1K texture/low-poly proxy |
+| Root Cluster 01 | https://polyhaven.com/a/root_cluster_01 | glTF, Blend, USD, FBX | 70.51 MB; 225k tris | do not ship source; create <=5k-tri proxy |
+| Island Tree 02 | https://polyhaven.com/a/island_tree_02 | glTF, Blend, USD, FBX | 314.8 MB; 2M tris | source reference only; create billboard/impostor and <=6k-tri near LOD |
+| Fir Tree 01 | https://polyhaven.com/a/fir_tree_01 | glTF, Blend, USD, FBX | 956.57 MB source | reject direct shipping; make procedural low-poly tree |
+
+No rig is advertised for these static nature props. LOD availability varies by source asset; do not assume it exists in the exported glTF. No bus, car, weapon, or human model is approved by this manifest yet. Build simple environment props (pipes, rails, doors, windows, boxes, furniture) from modular low-poly geometry in the project rather than importing oversized scans.
+
+## Audio and music
+
+Only import audio after verifying the individual file's license and creator on its own source page. A pack landing page is not sufficient proof of every file's license. CC-BY-NC is excluded. No unverified direct file URLs or invented filenames are included in this manifest.
+
+For this project, create the initial ambience from original procedural layers in code (wind filtered noise, distant electrical hum, sparse metal creaks) until individual CC0 recordings are checked in. Do not ship long uncompressed WAVs. Do not include firearm or combat sound effects in this teen-oriented asset set.
+
+| Sound slot | Target source file | Required final format | Use / implementation |
+|---|---|---|---|
+| wind_loop | select a verified CC0 wind recording from OpenGameArt/Freesound | OGG mono, 48–96 kbps, loop | stream; 20–60 s seamless loop |
+| leaves_loop | select verified CC0 foliage ambience | OGG mono, 48–96 kbps | low-volume outdoor bed |
+| metal_creak_01 | select verified CC0 metal creak | OGG mono, 64–96 kbps | 1–3 s positional one-shot |
+| water_drips_01 | select verified CC0 drip recording | OGG mono, 64–96 kbps | sparse positional one-shots |
+| grass_rustle_01 | select verified CC0 foliage/footstep recording | OGG mono, 64–96 kbps | randomized short one-shots |
+| steps_concrete | record/create original | OGG mono, 64–96 kbps | 4–6 variations |
+| steps_dirt | record/create original | OGG mono, 64–96 kbps | 4–6 variations |
+| steps_shallow_water | record/create original | OGG mono, 64–96 kbps | 3–4 variations |
+| reactor_hum_loop | create original layered low-frequency ambience | OGG mono, 48–64 kbps | streamed; seamless 30–90 s |
+| radio_static_loop | create original filtered-noise layer | OGG mono, 48–64 kbps | low-volume loop, duck under dialogue |
+| fire_crackle_loop | select verified CC0 fire ambience | OGG mono, 48–64 kbps | streamed loop |
+| dosimeter_click | create original short UI sound | OGG mono, 64 kbps | non-positional UI event |
+| phantom_sting | create original abstract tonal sting | OGG mono, 64–96 kbps | one-shot, no startling extreme peak |
+| distant_wind_rattle | select verified CC0 recording | OGG mono, 64–96 kbps | positional one-shot |
+| distant_building_groan | create original layered creak | OGG mono, 64–96 kbps | positional one-shot |
+
+Music: use 2–3 original ambient beds composed for this project, or only import tracks whose individual page explicitly confirms CC0. Do not treat a general OpenGameArt/Freesound search page as a license grant. Initial runtime may ship with no music to keep size and licensing risk low.
+
+## Count and budget
+
+- 18 verified texture packs (18 archives; each contains multiple PBR map files).
+- 5 Poly Haven model source candidates, of which 4 are reference-only due to excessive source size/geometry.
+- 15 audio slots, all with explicit acceptance criteria; not yet downloadable assets.
+- 2–3 music slots, original/verified-CC0 only.
+
+This is a **curated source manifest**, not a claim that 60 finished, license-checked files are already integrated. A real 60-file final drop requires selecting and checking individual audio/model files; this avoids fabricating URLs, file sizes, creators, rig data, or LOD claims.

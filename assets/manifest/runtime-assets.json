@@ -5,6 +5,10 @@
     "models/props/field-radio.gltf": {
       "required": true,
       "zone": "zone-start"
+    },
+    "models/props/bus-stop-prop-kit.gltf": {
+      "required": true,
+      "zone": "zone-start"
     }
   }
 }

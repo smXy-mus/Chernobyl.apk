@@ -20,7 +20,7 @@ export class Player {
   lookAt(target){this.smoothTarget=target.clone();this.smoothTime=0;}
   update(dt,input,world){
     this.crouched=!!input.crouch;this.aiming=!!input.aim;this.height=this.crouched?this.crouchHeight:this.baseHeight;
-    if(input.flashlightPressed)this.flashlightOn=!this.flashlightOn;this.flashlight.intensity=this.flashlightOn?2.1:0;
+    if(input.flashlightPressed)this.flashlightOn=!this.flashlightOn;if(input.weaponPressed)this.weaponVisible=!this.weaponVisible;this.flashlight.intensity=this.flashlightOn?2.1:0;
     this.weapon.visible=this.weaponVisible&&!input.hideWeapon;
     if(input.jumpPressed&&this.grounded&&!this.crouched){this.velocity.y=this.jumpVelocity;this.grounded=false;this.jumpShake=.16;}
     const moveX=input.moveX||0,moveY=input.moveY||0;
@@ -31,10 +31,11 @@ export class Player {
     NEXT.copy(this.position).addScaledVector(MOVE,speed*dt);
     if(!world.collides(NEXT,this.radius,this.height))this.position.x=NEXT.x,this.position.z=NEXT.z;
     this.velocity.y-=this.gravity*dt;this.position.y+=this.velocity.y*dt;
-    if(this.position.y<=0){this.position.y=0;this.velocity.y=0;this.grounded=true;}
-    if(this.position.y>0&&this.position.y<.24&&world.collides(this.position,this.radius,this.height)){this.position.y=0;this.velocity.y=0;this.grounded=true;}
+    const ground=world.getGroundHeight?world.getGroundHeight(this.position.x,this.position.z):0;
+    if(this.position.y<=ground){this.position.y=ground;this.velocity.y=0;this.grounded=true;}
+    if(this.position.y>ground&&this.position.y<ground+.24&&world.collides(this.position,this.radius,this.height)){this.position.y=ground;this.velocity.y=0;this.grounded=true;}
     this.forward.set(-Math.sin(this.yaw)*Math.cos(this.pitch),Math.sin(this.pitch),-Math.cos(this.yaw)*Math.cos(this.pitch));
-    if(this.smoothTarget){this.smoothTime+=dt;const t=Math.min(1,this.smoothTime/this.smoothDuration),desiredYaw=Math.atan2(-(this.smoothTarget.x-this.position.x),-(this.smoothTarget.z-this.position.z));let delta=desiredYaw-this.yaw;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;this.yaw+=delta*(1-Math.pow(1-t,3));if(t>=1)this.smoothTarget=null;}
+    if(this.smoothTarget){this.smoothTime+=dt;const t=Math.min(1,this.smoothTime/this.smoothDuration),dx=this.smoothTarget.x-this.position.x,dz=this.smoothTarget.z-this.position.z,dy=this.smoothTarget.y-(this.position.y+this.height),desiredYaw=Math.atan2(-dx,-dz),desiredPitch=Math.atan2(dy,Math.max(.001,Math.hypot(dx,dz)));let delta=desiredYaw-this.yaw;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;const ease=1-Math.pow(1-t,3);this.yaw+=delta*ease;this.pitch+=(desiredPitch-this.pitch)*ease;if(t>=1)this.smoothTarget=null;}
     const moving=MOVE.lengthSq()>.01&&this.grounded&&!this.crouched;if(moving)this.swayTime+=dt*(input.sprint?13:9);
     const bob=this.allowMotion&&moving?Math.sin(this.swayTime)*.025:0;
     if(this.allowMotion&&this.jumpShake>0)this.jumpShake=Math.max(0,this.jumpShake-dt);

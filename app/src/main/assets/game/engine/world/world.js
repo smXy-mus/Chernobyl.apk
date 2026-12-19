@@ -281,9 +281,9 @@ export class World {
     addStreetLamp("square-lamp-west",-38,-31);addStreetLamp("square-lamp-east",38,-31);
     addBench("square-bench-west",-35,-26,.2);addBench("square-bench-east",35,-26,-.2);
     // Batch repeated street furniture into instanced draws for the mobile GPU.
-    const transformPart=(x,z,rotation,ox,oy,oz)=>{
+    const transformPart=(x,z,rotation,ox,oy,oz,rx=0)=>{
       const parent=new THREE.Object3D();parent.position.set(x,0,z);parent.rotation.y=rotation;parent.updateMatrix();
-      const child=new THREE.Object3D();child.position.set(ox,oy,oz);child.updateMatrix();return parent.matrix.clone().multiply(child.matrix);
+      const child=new THREE.Object3D();child.position.set(ox,oy,oz);child.rotation.x=rx;child.updateMatrix();return parent.matrix.clone().multiply(child.matrix);
     };
     const benchSeatGeo=new THREE.BoxGeometry(1.75,.12,.42),benchBackGeo=new THREE.BoxGeometry(1.75,.12,.12);
     const benchLegGeo=new THREE.BoxGeometry(.1,.5,.1),benchSupportGeo=new THREE.BoxGeometry(.08,.72,.08);
@@ -336,7 +336,7 @@ export class World {
       carCabins.setMatrixAt(i,transformPart(car.x,car.z,rot,-.12,1.43,0));carCabins.setColorAt(i,new THREE.Color(car.color));
       carWindshields.setMatrixAt(i,transformPart(car.x,car.z,rot,.88,1.47,0));carRearWindows.setMatrixAt(i,transformPart(car.x,car.z,rot,-1.12,1.47,0));
       for(let s=0;s<2;s++)carSideWindows.setMatrixAt(i*2+s,transformPart(car.x,car.z,rot,-.12,1.48,s? .72:-.72));
-      let wi=0;for(let axle of [-1.12,1.12])for(let side of [-.83,.83]){carWheels.setMatrixAt(i*4+wi++,transformPart(car.x,car.z,rot,axle,.38,side));}
+      let wi=0;for(let axle of [-1.12,1.12])for(let side of [-.83,.83]){carWheels.setMatrixAt(i*4+wi++,transformPart(car.x,car.z,rot,axle,.38,side,Math.PI/2));}
       carBumpers.setMatrixAt(i*2,transformPart(car.x,car.z,rot,1.87,.52,0));carBumpers.setMatrixAt(i*2+1,transformPart(car.x,car.z,rot,-1.87,.52,0));
     }
     for(const mesh of [carBodies,carCabins,carWindshields,carRearWindows,carSideWindows,carWheels,carBumpers]){mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=true;mesh.receiveShadow=true;this.scene.add(mesh);}

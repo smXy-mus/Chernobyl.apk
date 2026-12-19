@@ -1,0 +1,33 @@
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+const base = "http://127.0.0.1:8765";
+const scenarios = ["cache", "idb", "memory", "quota", "retry", "timeout", "version"];
+let failures = 0;
+try {
+  for (const mode of scenarios) {
+    const page = await browser.newPage();
+    await page.goto(base + "/tests/asset-manager-scenarios.html?mode=" + mode);
+    await page.waitForFunction(() => {
+      const value = document.querySelector("#result")?.textContent || "";
+      return value.startsWith("PASS:") || value.startsWith("FAIL:");
+    }, null, { timeout: 30000 });
+    const result = await page.locator("#result").textContent();
+    console.log(mode + ": " + result);
+    if (!result.startsWith("PASS:")) failures++;
+    await page.close();
+  }
+  const offline = await browser.newPage();
+  await offline.goto(base + "/tests/asset-manager-offline.html");
+  await offline.waitForFunction(() => {
+    const value = document.querySelector("#result")?.textContent || "";
+    return value.includes("PASS:") || value.startsWith("FAIL:");
+  }, null, { timeout: 30000 });
+  const result = await offline.locator("#result").textContent();
+  console.log("offline-integrity: " + result);
+  if (result.startsWith("FAIL:")) failures++;
+  await offline.close();
+} finally {
+  await browser.close();
+}
+if (failures) process.exitCode = 1;

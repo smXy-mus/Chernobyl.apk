@@ -2,7 +2,7 @@
 
 ## Assets
 
-**CHERNOBYL_FP project** — original low-poly field radio model (`models/props/field-radio.gltf`) and bus-stop prop kit (`models/props/bus-stop-prop-kit.gltf`), deterministic procedural surface textures, and procedural environmental sound synthesis. Project-created assets are dedicated to CC0 1.0 Universal.
+**CHERNOBYL_FP project** — original low-poly field radio model (`models/props/field-radio.gltf`), bus-stop prop kit (`models/props/bus-stop-prop-kit.gltf`), park bench (`models/props/pripyat-bench.gltf`), street lamp (`models/props/pripyat-street-lamp.gltf`), electrical cabinet (`models/props/pripyat-electrical-cabinet.gltf`), deterministic procedural surface textures, and procedural environmental sound synthesis. Project-created assets are dedicated to CC0 1.0 Universal.
 
 **ambientCG** — PBR material library. Selected material packs are released under CC0 1.0 Universal. Attribution is not required; credit is provided as a courtesy.  
 https://ambientcg.com/  

@@ -64,6 +64,10 @@
     });
   }
 
+  function disposeTexture(texture) {
+    if (texture && typeof texture.dispose === "function") texture.dispose();
+  }
+
   function disposeObject3D(root) {
     if (!root || typeof root.traverse !== "function") return;
     root.traverse(function (node) {
@@ -80,5 +84,6 @@
     });
   }
 
-  global.AssetRuntime = { loadKTX2: loadKTX2, loadGLB: loadGLB, decodeAudio: decodeAudio, disposeObject3D: disposeObject3D };
+  global.AssetRuntime = { loadKTX2: loadKTX2, loadGLB: loadGLB, decodeAudio: decodeAudio,
+    disposeTexture: disposeTexture, disposeObject3D: disposeObject3D };
 }(window));

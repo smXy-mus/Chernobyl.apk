@@ -16,6 +16,7 @@
   const retryAssets = document.getElementById("retry-assets");
   const startGame = document.getElementById("start-game");
   const simulateOffline = document.getElementById("simulate-offline");
+  const clearAssetCache = document.getElementById("clear-asset-cache");
 
   // Fixed internal framebuffer, CSS-stretched to viewport.
   const QUALITY = Object.freeze({
@@ -155,6 +156,16 @@
     });
     startGame.addEventListener("click", function () { mainMenu.classList.add("hidden"); });
     retryAssets.addEventListener("click", function () { retryAssets.classList.add("hidden"); runAssetInit(); });
+    clearAssetCache.addEventListener("click", function () {
+      clearAssetCache.disabled = true;
+      AssetManager.clearCache().then(function () {
+        assetStatus.textContent = "КЭШ ОЧИЩЕН";
+        assetDetail.textContent = "Постоянные и оперативные копии удалены.";
+        return runAssetInit();
+      }).catch(function (e) {
+        assetDetail.textContent = e.message || "Не удалось очистить кэш.";
+      }).then(function () { clearAssetCache.disabled = false; });
+    });
     runAssetInit();
   }
   function runAssetInit() {

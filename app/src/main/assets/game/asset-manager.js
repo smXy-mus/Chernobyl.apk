@@ -11,6 +11,7 @@
   var MAX_ATTEMPTS = 3;
   var manifest, db = null, cacheApi = null, storageMode = "none";
   var memory = new Map(), memoryBytes = 0, queue = [], running = 0;
+  var inFlight = new Map(), trackedAssets = new Set(), completedAssets = new Set();
   var records = new Map(), progress = {
     totalBytes: 0, loadedBytes: 0, totalFiles: 0, completedFiles: 0,
     startedAt: 0, bytesPerSecond: 0, etaSeconds: null, active: 0,
@@ -254,21 +255,34 @@
       });
     });
   }
+  function trackAsset(asset) {
+    if (trackedAssets.has(asset.id)) return;
+    trackedAssets.add(asset.id);
+    progress.totalFiles++;
+    progress.totalBytes += asset.size || 0;
+  }
   function enqueue(asset) {
-    return new Promise(function (resolve, reject) {
+    if (inFlight.has(asset.id)) return inFlight.get(asset.id);
+    var task = new Promise(function (resolve, reject) {
       queue.push({ asset: asset, resolve: resolve, reject: reject });
       pump();
     });
+    inFlight.set(asset.id, task);
+    task.then(function () { inFlight.delete(asset.id); }, function () { inFlight.delete(asset.id); });
+    return task;
   }
   function pump() {
     while (running < PARALLEL && queue.length) {
       (function (job) {
         running++; progress.active = running; notify();
         loadAsset(job.asset).then(function (data) {
-          progress.completedFiles++;
-          var expectedBytes = job.asset.size || data.byteLength;
-          var missingBytes = Math.max(0, expectedBytes - (job.asset._progressBytes || 0));
-          progress.loadedBytes += missingBytes;
+          if (!completedAssets.has(job.asset.id)) {
+            completedAssets.add(job.asset.id);
+            progress.completedFiles++;
+            var expectedBytes = job.asset.size || data.byteLength;
+            var missingBytes = Math.max(0, expectedBytes - (job.asset._progressBytes || 0));
+            progress.loadedBytes += missingBytes;
+          }
           job.resolve(data);
         }).catch(function (e) {
           progress.errors.push({ id: job.asset.id, code: e.code || "ERROR", message: e.message });
@@ -294,9 +308,10 @@
     var requiredAssets = manifest.assets.filter(function (a) {
       return a.required && a.enabled !== false && !!a.checksum;
     });
-    progress = { totalBytes: requiredAssets.reduce(function (sum, a) { return sum + (a.size || 0); }, 0),
-    loadedBytes: 0, totalFiles: requiredAssets.length, completedFiles: 0, startedAt: Date.now(), bytesPerSecond: 0, etaSeconds: null,
+    trackedAssets.clear(); completedAssets.clear(); inFlight.clear();
+    progress = { totalBytes: 0, loadedBytes: 0, totalFiles: 0, completedFiles: 0, startedAt: Date.now(), bytesPerSecond: 0, etaSeconds: null,
     active: 0, errors: [], warning: "" };
+    requiredAssets.forEach(trackAsset);
     if (estimate() > 250 * 1024 * 1024)
       progress.warning = "Внимание: первичная загрузка превышает 250 МБ.";
     return openDatabase().then(function (database) {
@@ -365,6 +380,9 @@
       manifest.assets.some(function (a) { if (a.url === urlOrId) { asset = a; return true; } return false; });
     }
     if (!asset) return Promise.reject(error("NOT_FOUND", "Ассет не найден в манифесте: " + urlOrId));
+    if (asset.enabled === false) return Promise.reject(error("DISABLED", "Этот элемент — исходный архив, а не runtime-ассет: " + asset.id));
+    trackAsset(asset);
+    notify();
     return enqueue(asset);
   }
   function preloadZone(id) {
@@ -372,8 +390,7 @@
     var list = manifest.assets.filter(function (a) {
       return (a.zone === id || a.zoneId === id) && a.enabled !== false && !!a.checksum;
     });
-    progress.totalFiles += list.length;
-    progress.totalBytes += list.reduce(function (s, a) { return s + (a.size || 0); }, 0);
+    list.forEach(trackAsset);
     notify();
     return Promise.all(list.map(enqueue));
   }

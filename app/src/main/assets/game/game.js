@@ -159,6 +159,10 @@
   }
   function runAssetInit() {
     assetStatus.textContent = "ПОДГОТОВКА РЕСУРСОВ…";
+    const plannedBytes = AssetManager.estimateBytes();
+    if (plannedBytes > 250 * 1024 * 1024) {
+      assetDetail.textContent = "Предупреждение: первичная загрузка больше 250 МБ (" + formatBytes(plannedBytes) + ").";
+    }
     startGame.disabled = true;
     retryAssets.classList.add("hidden");
     AssetManager.init({ onProgress: showAssetProgress }).then(function () {

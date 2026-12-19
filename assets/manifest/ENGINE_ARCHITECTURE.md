@@ -21,10 +21,10 @@ The engine is a browser/WebView Three.js r160 module graph. The Android shell lo
 ## Verification
 
 The current GitHub Actions workflow:
-1. Downloads pinned Three.js r160 modules and local KTX2/GLTF/Draco/Meshopt decoders.
-2. Regenerates the runtime manifest, verifies every packaged file's exact size and SHA-256, and enforces the 1 GiB ceiling.
-3. Runs Node-side quest, engine-module and engine-system tests.
-4. Runs the asset-manager scenario matrix and Chromium WebGL2/SwiftShader integration smoke test, including both bundled GLTF props and collider metadata.
+1. Downloads pinned Three.js r160 modules and local KTX2/GLTF/Draco/Meshopt decoders before any engine tests.
+2. Runs Node-side quest, engine-module and engine-system tests against those downloaded modules.
+3. Runs the asset-manager scenario matrix and Chromium WebGL2/SwiftShader integration smoke test, including both bundled GLTF props and collider metadata.
+4. Regenerates the runtime manifest, verifies every packaged file's exact size and SHA-256, and enforces the 1 GiB ceiling.
 5. Runs Android/game source contract checks.
 6. Builds debug and unsigned release APKs and uploads both artifacts.
 

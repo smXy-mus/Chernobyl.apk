@@ -7,7 +7,7 @@ Offline Android first-person 3D game foundation. Native shell: Java + Android We
 Target class: MediaTek Helio G88 / Mali-G52 MP2, 8 GB device RAM.
 
 - Internal framebuffer is calculated from the real WebView window size, never upscaled by devicePixelRatio above 1: Low max 640×360, Medium max 720×405, High max 960×540; CSS stretches it to the display.
-- Frame pacing target: approximately 30 FPS; actual performance depends on thermal state and WebView/GPU drivers.
+- Frame pacing target: 20–30 FPS in ordinary scenes and 15–25 FPS in heavier scenes; these are design targets, not measured results. Actual performance depends on thermal state, WebView and GPU drivers.
 - Whole-process runtime memory target: 350–450 MB; must be measured on-device.
 - Dynamic shadow-casting lights: maximum 1; disabled in the initial Low profile.
 - Static lights: maximum 4–6.
@@ -292,7 +292,7 @@ Run from the repository root:
 bash scripts/download-assets.sh
 ```
 
-Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PNG maps or ZIPs into the final APK. Convert only selected maps to KTX2/Basis, validate on the Mali-G52 target, and keep the shipped asset payload at or below 1 GiB (1024 MiB). The source archives are staging downloads and are not included in the APK; use only optimized maps and models required by the level.
+Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PNG maps or ZIPs into the final APK. Convert only selected maps to KTX2/Basis, validate on the Mali-G52 target, and keep the shipped asset payload at or below 1 GiB (1024 MiB). The source archives are staging downloads and are not included in the APK; use only optimized maps and models required by the level. The final packaged runtime asset payload must remain at or below 1 GiB (1024 MiB); this is a ceiling, not a target to fill.
 
 ## Offline asset system (Part 3)
 

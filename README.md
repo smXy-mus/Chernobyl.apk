@@ -331,3 +331,13 @@ The menu contains quality, FOV (75–85°), camera height (1.65–1.75 m), sensi
 
 
 - Engine architecture and current verification limits: [ENGINE_ARCHITECTURE.md](assets/manifest/ENGINE_ARCHITECTURE.md)
+
+
+## Pripyat world blockout
+
+The first world area is now a reference-based central Pripyat district blockout rather than the earlier single-building test scene. It includes a connected street/square layout, Soviet residential slabs with 5/9/16-storey silhouettes, Hotel Polissya, Energetik Palace of Culture, Prometheus cinema, the fairground Ferris wheel, Avangard stadium and Hospital No. 126. Geometry is deliberately low-cost and remains a blockout; it is not a surveyed 1:1 reconstruction and does not yet contain final authored assets.
+
+- [Pripyat world reference notes](assets/manifest/PRIPYAT_WORLD_REFERENCES.md) — maps, real photographs, landmark relationships and visual rules.
+- [Engine architecture and verification limits](assets/manifest/ENGINE_ARCHITECTURE.md).
+
+The map references are used for layout and visual study only. The first level covers central Pripyat; the power-plant complex, Red Forest, Duga radar and rural villages remain separate future areas.

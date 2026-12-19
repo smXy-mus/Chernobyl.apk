@@ -1,32 +1,46 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><title>Engine browser smoke</title>
-<body style="margin:0;background:#111"><canvas id="game-canvas" width="640" height="360"></canvas><div id="joystick" style="position:absolute;left:10px;bottom:10px;width:100px;height:100px"><div id="stick"></div></div><pre id="result">RUNNING</pre>
+<body style="margin:0;background:#111"><canvas id="game-canvas" width="640" height="360"></canvas><div id="joystick" style="position:absolute;left:10px;bottom:10px;width:100px;height:100px"><div id="stick"></div></div><button id="jump" style="position:absolute;right:10px;bottom:10px">jump</button><pre id="result">RUNNING</pre>
 <script>
 window.ASSET_MANIFEST={version:1,assets:[],zones:[]};
-window.AssetManager={preloadZone:async()=>{},releaseZone:()=>{},getProgress:()=>({completedFiles:0,totalFiles:0})};
+window.AssetManager={preloadZone:async()=>{},releaseZone:()=>{},getProgress:()=>({completedFiles:0,totalFiles:0,errors:[]}),get:async()=>new Uint8Array(),setSimulateOffline:()=>{},getStorageMode:()=>"memory"};
 window.AssetRuntime=null;
+HTMLElement.prototype.setPointerCapture=function(){};
 </script>
 <script type="module">
 import { GameEngine } from "../app/src/main/assets/game/engine/index.js";
 const out=document.getElementById("result");
 let engine=null;
 try{
-  engine=new GameEngine({canvas:document.getElementById("game-canvas"),joystick:document.getElementById("joystick"),stick:document.getElementById("stick"),ui:{}});
+  engine=new GameEngine({canvas:document.getElementById("game-canvas"),joystick:document.getElementById("joystick"),stick:document.getElementById("stick"),ui:{buttons:{jump:document.getElementById("jump")}}});
   if(!engine.scene.children.includes(engine.camera))throw new Error("First-person camera is not attached to the scene");
   if(!engine.camera.children.includes(engine.player.weapon))throw new Error("First-person weapon is not attached to camera");
   await engine.start();
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   engine.pause();
   const gl=engine.renderer.getContext();
-  if(gl.getError()!==gl.NO_ERROR)throw new Error("WebGL error after first rendered frames: "+gl.getError());
+  const glError=gl.getError();if(glError!==gl.NO_ERROR)throw new Error("WebGL error after first rendered frames: "+glError);
   if(!engine.renderer.info.programs||engine.renderer.info.programs.length<2)throw new Error("Scene/postprocess shader programs did not compile");
   const input=engine.input;
   window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyW",bubbles:true}));
   if(input.sample().moveY!==-1)throw new Error("WASD forward input failed");
   window.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyW",bubbles:true}));
-  const zone=engine.world.zones.get("zone-start");
-  if(!zone||!zone.loaded)throw new Error("Start zone did not complete loading");
-  out.textContent="PASS: WebGL2 renderer, post-process shaders, camera/weapon hierarchy, keyboard input and start-zone loading.";
+  const joystick=document.getElementById("joystick"),rect=joystick.getBoundingClientRect();
+  joystick.dispatchEvent(new PointerEvent("pointerdown",{pointerId:11,pointerType:"touch",clientX:rect.left+rect.width*.8,clientY:rect.top+rect.height*.5,bubbles:true}));
+  if(input.sample().moveX<.5)throw new Error("Touch joystick movement failed");
+  joystick.dispatchEvent(new PointerEvent("pointerup",{pointerId:11,pointerType:"touch",bubbles:true}));
+  if(input.sample().moveX!==0)throw new Error("Touch joystick did not reset");
+  const jump=document.getElementById("jump");
+  jump.dispatchEvent(new PointerEvent("pointerdown",{pointerId:12,pointerType:"touch",bubbles:true,cancelable:true}));
+  if(!input.sample().jumpPressed)throw new Error("Touch jump action failed");
+  jump.dispatchEvent(new PointerEvent("pointerup",{pointerId:12,pointerType:"touch",bubbles:true}));
+  engine.saves.save("slot1","Browser smoke");
+  if(!engine.saves.load("slot1"))throw new Error("Save slot round-trip failed");
+  const report=await engine.tests.run();
+  if(report.failed)throw new Error("In-app auto-test failed: "+report.results.filter(x=>!x.ok).map(x=>x.name+":"+x.detail).join("; "));
+  const startZone=engine.world.zones.get("zone-start");
+  if(!startZone||!startZone.loaded)throw new Error("Start zone did not complete loading");
+  out.textContent="PASS: WebGL2 scene/post shaders, camera/weapon hierarchy, keyboard, touch joystick/buttons, saves, auto-test and zone lifecycle.";
 }catch(e){out.textContent="FAIL: "+(e&&e.stack||e);throw e;}
 finally{if(engine)engine.dispose();}
 </script></body></html>

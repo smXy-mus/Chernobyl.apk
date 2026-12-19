@@ -41,12 +41,12 @@ For long ambience, use a seamless loop and stream it instead of decoding every l
 
 ## Size budget
 
-The hard ceiling for the **final shipped asset payload is 210 MiB (250 MiB)**:
+The hard ceiling for the **final shipped asset payload is 250 MiB**:
 
 - KTX2/Basis textures: <=110 MiB.
 - GLB/glTF models and LODs: <=90 MiB.
 - OGG sound effects and ambience: <=35 MiB.
-- Music: <=50 MiB.
+- Music: <=10 MiB.
 - Reserve: 5 MiB.
 
 This is a ceiling, not a goal. Keep source ZIPs, original JPG/PNG maps, WAV masters, Blender source files, and temporary conversion output outside the APK. The 37 ambientCG archives are source staging downloads, not runtime assets. If the final payload approaches 250 MiB, first remove unused texture variants and duplicate materials, then reduce model texture/geometry payload, then shorten optional ambience/music. Never sacrifice LOD or compression just to keep every source asset.
@@ -55,8 +55,8 @@ This is a ceiling, not a goal. Keep source ZIPs, original JPG/PNG maps, WAV mast
 
 The runtime manager is `app/src/main/assets/game/asset-manager.js`; its independent API is:
 
-- `init()` — opens storage, handles manifest-version migration, then downloads required verified assets in the background.
-- `get(idOrUrl)` — returns an `ArrayBuffer` after cache lookup and SHA-256 verification.
+- `init()` — opens storage, handles manifest-version migration, and verifies required assets already bundled in the APK. Android runtime networking is disabled.
+- `get(idOrUrl)` — returns an `ArrayBuffer` after local APK lookup/cache access and SHA-256 verification.
 - `preloadZone(id)` — queues only the selected zone's verified assets.
 - `getProgress()` — byte/file progress, transfer rate, ETA, active workers and errors.
 - `clearCache()` — clears persistent and RAM copies.
@@ -68,9 +68,9 @@ IndexedDB stores binary `Blob` objects and structured metadata asynchronously. l
 
 ### Integrity and retry rules
 
-Every enabled remote runtime entry must have a real 64-character SHA-256 and exact byte size. The manager refuses remote entries with no checksum rather than trusting an unverified first download. Downloads use two workers, a 20-second abort timeout, three attempts with 0.5/1-second exponential pauses between attempts, streaming byte progress (failed-attempt bytes are rolled back from the displayed total), and per-file completion progress. A corrupted cache record is rejected and fetched again. Manifest version changes clear old IndexedDB records and old versioned Cache API buckets.
+Every enabled runtime entry must point to a local APK asset and include a real 64-character SHA-256 and exact byte size. The manifest builder rejects HTTPS runtime URLs and checks the actual packaged file. The generic downloader is retained for browser-only tests and staging tools: it uses two workers, a 20-second abort timeout, three attempts with 0.5/1-second exponential pauses between attempts, streaming byte progress, and per-file completion progress. The production Android page sets `CHERNOBYL_OFFLINE_ONLY`, the manifest has no INTERNET permission, and WebView blocks network loads. A corrupted local/cache record is rejected. Manifest version changes clear old IndexedDB records and old versioned Cache API buckets.
 
-The 37 ambientCG ZIPs in `asset-sources.json` are source archives, not runtime game files. Their hashes are generated after download by `download-assets.sh`; they remain disabled in the runtime manifest. The manifest builder calculates hashes for actual packaged KTX2/GLB/OGG files. Do not invent remote runtime hashes.
+The 37 ambientCG ZIPs in `asset-sources.json` are source archives, not runtime game files. Their hashes are generated after download by `download-assets.sh`; they remain disabled in the runtime manifest. The manifest builder calculates hashes for actual packaged KTX2/GLB/OGG files. No runtime network downloads are allowed in the APK.
 
 ### RAM and compressed formats
 
@@ -91,7 +91,7 @@ python3 -m http.server 8080
 Open `http://127.0.0.1:8080/tests/asset-manager-offline.html`. It verifies persistent cache reuse in simulated offline mode and asserts that an offline cache miss does not issue another fetch.
 
 
-The verified remote runtime list is `assets/manifest/runtime-assets.json`; its `localAssets` map can assign a `zone` and `required` flag to packaged local paths such as `textures/zone-a/walls.ktx2`. It is deliberately empty until finalized KTX2/GLB/OGG files have a hosting URL, exact byte size and real SHA-256. Remote hosts must serve CORS headers allowing the WebView file origin (use `Access-Control-Allow-Origin: *` for these public immutable assets). The source ZIP list is not used as a runtime download list. The `game/asset-runtime.js` adapter accepts the `ArrayBuffer` from AssetManager, lazily loads local KTX2Loader/GLTFLoader decoders, caches decoded models/textures by zone, and exposes disposal helpers. The pinned local dependencies are fetched by `scripts/download-three-addons.sh` (Three.js r160, KTX2Loader/Basis, GLTFLoader, DRACOLoader, MeshoptDecoder and their helper modules). `asset-runtime.js` imports these modules lazily: KTX2 transcoding and GLB/Draco/Meshopt decoding happen only when the corresponding asset is requested.
+The local runtime list is `assets/manifest/runtime-assets.json`; its `localAssets` map can assign a `zone` and `required` flag to packaged local paths such as `textures/zone-a/walls.ktx2`. Each runtime record must point to a file already present under `app/src/main/assets/textures`, `models`, or `audio`. The manifest generator calculates and checks the exact byte size and SHA-256. No remote host or CORS setup is used by the APK. The source ZIP list is not a runtime download list. The `game/asset-runtime.js` adapter accepts the `ArrayBuffer` from AssetManager, lazily loads local KTX2Loader/GLTFLoader decoders, caches decoded models/textures by zone, and exposes disposal helpers. The pinned local dependencies are fetched by `scripts/download-three-addons.sh` (Three.js r160, KTX2Loader/Basis, GLTFLoader, DRACOLoader, MeshoptDecoder and their helper modules). `asset-runtime.js` imports these modules lazily: KTX2 transcoding and GLB/Draco/Meshopt decoding happen only when the corresponding asset is requested.
 
 
 ### Zone streaming call pattern
@@ -115,7 +115,7 @@ The example is the intended integration contract; the current placeholder world 
 
 ### Current implementation boundary
 
-The runtime downloader/cache modules and their offline test are present, but `assets/manifest/runtime-assets.json` currently contains no remote game assets and the placeholder scene does not yet stream real world zones. Therefore the repository is not yet a complete offline game-content package: once the final KTX2/GLB/OGG files exist, list every asset needed for offline play in the manifest (required core files and all zone files that must be available offline), generate exact hashes, and run the test on Android WebView. Optional remote entries are only appropriate when the player explicitly accepts a later online download. Do not claim a full offline playthrough until the content manifest is populated and tested.
+The runtime cache and local asset adapters are present, but `assets/manifest/runtime-assets.json` currently contains no finished game-content records and the placeholder scene does not yet stream real world zones. Therefore the repository is not yet a complete offline game-content package: once final KTX2/GLB/OGG files exist, list every asset needed for offline play in the manifest, generate exact hashes, and run the tests on Android WebView. Do not claim a full offline playthrough until the content manifest is populated and tested.
 
 
 ### RAM guard

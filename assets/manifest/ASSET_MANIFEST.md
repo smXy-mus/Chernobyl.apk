@@ -99,9 +99,22 @@ Music: use 2–3 original ambient beds composed for this project, or only import
 
 ## Count and budget
 
-- 37 verified texture packs (37 archives; each contains multiple PBR map files, typically base color/normal/roughness/AO or equivalent).
-- 5 Poly Haven model source candidates, of which 4 are reference-only due to excessive source size/geometry.
-- 15 audio slots, all with explicit acceptance criteria; not yet downloadable assets.
-- 2–3 music slots, original/verified-CC0 only.
+- 37 CC0 texture source packs (each archive contains multiple PBR maps).
+- 5 Poly Haven model source candidates; oversized scans are reference-only and must be converted to optimized derivatives.
+- 15 audio slots with per-file license verification required before import.
+- 3 music slots, original or individually verified CC0 only.
 
-This is a **60-slot curated source manifest** (37 material packs + 5 model candidates + 15 audio slots + 3 music slots), not a claim that 60 finished, license-checked files are already integrated. A real 60-file final drop requires selecting and checking individual audio/model files; this avoids fabricating URLs, file sizes, creators, rig data, or LOD claims.
+The catalog contains 60 planned slots. It does not claim that all 60 are already downloaded or integrated.
+
+### Final shipped asset budget: 1 GiB (1024 MiB) maximum
+
+| Category | Maximum allocation |
+|---|---:|
+| KTX2/Basis textures | 350 MiB |
+| GLB/glTF models, LODs, vegetation | 400 MiB |
+| OGG sound effects and ambience | 150 MiB |
+| Music | 50 MiB |
+| Reserve | 74 MiB |
+| **Total** | **1024 MiB** |
+
+This is the maximum for optimized, shipped game assets, not a target to fill. Keep source ZIPs, editable Blender files, WAV masters, and temporary conversion outputs out of the APK. The current 37 texture source archives are staging downloads and do not count as final runtime payload. Prefer a much smaller first-level payload where possible.

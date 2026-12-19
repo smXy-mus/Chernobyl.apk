@@ -23,4 +23,12 @@ grep -q 'shadowMap:2048' "$QUALITY"
 grep -q 'deviceRatio>1?1' "$QUALITY"
 grep -q 'THREE.PCFShadowMap' "$RENDERER"
 ! grep -q 'THREE.PCFSoftShadowMap' "$RENDERER"
+grep -q 'function readBundled(asset)' app/src/main/assets/game/asset-manager.js
+grep -q 'getPackagedBytes: packagedBytes' app/src/main/assets/game/asset-manager.js
+grep -q 'MAX_RUNTIME_BYTES = 1024 \\* 1024 \\* 1024' scripts/build-asset-manifest.py
+grep -q 'models/props/field-radio.gltf' assets/manifest/runtime-assets.json
+grep -q 'radio-log' app/src/main/assets/game/engine/quest/quest-manager.js
+grep -q 'hospital-register' app/src/main/assets/game/engine/quest/quest-manager.js
+grep -q 'playFootstep' app/src/main/assets/game/engine/audio/audio-mixer.js
+test -s app/src/main/assets/models/props/field-radio.gltf
 echo "Android manifest/build and Helio G88 rendering contracts: PASS"

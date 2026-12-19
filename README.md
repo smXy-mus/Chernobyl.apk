@@ -303,7 +303,7 @@ Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PN
 - `app/src/main/assets/game/asset-runtime.js` — lazy KTX2/Basis, GLB, Draco and Meshopt adapters.
 - `assets/manifest/runtime-assets.json` — verified remote runtime entries with exact size and SHA-256, plus local zone metadata.
 - `scripts/download-three-addons.sh` — downloads pinned Three.js r160 modules and local decoders before building.
-- `tests/asset-manager-offline.html` — browser test for persistent cache and zero network fetches on an offline cache miss.
+- `tests/asset-manager-offline.html` and `tests/run-asset-tests.mjs` — browser integration tests for cache fallbacks, quota, network interruption, offline-first startup, checksum/size failures, version changes and zone cache clearing.
 
 After cloning, download the pinned Three.js loaders once with `bash scripts/download-three-addons.sh`. After downloading source packs and converting only selected maps/models/audio into the runtime folders, run:
 
@@ -311,4 +311,4 @@ After cloning, download the pinned Three.js loaders once with `bash scripts/down
 python3 scripts/build-asset-manifest.py
 ```
 
-The manager uses IndexedDB for binary Blobs and metadata; Cache API is fallback. It caps its compressed in-RAM Blob cache at 24 MiB and exposes zone release so decoded GPU resources can be disposed as the player moves. The build-time loader script downloads all Three.js modules and Basis/Draco/Meshopt decoder files locally; the game does not load scripts or decoders from a CDN. localStorage is deliberately not used for asset payloads. Runtime remote files without a real SHA-256 are rejected. The menu and background scene stay visible while the asset manager initializes. If neither persistent storage backend exists, the UI explicitly warns that offline data will not survive app closure.
+The manager uses IndexedDB for binary Blobs and metadata; Cache API is fallback. It caps its compressed in-RAM Blob cache at 24 MiB and estimates/caps decoded geometry and texture allocations at 160 MiB for the active zone. `GameApp.preloadZone()`, `releaseZone()`, and `getAssetMemoryStats()` expose zone loading, disposal and memory telemetry. The 350–450 MiB whole-process target still requires measurement on the actual Android device. The build-time loader script downloads all Three.js modules and Basis/Draco/Meshopt decoder files locally; the game does not load scripts or decoders from a CDN. localStorage is deliberately not used for asset payloads. Runtime remote files without a real SHA-256 are rejected. The menu and background scene stay visible while the asset manager initializes. If neither persistent storage backend exists, the UI explicitly warns that offline data will not survive app closure.

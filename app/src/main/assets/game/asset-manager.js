@@ -142,7 +142,7 @@
         if (!blob) return null;
         return blob.arrayBuffer().then(function (buf) {
           return sha256(buf).then(function (hash) {
-            if (hash !== asset.checksum) return null;
+            if (hash !== String(asset.checksum).toLowerCase()) return null;
             return blob;
           });
         }).catch(function () { return null; });

@@ -31,7 +31,7 @@ The manifest builder rejects missing hashes or sizes. Keep the 37 Part 2 source 
 
 ## Automated browser matrix
 
-GitHub Actions runs `tests/run-asset-tests.mjs` in headless Chromium. It checks Cache API-only fallback, IndexedDB-only fallback, no persistent storage, quota/write failure, interrupted connections, timeout retries, exhausted network errors, oversized payload rejection, manifest-version invalidation, checksum corruption, offline-first startup with zero requests, zone preloading, explicit cache clearing, and zero-network offline cache hit/miss behavior. To run locally after `npm install --no-save playwright@1.52.0` and `npx playwright install chromium`, start `python3 -m http.server 8765` and run `node tests/run-asset-tests.mjs`.
+GitHub Actions installs the pinned Playwright 1.52.0 test dependency and runs `tests/run-asset-tests.mjs` in headless Chromium. It checks Cache API-only fallback, IndexedDB-only fallback, no persistent storage, quota/write failure, interrupted connections, timeout retries, exhausted network errors, oversized payload rejection, manifest-version invalidation, checksum corruption, offline-first startup with zero requests, zone preloading, explicit cache clearing, and zero-network offline cache hit/miss behavior. To run locally after `npm install --no-save playwright@1.52.0` and `npx playwright install chromium`, start `python3 -m http.server 8765` and run `node tests/run-asset-tests.mjs`. CI also runs `node --experimental-default-type=module tests/quest-manager-smoke.mjs`, `tests/engine-module-smoke.mjs` and `tests/engine-systems-smoke.mjs`.
 
 
 ## Engine smoke tests

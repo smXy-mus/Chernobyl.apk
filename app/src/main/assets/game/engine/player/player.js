@@ -1,0 +1,51 @@
+import * as THREE from "../../../lib/three.module.js";
+const MOVE=new THREE.Vector3(),SIDE=new THREE.Vector3(),FORWARD=new THREE.Vector3(),NEXT=new THREE.Vector3();
+export class Player {
+  constructor({scene,camera,settings={}}){
+    this.scene=scene;this.camera=camera;this.position=new THREE.Vector3(0,0,4);this.velocity=new THREE.Vector3();this.forward=new THREE.Vector3(0,0,-1);
+    this.yaw=0;this.pitch=0;this.baseHeight=settings.cameraHeight||1.7;this.height=this.baseHeight;this.crouchHeight=1.12;this.radius=.34;this.bodyHeight=1.75;
+    this.speed=3.1;this.sprintSpeed=4.5;this.jumpVelocity=4.4;this.gravity=12.5;this.grounded=true;this.crouched=false;this.aiming=false;this.weaponVisible=true;this.flashlightOn=false;
+    this.swayTime=0;this.jumpShake=0;this.smoothTarget=null;this.smoothTime=0;this.smoothDuration=.32;this.allowMotion=settings.reduceMotion!==true;
+    this.camera.rotation.order="YXZ";this.camera.fov=settings.fov||80;this.camera.updateProjectionMatrix();this.camera.position.set(0,this.baseHeight,0);
+    this.weapon=new THREE.Group();this.weapon.position.set(.28,-.27,-.55);this.camera.add(this.weapon);
+    const gunMat=new THREE.MeshStandardMaterial({color:0x292d2a,roughness:.72}),metalMat=new THREE.MeshStandardMaterial({color:0x555a52,metalness:.45,roughness:.55});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,.52),gunMat);body.position.set(0,0,0);this.weapon.add(body);
+    const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.32,8),metalMat);barrel.rotation.x=Math.PI/2;barrel.position.set(0,.015,-.36);this.weapon.add(barrel);
+    const grip=new THREE.Mesh(new THREE.BoxGeometry(.09,.2,.11),gunMat);grip.position.set(0,-.15,.06);grip.rotation.x=-.18;this.weapon.add(grip);
+    const hand=new THREE.Mesh(new THREE.BoxGeometry(.11,.12,.19),new THREE.MeshStandardMaterial({color:0x77756a,roughness:1}));hand.position.set(-.09,-.09,.1);this.weapon.add(hand);
+    this.flashlight=new THREE.SpotLight(0xd8d4b8,0,18,Math.PI/7,.4,1.4);this.flashlight.position.set(.1,.05,-.2);this.flashlight.target.position.set(.1,-.05,-5);this.camera.add(this.flashlight,this.flashlight.target);
+  }
+  setSettings(settings){if(settings.cameraHeight)this.baseHeight=settings.cameraHeight;if(settings.fov){this.camera.fov=settings.fov;this.camera.updateProjectionMatrix();}if(typeof settings.reduceMotion==="boolean")this.allowMotion=!settings.reduceMotion;}
+  look(dx,dy,sensitivity=0.002,invertY=false){this.yaw-=dx*sensitivity;this.pitch+=(invertY?dy:-dy)*sensitivity;this.pitch=Math.max(-1.35,Math.min(1.35,this.pitch));}
+  lookAt(target){this.smoothTarget=target.clone();this.smoothTime=0;}
+  update(dt,input,world){
+    this.crouched=!!input.crouch;this.aiming=!!input.aim;this.height=this.crouched?this.crouchHeight:this.baseHeight;
+    if(input.flashlightPressed)this.flashlightOn=!this.flashlightOn;this.flashlight.intensity=this.flashlightOn?2.1:0;
+    this.weapon.visible=this.weaponVisible&&!input.hideWeapon;
+    if(input.jumpPressed&&this.grounded&&!this.crouched){this.velocity.y=this.jumpVelocity;this.grounded=false;this.jumpShake=.16;}
+    const moveX=input.moveX||0,moveY=input.moveY||0;
+    FORWARD.set(-Math.sin(this.yaw),0,-Math.cos(this.yaw));SIDE.set(Math.cos(this.yaw),0,-Math.sin(this.yaw));
+    MOVE.set(0,0,0).addScaledVector(SIDE,moveX).addScaledVector(FORWARD,-moveY);
+    if(MOVE.lengthSq()>1)MOVE.normalize();
+    const speed=input.sprint?this.sprintSpeed:this.speed;
+    NEXT.copy(this.position).addScaledVector(MOVE,speed*dt);
+    if(!world.collides(NEXT,this.radius,this.height))this.position.x=NEXT.x,this.position.z=NEXT.z;
+    this.velocity.y-=this.gravity*dt;this.position.y+=this.velocity.y*dt;
+    if(this.position.y<=0){this.position.y=0;this.velocity.y=0;this.grounded=true;}
+    if(this.position.y>0&&this.position.y<.24&&world.collides(this.position,this.radius,this.height)){this.position.y=0;this.velocity.y=0;this.grounded=true;}
+    this.forward.set(-Math.sin(this.yaw)*Math.cos(this.pitch),Math.sin(this.pitch),-Math.cos(this.yaw)*Math.cos(this.pitch));
+    if(this.smoothTarget){this.smoothTime+=dt;const t=Math.min(1,this.smoothTime/this.smoothDuration),desiredYaw=Math.atan2(-(this.smoothTarget.x-this.position.x),-(this.smoothTarget.z-this.position.z));let delta=desiredYaw-this.yaw;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;this.yaw+=delta*(1-Math.pow(1-t,3));if(t>=1)this.smoothTarget=null;}
+    const moving=MOVE.lengthSq()>.01&&this.grounded&&!this.crouched;if(moving)this.swayTime+=dt*(input.sprint?13:9);
+    const bob=this.allowMotion&&moving?Math.sin(this.swayTime)*.025:0;
+    if(this.allowMotion&&this.jumpShake>0)this.jumpShake=Math.max(0,this.jumpShake-dt);
+    const shake=this.allowMotion?Math.sin(this.jumpShake*48)*this.jumpShake*.12:0;
+    this.camera.position.set(this.position.x,this.position.y+this.height+bob+shake,this.position.z);
+    this.camera.rotation.set(this.pitch,this.yaw,0);
+    this.weapon.position.set(this.aiming?.08:.28,this.aiming?-.19:-.27,this.aiming?-.43:-.55);
+    this.weapon.rotation.z=this.allowMotion&&moving?Math.sin(this.swayTime*.5)*.025:0;
+    this.forward.set(-Math.sin(this.yaw),0,-Math.cos(this.yaw));
+  }
+  getState(){return {position:[this.position.x,this.position.y,this.position.z],yaw:this.yaw,pitch:this.pitch,height:this.baseHeight};}
+  loadState(state){if(!state)return;if(Array.isArray(state.position)&&state.position.length===3)this.position.fromArray(state.position);this.yaw=Number(state.yaw)||0;this.pitch=Number(state.pitch)||0;if(state.height)this.baseHeight=state.height;}
+  dispose(){this.camera.remove(this.weapon,this.flashlight,this.flashlight.target);}
+}

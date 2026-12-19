@@ -1,0 +1,52 @@
+# Engine architecture and verification status
+
+The engine is a browser/WebView Three.js r160 module graph. The Android shell loads the local game entry point; no runtime CDN dependency is intended.
+
+## Module map
+
+- `game/engine/core/renderer.js`: WebGL2 renderer, capped framebuffer, ACES, generated environment map, single fullscreen post pass.
+- `game/engine/core/quality.js`: three quality presets and framebuffer pixel budget.
+- `game/engine/core/loop.js`: fixed 60 Hz simulation with interpolated rendering and a bounded catch-up count.
+- `game/engine/world/world.js`: procedural greybox start zone, static scene props, instancing, LOD, vegetation billboards, dust, broadphase collision grid, lazy GLB/KTX2/HDRI zone loading and disposal.
+- `game/engine/player/player.js`: first-person camera, view weapon proxy, movement, jump, crouch, gravity, collision response, camera sway and interaction look.
+- `game/engine/input/input.js`: pointer-captured touch joystick/buttons, touch look, WASD, pointer lock, keyboard actions and listener cleanup.
+- `game/engine/save/save.js`: three manual slots, auto slot, localStorage snapshots, autosave timer, quick save and confirmed deletion.
+- `game/engine/audio/audio-mixer.js`: Web Audio master/effects/music gain graph and volume state.
+- `game/engine/test/auto-test.js`: in-app self-test overlay, long-press hotspot, zone/asset/player/save/audio checks.
+- `game/engine/index.js`: lifecycle and integration.
+- `game/game.js`: app bootstrap and HTML integration.
+
+## Verification
+
+GitHub Actions runs:
+1. Manifest generator and JSON validation.
+2. Local Three.js/addon import validation.
+3. JavaScript syntax checks.
+4. Engine module and system smoke tests.
+5. Asset manager browser scenarios.
+6. Chromium WebGL2/SwiftShader browser smoke test for renderer/post-process compilation, camera and weapon hierarchy, touch/keyboard input, save round-trip, in-app self-test and zone lifecycle.
+
+A successful CI run is not an Android device benchmark. SwiftShader is a software renderer and does not represent Mali-G52 performance.
+
+## Current content limitations — do not mistake the engine for a finished game
+
+- The start area is still a procedural greybox, not the finished Chernobyl map.
+- `assets/manifest/runtime-assets.json` must contain actual, checksum-verified runtime assets before model/texture streaming can be considered content-complete.
+- Texture resolution variants are selected by manifest `variants.low/medium/high`; no automatic resampling of a single KTX2 file occurs at runtime.
+- Audio buses are implemented and tested, but there are not yet integrated sound/music sources.
+- The weapon and hand are temporary geometric first-person placeholders, not final authored models or a combat system.
+- FPS, RAM, thermal behavior, GPU compatibility, touch latency and offline behavior still require physical Android testing on the target device.
+
+## Performance guardrails
+
+- Low framebuffer: at most 1,200,000 pixels.
+- Medium/high framebuffer: at most 2,000,000 pixels.
+- Low preset shadow map: 512; medium/high: 1024.
+- Fixed simulation: 60 Hz; at most six catch-up updates per rendered frame.
+- One shadow-casting directional light; static/local lights are not configured to cast shadows.
+- Dust and billboard instance buffers are allocated once and updated in place.
+- Player collision uses axis-separated movement and a coarse spatial grid, not a rigid-body physics engine.
+
+## Completion gate
+
+Do not mark the engine complete until the latest CI run is green, the WebGL browser smoke test passes, the runtime manifest contains real assets, and an Android APK has been exercised on the target GPU with recorded FPS/RAM and touch-control results.

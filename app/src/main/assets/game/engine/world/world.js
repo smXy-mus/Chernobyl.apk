@@ -1,7 +1,26 @@
 import * as THREE from "../../../lib/three.module.js";
 const V3=new THREE.Vector3(),BOX=new THREE.Box3(),SPHERE=new THREE.Sphere();
 const LOD_HIGH=0,LOD_MID=1,LOD_FAR=2;
-function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,roughness,metalness:0.02});}
+const SURFACE_TEXTURES=new Map();
+function surfaceTexture(color){
+  const key=Number(color).toString(16);
+  if(SURFACE_TEXTURES.has(key))return SURFACE_TEXTURES.get(key);
+  const size=64,data=new Uint8Array(size*size*4),seed=(Number(color)^0x5f3759df)>>>0;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    let n=(Math.imul(x+seed,374761393)+Math.imul(y+seed,668265263))>>>0;
+    n=Math.imul(n^(n>>>13),1274126177)>>>0;n=(n^(n>>>16))>>>0;
+    const grain=(n&31)-15,stain=((x*13+y*7+(seed&255))%47===0)?-34:0;
+    const seam=(y%16===0&&((x+seed)%29<2))?-22:0;
+    const value=Math.max(112,Math.min(246,205+grain+stain+seam)),i=(y*size+x)*4;
+    data[i]=value;data[i+1]=value;data[i+2]=value;data[i+3]=255;
+  }
+  const texture=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2,2);
+  texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps=true;texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;
+  SURFACE_TEXTURES.set(key,texture);return texture;
+}
+function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,map:surfaceTexture(color),roughness,metalness:0.02});}
 function transformCollider(node,meta){
   node.updateWorldMatrix(true,false);
   const matrix=node.matrixWorld;

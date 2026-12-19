@@ -186,12 +186,12 @@
           if (part.done) return new Blob(chunks, { type: response.headers.get("content-type") || "application/octet-stream" });
           chunks.push(part.value);
           asset._progressBytes += part.value.byteLength;
+          progress.loadedBytes += part.value.byteLength;
+          notify();
           if (asset.size && asset._progressBytes > asset.size) {
             try { reader.cancel(); } catch (_) {}
             throw error("SIZE", "Сервер передал слишком большой файл " + asset.id + ".");
           }
-          progress.loadedBytes += part.value.byteLength;
-          notify();
           return readNext();
         });
       }

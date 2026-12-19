@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP_ASSETS = ROOT / "app/src/main/assets"
 SOURCE_LIST = ROOT / "assets/manifest/asset-sources.json"
 RUNTIME_LIST = ROOT / "assets/manifest/runtime-assets.json"
-OUTPUT = APP_ASSETS / "manifest.js"
+OUTPUTS = [ROOT / "assets/manifest.js", APP_ASSETS / "manifest.js"]
 RUNTIME_DIRS = {
     "textures": "texture",
     "models": "model",
@@ -110,9 +110,10 @@ def main() -> None:
     payload += "window.ASSET_MANIFEST = " + json.dumps(
         manifest, ensure_ascii=False, separators=(",", ":")
     ) + ";\n"
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(payload, encoding="utf-8")
-    print(f"Wrote {OUTPUT.relative_to(ROOT)}: {len(assets)} records")
+    for output in OUTPUTS:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(payload, encoding="utf-8")
+        print(f"Wrote {output.relative_to(ROOT)}: {len(assets)} records")
     print(f"Verified local runtime files: {sum(1 for a in assets if a.get('bundled'))}")
     print("Source-only archives remain disabled as runtime assets; their hashes are filled after download.")
     print("Remote runtime records are accepted only with exact size and a real SHA-256.")

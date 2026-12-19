@@ -70,15 +70,15 @@ The 37 source archives total approximately **250 MB** (rounded from page-listed 
 
 Poly Haven's asset library is CC0 (see [license](https://polyhaven.com/license)). These are source pages, not approved runtime meshes. Download glTF where offered, then inspect and decimate in Blender; preserve source attribution in this manifest.
 
-| Asset | Source page | Format offered | Source size / geometry | Runtime treatment |
-|---|---|---|---|---|
-| Tree Stump 02 | https://polyhaven.com/a/tree_stump_02 | glTF, Blend, USD, FBX | 66.89 MB download; source mesh must be inspected | decimate to <=8k tris; make 3 LODs |
-| Pine Roots | https://polyhaven.com/a/pine_roots | glTF, Blend, USD, FBX | 354.6 MB; 163k tris | do not ship source; bake to 1K texture/low-poly proxy |
-| Root Cluster 01 | https://polyhaven.com/a/root_cluster_01 | glTF, Blend, USD, FBX | 70.51 MB; 225k tris | do not ship source; create <=5k-tri proxy |
-| Island Tree 02 | https://polyhaven.com/a/island_tree_02 | glTF, Blend, USD, FBX | 314.8 MB; 2M tris | source reference only; create billboard/impostor and <=6k-tri near LOD |
-| Fir Tree 01 | https://polyhaven.com/a/fir_tree_01 | glTF, Blend, USD, FBX | 956.57 MB source | reject direct shipping; make procedural low-poly tree |
+| Asset / Poly Haven ID | Source page | Exact downloadable source filename | Format | Published source size / geometry | License / author / credit | Runtime treatment |
+|---|---|---|---|---|---|---|
+| Tree Stump 02 / `tree_stump_02` | [Poly Haven](https://polyhaven.com/a/tree_stump_02) | Download filename is resolution/export-specific; confirm in Poly Haven file manifest before saving | glTF, Blend, USD, FBX | 66.89 MB full asset download; 62k tris | CC0 1.0 / Rob Tuytel / courtesy credit: "Tree Stump 02 — Rob Tuytel, Poly Haven (CC0)" | decimate to <=8k tris; make 3 LODs |
+| Pine Roots / `pine_roots` | [Poly Haven](https://polyhaven.com/a/pine_roots) | Download filename is resolution/export-specific; confirm in Poly Haven file manifest before saving | glTF, Blend, USD, FBX | 354.6 MB full asset download; 163k tris | CC0 1.0 / Rob Tuytel / courtesy credit: "Pine Roots — Rob Tuytel, Poly Haven (CC0)" | do not ship source; bake to 1K texture/low-poly proxy |
+| Root Cluster 01 / `root_cluster_01` | [Poly Haven](https://polyhaven.com/a/root_cluster_01) | Download filename is resolution/export-specific; confirm in Poly Haven file manifest before saving | glTF, Blend, USD, FBX | 70.51 MB full asset download; 225k tris | CC0 1.0 / Jenelle van Heerden (photography), Rico Cilliers (photography/processing) / courtesy credit both creators | do not ship source; create <=5k-tri proxy |
+| Island Tree 02 / `island_tree_02` | [Poly Haven](https://polyhaven.com/a/island_tree_02) | Download filename is resolution/export-specific; confirm in Poly Haven file manifest before saving | glTF, Blend, USD, FBX | 314.8 MB full asset download; 2M tris | CC0 1.0 / Rico Cilliers (cleanup/processing), Rob Tuytel (scanning/processing) / courtesy credit both creators | source reference only; create billboard/impostor and <=6k-tri near LOD |
+| Fir Tree 01 / `fir_tree_01` | [Poly Haven](https://polyhaven.com/a/fir_tree_01) | Download filename is resolution/export-specific; confirm in Poly Haven file manifest before saving | glTF, Blend, USD, FBX | 956.57 MB full asset download; 8M tris | CC0 1.0 / Rico Cilliers (modeling), Rob Tuytel (photography) / courtesy credit both creators | reject direct shipping; make procedural low-poly tree |
 
-No rig is advertised for these static nature props. LOD availability varies by source asset; do not assume it exists in the exported glTF. No bus, car, weapon, or human model is approved by this manifest yet. Build simple environment props (pipes, rails, doors, windows, boxes, furniture) from modular low-poly geometry in the project rather than importing oversized scans.
+All five pages offer static nature assets and identify CC0 licensing. The exact per-resolution archive filename and byte size are not exposed in the page summary; do not invent them. Resolve those fields from the Poly Haven file manifest before download, then record the actual selected file, byte size and SHA-256. LOD availability varies by source asset; do not assume it exists in the exported glTF. No vehicle or character model is approved by this manifest yet. Build simple environment props (pipes, rails, doors, windows, boxes, furniture) from modular low-poly geometry in the project rather than importing oversized scans.
 
 ## Audio source candidates — verified individual CC0 pages
 

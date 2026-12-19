@@ -31,6 +31,7 @@ jobs:
           node --check app/src/main/assets/game/asset-manager.js
           node --check app/src/main/assets/game/asset-runtime.js
           node --input-type=module --check < app/src/main/assets/game/game.js
+          while IFS= read -r -d '' file; do node --input-type=module --check < "$file"; done < <(find app/src/main/assets/game/engine -name '*.js' -print0)
           node --check tests/run-asset-tests.mjs
       - name: Check download scripts
         run: |

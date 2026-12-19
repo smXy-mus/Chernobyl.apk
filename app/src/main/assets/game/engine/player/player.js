@@ -39,7 +39,7 @@ export class Player {
     if(this.smoothTarget){this.smoothTime+=dt;const t=Math.min(1,this.smoothTime/this.smoothDuration),dx=this.smoothTarget.x-this.position.x,dz=this.smoothTarget.z-this.position.z,dy=this.smoothTarget.y-(this.position.y+this.height),desiredYaw=Math.atan2(-dx,-dz),desiredPitch=Math.atan2(dy,Math.max(.001,Math.hypot(dx,dz)));let delta=desiredYaw-this.yaw;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;const ease=1-Math.pow(1-t,3);this.yaw+=delta*ease;this.pitch+=(desiredPitch-this.pitch)*ease;if(t>=1)this.smoothTarget=null;}
     const moving=MOVE.lengthSq()>.01&&this.grounded&&!this.crouched;if(moving)this.swayTime+=dt*(input.sprint?13:9);
     const bob=this.allowMotion&&moving?Math.sin(this.swayTime)*.025:0;
-    if(this.allowMotion&&this.jumpShake>0)this.jumpShake=Math.max(0,this.jumpShake-dt);
+    if(this.jumpShake>0)this.jumpShake=Math.max(0,this.jumpShake-dt);
     const shake=this.allowMotion?Math.sin(this.jumpShake*48)*this.jumpShake*.12:0;
     this.cameraOffsetY=this.height+bob+shake;
     this.camera.position.set(this.position.x,this.position.y+this.cameraOffsetY,this.position.z);

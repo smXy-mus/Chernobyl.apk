@@ -27,3 +27,8 @@ Add only finalized runtime files to `assets/manifest/runtime-assets.json`. Every
 - `required` boolean, optional `zone` string
 
 The manifest builder rejects missing hashes or sizes. Keep the 37 Part 2 source ZIPs in `asset-sources.json`; they are not game runtime files.
+
+
+## Automated browser matrix
+
+GitHub Actions runs `tests/run-asset-tests.mjs` in headless Chromium. It checks Cache API-only fallback, IndexedDB-only fallback, no persistent storage, quota/write failure, interrupted connections, timeout retries, manifest-version invalidation, checksum corruption, and the zero-network offline cache hit/miss behavior. To run locally after `npm install --no-save playwright@1.52.0` and `npx playwright install chromium`, start `python3 -m http.server 8765` and run `node tests/run-asset-tests.mjs`.

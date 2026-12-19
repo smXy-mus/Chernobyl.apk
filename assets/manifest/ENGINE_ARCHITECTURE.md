@@ -8,7 +8,7 @@ The engine is a browser/WebView Three.js r160 module graph. The Android shell lo
 - `game/engine/core/quality.js`: three quality presets and framebuffer pixel budget.
 - `game/engine/core/loop.js`: fixed 60 Hz simulation with interpolated rendering and a bounded catch-up count.
 - `game/engine/core/performance.js`: opt-in FPS/frame-time, draw-call, triangle, geometry/texture count, framebuffer size and JS-heap diagnostics.
-- `game/engine/world/world.js`: procedural greybox start zone, static scene props, instancing, LOD, vegetation billboards, dust, broadphase collision grid, lazy GLB/KTX2/HDRI zone loading and disposal.
+- `game/engine/world/world.js`: reference-based Pripyat central-district blockout (Lenin Avenue, central square, Hotel Polissya, Energetik, Prometheus, fairground/Ferris wheel, Avangard stadium and Hospital No. 126), Soviet residential slabs, instancing, LOD, vegetation billboards, dust, broadphase collision grid, lazy GLB/KTX2/HDRI zone loading and disposal.
 - `game/engine/player/player.js`: first-person camera, view weapon proxy, movement, jump, crouch, gravity, collision response, camera sway and interaction look.
 - `game/engine/input/input.js`: pointer-captured touch joystick/buttons, touch look, WASD, pointer lock, keyboard actions and listener cleanup.
 - `game/engine/save/save.js`: three manual slots, auto slot, localStorage snapshots, autosave timer, quick save and confirmed deletion.
@@ -31,7 +31,7 @@ A successful CI run is not an Android device benchmark. SwiftShader is a softwar
 
 ## Current content limitations — do not mistake the engine for a finished game
 
-- The start area is still a procedural greybox, not the finished Chernobyl map.
+- The first playable area is now a procedural Pripyat central-district blockout. It uses real landmark relationships and photo references, but it is not a surveyed 1:1 reconstruction and still uses primitive geometry rather than final assets.
 - `assets/manifest/runtime-assets.json` must contain actual, checksum-verified runtime assets before model/texture streaming can be considered content-complete.
 - Texture resolution variants are selected by manifest `variants.low/medium/high`; no automatic resampling of a single KTX2 file occurs at runtime.
 - Audio buses are implemented and tested, but there are not yet integrated sound/music sources.

@@ -158,7 +158,7 @@ export class World {
     apartment("residential-slab-east",63,-31,30,10,5,facadeA,{balconies:true});
 
     // Central square landmarks: Hotel Polissya, Energetik Palace and Prometheus cinema.
-    const hotel=apartment("hotel-polissya",-27,-31,22,12,5,facadeB,{balconies:false});
+    const hotel=apartment("hotel-polissya",31,-24,22,12,6,facadeB,{balconies:false});
     hotel.userData.landmark="Hotel Polissya";
     addBox(hotel,"hotel-central-facade",[5,8,.22],[0,8.5,6.12],facadeC);
     addBox(hotel,"hotel-roof-penthouse",[6.2,1.45,4.2],[0,14.45,0],facadeC);
@@ -176,15 +176,28 @@ export class World {
     const bays=new THREE.InstancedMesh(new THREE.BoxGeometry(1.65,5.2,.12),bayMat,9),bd=new THREE.Object3D();
     for(let i=0;i<9;i++){bd.position.set(-14+i*3.5,4.35,8.58);bd.updateMatrix();bays.setMatrixAt(i,bd.matrix);}
     bays.instanceMatrix.needsUpdate=true;bays.name="energetik-window-bays";palace.add(bays);
-    const cinema=lowBuilding("cinema-prometheus",1,-53,22,13,5.5,facadeB,"civic");
+    const cinema=lowBuilding("cinema-prometheus",59,-43,22,13,5.5,facadeB,"civic");
     cinema.userData.landmark="Cinema Prometheus";
+    // The cinema sits east of Energetik; its forecourt includes the former Prometheus monument.
+    const monumentBase=new THREE.Mesh(new THREE.CylinderGeometry(.72,.9,.42,8),concreteMat);
+    monumentBase.position.set(0,.24,7.8);cinema.add(monumentBase);
+    const monumentBody=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,1.9,7),makeMaterial(0x686b63));
+    monumentBody.position.set(0,1.35,7.8);cinema.add(monumentBody);
+    const monumentFlame=new THREE.Mesh(new THREE.TorusKnotGeometry(.34,.11,36,6,2,3),makeMaterial(0x77705e));
+    monumentFlame.position.set(0,2.55,7.8);monumentFlame.rotation.x=.3;cinema.add(monumentFlame);
+    const musicSchool=lowBuilding("pripyat-music-school",55,-34,14,10,4.2,facadeB,"plain");
+    musicSchool.userData.landmark="Pripyat Music School";
+    const cityAdministration=lowBuilding("pripyat-city-administration",39,-13,18,12,5.2,facadeC,"civic");
+    cityAdministration.userData.landmark="City Administration";
+    const shoppingCentre=lowBuilding("pripyat-shopping-centre",-8,-30,18,13,4.8,facadeB,"plain");
+    shoppingCentre.userData.landmark="Pripyat Shopping Centre";
     const mosaicRing=new THREE.Mesh(new THREE.TorusGeometry(2.15,.22,6,28),new THREE.MeshStandardMaterial({color:0x89745d,roughness:.95}));
     mosaicRing.position.set(0,3.55,6.65);cinema.add(mosaicRing);
     const mosaicCore=new THREE.Mesh(new THREE.CircleGeometry(1.92,28),new THREE.MeshBasicMaterial({color:0x596b68,side:THREE.DoubleSide}));
     mosaicCore.position.set(0,3.55,6.61);cinema.add(mosaicCore);
 
     // The fairground lies beyond the civic square: wheel, low ticket pavilion and paths.
-    const parkGroup=new THREE.Group();parkGroup.name="pripyat-amusement-park";parkGroup.position.set(31,0,-72);this.scene.add(parkGroup);
+    const parkGroup=new THREE.Group();parkGroup.name="pripyat-amusement-park";parkGroup.position.set(21,0,-48);this.scene.add(parkGroup);
     const wheelMat=new THREE.MeshStandardMaterial({color:0x9a8b58,metalness:.42,roughness:.7});
     const wheel=new THREE.Mesh(new THREE.TorusGeometry(6.6,.16,7,40),wheelMat);wheel.name="ferris-wheel-rim";wheel.position.set(0,8.1,0);parkGroup.add(wheel);
     const hub=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.8,12),wheelMat);hub.rotation.x=Math.PI/2;hub.position.set(0,8.1,0);parkGroup.add(hub);
@@ -196,10 +209,10 @@ export class World {
     const gondolas=new THREE.InstancedMesh(new THREE.BoxGeometry(.75,.72,.68),makeMaterial(0xb6a66b),12),gd=new THREE.Object3D();
     for(let i=0;i<12;i++){const a=i*Math.PI/6;gd.position.set(Math.sin(a)*6.6,8.1+Math.cos(a)*6.6,.12);gd.updateMatrix();gondolas.setMatrixAt(i,gd.matrix);}
     gondolas.instanceMatrix.needsUpdate=true;gondolas.name="ferris-wheel-gondolas";parkGroup.add(gondolas);
-    lowBuilding("fairground-ticket-building",31,-81,12,7,3.4,facadeB,"plain");
+    lowBuilding("fairground-ticket-building",21,-57,12,7,3.4,facadeB,"plain");
     const pathMat=makeMaterial(0x55584f);
     addBox(parkGroup,"fairground-path",[22,.06,3],[0,.01,11],pathMat,false);
-    const parkTrees=[];for(let i=0;i<34;i++){const a=i*2.399,r=11+(i%5)*2;parkTrees.push([31+Math.cos(a)*r,3.2,-72+Math.sin(a)*r+7]);}
+    const parkTrees=[];for(let i=0;i<34;i++){const a=i*2.399,r=11+(i%5)*2;parkTrees.push([21+Math.cos(a)*r,3.2,-48+Math.sin(a)*r+7]);}
     this._addInstancedLOD("fairground-trees",new THREE.ConeGeometry(1.2,6,7),new THREE.ConeGeometry(1.1,5,5),new THREE.PlaneGeometry(2,5),makeMaterial(0x39493a),parkTrees);
 
     // Avangard stadium: oval field and a modest concrete grandstand.
@@ -266,10 +279,10 @@ export class World {
     addFence("playground-fence-west",-27,-88,-27,-79,6);
     addFence("playground-fence-east",-15,-88,-15,-79,6);
     // The amusement park has a low perimeter fence and a clear pedestrian entrance.
-    addFence("fairground-fence-west",17,-84,17,-61,12);
-    addFence("fairground-fence-north",17,-61,27,-61,6);
-    addFence("fairground-fence-east",43,-61,45,-84,12);
-    addFence("fairground-fence-south",17,-84,25,-84,5);
+    addFence("fairground-fence-west",7,-60,7,-37,12);
+    addFence("fairground-fence-north",7,-37,17,-37,6);
+    addFence("fairground-fence-east",31,-37,33,-60,12);
+    addFence("fairground-fence-south",7,-60,15,-60,5);
     // Parked cars and abandoned curbside transport add scale to the broad streets.
     addCar("soviet-sedan-west-01",-10,-17,Math.PI/2,0x59605a);
     addCar("soviet-sedan-east-01",10,-47,-Math.PI/2,0x6a6255);
@@ -357,14 +370,14 @@ export class World {
     note.position.set(-3,.76,5.4);note.rotation.x=-.12;note.name="field-note";note.userData.flag="found_first_note";note.userData.message="Записка добавлена в журнал.";this.scene.add(note);this.interactables.push(note);
     const anomaly=new THREE.PointLight(0x78927c,.35,7,2);anomaly.position.set(5,.8,-61);this.scene.add(anomaly);this.environmentLights.push(anomaly);
     const lamp=new THREE.PointLight(0xb59a69,.32,11,2);lamp.position.set(-27,4,-31);this.scene.add(lamp);this.environmentLights.push(lamp);
-    this.fireLight=new THREE.PointLight(0x9c7951,.22,7,2);this.fireLight.position.set(31,.8,-82);this.scene.add(this.fireLight);this.environmentLights.push(this.fireLight);
+    this.fireLight=new THREE.PointLight(0x9c7951,.22,7,2);this.fireLight.position.set(21,.8,-58);this.scene.add(this.fireLight);this.environmentLights.push(this.fireLight);
     this.scene.fog=new THREE.FogExp2(0x697267,0.0135);
     // Clear metadata for level select, map/debug overlays and future quest scripting.
     this.landmarks=[
-      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[-27,0,-31]},
+      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[31,0,-24]},
       {id:"energetik",name:"Дворец культуры «Энергетик»",position:[26,0,-30]},
-      {id:"prometheus",name:"Кинотеатр «Прометей»",position:[1,0,-53]},
-      {id:"fairground",name:"Парк аттракционов",position:[31,0,-72]},
+      {id:"prometheus",name:"Кинотеатр «Прометей»",position:[59,0,-43]},
+      {id:"fairground",name:"Парк аттракционов",position:[21,0,-48]},
       {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
       {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]}
     ];

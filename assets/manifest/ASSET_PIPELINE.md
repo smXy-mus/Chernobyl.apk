@@ -116,3 +116,8 @@ The example is the intended integration contract; the current placeholder world 
 ### Current implementation boundary
 
 The runtime downloader/cache modules and their offline test are present, but `assets/manifest/runtime-assets.json` currently contains no remote game assets and the placeholder scene does not yet stream real world zones. Therefore the repository is not yet a complete offline game-content package: once the final KTX2/GLB/OGG files exist, list every asset needed for offline play in the manifest (required core files and all zone files that must be available offline), generate exact hashes, and run the test on Android WebView. Optional remote entries are only appropriate when the player explicitly accepts a later online download. Do not claim a full offline playthrough until the content manifest is populated and tested.
+
+
+### RAM guard
+
+The compressed in-memory Blob LRU is capped at 24 MiB. The runtime decoder separately estimates decoded geometry and texture allocations and refuses additional decoded assets above a 160 MiB per-zone budget; `GameApp.getAssetMemoryStats()` exposes the estimate and counts. This leaves headroom for WebView, Three.js, scene objects and Android overhead. It is a guardrail, not a measured guarantee of a 350–450 MiB whole-process footprint: measure the actual APK on the target phone. Switch zones through `GameApp.preloadZone()` and call `GameApp.releaseZone()` when leaving the active area. A failed zone preload also disposes partially decoded resources.

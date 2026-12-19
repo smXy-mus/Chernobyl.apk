@@ -6,6 +6,10 @@
     if (!renderer) return Promise.reject(new Error("WebGLRenderer нужен для определения поддерживаемого сжатия."));
     if (!ktxLoaderPromise) {
       ktxLoaderPromise = import("../lib/three/addons/loaders/KTX2Loader.js").then(function (module) {
+        var astc = renderer.extensions.has("WEBGL_compressed_texture_astc");
+        var etc2 = renderer.extensions.has("WEBGL_compressed_texture_etc");
+        if (!astc && !etc2)
+          throw new Error("GPU не поддерживает ASTC/ETC2. Отказ от распаковки KTX2 в несжатый RGBA ради экономии RAM.");
         var loader = new module.KTX2Loader();
         loader.setTranscoderPath("lib/three/addons/libs/basis/");
         loader.setWorkerLimit(1);
@@ -16,6 +20,13 @@
     return ktxLoaderPromise;
   }
 
+  function decodeFailure(kind, cause) {
+    var message = cause && cause.message ? cause.message : String(cause);
+    if (/memory|allocation|out of memory|context lost/i.test(message))
+      return new Error("Не хватает RAM или видеопамяти для " + kind + ". Выгрузите прошлую зону через disposeObject3D/releaseZone и повторите загрузку.");
+    return cause instanceof Error ? cause : new Error(message);
+  }
+
   function loadKTX2(id, renderer) {
     return Promise.all([getKTX2Loader(renderer), global.AssetManager.get(id)]).then(function (parts) {
       var objectUrl = URL.createObjectURL(new Blob([parts[1]], { type: "image/ktx2" }));
@@ -24,9 +35,9 @@
         return texture;
       }, function (e) {
         URL.revokeObjectURL(objectUrl);
-        throw e;
+        throw decodeFailure("KTX2-текстуры", e);
       });
-    });
+    }).catch(function (e) { throw decodeFailure("KTX2-текстуры", e); });
   }
 
   function loadGLB(id, options) {
@@ -58,7 +69,7 @@
         try { parts[0].loader.parse(parts[2], options.resourcePath || "", resolve, reject); }
         catch (e) { reject(e); }
       });
-    });
+    }).catch(function (e) { throw decodeFailure("3D-модели", e); });
   }
 
   function decodeAudio(id, audioContext) {

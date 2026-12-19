@@ -107,14 +107,48 @@ export class World {
     if(this.activeZone===zoneId)return this.zones.get(zoneId)||null;
     if(this.activeZone)this.releaseZone(this.activeZone);
     const zoneDef=(this.manifest.zones||[]).find(z=>z.id===zoneId)||{id:zoneId,assets:[]};
-    if(window.AssetManager)await window.AssetManager.preloadZone(zoneId);
-    const zone={id:zoneId,objects:[],colliders:[],loaded:true};this.zones.set(zoneId,zone);
-    for(const id of zoneDef.assets||[]){const asset=(this.manifest.assets||[]).find(a=>a.id===id);if(!asset)continue;
-      const selectedId=asset.variants&&asset.variants[this.quality.id]?asset.variants[this.quality.id]:id;if(asset.type==="model"&&this.runtime){const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});this.scene.add(gltf.scene);zone.objects.push(gltf.scene);gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;if(c.type==="sphere"&&Array.isArray(c.center))zone.colliders.push(this.addCollider({type:"sphere",center:c.center,radius:Number(c.radius)||.5,id:node.uuid}));else if(c.type==="aabb"&&Array.isArray(c.min)&&Array.isArray(c.max))zone.colliders.push(this.addCollider({type:"aabb",min:c.min,max:c.max,id:node.uuid}));});}if(asset.type==="texture"&&this.runtime){const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId);zone.textures=zone.textures||[];zone.textures.push(texture);this.textureCache.set(selectedId,texture);if(asset.target){for(let oi=0;oi<zone.objects.length;oi++)zone.objects[oi].traverse(node=>{if(node.name!==asset.target||!node.material)return;const mats=Array.isArray(node.material)?node.material:[node.material];for(let mi=0;mi<mats.length;mi++){mats[mi][asset.slot||"map"]=texture;mats[mi].needsUpdate=true;}});}}if(asset.type==="hdri"){try{const module=await import("../../../lib/three/addons/loaders/RGBELoader.js");const bytes=await window.AssetManager.get(selectedId);const url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));const hdr=await new module.RGBELoader().setDataType(THREE.HalfFloatType).loadAsync(url);URL.revokeObjectURL(url);const pmrem=new THREE.PMREMGenerator(this.renderer);const env=pmrem.fromEquirectangular(hdr).texture;this.scene.environment=env;hdr.dispose();pmrem.dispose();zone.hdri=env;}catch(e){console.warn("[World] optional HDRI unavailable; generated sky remains active.",e);}}
-    }
-    this.activeZone=zoneId;return zone;
+    const zone={id:zoneId,objects:[],colliders:[],textures:[],textureIds:[],loaded:false,hdri:null};
+    this.zones.set(zoneId,zone);
+    try{
+      if(window.AssetManager)await window.AssetManager.preloadZone(zoneId);
+      for(const id of zoneDef.assets||[]){
+        const asset=(this.manifest.assets||[]).find(a=>a.id===id);if(!asset)continue;
+        const selectedId=asset.variants&&asset.variants[this.quality.id]?asset.variants[this.quality.id]:id;
+        if(asset.type==="model"&&this.runtime){
+          const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});
+          this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
+          gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;
+            if(c.type==="sphere"&&Array.isArray(c.center))zone.colliders.push(this.addCollider({type:"sphere",center:c.center,radius:Number(c.radius)||.5,id:node.uuid}));
+            else if(c.type==="aabb"&&Array.isArray(c.min)&&Array.isArray(c.max))zone.colliders.push(this.addCollider({type:"aabb",min:c.min,max:c.max,id:node.uuid}));
+          });
+        }
+        if(asset.type==="texture"&&this.runtime){
+          const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId);
+          zone.textures.push({texture,target:asset.target||"",slot:asset.slot||"map"});zone.textureIds.push(selectedId);this.textureCache.set(selectedId,texture);
+        }
+        if(asset.type==="hdri"){
+          try{
+            const module=await import("../../../lib/three/addons/loaders/RGBELoader.js");
+            const bytes=await window.AssetManager.get(selectedId),url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
+            let hdr;
+            try{hdr=await new module.RGBELoader().setDataType(THREE.HalfFloatType).loadAsync(url);}finally{URL.revokeObjectURL(url);}
+            const pmrem=new THREE.PMREMGenerator(this.renderer),env=pmrem.fromEquirectangular(hdr).texture;
+            this.scene.environment=env;hdr.dispose();pmrem.dispose();zone.hdri=env;
+          }catch(e){console.warn("[World] optional HDRI unavailable; generated sky remains active.",e);}
+        }
+      }
+      for(let ti=0;ti<zone.textures.length;ti++){
+        const entry=zone.textures[ti];if(!entry.target)continue;
+        for(let oi=0;oi<zone.objects.length;oi++)zone.objects[oi].traverse(node=>{
+          if(node.name!==entry.target||!node.material)return;
+          const mats=Array.isArray(node.material)?node.material:[node.material];
+          for(let mi=0;mi<mats.length;mi++){mats[mi][entry.slot]=entry.texture;mats[mi].needsUpdate=true;}
+        });
+      }
+      zone.loaded=true;this.activeZone=zoneId;return zone;
+    }catch(e){this.releaseZone(zoneId);throw e;}
   }
-  releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}if(zone.colliders&&zone.colliders.length){const removed=new Set(zone.colliders);this.colliders=this.colliders.filter(c=>!removed.has(c));this._rebuildGrid();}if(zone.hdri){if(this.scene.environment===zone.hdri)this.scene.environment=this.defaultEnvironment;zone.hdri.dispose();}this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}
+  releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}if(zone.colliders&&zone.colliders.length){const removed=new Set(zone.colliders);this.colliders=this.colliders.filter(c=>!removed.has(c));this._rebuildGrid();}if(zone.hdri){if(this.scene.environment===zone.hdri)this.scene.environment=this.defaultEnvironment;zone.hdri.dispose();}if(zone.textureIds)for(let i=0;i<zone.textureIds.length;i++)this.textureCache.delete(zone.textureIds[i]);this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}
   update(dt,player){this.elapsed+=dt;if(this.fireLight)this.fireLight.intensity=1.05+Math.sin(this.elapsed*8)*.16+Math.sin(this.elapsed*17)*.07;this.updateLOD(player.camera.position,this.quality.farLod||68);this.updateShadowCamera(player.camera.position,player.forward);if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}
   dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;this.geometryCache.clear();this.textureCache.clear();}
 }

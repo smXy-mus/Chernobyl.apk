@@ -111,3 +111,8 @@ GameApp.releaseZone("forest-edge");
 ```
 
 The example is the intended integration contract; the current placeholder world does not yet contain zone geometry or a player-distance streamer. `clearCache()` refuses to run while downloads are active to avoid racing a write.
+
+
+### Current implementation boundary
+
+The runtime downloader/cache modules and their offline test are present, but `assets/manifest/runtime-assets.json` currently contains no remote game assets and the placeholder scene does not yet stream real world zones. Therefore the repository is not yet a complete offline game-content package: once the final KTX2/GLB/OGG files exist, list every asset needed for offline play in the manifest (required core files and all zone files that must be available offline), generate exact hashes, and run the test on Android WebView. Optional remote entries are only appropriate when the player explicitly accepts a later online download. Do not claim a full offline playthrough until the content manifest is populated and tested.

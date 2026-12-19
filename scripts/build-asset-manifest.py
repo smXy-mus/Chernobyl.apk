@@ -47,6 +47,7 @@ def main() -> None:
             item["checksum"] = source_hashes.get(filename) or digest(local_file)
             item["sourceDownloaded"] = True
     runtime_data = json.loads(RUNTIME_LIST.read_text(encoding="utf-8")) if RUNTIME_LIST.exists() else {"assets": []}
+    local_asset_metadata = runtime_data.get("localAssets", {})
     for item in runtime_data.get("assets", []):
         required_fields = ("id", "url", "type", "format", "size", "checksum", "required")
         missing = [field for field in required_fields if field not in item]
@@ -84,9 +85,9 @@ def main() -> None:
                 "format": suffix,
                 "size": path.stat().st_size,
                 "checksum": digest(path),
-                "required": False,
+                "required": bool(local_asset_metadata.get(relative, {}).get("required", False)),
                 "enabled": True,
-                "zone": "global",
+                "zone": local_asset_metadata.get(relative, {}).get("zone", "global"),
                 "bundled": True,
             })
             seen.add(asset_id)

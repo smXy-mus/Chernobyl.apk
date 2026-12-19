@@ -14,7 +14,7 @@ const { SaveManager } = await import("../app/src/main/assets/game/engine/save/sa
 const scene = new THREE.Scene();
 const world = new World({scene,renderer:{},assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
 assert.ok(world.instanced.length >= 4, "instanced vegetation/props missing");
-assert.ok(world.collides(new THREE.Vector3(-27,0,-31),.3,1.7), "Hotel Polissya AABB collision failed");
+assert.ok(world.collides(new THREE.Vector3(31,0,-24),.3,1.7), "Hotel Polissya AABB collision failed");
 assert.ok(world.landmarks.some(x=>x.id==="fairground") && world.landmarks.some(x=>x.id==="energetik"), "Pripyat landmark metadata missing");
 assert.ok(scene.getObjectByName("ferris-wheel-rim"), "Pripyat fairground Ferris wheel blockout missing");
 assert.ok(scene.getObjectByName("abandoned-playground"), "residential playground missing");

@@ -25,3 +25,6 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 .debug-settings summary { padding: 7px 0; letter-spacing: .12em; }
 .debug-settings label { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
 .debug-settings input { accent-color: #89917e; }
+
+.asset-estimate { min-height: 16px; color: #a0a795; font-size: 10px; }
+.asset-estimate.warning { color: #d3a66f; }

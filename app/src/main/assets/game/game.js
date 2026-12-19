@@ -1,3 +1,6 @@
+import * as THREE from "three";
+window.THREE = THREE;
+
 (function () {
   "use strict";
   const canvas = document.getElementById("game-canvas");

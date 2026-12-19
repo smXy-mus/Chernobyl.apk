@@ -28,3 +28,44 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 
 .asset-estimate { min-height: 16px; color: #a0a795; font-size: 10px; }
 .asset-estimate.warning { color: #d3a66f; }
+
+
+#root { isolation: isolate; }
+#touch-controls { position:absolute; z-index:3; right:max(16px,env(safe-area-inset-right)); bottom:max(18px,env(safe-area-inset-bottom)); width:min(220px,42vw); display:grid; grid-template-columns:repeat(2,minmax(68px,1fr)); gap:8px; pointer-events:none; }
+#touch-controls button { min-height:44px; border:1px solid rgba(184,192,170,.34); border-radius:3px; background:rgba(15,20,16,.58); color:#c2c7b9; font-size:9px; letter-spacing:.08em; touch-action:none; pointer-events:auto; }
+#touch-controls button:active { background:rgba(105,119,94,.72); }
+#game-actions { position:absolute; z-index:3; top:42px; right:max(12px,env(safe-area-inset-right)); display:flex; gap:6px; }
+#game-actions button,#save-panel button,#test-overlay button { border:1px solid rgba(184,192,170,.34); padding:8px 10px; background:rgba(15,20,16,.78); color:#c2c7b9; font-size:9px; letter-spacing:.08em; }
+#save-panel { position:absolute; inset:0; z-index:7; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.78); }
+#save-panel.visible { display:flex; }
+.panel-inner { width:min(640px,92vw); max-height:82vh; overflow:auto; padding:20px; border:1px solid #596052; background:#0b100c; }
+.panel-inner h2,.test-card h2 { font-size:16px; font-weight:400; letter-spacing:.2em; }
+.save-row { display:flex; flex-direction:column; gap:8px; padding:10px 0; border-bottom:1px solid rgba(180,188,166,.15); font-size:10px; color:#aeb5a5; }
+.save-row div { display:flex; gap:6px; }
+.save-row button:disabled { opacity:.35; }
+#notice { position:absolute; z-index:8; left:50%; bottom:22%; transform:translate(-50%,10px); max-width:80vw; padding:10px 14px; border:1px solid rgba(180,188,166,.25); background:rgba(8,12,9,.86); color:#d0d5c7; font-size:11px; opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; text-align:center; }
+#notice.visible { opacity:1; transform:translate(-50%,0); }
+#test-hotspot { position:absolute; z-index:9; right:0; bottom:0; width:42px; height:42px; opacity:.01; touch-action:none; }
+#test-overlay { position:absolute; z-index:20; inset:0; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.88); }
+#test-overlay.visible { display:flex; }
+.test-card { width:min(620px,96vw); max-height:88vh; overflow:auto; padding:18px; border:1px solid #727a69; background:#0b100c; }
+#test-output { white-space:pre-wrap; overflow-wrap:anywhere; color:#b9c3ae; font-size:11px; line-height:1.55; }
+.test-card button { margin-right:8px; }
+.settings-card { margin-top:12px; color:#aeb5a5; font-size:10px; }
+.settings-card summary { padding:9px 0; letter-spacing:.14em; }
+.settings-card label { display:grid; grid-template-columns:1fr minmax(100px,48%); align-items:center; gap:10px; padding:7px 0; }
+.settings-card label:has(input[type="checkbox"]) { display:flex; }
+.settings-card select { min-width:100px; padding:6px; background:#171e18; border:1px solid #596052; color:#c2c7b9; }
+.settings-card input[type="range"] { width:100%; accent-color:#89917e; }
+.settings-card input[type="checkbox"] { accent-color:#89917e; }
+.menu-screen { overflow:auto; justify-content:flex-start; padding:5vh 0; }
+.menu-card { margin:auto; }
+@media (min-width:800px) {
+  #joystick { width:104px; height:104px; }
+  #touch-controls { width:200px; }
+}
+@media (max-height:520px) {
+  #joystick { width:86px; height:86px; }
+  #touch-controls { width:184px; grid-template-columns:repeat(3,minmax(52px,1fr)); }
+  #touch-controls button { min-height:36px; }
+}

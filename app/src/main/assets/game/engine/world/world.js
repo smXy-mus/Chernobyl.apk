@@ -364,10 +364,10 @@ export class World {
     addBox(busStop,"bus-stop-roof",[4,.16,1.4],[0,2.55,0],roofMat);
     for(const x of [-1.8,1.8])addBox(busStop,"bus-stop-post",[.12,2.5,.12],[x,1.25,0],poleMat);
     addBox(busStop,"bus-stop-bench",[2,.18,.42],[0,.55,-.25],makeMaterial(0x625747),false);
-    addBox(busStop,"bus-stop-timetable",[.56,.82,.055],[-1.25,1.38,.08],makeMaterial(0x77796e),false);
+    const timetable=addBox(busStop,"bus-stop-timetable",[.56,.82,.055],[-1.25,1.38,.08],makeMaterial(0x77796e),false);timetable.name="bus-stop-timetable";timetable.userData.questTarget="bus-stop-timetable";timetable.userData.message="Расписание осмотрено.";this.interactables.push(timetable);
     addBox(busStop,"bus-stop-route-plate",[.68,.22,.07],[0,2.25,.04],makeMaterial(0x7a755f),false);
     const note=new THREE.Mesh(new THREE.BoxGeometry(.28,.025,.38),new THREE.MeshStandardMaterial({color:0xb9b39c,roughness:1}));
-    note.position.set(-3,.76,5.4);note.rotation.x=-.12;note.name="field-note";note.userData.flag="found_first_note";note.userData.message="Записка добавлена в журнал.";this.scene.add(note);this.interactables.push(note);
+    note.position.set(-3,.76,5.4);note.rotation.x=-.12;note.name="field-note";note.userData.flag="found_first_note";note.userData.questTarget="field-note";note.userData.message="Записка добавлена в журнал.";this.scene.add(note);this.interactables.push(note);
     const anomaly=new THREE.PointLight(0x78927c,.35,7,2);anomaly.position.set(5,.8,-61);this.scene.add(anomaly);this.environmentLights.push(anomaly);
     const lamp=new THREE.PointLight(0xb59a69,.32,11,2);lamp.position.set(-27,4,-31);this.scene.add(lamp);this.environmentLights.push(lamp);
     this.fireLight=new THREE.PointLight(0x9c7951,.22,7,2);this.fireLight.position.set(21,.8,-58);this.scene.add(this.fireLight);this.environmentLights.push(this.fireLight);

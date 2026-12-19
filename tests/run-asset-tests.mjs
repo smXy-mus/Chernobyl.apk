@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 
-const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader", "--autoplay-policy=no-user-gesture-required"] });
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
 const base = "http://127.0.0.1:8765";
 const scenarios = ["cache", "idb", "memory", "quota", "retry", "timeout", "version", "offline-first", "size", "clear-cache", "network", "memory-retry", "corrupt-cache", "package-budget", "bundled-file"];
 let failures = 0;

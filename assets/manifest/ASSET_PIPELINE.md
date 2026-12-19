@@ -115,7 +115,7 @@ The example is the intended integration contract; the current placeholder world 
 
 ### Current implementation boundary
 
-The runtime cache and local asset adapters are present, and `zone-start` now streams the bundled field-radio and bus-stop prop-kit GLTFs through the local decoder path. The current playable world remains primarily procedural blockout geometry; the full environment model/texture/audio set is not yet populated. Therefore the repository is not yet a complete offline game-content package: once final KTX2/GLB/OGG files exist, list every asset needed for offline play in the manifest, generate exact hashes, and run the tests on Android WebView. Do not claim a full offline playthrough until the content manifest is populated and tested.
+The runtime cache and local asset adapters are present, and `zone-start` now streams five bundled original GLTF props (field radio, bus-stop kit, bench, street lamp and electrical cabinet) through the local decoder path. The current playable world remains primarily procedural blockout geometry; the full environment model/texture/audio set is not yet populated. Therefore the repository is not yet a complete offline game-content package: once final KTX2/GLB/OGG files exist, list every asset needed for offline play in the manifest, generate exact hashes, and run the tests on Android WebView. Do not claim a full offline playthrough until the content manifest is populated and tested.
 
 
 ### RAM guard

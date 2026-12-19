@@ -11,3 +11,7 @@
 /assets/manifest/source-checksums.sha256
 __pycache__/
 *.pyc
+
+# Pinned third-party modules are recreated by scripts/download-three-addons.sh
+/app/src/main/assets/lib/three.module.js
+/app/src/main/assets/lib/three/

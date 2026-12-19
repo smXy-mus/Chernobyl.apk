@@ -36,6 +36,9 @@ jobs:
       - name: Generate and verify local asset manifest
         run: python3 scripts/build-asset-manifest.py
 
+      - name: Validate generated offline manifest and embedded glTF models
+        run: python3 scripts/check-runtime-manifest.py
+
       - name: Verify Android and game project contracts
         run: bash scripts/check-project-contracts.sh
 

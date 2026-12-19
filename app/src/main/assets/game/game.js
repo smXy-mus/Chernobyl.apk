@@ -251,6 +251,8 @@ window.THREE = THREE;
       }
       activeAssetZone = id;
       return AssetManager.preloadZone(id).catch(function (e) {
+        AssetRuntime.releaseZone(id);
+        AssetManager.releaseZone(id);
         activeAssetZone = null;
         throw e;
       });
@@ -261,7 +263,8 @@ window.THREE = THREE;
       if (activeAssetZone === id) activeAssetZone = null;
       return result;
     },
-    getAssetProgress: function () { return AssetManager.getProgress(); }
+    getAssetProgress: function () { return AssetManager.getProgress(); },
+    getAssetMemoryStats: function () { return AssetRuntime.getStats(); }
   };
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) pause(); else resume();

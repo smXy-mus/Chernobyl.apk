@@ -18,7 +18,7 @@
     errors: [], warning: ""
   };
   var options = { simulateOffline: false, onProgress: null };
-  var initialized = false;
+  var initialized = false, initializedVersion = null;
 
   function error(code, message) {
     var e = new Error(message);
@@ -155,7 +155,7 @@
   }
   function remember(asset, blob) {
     var old = memory.get(asset.id);
-    if (old) memoryBytes -= old.size;
+    if (old) { memory.delete(asset.id); memoryBytes -= old.size; }
     if (blob.size <= MAX_RAM_BYTES) {
       memory.set(asset.id, { blob: blob, size: blob.size, zone: asset.zone || "global" });
       memoryBytes += blob.size;
@@ -339,9 +339,12 @@
     options = Object.assign(options, opts || {});
     manifest = global.ASSET_MANIFEST || { version: 1, assets: [], zones: [] };
     if (!Array.isArray(manifest.assets)) manifest.assets = [];
-    records.clear();
-    memory.clear(); memoryBytes = 0;
+    if (db && typeof db.close === "function") { try { db.close(); } catch (_) {} }
+    if (initializedVersion !== null && initializedVersion !== manifest.version) {
+      memory.clear(); memoryBytes = 0;
+    }
     cacheApi = null; db = null;
+    records.clear();
     manifest.assets.forEach(function (a) { records.set(a.id, a); });
     var requiredAssets = manifest.assets.filter(function (a) {
       return a.required && a.enabled !== false && (a.bundled || !!a.checksum);
@@ -404,6 +407,7 @@
         } catch (_) {}
       }
       initialized = true;
+      initializedVersion = manifest.version;
       notify();
       var required = manifest.assets.filter(function (a) {
         return a.required && a.enabled !== false && (a.bundled || !!a.checksum);

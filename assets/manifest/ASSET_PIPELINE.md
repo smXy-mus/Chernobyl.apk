@@ -89,3 +89,6 @@ python3 -m http.server 8080
 ```
 
 Open `http://127.0.0.1:8080/tests/asset-manager-offline.html`. It verifies persistent cache reuse in simulated offline mode and asserts that an offline cache miss does not issue another fetch.
+
+
+The verified remote runtime list is `assets/manifest/runtime-assets.json`. It is deliberately empty until finalized KTX2/GLB/OGG files have a hosting URL, exact byte size and real SHA-256. The source ZIP list is not used as a runtime download list. The optional `game/asset-runtime.js` adapter accepts the `ArrayBuffer` from AssetManager and passes it to KTX2Loader/GLTFLoader only when those local loaders are supplied; it also exposes explicit Three.js disposal helpers. The current scaffold does not pretend those third-party decoders are already bundled.

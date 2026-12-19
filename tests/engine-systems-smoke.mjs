@@ -35,9 +35,9 @@ assert.ok(Math.abs((camera.position.y-player.renderPosition.y)-((player.previous
 world.updateLOD(new THREE.Vector3(100,0,100),42);
 world.updateLOD(new THREE.Vector3(100,0,100),42);
 assert.ok(world.lodGroups.length>0 && world.lodGroups[0].current===2,"far vegetation LOD transition failed");
-player.position.set(-16.5,0,-31);player.velocity.set(0,0,0);player.grounded=true;
-for(let i=0;i<12;i++)player.update(1/60,{moveX:1,moveY:1,crouch:false,sprint:false,aim:false},world);
-assert.ok(player.position.x<=-15.65,"axis-separated collision did not block horizontal penetration");
+player.position.set(-15.3,0,-31);player.velocity.set(0,0,0);player.grounded=true;
+for(let i=0;i<12;i++)player.update(1/60,{moveX:-1,moveY:1,crouch:false,sprint:false,aim:false},world);
+assert.ok(player.position.x>=-15.5,"axis-separated collision did not block horizontal penetration");
 assert.ok(player.position.z>-31,"axis-separated collision did not allow sliding along the wall");
 const state={player:player.getState(),health:76,radiation:2,inventory:["dosimeter"],questFlags:{note:true},story:{chapter:1},gameTime:125,gameTimeSeconds:7500,completion:12};
 let restored=null;

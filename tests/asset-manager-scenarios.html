@@ -96,7 +96,7 @@
       out.textContent = "PASS: manifest version change invalidates stale cached content.";
       return;
     }
-    var expectedMode = { memory: "memory", quota: "memory", cache: "cache", idb: "indexedDB" }[mode];
+    var expectedMode = { memory: "memory", quota: "memory", cache: "cache", idb: "indexedDB", "clear-cache": "indexedDB" }[mode];
     check(AssetManager.getStorageMode() === expectedMode, "Expected storage mode " + expectedMode + ", got " + AssetManager.getStorageMode());
     if (mode === "quota") check(AssetManager.getProgress().warning.length > 0, "Quota failure should show a warning.");
     if (mode === "clear-cache") {

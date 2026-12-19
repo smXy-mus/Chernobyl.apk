@@ -26,6 +26,16 @@
   }
   if (mode === "offline-first")
     Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+  if (mode === "bundled-file") {
+    window.XMLHttpRequest = function () {
+      this.open = function (method, url) { this.url = url; };
+      this.send = function () {
+        this.status = 200;
+        this.response = new TextEncoder().encode("asset-test-v1").buffer;
+        setTimeout(() => this.onload(), 0);
+      };
+    };
+  }
 }());
 </script>
 <script src="../app/src/main/assets/game/asset-manager.js"></script>
@@ -42,7 +52,10 @@
   function check(condition, message) { if (!condition) throw new Error(message); }
   try {
     var checksum = await hash(bytes);
-    window.ASSET_MANIFEST = mode === "package-budget" ? { version: 1, assets: [{
+    window.ASSET_MANIFEST = mode === "bundled-file" ? { version: 1, assets: [{
+      id: "packaged-file", url: "models/packaged.gltf", type: "model", format: "gltf",
+      size: bytes.length, checksum: checksum, required: true, enabled: true, bundled: true, zone: "scenario"
+    }] } : mode === "package-budget" ? { version: 1, assets: [{
       id: "packaged-file", url: "models/packaged.glb", type: "model", format: "glb",
       size: 1024 * 1024 * 1024, checksum: checksum, required: false, enabled: true, bundled: true
     }] } : { version: 1, assets: [{
@@ -60,6 +73,13 @@
       return Promise.resolve(new Response(payload, { status: 200, headers: { "Content-Type": "application/octet-stream" } }));
     };
     await AssetManager.init();
+    if (mode === "bundled-file") {
+      const packaged = await AssetManager.get("packaged-file");
+      check(new TextDecoder().decode(packaged) === "asset-test-v1", "Bundled APK payload was not read and verified.");
+      check(calls === 0, "Bundled APK loading must not use fetch/network.");
+      out.textContent = "PASS: bundled local file is read through XHR, SHA-256 verified and served without fetch.";
+      return;
+    }
     if (mode === "package-budget") {
       check(AssetManager.getPackagedBytes() === 1024 * 1024 * 1024, "Packaged byte total must include bundled assets exactly.");
       check(AssetManager.estimateBytes() === 0, "Bundled APK files must not be counted as network cache downloads.");

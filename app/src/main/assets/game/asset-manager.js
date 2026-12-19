@@ -238,7 +238,11 @@
           progress.loadedBytes = Math.max(0, progress.loadedBytes - (asset._progressBytes || 0));
           asset._progressBytes = 0;
           notify();
-          if (attempt >= MAX_ATTEMPTS) throw e;
+          if (attempt >= MAX_ATTEMPTS) {
+            if (e && e.name === "TypeError")
+              throw error("NETWORK", "Не удалось связаться с сервером при загрузке " + asset.id + ". Проверьте подключение и повторите.");
+            throw e;
+          }
           return new Promise(function (resolve) { global.setTimeout(resolve, 500 * Math.pow(2, attempt - 1)); }).then(run);
         });
       });

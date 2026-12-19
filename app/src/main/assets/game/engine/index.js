@@ -58,7 +58,14 @@ export class GameEngine {
   }
   _interact(){const now=performance.now();if(now-this.lastInteraction<300)return;this.lastInteraction=now;let nearest=null,dist=2.8;const worldPosition=new THREE.Vector3();const items=this.world.interactables||[];for(let i=0;i<items.length;i++){const item=items[i];item.getWorldPosition(worldPosition);const offset=worldPosition.clone().sub(this.player.position);offset.y=0;const d=offset.length();if(d<dist&&d>.001&&this.player.forward.dot(offset.normalize())>.35){dist=d;nearest=item;}}if(nearest){nearest.getWorldPosition(worldPosition);this.player.lookAt(worldPosition);const target=nearest.userData.questTarget||nearest.name;this.gameState.questFlags[nearest.userData.flag||target]=true;if(target==="field-note"&&!this.gameState.inventory.includes("Записка"))this.gameState.inventory.push("Записка");if(target==="radio-log"){if(!this.gameState.inventory.includes("Диктофонная запись"))this.gameState.inventory.push("Диктофонная запись");this.audio.playRadioStatic();}if(target==="hospital-register"&&!this.gameState.inventory.includes("Страница журнала"))this.gameState.inventory.push("Страница журнала");const advanced=this.quests.onInteract(target);if(!advanced){this.audio.playInteraction(false);this._notify(nearest.userData.message||"Вы осмотрели объект.");}}else this._notify("Посмотрите на объект поблизости и подойдите ближе.");}
   _render(alpha,now){this.player.interpolate(alpha);this.renderContext.render(this.scene,this.camera,now);this.performanceMonitor.frame(now);}
-  pause(){this.loop.stop();this.saves.stopAutosave();}
+  pause(){
+    this.loop.stop();
+    this.saves.stopAutosave();
+    if(this.started){
+      try{this.saves.quickSave(this.location);}
+      catch(error){console.warn("[Save] pause checkpoint failed",error);}
+    }
+  }
   resume(){if(!this.started)return;this.loop.start();this.saves.startAutosave(()=>this.location);}
   setLocation(location){if(location!==this.location){this.location=location;this._save("auto");}}
   async loadZone(id,location){await this.world.loadZone(id);if(location)this.setLocation(location);}

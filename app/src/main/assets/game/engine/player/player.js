@@ -2,8 +2,8 @@ import * as THREE from "../../../lib/three.module.js";
 const MOVE=new THREE.Vector3(),SIDE=new THREE.Vector3(),FORWARD=new THREE.Vector3(),NEXT=new THREE.Vector3();
 export class Player {
   constructor({scene,camera,settings={}}){
-    this.scene=scene;this.camera=camera;this.position=new THREE.Vector3(0,0,4);this.previousPosition=this.position.clone();this.renderPosition=this.position.clone();this.velocity=new THREE.Vector3();this.forward=new THREE.Vector3(0,0,-1);this.previousYaw=0;this.previousPitch=0;this.cameraOffsetY=this.baseHeight;
-    this.yaw=0;this.pitch=0;this.baseHeight=settings.cameraHeight||1.7;this.height=this.baseHeight;this.crouchHeight=1.12;this.radius=.34;this.bodyHeight=1.75;
+    this.scene=scene;this.camera=camera;this.position=new THREE.Vector3(0,0,4);this.previousPosition=this.position.clone();this.renderPosition=this.position.clone();this.velocity=new THREE.Vector3();this.forward=new THREE.Vector3(0,0,-1);this.previousYaw=0;this.previousPitch=0;
+    this.yaw=0;this.pitch=0;this.baseHeight=settings.cameraHeight||1.7;this.height=this.baseHeight;this.cameraOffsetY=this.baseHeight;this.crouchHeight=1.12;this.radius=.34;this.bodyHeight=1.75;
     this.speed=3.1;this.sprintSpeed=4.5;this.jumpVelocity=4.4;this.gravity=12.5;this.grounded=true;this.crouched=false;this.aiming=false;this.weaponVisible=true;this.flashlightOn=false;
     this.swayTime=0;this.jumpShake=0;this.smoothTarget=null;this.smoothTime=0;this.smoothDuration=.32;this.allowMotion=settings.reduceMotion!==true;
     this.camera.rotation.order="YXZ";this.camera.fov=settings.fov||80;this.camera.updateProjectionMatrix();this.camera.position.set(0,this.baseHeight,0);

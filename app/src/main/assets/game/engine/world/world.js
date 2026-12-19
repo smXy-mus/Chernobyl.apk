@@ -105,7 +105,7 @@ export class World {
     road("central-cross-street",126,10,0,-35);
     road("residential-east-road",8,96,39,-77);
     road("residential-west-road",8,92,-42,-78);
-    road("square-paving",76,.08,0,-31,0);
+    addBox(this.scene,"square-paving",[76,.08,56],[0,-.015,-31],makeMaterial(0x555950),false);
     const sidewalk=(name,w,d,x,z)=>addBox(this.scene,name,[w,.16,d],[x,.045,z],sidewalkMat,false);
     sidewalk("west-sidewalk",2,184,-7.2,-49);sidewalk("east-sidewalk",2,184,7.2,-49);
     sidewalk("square-north-walk",76,2,0,-24);sidewalk("square-south-walk",76,2,0,-39);

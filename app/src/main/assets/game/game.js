@@ -14,6 +14,7 @@ window.THREE = THREE;
   const assetStatus = document.getElementById("asset-status");
   const assetDetail = document.getElementById("asset-detail");
   const assetBytesBar = document.getElementById("asset-bytes-bar");
+  const assetFilesBar = document.getElementById("asset-files-bar");
   const assetFiles = document.getElementById("asset-files");
   const assetEta = document.getElementById("asset-eta");
   const retryAssets = document.getElementById("retry-assets");
@@ -142,6 +143,7 @@ window.THREE = THREE;
   }
   function showAssetProgress(p) {
     assetBytesBar.style.width = p.bytesPercent.toFixed(1) + "%";
+    assetFilesBar.style.width = p.filesPercent.toFixed(1) + "%";
     assetFiles.textContent = "Файлы: " + p.completedFiles + " / " + p.totalFiles;
     assetEta.textContent = p.etaSeconds == null ? "ETA: —" : "ETA: " + p.etaSeconds + " с";
     assetDetail.textContent = p.warning || (formatBytes(p.loadedBytes) + " / " + formatBytes(p.totalBytes) + " · " + (p.active ? "загрузка…" : "проверка кэша"));

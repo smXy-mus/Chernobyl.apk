@@ -38,6 +38,8 @@ These are design budgets, not a claim that the placeholder already contains a co
     app/src/main/assets/lib/three.min.js
     app/src/main/assets/game/game.js
     app/src/main/assets/game/game.css
+    app/src/main/assets/game/asset-manager.js
+    app/src/main/assets/manifest.js
     app/src/main/assets/textures/
     app/src/main/assets/models/
     app/src/main/assets/audio/
@@ -291,3 +293,19 @@ bash scripts/download-assets.sh
 ```
 
 Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PNG maps or ZIPs into the final APK. Convert only selected maps to KTX2/Basis, validate on the Mali-G52 target, and keep the shipped asset payload at or below 1 GiB (1024 MiB), using the category allocations in `assets/manifest/ASSET_MANIFEST.md`. The source archives are staging downloads and are not included in the APK; use only optimized maps and models required by the level.
+
+## Offline asset system (Part 3)
+
+- `app/src/main/assets/manifest.js` — generated asset manifest.
+- `assets/manifest/asset-sources.json` — Part 2 source shortlist; source ZIPs are disabled until converted into runtime assets and verified.
+- `scripts/build-asset-manifest.py` — calculates SHA-256 and exact byte sizes for local runtime files and writes `manifest.js`.
+- `app/src/main/assets/game/asset-manager.js` — IndexedDB/Cache API cache, integrity checks, retry queue, progress, and zone API.
+- `tests/asset-manager-offline.html` — browser test for persistent cache and zero network fetches on an offline cache miss.
+
+After downloading source packs and converting only selected maps/models/audio into the runtime folders, run:
+
+```sh
+python3 scripts/build-asset-manifest.py
+```
+
+The manager uses IndexedDB for binary Blobs and metadata; Cache API is fallback. localStorage is deliberately not used for asset payloads. Runtime remote files without a real SHA-256 are rejected. The menu and background scene stay visible while the asset manager initializes.

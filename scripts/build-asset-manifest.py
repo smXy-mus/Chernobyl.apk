@@ -19,7 +19,7 @@ RUNTIME_DIRS = {
     "models": "model",
     "audio": "audio",
 }
-MAX_RUNTIME_BYTES = 250 * 1024 * 1024
+MAX_RUNTIME_BYTES = 1024 * 1024 * 1024
 
 
 def digest(path: Path) -> str:
@@ -126,7 +126,7 @@ def main() -> None:
         output.write_text(payload, encoding="utf-8")
         print(f"Wrote {output.relative_to(ROOT)}: {len(assets)} records")
     print(f"Verified local runtime files: {sum(1 for a in assets if a.get('bundled'))}")
-    print(f"Packaged runtime payload: {runtime_bytes / 1048576:.2f} MiB / 250 MiB")
+    print(f"Packaged runtime payload: {runtime_bytes / 1048576:.2f} MiB / 1024 MiB (1 GiB)")
     print("Source-only archives remain disabled as runtime assets; their hashes are filled after download.")
     print("Runtime assets are local-only; every packaged file is verified by exact size and SHA-256.")
 

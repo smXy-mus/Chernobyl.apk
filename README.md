@@ -290,4 +290,4 @@ Run from the repository root:
 bash scripts/download-assets.sh
 ```
 
-Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PNG maps or ZIPs into the final APK. Convert only selected maps to KTX2/Basis, validate on the Mali-G52 target, and keep the shipped asset payload below 250 MB (preferred <=150 MB). The complete source shortlist is approximately 250 MB before extraction, so downloading every source pack reaches the hard staging ceiling; use a subset for the first playable level.
+Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PNG maps or ZIPs into the final APK. Convert only selected maps to KTX2/Basis, validate on the Mali-G52 target, and keep the shipped asset payload at or below 1 GiB (1024 MiB), using the category allocations in `assets/manifest/ASSET_MANIFEST.md`. The source archives are staging downloads and are not included in the APK; use only optimized maps and models required by the level.

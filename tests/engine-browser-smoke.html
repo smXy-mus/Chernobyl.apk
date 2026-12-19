@@ -28,7 +28,7 @@ try{
   if(perfLabel.hidden||!perfLabel.textContent.includes("FPS"))throw new Error("On-device performance overlay did not update");
   if(engine.getPerformanceStats().width<=0)throw new Error("Performance monitor framebuffer stats missing");
   const glError=gl.getError();if(glError!==gl.NO_ERROR)throw new Error("WebGL error after first rendered frames: "+glError);
-  if(!engine.renderer.info.programs||engine.renderer.info.programs.length<2)throw new Error("Scene/postprocess shader programs did not compile");
+  if(!engine.renderer.info.programs||engine.renderer.info.programs.length<1)throw new Error("Scene shader program did not compile");\n  if(engine.quality.id==="low"&&(engine.renderer.shadowMap.enabled||engine.quality.postEffects))throw new Error("Low preset must disable dynamic shadows and post effects");
   const input=engine.input;
   window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyW",bubbles:true}));
   if(input.sample().moveY!==-1)throw new Error("WASD forward input failed");

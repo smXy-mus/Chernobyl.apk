@@ -19,6 +19,8 @@ assert.ok(!world.collides(new THREE.Vector3(0,0,4),.3,1.7), "spawn unexpectedly 
 assert.ok(world.getGroundHeight(3,-17) > 0, "ramp ground height failed");
 const camera = new THREE.PerspectiveCamera(80,1,.1,100);
 const player = new Player({scene,camera,settings:{cameraHeight:1.7}});
+assert.ok(scene.children.includes(camera),"first-person camera was not attached to scene");
+assert.ok(camera.children.includes(player.weapon),"weapon was not attached to first-person camera");
 const startZ=player.position.z;
 player.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:false,aim:false},world);
 assert.ok(player.position.z<startZ,"forward movement failed");
@@ -31,6 +33,10 @@ assert.ok(Math.abs((camera.position.y-player.renderPosition.y)-((player.previous
 world.updateLOD(new THREE.Vector3(100,0,100),42);
 world.updateLOD(new THREE.Vector3(100,0,100),42);
 assert.ok(world.lodObjects[0].userData.level===2,"far LOD transition failed");
+player.position.set(-7,0,-23);player.velocity.set(0,0,0);player.grounded=true;
+for(let i=0;i<12;i++)player.update(1/60,{moveX:1,moveY:1,crouch:false,sprint:false,aim:false},world);
+assert.ok(player.position.x<=-6.3,"axis-separated collision did not block horizontal penetration");
+assert.ok(player.position.z>-23,"axis-separated collision did not allow sliding along the wall");
 const state={player:player.getState(),health:76,radiation:2,inventory:["dosimeter"],questFlags:{note:true},story:{chapter:1},gameTime:125,gameTimeSeconds:7500,completion:12};
 let restored=null;
 const saves=new SaveManager({getState:()=>state,loadState:data=>{restored=data;}});
@@ -40,6 +46,7 @@ assert.equal(saves.load("slot1").location,"Pripyat","save slot read failed");
 assert.equal(restored.health,76,"health state was not restored");
 saves.save("auto","Pripyat");assert.ok(saves.list().find(x=>x.slot==="auto").exists,"auto slot missing");
 assert.ok(saves.delete("slot1"),"confirmed slot deletion failed");
+assert.equal(saves.formatSlot({slot:"slot1",exists:true,data:{updatedAt:"2026-01-01T00:00:00.000Z",location:"Pripyat",gameTime:125,completion:12}}).includes("2:05"),true,"save slot game-time formatting failed");
 const zone=await world.loadZone("smoke-zone");assert.ok(zone.loaded,"zone lazy load failed");world.releaseZone("smoke-zone");
 player.dispose();world.dispose();
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves and zone lifecycle: PASS");

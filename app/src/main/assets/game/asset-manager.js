@@ -417,6 +417,8 @@
     });
   }
   function clearCache() {
+    if (running || queue.length)
+      return Promise.reject(error("BUSY", "Дождитесь завершения загрузки ресурсов, затем очищайте кэш."));
     memory.clear(); memoryBytes = 0;
     var tasks = [idbClear()];
     if (global.caches && typeof global.caches.delete === "function")

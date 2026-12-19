@@ -23,7 +23,7 @@ export class GameEngine {
     this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audioLevels});
     this.audioLevels={masterVolume:1,effectsVolume:1,musicVolume:1};
     this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now)});
-    this.started=false;this.lastInteraction=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this.renderContext.resize();
+    this.started=false;this.lastInteraction=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
     window.addEventListener("resize",this._onResize=()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();});
   }
   _snapshot(){return {player:this.player.getState(),health:this.gameState.health,radiation:this.gameState.radiation,inventory:this.gameState.inventory,questFlags:this.gameState.questFlags,story:this.gameState.story,gameTime:this.gameState.gameTimeSeconds/60,gameTimeSeconds:this.gameState.gameTimeSeconds,completion:this.gameState.completion};}

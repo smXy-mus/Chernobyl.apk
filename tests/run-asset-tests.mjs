@@ -31,11 +31,24 @@ try {
   const engineErrors = [];
   enginePage.on("pageerror", error => engineErrors.push(error.message));
   enginePage.on("console", message => { if (message.type() === "error") engineErrors.push(message.text()); });
+  const pageFailure = new Promise(resolve => enginePage.once("pageerror", error => resolve(error)));
   await enginePage.goto(base + "/tests/engine-browser-smoke.html");
-  await enginePage.waitForFunction(() => { const value = document.querySelector("#result")?.textContent || ""; return value.startsWith("PASS:") || value.startsWith("FAIL:"); }, null, { timeout: 30000 });
-  const engineResult = await enginePage.locator("#result").textContent();
-  console.log("engine-webgl: " + engineResult);
-  if (!engineResult.startsWith("PASS:") || engineErrors.length) { failures++; console.error("engine browser errors:", engineErrors); }
+  const resultReady = enginePage.waitForFunction(() => {
+    const value = document.querySelector("#result")?.textContent || "";
+    return value.startsWith("PASS:") || value.startsWith("FAIL:");
+  }, null, { timeout: 30000 }).then(() => null);
+  const earlyFailure = await Promise.race([resultReady, pageFailure]);
+  if (earlyFailure) {
+    failures++;
+    console.error("engine module/page error before test result:", earlyFailure.stack || earlyFailure);
+  } else {
+    const engineResult = await enginePage.locator("#result").textContent();
+    console.log("engine-webgl: " + engineResult);
+    if (!engineResult.startsWith("PASS:") || engineErrors.length) {
+      failures++;
+      console.error("engine browser errors:", engineErrors);
+    }
+  }
   await enginePage.close();
 } finally {
   await browser.close();

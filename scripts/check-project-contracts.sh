@@ -36,4 +36,8 @@ grep -q 'playFootstep' app/src/main/assets/game/engine/audio/audio-mixer.js
 test -s app/src/main/assets/models/props/field-radio.gltf
 grep -q 'bus-stop-prop-kit.gltf' assets/manifest/runtime-assets.json
 test -s app/src/main/assets/models/props/bus-stop-prop-kit.gltf
+for prop in pripyat-bench pripyat-street-lamp pripyat-electrical-cabinet; do
+  grep -q "models/props/${prop}.gltf" assets/manifest/runtime-assets.json
+  test -s "app/src/main/assets/models/props/${prop}.gltf"
+done
 echo "Android manifest/build and Helio G88 rendering contracts: PASS"

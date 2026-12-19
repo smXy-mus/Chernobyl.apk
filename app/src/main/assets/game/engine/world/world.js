@@ -435,11 +435,19 @@ export class World {
     return false;
   }
   updateLOD(cameraPosition,farDistance=68){
+    const midEnter=18,midExit=12,farEnter=Math.max(40,farDistance),farExit=Math.max(37,farEnter-6);
     for(let i=0;i<this.lodObjects.length;i++){const obj=this.lodObjects[i],d=obj.position.distanceTo(cameraPosition),old=obj.userData.level;let next=old;
-      if(old===LOD_HIGH){if(d>14)next=LOD_MID;}else if(old===LOD_MID){if(d<11)next=LOD_HIGH;else if(d>30)next=LOD_FAR;}else if(d<26)next=LOD_MID;
+      if(old===LOD_HIGH){if(d>midEnter)next=LOD_MID;}
+      else if(old===LOD_MID){if(d<midExit)next=LOD_HIGH;else if(d>farEnter+3)next=LOD_FAR;}
+      else if(d<farExit)next=LOD_MID;
       obj.userData.level=next;const levels=obj.userData.levels;for(let j=0;j<levels.length;j++)levels[j].visible=j===next;
     }
-    for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],d=group.center.distanceTo(cameraPosition),farAt=Math.min(54,farDistance*.72);let next=group.current;if(next===0&&d>22)next=1;else if(next===1){if(d<18)next=0;else if(d>farAt)next=2;}else if(d<farAt-6)next=1;group.current=next;for(let j=0;j<3;j++)group.levels[j].visible=j===next;}
+    for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],d=group.center.distanceTo(cameraPosition);let next=group.current;
+      if(next===LOD_HIGH&&d>midEnter)next=LOD_MID;
+      else if(next===LOD_MID){if(d<midExit)next=LOD_HIGH;else if(d>farEnter+3)next=LOD_FAR;}
+      else if(next===LOD_FAR&&d<farExit)next=LOD_MID;
+      group.current=next;for(let j=0;j<3;j++)group.levels[j].visible=j===next;
+    }
   }
   updateShadowCamera(position,direction){
     this.sun.position.set(position.x- direction.x*13,position.y+18,position.z-direction.z*13);this.sun.target.position.set(position.x,position.y,position.z-8);this.sun.target.updateMatrixWorld();this.sun.shadow.camera.position.copy(this.sun.position);this.sun.shadow.camera.lookAt(this.sun.target.position);this.sun.shadow.camera.updateProjectionMatrix();

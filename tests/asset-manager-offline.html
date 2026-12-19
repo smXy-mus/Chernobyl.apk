@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>AssetManager offline test</title>
+<body><h1>AssetManager offline test</h1><pre id="result">Running…</pre>
+<script src="../app/src/main/assets/game/asset-manager.js"></script>
+<script>
+(async function () {
+  const out = document.getElementById("result");
+  const say = (s) => { out.textContent += "\n" + s; };
+  try {
+    const bytes = new TextEncoder().encode("chernobyl-offline-cache-test");
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const hash = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+    const version = Date.now();
+    window.ASSET_MANIFEST = { version, assets: [
+      { id:"offline-test-good", url:"/asset-test/good.bin", type:"model", format:"bin",
+        size:bytes.length, checksum:hash, required:true, enabled:true, zone:"test-zone" },
+      { id:"offline-test-missing", url:"/asset-test/missing.bin", type:"model", format:"bin",
+        size:bytes.length, checksum:hash, required:false, enabled:true, zone:"test-zone" }
+    ], zones:["test-zone"] };
+    let networkCalls = 0;
+    window.fetch = function () {
+      networkCalls++;
+      return Promise.resolve(new Response(bytes, { status:200, headers:{"Content-Type":"application/octet-stream"} }));
+    };
+    await AssetManager.init();
+    if (networkCalls !== 1) throw new Error("Expected exactly one initial network fetch, got " + networkCalls);
+    if (AssetManager.getStorageMode() === "memory") {
+      say("SKIP persistent offline assertion: IndexedDB and Cache API are unavailable.");
+      say("Initial verified download succeeded; no persistent cache backend exists in this browser.");
+      return;
+    }
+    AssetManager.setSimulateOffline(true);
+    AssetManager.releaseZone("test-zone");
+    const cached = await AssetManager.get("offline-test-good");
+    if (new TextDecoder().decode(cached) !== "chernobyl-offline-cache-test") throw new Error("Cached payload mismatch");
+    if (networkCalls !== 1) throw new Error("Network was used for a cached offline file.");
+    try {
+      await AssetManager.get("offline-test-missing");
+      throw new Error("Offline cache miss unexpectedly succeeded.");
+    } catch (e) {
+      if (e.message === "Offline cache miss unexpectedly succeeded.") throw e;
+      if (networkCalls !== 1) throw new Error("Network was used after offline was enabled.");
+    }
+    say("PASS: verified asset loaded from persistent cache in simulated offline mode.");
+    say("PASS: cache miss failed locally without issuing another network request.");
+    say("Network requests total: " + networkCalls);
+  } catch (e) {
+    out.textContent = "FAIL: " + (e && e.stack ? e.stack : e);
+  }
+}());
+</script></body></html>

@@ -300,6 +300,9 @@ Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PN
 - `assets/manifest/asset-sources.json` — Part 2 source shortlist; source ZIPs are disabled until converted into runtime assets and verified.
 - `scripts/build-asset-manifest.py` — calculates SHA-256 and exact byte sizes for local runtime files and writes `manifest.js`.
 - `app/src/main/assets/game/asset-manager.js` — IndexedDB/Cache API cache, integrity checks, retry queue, progress, and zone API.
+- `app/src/main/assets/game/asset-runtime.js` — lazy KTX2/Basis, GLB, Draco and Meshopt adapters.
+- `assets/manifest/runtime-assets.json` — verified remote runtime entries with exact size and SHA-256.
+- `scripts/download-three-addons.sh` — downloads pinned Three.js r160 modules and local decoders before building.
 - `tests/asset-manager-offline.html` — browser test for persistent cache and zero network fetches on an offline cache miss.
 
 After cloning, download the pinned Three.js loaders once with `bash scripts/download-three-addons.sh`. After downloading source packs and converting only selected maps/models/audio into the runtime folders, run:
@@ -308,4 +311,4 @@ After cloning, download the pinned Three.js loaders once with `bash scripts/down
 python3 scripts/build-asset-manifest.py
 ```
 
-The manager uses IndexedDB for binary Blobs and metadata; Cache API is fallback. localStorage is deliberately not used for asset payloads. Runtime remote files without a real SHA-256 are rejected. The menu and background scene stay visible while the asset manager initializes.
+The manager uses IndexedDB for binary Blobs and metadata; Cache API is fallback. The build-time loader script downloads all Three.js modules and Basis/Draco/Meshopt decoder files locally; the game does not load scripts or decoders from a CDN. localStorage is deliberately not used for asset payloads. Runtime remote files without a real SHA-256 are rejected. The menu and background scene stay visible while the asset manager initializes.

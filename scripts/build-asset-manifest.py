@@ -6,6 +6,7 @@ SHA-256 values are calculated from real local files; never guessed.
 """
 import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +47,7 @@ def main() -> None:
             item["size"] = local_file.stat().st_size
             item["checksum"] = source_hashes.get(filename) or digest(local_file)
             item["sourceDownloaded"] = True
+            item["sizeEstimated"] = False
     runtime_data = json.loads(RUNTIME_LIST.read_text(encoding="utf-8")) if RUNTIME_LIST.exists() else {"assets": []}
     local_asset_metadata = runtime_data.get("localAssets", {})
     for item in runtime_data.get("assets", []):
@@ -55,10 +57,16 @@ def main() -> None:
             raise SystemExit(f"Runtime asset {item.get('id', '<unnamed>')} missing: {', '.join(missing)}")
         if item["type"] not in ("texture", "model", "audio"):
             raise SystemExit(f"Invalid asset type for {item['id']}")
-        if not isinstance(item["size"], int) or item["size"] < 0:
+        if not isinstance(item["url"], str) or not item["url"].startswith("https://"):
+            raise SystemExit(f"Runtime asset {item['id']} must use an HTTPS URL")
+        if not isinstance(item["format"], str) or not item["format"]:
+            raise SystemExit(f"Runtime asset {item['id']} needs a format")
+        if not isinstance(item["size"], int) or item["size"] <= 0:
             raise SystemExit(f"Invalid byte size for {item['id']}")
-        if not isinstance(item["checksum"], str) or len(item["checksum"]) != 64:
+        if not isinstance(item["checksum"], str) or not re.fullmatch(r"[a-fA-F0-9]{64}", item["checksum"]):
             raise SystemExit(f"Runtime asset {item['id']} needs a real SHA-256")
+        if not isinstance(item["required"], bool):
+            raise SystemExit(f"Runtime asset {item['id']} needs required=true/false")
         item.setdefault("enabled", True)
         item.setdefault("bundled", False)
         item.setdefault("zone", "global")

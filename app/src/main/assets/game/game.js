@@ -241,7 +241,7 @@ window.THREE = THREE;
     onAndroidBack: function () { return false; },
     pause, resume, quality: QUALITY,
     preloadZone: function (id) { return AssetManager.preloadZone(id); },
-    releaseZone: function (id) { return AssetManager.releaseZone(id); },
+    releaseZone: function (id) { AssetRuntime.releaseZone(id); return AssetManager.releaseZone(id); },
     getAssetProgress: function () { return AssetManager.getProgress(); }
   };
   document.addEventListener("visibilitychange", function () {

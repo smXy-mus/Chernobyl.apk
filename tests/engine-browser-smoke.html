@@ -33,6 +33,8 @@ try{
   if(engine.world.colliders.length<=collidersBeforeAssets)throw new Error("GLTF collider extras were not registered in the world");
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   engine.pause();
+  const pauseCheckpoint=engine.saves.load("auto");
+  if(!pauseCheckpoint)throw new Error("App pause did not write an automatic checkpoint");
   const gl=engine.renderer.getContext();
   const perfToggle=document.getElementById("performance-toggle"),perfLabel=document.getElementById("performance-label");
   perfToggle.checked=true;perfToggle.dispatchEvent(new Event("change"));

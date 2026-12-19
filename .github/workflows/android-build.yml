@@ -36,6 +36,9 @@ jobs:
       - name: Generate and verify local asset manifest
         run: python3 scripts/build-asset-manifest.py
 
+      - name: Verify Android and game project contracts
+        run: bash scripts/check-project-contracts.sh
+
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:

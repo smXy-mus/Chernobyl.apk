@@ -25,6 +25,12 @@ done
 echo
 echo "Downloaded source archives:"
 du -h "$TEX"/*.zip
+CHECKSUMS="$ROOT/assets/manifest/source-checksums.sha256"
+: > "$CHECKSUMS"
+for archive in "$TEX"/*.zip; do
+  sha256sum "$archive" >> "$CHECKSUMS"
+done
+echo "SHA-256 list written to assets/manifest/source-checksums.sha256"
 echo
 echo "Next: inspect ZIP contents, convert maps to KTX2, and move only optimized runtime files"
 echo "into app/src/main/assets/textures/. Do not load source JPGs in the game."

@@ -10,9 +10,10 @@ Open `http://127.0.0.1:8080/tests/asset-manager-offline.html`.
 
 The test:
 1. Serves one known byte payload through a stubbed fetch and verifies its SHA-256.
-2. Confirms the first request is stored in IndexedDB or Cache API.
-3. Releases its RAM copy, enables simulated offline mode, and reloads from persistent cache.
-4. Requests an uncached asset while offline and verifies that the network-call counter does not increase.
+2. Returns a deliberately corrupted payload and checks rejection after exactly three attempts.
+3. Confirms the first request is stored in IndexedDB or Cache API.
+4. Releases its RAM copy, enables simulated offline mode, and reloads from persistent cache.
+5. Requests an uncached asset while offline and verifies that the network-call counter does not increase.
 
 A browser with neither IndexedDB nor Cache API reports a SKIP for the persistent-cache assertion; the runtime then warns that persistence cannot be guaranteed.
 

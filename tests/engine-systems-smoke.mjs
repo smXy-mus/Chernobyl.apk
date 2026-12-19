@@ -85,6 +85,7 @@ assert.equal(saves.load("slot1").location,"Pripyat","save slot read failed");
 assert.equal(restored.health,76,"health state was not restored");
 saves.save("auto","Pripyat");assert.ok(saves.list().find(x=>x.slot==="auto").exists,"auto slot missing");
 assert.ok(saves.delete("slot1"),"confirmed slot deletion failed");
+saves.quickSave("Pause checkpoint");assert.equal(saves.load("auto").location,"Pause checkpoint","quick-save checkpoint round-trip failed");
 assert.equal(saves.formatSlot({slot:"slot1",exists:true,data:{updatedAt:"2026-01-01T00:00:00.000Z",location:"Pripyat",gameTime:125,completion:12}}).includes("2:05"),true,"save slot game-time formatting failed");
 const zone=await world.loadZone("smoke-zone");assert.ok(zone.loaded,"zone lazy load failed");world.releaseZone("smoke-zone");
 player.dispose();world.dispose();

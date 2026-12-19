@@ -13,6 +13,7 @@ window.THREE = THREE;
   const mainMenu = document.getElementById("main-menu");
   const assetStatus = document.getElementById("asset-status");
   const assetDetail = document.getElementById("asset-detail");
+  const assetEstimate = document.getElementById("asset-estimate");
   const assetBytesBar = document.getElementById("asset-bytes-bar");
   const assetFilesBar = document.getElementById("asset-files-bar");
   const assetFiles = document.getElementById("asset-files");
@@ -157,8 +158,7 @@ window.THREE = THREE;
     }
     simulateOffline.addEventListener("change", function () {
       AssetManager.setSimulateOffline(simulateOffline.checked);
-      assetDetail.textContent = simulateOffline.checked ? "Офлайн-режим включён для проверки. Новые файлы не запрашиваются." : "Симуляция офлайна выключена.";
-      runAssetInit();
+      assetDetail.textContent = simulateOffline.checked ? "Офлайн-режим включён для проверки. Новые загрузки из сети запрещены." : "Симуляция офлайна выключена. Сеть снова разрешена.";
     });
     startGame.addEventListener("click", function () { mainMenu.classList.add("hidden"); });
     retryAssets.addEventListener("click", function () { retryAssets.classList.add("hidden"); runAssetInit(); });
@@ -177,9 +177,9 @@ window.THREE = THREE;
   function runAssetInit() {
     assetStatus.textContent = "ПОДГОТОВКА РЕСУРСОВ…";
     const plannedBytes = AssetManager.estimateBytes();
-    if (plannedBytes > 250 * 1024 * 1024) {
-      assetDetail.textContent = "Предупреждение: первичная загрузка больше 250 МБ (" + formatBytes(plannedBytes) + ").";
-    }
+    assetEstimate.textContent = "Оценка ресурсов для кэширования: " + formatBytes(plannedBytes)
+      + (plannedBytes > 250 * 1024 * 1024 ? " · ВНИМАНИЕ: больше 250 МБ" : "");
+    assetEstimate.classList.toggle("warning", plannedBytes > 250 * 1024 * 1024);
     startGame.disabled = true;
     retryAssets.classList.add("hidden");
     AssetManager.init({ onProgress: showAssetProgress }).then(function () {

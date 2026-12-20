@@ -6,7 +6,7 @@ const _offset=new THREE.Vector3();
 
 export class EnvironmentalInteractions {
   constructor({scene,world=null,notify=()=>{}}){
-    this.scene=scene;this.world=world;this.notify=notify;this.shards=[];this.disposed=false;
+    this.scene=scene;this.world=world;this.notify=notify;this.shards=[];this.shardMaterial=null;this.disposed=false;
     this.glassBroken=false;this.signToppled=false;this.doorOpen=false;this.cabinetOpen=false;
     this.root=new THREE.Group();this.root.name="environmental-interactions";scene.add(this.root);
     this._buildGlass();
@@ -83,7 +83,7 @@ export class EnvironmentalInteractions {
     return true;
   }
   _spawnGlassShards(position){
-    const material=new THREE.MeshStandardMaterial({color:0x9bb7b2,transparent:true,opacity:.72,roughness:.18,metalness:.05});
+    const material=new THREE.MeshStandardMaterial({color:0x9bb7b2,transparent:true,opacity:.72,roughness:.18,metalness:.05});this.shardMaterial=material;
     for(let i=0;i<12;i++){
       const geo=new THREE.BoxGeometry(.07+Math.random()*.1,.09+Math.random()*.14,.018);
       const shard=new THREE.Mesh(geo,material);shard.position.set(position.x+(Math.random()-.5)*1.25,position.y+(Math.random()-.5)*1.8,position.z+.025);
@@ -105,6 +105,7 @@ export class EnvironmentalInteractions {
       s.mesh.rotation.x+=step*2.2;s.mesh.rotation.y+=step*1.7;
       if(s.life<=0){this.root.remove(s.mesh);s.mesh.geometry.dispose();this.shards.splice(i,1);}
     }
+    if(this.shards.length===0&&this.shardMaterial){this.shardMaterial.dispose();this.shardMaterial=null;}
   }
   serialize(){return {glassBroken:this.glassBroken,signToppled:this.signToppled,doorOpen:this.doorOpen,cabinetOpen:this.cabinetOpen};}
   deserialize(data){
@@ -119,6 +120,7 @@ export class EnvironmentalInteractions {
     if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;
     if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;
     this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});
+    if(this.shardMaterial){this.shardMaterial.dispose();this.shardMaterial=null;}
     if(this.root.parent)this.root.parent.remove(this.root);this.shards.length=0;
   }
 }

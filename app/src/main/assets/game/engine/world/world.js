@@ -580,7 +580,7 @@ export class World {
     // District C — low-rise residential fringe: detached houses, gardens and narrow lanes.
     pad("village-fringe-ground",-250,235,150,138,0x55584d);
     road("village-main-lane",-250,235,6,145);
-    road("village-cross-lane",-250,235,142,5);
+    road("village-cross-lane",-250,170,142,5);
     const porchItems=[],gardenItems=[],gardenFencePosts=[],gardenFenceBack=[],gardenFenceSides=[];
     for(let i=0;i<12;i++){
       const x=-304+(i%4)*36,z=185+Math.floor(i/4)*48,gardenZ=z+17;

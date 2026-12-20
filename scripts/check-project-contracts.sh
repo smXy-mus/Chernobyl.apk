@@ -29,6 +29,9 @@ grep -q 'THREE.PCFShadowMap' "$RENDERER"
 grep -q 'function readBundled(asset)' app/src/main/assets/game/asset-manager.js
 grep -q 'getPackagedBytes: packagedBytes' app/src/main/assets/game/asset-manager.js
 grep -Fq 'MAX_RUNTIME_BYTES = 1024 * 1024 * 1024' scripts/build-asset-manifest.py
+grep -Fq 'TEX="$ROOT/assets/source-textures"' scripts/download-assets.sh
+! grep -Fq 'app/src/main/assets/textures/source' scripts/download-assets.sh
+grep -Fq 'source_dir = ROOT / "assets/source-textures"' scripts/build-asset-manifest.py
 grep -q 'models/props/field-radio.gltf' assets/manifest/runtime-assets.json
 grep -q 'radio-log' app/src/main/assets/game/engine/quest/quest-manager.js
 grep -q 'hospital-register' app/src/main/assets/game/engine/quest/quest-manager.js

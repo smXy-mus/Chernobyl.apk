@@ -560,6 +560,24 @@ def main():
             changed = True
         local[relative] = metadata
         print(f"{relative}: {out.stat().st_size} bytes; {len(spec['parts'])} parts; {spec['zone']}")
+    # The first-wave props live under models/props rather than models/environment.
+    # Apply their placements too; otherwise they would remain piled at the world origin.
+    for asset_id, transform in PLACEMENTS.items():
+        candidates = [
+            ROOT / "app/src/main/assets/models/props" / f"{asset_id}.gltf",
+            MODEL_DIR / f"{asset_id}.gltf",
+        ]
+        for model_path in candidates:
+            if not model_path.is_file():
+                continue
+            relative = model_path.relative_to(ROOT / "app/src/main/assets").as_posix()
+            metadata = dict(local.get(relative, {}))
+            metadata.update(transform)
+            if metadata != local.get(relative, {}):
+                changed = True
+            local[relative] = metadata
+            break
+
     audio_specs = [
         ("wind-gust-loop", "zone-start", "Soft outdoor wind bed with slow gust variation."),
         ("transformer-hum-loop", "zone-industrial", "Quiet distant electrical transformer hum."),
@@ -579,7 +597,7 @@ def main():
     if changed:
         runtime["version"] = int(runtime.get("version", 1)) + 1
         RUNTIME_FILE.write_text(json.dumps(runtime, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated {generated} new embedded-glTF environment props; 16 prop definitions and 4 original OGG ambience loops are managed by this script.")
+    print(f"Generated {generated} new embedded-glTF environment props; 26 environment prop definitions and 4 original OGG ambience loops are managed by this script.")
 
 if __name__ == "__main__":
     main()

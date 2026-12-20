@@ -15,7 +15,8 @@ The engine is a browser/WebView Three.js r160 module graph. The Android shell lo
 - `game/engine/quest/quest-manager.js`: three linked exploration chapters, ordered interaction/reach gates, completion tracking and migration from older save states.
 - `game/engine/audio/audio-mixer.js`: Web Audio master/effects/music gain graph, wind/drone ambience, footstep loops, radio static, distant structural creaks, interaction and chapter-completion cues.
 - `game/engine/test/auto-test.js`: in-app self-test overlay, long-press hotspot, zone/asset/player/save/audio checks.
-- `game/engine/index.js`: lifecycle and integration.
+- `game/engine/index.js`: lifecycle and integration, including a persistent in-game journal for discovered notes, recordings and documents.
+- `game/game.js` + `index.html`: journal overlay, touch-friendly open/close controls and Android Back handling; inventory contents are rendered as text nodes to avoid interpreting saved item strings as HTML.
 - `game/game.js`: app bootstrap and HTML integration.
 
 ## Verification

@@ -71,3 +71,8 @@ grep -q 'staminaFill' app/src/main/assets/game/engine/index.js
 bash -n "$0"
 grep -Fq 'onAndroidBack(){if($("inventory-panel")' app/src/main/assets/game/game.js
 echo "Android manifest/build, journal UI and Helio G88 rendering contracts: PASS"
+
+# Optional gameplay bridge is compatibility-only; no combat module is loaded.
+test -s app/src/main/assets/game/engine/combat-bridge.js
+grep -q "createCombatBridge" app/src/main/assets/game/engine/index.js
+grep -q "combat:state.combat" app/src/main/assets/game/engine/save/save.js

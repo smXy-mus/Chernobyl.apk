@@ -10,6 +10,7 @@ import { QuestManager } from "./quest/quest-manager.js";
 import { AutoTest } from "./test/auto-test.js";
 import { AudioMixer } from "./audio/audio-mixer.js";
 import { PerformanceMonitor } from "./core/performance.js";
+import { createCombatBridge } from "./combat-bridge.js";
 function readSettings(){let stored={};try{stored=JSON.parse(localStorage.getItem("chernobyl-settings")||"{}")||{};}catch(_){}return Object.assign({quality:"low",fov:80,cameraHeight:1.7,sensitivity:1,invertY:false,reduceMotion:false,showPerformance:false},stored);}
 function writeSettings(settings){try{localStorage.setItem("chernobyl-settings",JSON.stringify(settings));}catch(e){console.warn("[Settings] save failed",e);}}
 export class GameEngine {
@@ -24,6 +25,7 @@ export class GameEngine {
     this.gameState={health:100,radiation:0,inventory:[],questFlags:{},story:{},gameTimeSeconds:0,completion:0};this._createQuestManager();
     this.saves=new SaveManager({getState:()=>this._snapshot(),loadState:data=>this._restore(data),onSlotsChanged:()=>this._renderSlots()});
     this.audio=new AudioMixer(this.settings.audio||{});
+    this.combatBridge=createCombatBridge({player:this.player,gameState:this.gameState,audio:this.audio,world:this.world});
     this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audio.getState()});
     this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now)});
     this.started=false;this.lastInteraction=0;this.stepTimer=0;this.creakTimer=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this._renderInventory();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
@@ -31,8 +33,8 @@ export class GameEngine {
   }
   _createQuestManager(){this.quests=new QuestManager({state:this.gameState.story.questState||{},onChange:event=>{const definitions=this.quests?.definitions||[];const total=definitions.reduce((sum,q)=>sum+q.stages.length,0);const finished=definitions.reduce((sum,q)=>sum+(this.quests.state.completed[q.id]?q.stages.length:0),0)+(this.quests.state.activeQuest?this.quests.state.stageIndex:0);this.gameState.completion=total?Math.round(finished/total*100):0;this.gameState.story.questState=this.quests.state;this._renderQuestObjective();this._notify(event.allCompleted?"ИСТОРИЯ ПРОЙДЕНА":event.completed?"ГЛАВА ЗАВЕРШЕНА · "+event.objective:"ЭТАП ВЫПОЛНЕН · "+event.objective);if(event.completed)this.audio?.playQuestComplete();else this.audio?.playInteraction(true);}});this.gameState.story.questState=this.quests.state;this._renderQuestObjective();}
   _renderQuestObjective(){if(!this.ui.questObjective||!this.quests)return;const current=this.quests.getCurrent();this.ui.questObjective.textContent=current?current.title+" · "+current.index+"/"+current.total+"\n"+current.objective:"ЗАДАНИЕ ВЫПОЛНЕНО · НОВЫХ ЦЕЛЕЙ НЕТ";this.ui.questObjective.classList.toggle("completed",!current);}
-  _snapshot(){return {player:this.player.getState(),health:this.gameState.health,radiation:this.gameState.radiation,inventory:this.gameState.inventory,questFlags:this.gameState.questFlags,story:this.gameState.story,gameTime:this.gameState.gameTimeSeconds,gameTimeSeconds:this.gameState.gameTimeSeconds,completion:this.gameState.completion};}
-  _restore(data){this.player.loadState(data.player);this.gameState.health=data.health??100;this.gameState.radiation=data.radiation??0;this.gameState.inventory=data.inventory||[];this.gameState.questFlags=data.questFlags||{};this.gameState.story=data.story||{};this._createQuestManager();this.gameState.gameTimeSeconds=data.gameTimeSeconds||data.gameTime*60||0;this.gameState.completion=data.completion||0;this.location=data.location||this.location;this._renderInventory();}
+  _snapshot(){return {player:this.player.getState(),health:this.gameState.health,radiation:this.gameState.radiation,inventory:this.gameState.inventory,questFlags:this.gameState.questFlags,story:this.gameState.story,gameTime:this.gameState.gameTimeSeconds,gameTimeSeconds:this.gameState.gameTimeSeconds,completion:this.gameState.completion,combat:this.combatBridge.serialize()};}
+  _restore(data){this.player.loadState(data.player);this.gameState.health=data.health??100;this.gameState.radiation=data.radiation??0;this.gameState.inventory=data.inventory||[];this.gameState.questFlags=data.questFlags||{};this.gameState.story=data.story||{};this._createQuestManager();this.gameState.gameTimeSeconds=data.gameTimeSeconds||data.gameTime*60||0;this.gameState.completion=data.completion||0;this.combatBridge.deserialize(data.combat);this.location=data.location||this.location;this._renderInventory();}
   _bindUI(){
     const q=this.ui.quality;if(q){q.value=this.settings.quality;q.addEventListener("change",()=>{this.settings.quality=q.value;writeSettings(this.settings);window.location.reload();});}
     const bindRange=(el,key,parse,apply)=>{if(!el)return;el.value=String(this.settings[key]);el.addEventListener("input",()=>{this.settings[key]=parse(el.value);writeSettings(this.settings);apply&&apply(this.settings[key]);});};

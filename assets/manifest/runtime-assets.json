@@ -1,5 +1,5 @@
 {
-  "version": 32,
+  "version": 33,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3711,7 +3711,7 @@
       "position": [
         300,
         0,
-        335
+        350
       ]
     },
     "models/environment/riverside-reed-cluster.gltf": {

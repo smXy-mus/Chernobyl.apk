@@ -74,8 +74,8 @@ export class EnvironmentalInteractions {
     this.alleyLight=new THREE.PointLight(0xffc987,0,10,2);this.alleyLight.position.copy(this.alleyBulb.position);this.root.add(this.alleyLight);
     this.switchCollider=this.world?.addCollider({type:"aabb",id:"interactive-alley-light-switch",min:[8.72,0,-12.25],max:[9.28,1.42,-11.75]})||null;
   }
-  interact(player){
-    if(this.disposed||!player)return false;
+  _findTarget(player){
+    if(this.disposed||!player)return null;
     let target=null,dist=2.7;
     const candidates=[this.glass,this.signPivot,this.doorPivot,this.cabinetPivot,this.switchPivot];
     for(let i=0;i<candidates.length;i++){
@@ -84,6 +84,19 @@ export class EnvironmentalInteractions {
       const d=_offset.length();
       if(d<dist&&d>.001&&player.forward.dot(_offset.normalize())>.25){target=obj;dist=d;}
     }
+    return target;
+  }
+  getPrompt(player){
+    const target=this._findTarget(player);
+    if(!target)return "";
+    if(target===this.glass)return "E · РАЗБИТЬ СТЕКЛО";
+    if(target===this.signPivot)return "E · ОПРОКИНУТЬ ЗНАК";
+    if(target===this.doorPivot)return "E · ОТКРЫТЬ ДВЕРЬ";
+    if(target===this.cabinetPivot)return "E · ОТКРЫТЬ ЩИТОК";
+    return this.alleyLightOn?"E · ВЫКЛЮЧИТЬ СВЕТ":"E · ВКЛЮЧИТЬ СВЕТ";
+  }
+  interact(player){
+    const target=this._findTarget(player);
     if(!target)return false;
     if(target===this.glass){
       this.glassBroken=true;this.glass.visible=false;if(this.glassCollider&&this.world?.removeCollider(this.glassCollider))this.glassCollider=null;

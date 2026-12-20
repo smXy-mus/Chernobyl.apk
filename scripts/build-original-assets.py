@@ -373,12 +373,13 @@ def build_audio():
         for asset_id, duration, kind, description in specs:
             wav_path = Path(temp) / (asset_id + ".wav")
             out = AUDIO_DIR / (asset_id + ".ogg")
-            synthesize_wav(wav_path, duration, 22050, kind)
-            subprocess.run([
-                ffmpeg, "-y", "-loglevel", "error", "-i", str(wav_path),
-                "-ac", "1", "-ar", "22050", "-c:a", "libvorbis", "-q:a", "3",
-                str(out)
-            ], check=True)
+            if not out.is_file() or out.stat().st_size == 0:
+                synthesize_wav(wav_path, duration, 22050, kind)
+                subprocess.run([
+                    ffmpeg, "-y", "-loglevel", "error", "-i", str(wav_path),
+                    "-ac", "1", "-ar", "22050", "-c:a", "libvorbis", "-q:a", "3",
+                    str(out)
+                ], check=True)
             if not out.is_file() or out.stat().st_size == 0:
                 raise SystemExit(f"OGG encoding failed: {out}")
             print(f"{out.relative_to(ROOT)}: {out.stat().st_size} bytes SHA-256 {hashlib.sha256(out.read_bytes()).hexdigest()} — {description}")
@@ -388,18 +389,39 @@ def main():
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     runtime = json.loads(RUNTIME_FILE.read_text(encoding="utf-8"))
     local = runtime.setdefault("localAssets", {})
+    changed = False
     generated = 0
     for asset_id, spec in ASSETS.items():
-        out = write_gltf(asset_id, spec)
+        out = MODEL_DIR / f"{asset_id}.gltf"
         relative = out.relative_to(ROOT / "app/src/main/assets").as_posix()
-        local[relative] = {"required": False, "zone": spec["zone"], "target": spec["target"],
-                           "license": "CC0-1.0", "author": "CHERNOBYL_FP project"}
-        generated += 1
+        if not out.is_file():
+            out = write_gltf(asset_id, spec)
+            generated += 1
+            changed = True
+        local.setdefault(relative, {"required": False, "zone": spec["zone"], "target": spec["target"],
+                                    "license": "CC0-1.0", "author": "CHERNOBYL_FP project",
+                                    "source": "Original project-authored low-poly environment asset"})
         print(f"{relative}: {out.stat().st_size} bytes; {len(spec['parts'])} parts; {spec['zone']}")
-    runtime["version"] = int(runtime.get("version", 1)) + 1
-    RUNTIME_FILE.write_text(json.dumps(runtime, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    audio_specs = [
+        ("wind-gust-loop", "zone-start", "Soft outdoor wind bed with slow gust variation."),
+        ("transformer-hum-loop", "zone-industrial", "Quiet distant electrical transformer hum."),
+        ("water-drips-loop", "zone-drainage", "Sparse soft water drips for drainage and interiors."),
+        ("metal-creak-loop", "zone-industrial", "Subtle resonant metal structure creaks."),
+    ]
     build_audio()
-    print(f"Generated {generated} original embedded-glTF environment props and 4 original OGG ambience loops.")
+    for asset_id, zone, description in audio_specs:
+        relative = f"audio/ambience/{asset_id}.ogg"
+        if relative not in local:
+            local[relative] = {"required": False, "zone": zone, "license": "CC0-1.0",
+                               "author": "CHERNOBYL_FP project",
+                               "source": "Original project-synthesized environmental audio"}
+            changed = True
+        audio_file = ROOT / "app/src/main/assets" / relative
+        print(f"{relative}: {audio_file.stat().st_size} bytes; {zone}; {description}")
+    if changed:
+        runtime["version"] = int(runtime.get("version", 1)) + 1
+        RUNTIME_FILE.write_text(json.dumps(runtime, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Generated {generated} new embedded-glTF environment props; 15 prop definitions and 4 original OGG ambience loops are managed by this script.")
 
 if __name__ == "__main__":
     main()

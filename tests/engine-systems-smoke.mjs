@@ -276,7 +276,7 @@ assert.ok(Math.abs(ceilingPlayer.pitch)<=1.35,"loaded pitch was not clamped");
 ceilingPlayer.dispose();
 player.interpolate(.5);
 assert.ok(Math.abs((camera.position.y-player.renderPosition.y)-((player.previousCameraOffsetY+player.cameraOffsetY)*.5))<1e-6,"crouch camera height interpolation failed");
-const lodGroup=world.lodGroups[0],lodOrigin=lodGroup.center.clone();
+const lodGroup=world.lodGroups[0],lodOrigin=lodGroup.center.clone();lodGroup.current=0;
 world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,19)),42);
 assert.equal(lodGroup.current,1,"LOD0 should transition to LOD1 beyond 15m");
 world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,13)),42);

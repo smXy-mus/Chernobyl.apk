@@ -2,23 +2,23 @@
 
 Generated from the current APK asset manifest. Every listed file is bundled locally for offline use. File sizes and SHA-256 hashes are read from the exact packaged file, not estimated.
 
-- Bundled files: **141**
-- Total payload: **87.70 MiB / 1024 MiB**
+- Bundled files: **147**
+- Total payload: **87.73 MiB / 1024 MiB**
 - Textures: KTX2/Basis runtime format; source ZIP/JPG archives are not packaged.
 - Models: embedded glTF 2.0; external buffers and remote dependencies are rejected.
 - Audio: mono OGG Vorbis.
 
 | Exact filename | Format | Exact bytes | SHA-256 | Zone(s) | License | Creator | Purpose / source |
 |---|---|---:|---|---|---|---|---|
-| audio/ambience/abandoned-room-tone-loop.ogg | audio / ogg | 43532 | 72596c9950281f18da33f60439279224c67d6aa91b537c9d576fba268d5323cb | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/dry-leaves-loop.ogg | audio / ogg | 47511 | 2332952f42068aba862f09b86a5324f12c4e5cd886866a851a0c16c4e30d2ba8 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/metal-creak-loop.ogg | audio / ogg | 18649 | 5aa3fea208c1e12ead3967a602ae7946039eb691f95fc73a245fabe1f27900cc | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/abandoned-room-tone-loop.ogg | audio / ogg | 43532 | 35d2c81d9240dab0c7ffb6947a9ae535ee7c26a6737dd66cb0c768249f84de7e | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/dry-leaves-loop.ogg | audio / ogg | 47511 | ddd6461bc2ba1c1aa1f48d1a98e408c1dfed10e03dfce8b0938a9abdc637527b | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/metal-creak-loop.ogg | audio / ogg | 18649 | 800529f2e7189aa2b7aa9c4cbe6c097577758e72d80fd6cf6ac9b3dfd82fd2fd | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
 | audio/ambience/pripyat-wind.ogg | audio / ogg | 4559 | e7ffc44da99009fa7e7012b2ad1e183983e0114a8831e95b24f8bd938c7a5f4b | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/railway-distant-hum-loop.ogg | audio / ogg | 51264 | 932ee2c284c419245cdf0e7577a065566d2b7fe46348caa2be7e78636c1aee16 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/transformer-hum-loop.ogg | audio / ogg | 35290 | 28e04ce5c94948b4897d7f814d27b22826cf22fa8af9224434d5e54577093e98 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/water-drips-loop.ogg | audio / ogg | 35543 | 38a0145be22ef4ee4c0934e28d0352ed5b8c3dfd3691b47a06363e8d263be231 | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/wind-gust-loop.ogg | audio / ogg | 58617 | 2b66aee5b3461fae23d1a5c6767d1795e53bfc27e135b66cc94c52debbac5d4c | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/woodland-birds-loop.ogg | audio / ogg | 49368 | aedef57d2f95f91dd11e2b7e6e1984db0acc1a81290b20445cebfd6657dde33e | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/railway-distant-hum-loop.ogg | audio / ogg | 51264 | aea0e16d2dc9026ceaa962e67b1fff1e1eb19ffe9a9904dd4ff606f54f3ba54b | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/transformer-hum-loop.ogg | audio / ogg | 35290 | 8c52584759d2e9ded36a86c10ca120ac57f4444598bba770059ab237d4fc8589 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/water-drips-loop.ogg | audio / ogg | 35543 | 5a979303c04c1caa7bb76af4a55e72c6457f32b6d149eb6e69b20b978a65f18d | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/wind-gust-loop.ogg | audio / ogg | 58617 | bbe009ef885105b0fe75b831cbcc0d5e34951db700698ffc61d9d02d6606b283 | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/woodland-birds-loop.ogg | audio / ogg | 49368 | 6ce22fd073bb74b8ccd878bc626c9ecf901ee860636d73112355600c26c77ca0 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
 | models/environment/apartment-balcony-railing.gltf | model / gltf | 3193 | 6c982bff15571615c8ec0b9ce9e206503185b4692eb3651de5fac78a1ecdd249 | zone-estate | CC0-1.0 | CHERNOBYL_FP project | apartment-balcony-details |
 | models/environment/apartment-door-frame.gltf | model / gltf | 2903 | f5ccbaa42eb348712faf6da290f4d4aa9de7aee40ca18f4b4ef0671e1f49abf7 | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-interior-doors |
 | models/environment/apartment-mailboxes.gltf | model / gltf | 3674 | c9c668a7aa55cf2c06e1ca513112c787a41ca319c135a923c24fbf97da9cc148 | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-mailboxes |
@@ -35,6 +35,9 @@ Generated from the current APK asset manifest. Every listed file is bundled loca
 | models/environment/drainage-grate.gltf | model / gltf | 2848 | 6a2d081b9238e802ff013aceb6ab65f34f3d60b13bf1b21b7a7a86a8091a6cc7 | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | drainage-channel-grates |
 | models/environment/drainage-ladder.gltf | model / gltf | 2877 | 9a7c0a691d2db91f48c33cdfdb428257006145b0a4d53ee9c7555478d8e8944c | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | drainage-maintenance-ladders |
 | models/environment/electrical-transformer.gltf | model / gltf | 3344 | c4ca2d78902248083964529dbbd93fa55126fb1c7aee41a367a597de9c69d546 | zone-woodland | CC0-1.0 | CHERNOBYL_FP project | woodland-utility-transformer |
+| models/environment/energetik-glazing-bay-kit.gltf | model / gltf | 3983 | 2a8d3d484ba5c11706720bdf0a9e5e18c508489514776a7dfa8dbfbebc8951f5 | zone-estate | CC0-1.0 | CHERNOBYL_FP project | energetik-window-bays |
+| models/environment/hospital-126-entrance-kit.gltf | model / gltf | 3854 | 59c39abe9f93fa70f145e5ca1ef3b64f797ca47ae370777189bceb4b3163c6e4 | zone-estate | CC0-1.0 | CHERNOBYL_FP project | pripyat-hospital-126 |
+| models/environment/hotel-polissya-window-bay.gltf | model / gltf | 7016 | 53bde17dc172dcca2dcd440fa36e9a97576d805f15388b63883c58cb59f4583e | zone-estate | CC0-1.0 | CHERNOBYL_FP project | hotel-central-facade |
 | models/environment/industrial-cable-reel.gltf | model / gltf | 3228 | 0a2c54915432759609cbb2da1ab50a5d9e1e5fd23382ac1941dfd6073e2ac2f5 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | industrial-yard-cable-reels |
 | models/environment/industrial-concrete-pipe.gltf | model / gltf | 2719 | 113c90e459a3e8fe321524b642230f91e7dda92857871ff34dd8b28197eb1938 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | industrial-yard-pipes |
 | models/environment/industrial-damaged-cabinet.gltf | model / gltf | 3163 | 01777b7c784e322840a0de8946db2d6664d3423ae916d895dfa6b4d475d1d74d | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | industrial-yard-electrical-cabinets |
@@ -48,16 +51,19 @@ Generated from the current APK asset manifest. Every listed file is bundled loca
 | models/environment/playground-climbing-frame.gltf | model / gltf | 3047 | f35dd0191809344e4ce9c1dc2865b329be680dd9d01fc5215961f86a05116822 | zone-start | CC0-1.0 | CHERNOBYL_FP project | pripyat-park-playground |
 | models/environment/playground-slide.gltf | model / gltf | 3219 | 68192e9ee1a27d1e660432c995bae4d5945d59ee26472d57c19dccf0018f4082 | zone-start | CC0-1.0 | CHERNOBYL_FP project | pripyat-park-playground |
 | models/environment/playground-swing-frame.gltf | model / gltf | 3165 | 03afec43e4ba297ae1b6d82338ca6727807f08bd4ed3159df6d75d9e1f813ec6 | zone-start | CC0-1.0 | CHERNOBYL_FP project | pripyat-park-playground |
+| models/environment/prometheus-mosaic-panel.gltf | model / gltf | 6143 | da8fcf24804227a3ebb0a49f6149973dd7baf5a3c022da73453eebee38b0b15e | zone-estate | CC0-1.0 | CHERNOBYL_FP project | cinema-prometheus |
 | models/environment/railway-crossing-barrier.gltf | model / gltf | 3650 | bee9a097b6f52984a7e7013a83230fc8adb08eac6d921789798c659da2d89e10 | zone-railway | CC0-1.0 | CHERNOBYL_FP project | railway-crossing-equipment |
 | models/environment/railway-platform-bench.gltf | model / gltf | 2763 | 93d9a7934d4db7c84b956c35799dfed568350411af333125b418462c75615706 | zone-railway | CC0-1.0 | CHERNOBYL_FP project | railway-platform-furniture |
 | models/environment/railway-platform-clock.gltf | model / gltf | 3034 | 6ba66156ff22dc4a053c30cae0551b97eeaa3e90a6d725b9e12ac951b51938b8 | zone-railway | CC0-1.0 | CHERNOBYL_FP project | railway-platform-details |
 | models/environment/railway-platform-shelter.gltf | model / gltf | 3539 | e9a34e14a1f90b46ae17c729f47af1ace15094eeb07d05132abaafb4c42695e1 | zone-railway | CC0-1.0 | CHERNOBYL_FP project | railway-platform-shelter |
 | models/environment/railway-signal.gltf | model / gltf | 3714 | 1071e37404a4d72cdabbef62b30f24d03d8191af734323f07bb27a9a17ecf1be | zone-railway | CC0-1.0 | CHERNOBYL_FP project | railway-signals |
 | models/environment/railway-trackside-cabinet.gltf | model / gltf | 2887 | 96fe295124b5dbe32d782d54727f0fa14e229a81fdccc7c0e99566c32c9b708c | zone-railway | CC0-1.0 | CHERNOBYL_FP project | railway-trackside-infrastructure |
+| models/environment/residential-balcony-stack-kit.gltf | model / gltf | 6445 | 18891194a65564dcd063d240da153ded36b87b860eddef3cf9a2c7708208fb4d | zone-estate | CC0-1.0 | CHERNOBYL_FP project | residential-slab-east |
 | models/environment/school-blackboard.gltf | model / gltf | 2743 | 87e63b36bbe963662e0ac98b394c655a32d5d1fa290d21c6f3654903d44a71bb | zone-estate | CC0-1.0 | CHERNOBYL_FP project | school-classrooms |
 | models/environment/school-coat-hooks.gltf | model / gltf | 3194 | 0345b35c0816240974bde4f513519155af55d42c1bd8f05bfc513f7c639da2dd | zone-estate | CC0-1.0 | CHERNOBYL_FP project | school-corridor-details |
 | models/environment/school-corridor-door.gltf | model / gltf | 3321 | f76a1ffb42b3e8a9d6580597095b47f1fcb4a01f59d8f9af9aaa36e3f53e1614 | zone-estate | CC0-1.0 | CHERNOBYL_FP project | school-corridor-doors |
 | models/environment/school-desk.gltf | model / gltf | 2807 | 2ef5ff1017efa2382e170ed5770a786d6a7c5673c4dc713d192431ef66b8d555 | zone-estate | CC0-1.0 | CHERNOBYL_FP project | school-classroom-furniture |
+| models/environment/school-entrance-facade-kit.gltf | model / gltf | 4001 | 05c3aebd0b217ecd37183f996124d06908d48fa6a9ba94e1764d902175cb5b4f | zone-estate | CC0-1.0 | CHERNOBYL_FP project | school-corridor-doors |
 | models/environment/school-locker.gltf | model / gltf | 3838 | b742cda364307acfa8d00d225f18c5fc35171db6368e7dc2f84c5e6a1269ce7d | zone-estate | CC0-1.0 | CHERNOBYL_FP project | school-corridor-lockers |
 | models/environment/school-wall-radiator.gltf | model / gltf | 3145 | 631c7fff6aa5a8f23a985c51112f8a1aca6db2eb7fd23870b355164ee6f9c0db | zone-estate | CC0-1.0 | CHERNOBYL_FP project | school-classroom-interiors |
 | models/environment/soviet-road-sign.gltf | model / gltf | 3096 | 4c712771d466d03acc89484a050e833aeebba3431c544c3a9ebcd885c1e8b6d1 | zone-start | CC0-1.0 | CHERNOBYL_FP project | pripyat-road-signage |

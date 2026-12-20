@@ -1,5 +1,5 @@
 {
-  "version": 14,
+  "version": 16,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -2939,6 +2939,84 @@
       "license": "CC0-1.0",
       "author": "PierreB3D",
       "source": "Poly Haven CC0 model: https://polyhaven.com/a/plastic_crate_01"
+    },
+    "models/environment/hotel-polissya-window-bay.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "hotel-central-facade",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        55.0,
+        0.0,
+        -17.85
+      ]
+    },
+    "models/environment/energetik-glazing-bay-kit.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "energetik-window-bays",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        26.0,
+        0.0,
+        -19.15
+      ]
+    },
+    "models/environment/prometheus-mosaic-panel.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "cinema-prometheus",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        75.0,
+        0.0,
+        -35.6
+      ]
+    },
+    "models/environment/hospital-126-entrance-kit.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "pripyat-hospital-126",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        74.0,
+        0.0,
+        -50.8
+      ]
+    },
+    "models/environment/residential-balcony-stack-kit.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "residential-slab-east",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        95.0,
+        0.0,
+        -25.6
+      ]
+    },
+    "models/environment/school-entrance-facade-kit.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "school-corridor-doors",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        8.0,
+        0.0,
+        -350.0
+      ]
     }
   },
   "zones": [

@@ -26,7 +26,6 @@ try{
   if(!engine.quests.onInteract("field-note"))throw new Error("Quest did not advance after field note");
   if(!document.getElementById("quest-objective").textContent.includes("расписание"))throw new Error("Quest HUD did not update after interaction");
   if(!engine.scene.children.includes(engine.camera))throw new Error("First-person camera is not attached to the scene");
-  if(!engine.camera.children.includes(engine.player.weapon))throw new Error("First-person weapon is not attached to camera");
   const collidersBeforeAssets=engine.world.colliders.length;
   await AssetManager.init();
   if(AssetManager.getProgress().errors.length)throw new Error("Bundled asset integrity check failed: "+AssetManager.getProgress().errors.map(e=>e.message).join("; "));

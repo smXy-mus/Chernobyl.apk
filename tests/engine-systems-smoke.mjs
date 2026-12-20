@@ -112,6 +112,18 @@ const timetableWorld=new THREE.Vector3();timetable.getWorldPosition(timetableWor
 assert.ok(Math.abs(timetableWorld.x+11.25)<1e-6&&Math.abs(timetableWorld.z+7.92)<1e-6,"nested bus timetable world transform incorrect");
 assert.ok(scene.getObjectByName("pripyat-ground").material.map?.isTexture,"procedural ground texture missing");
 assert.ok(scene.getObjectByName("pripyat-amusement-park"), "Pripyat fairground root missing; standalone wheel asset has no placement anchor");
+const streamedWheelId="pripyat-ferris-wheel-landmark-kit";
+const streamedWheelGroup=new THREE.Group();
+world.runtime={async loadGLB(id){assert.equal(id,streamedWheelId,"fairground GLTF id was not requested");return {scene:streamedWheelGroup};},releaseZone(){}};
+world.manifest={
+  zones:[{id:"zone-start",assets:[streamedWheelId]}],
+  assets:[{id:streamedWheelId,type:"model",url:"models/environment/pripyat-ferris-wheel-landmark-kit.gltf",position:[21,0,-48]}]
+};
+const streamedWheelZone=await world.loadZone("zone-start");
+assert.equal(streamedWheelZone.loaded,true,"central zone did not finish loading the Ferris wheel asset");
+assert.deepEqual(streamedWheelGroup.position.toArray(),[21,0,-48],"Ferris wheel GLTF did not receive its manifest position");
+assert.equal(streamedWheelGroup.userData.runtimeAssetUrl,"models/environment/pripyat-ferris-wheel-landmark-kit.gltf","Ferris wheel did not enter the offline model runtime");
+world.releaseZone("zone-start");
 assert.ok(world.powerPlant&&world.powerPlant.name==="chernobyl-npp-distant-silhouette","distant Chernobyl plant landmark missing");
 assert.ok(world.powerPlant.position.x>600&&world.powerPlant.position.z>700,"plant skyline must sit south-east beyond the city footprint");
 const reactorShell=world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement");

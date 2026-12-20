@@ -384,13 +384,12 @@ def build_audio():
         for asset_id, duration, kind, description in specs:
             wav_path = Path(temp) / (asset_id + ".wav")
             out = AUDIO_DIR / (asset_id + ".ogg")
-            if not out.is_file() or out.stat().st_size == 0:
-                synthesize_wav(wav_path, duration, 22050, kind)
-                subprocess.run([
-                    ffmpeg, "-y", "-loglevel", "error", "-i", str(wav_path),
-                    "-ac", "1", "-ar", "22050", "-c:a", "libvorbis", "-q:a", "3",
-                    str(out)
-                ], check=True)
+            synthesize_wav(wav_path, duration, 22050, kind)
+            subprocess.run([
+                ffmpeg, "-y", "-loglevel", "error", "-i", str(wav_path),
+                "-ac", "1", "-ar", "22050", "-c:a", "libvorbis", "-q:a", "3",
+                str(out)
+            ], check=True)
             if not out.is_file() or out.stat().st_size == 0:
                 raise SystemExit(f"OGG encoding failed: {out}")
             print(f"{out.relative_to(ROOT)}: {out.stat().st_size} bytes SHA-256 {hashlib.sha256(out.read_bytes()).hexdigest()} — {description}")

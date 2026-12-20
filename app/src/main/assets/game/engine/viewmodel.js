@@ -49,7 +49,6 @@ export class ViewModel {
     this._box(group,worn,[.012,receiverH*.48,L*.27],[receiverW*.51,0,-L*.38]);
     const barrelLen=this.weaponId==="pistol"? .25:this.weaponId==="shotgun"? .43:.38;
     this._cylinder(group,dark,this.weaponId==="shotgun"? .038:.022,this.weaponId==="shotgun"? .038:.022,barrelLen,[0,.008,-L*.69-barrelLen*.42],seg);
-    this._cylinder(group,metal,this.weaponId==="shotgun"? .045:.028,this.weaponId==="shotgun"? .045:.028,.045,[0,.008,-L*.69-barrelLen*.82],seg);
     // Muzzle ring and front sight.
     this._cylinder(group,worn,this.weaponId==="shotgun"? .047:.03,this.weaponId==="shotgun"? .047:.03,.018,[0,.008,-L*.69-barrelLen*.9],seg);
     this._box(group,dark,[.035,.035,.075],[0,receiverH*.78,-L*.72]);
@@ -89,9 +88,7 @@ export class ViewModel {
       this._box(group,dark,[.055,.075,.09],[0,receiverH*.95,-L*.2]);
     }
     // Subtle grip panels and fasteners.
-    for(const side of [-1,1]){
-      this._box(group,rubber,[.012,.13,.075],[side*(receiverW*.52),-receiverH*1.35,-L*.19],[0,0,-.12]);
-    }
+    this._box(group,rubber,[.012,.13,.075],[receiverW*.52,-receiverH*1.35,-L*.19],[0,0,-.12]);
     this.weaponParts={group,magazine,style};
     this.equip=0;this.reloadActive=false;this.reloadClock=0;this.lastMag=null;
   }

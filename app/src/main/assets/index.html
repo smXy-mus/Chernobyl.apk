@@ -32,7 +32,7 @@
           <label><input id="viewmodel-enabled" type="checkbox" checked> Показывать 3D-модель оружия</label>
           <label>Масштаб оружия <input id="viewmodel-scale" type="range" min="0.75" max="1.2" step="0.05" value="0.9"></label>
         </details>
-        <details class="settings-card"><summary>ОТЛАДКА</summary><label><input id="simulate-offline" type="checkbox"> Симулировать отсутствие сети</label><button id="clear-asset-cache" type="button" class="menu-button">ОЧИСТИТЬ КЭШ РЕСУРСОВ</button></details>
+        <details id="debug-settings" class="settings-card"><summary>ОТЛАДКА</summary><label><input id="simulate-offline" type="checkbox"> Симулировать отсутствие сети</label><button id="clear-asset-cache" type="button" class="menu-button">ОЧИСТИТЬ КЭШ РЕСУРСОВ</button></details>
       </div>
     </section>
     <section id="error" class="screen hidden"><h1>ГРАФИКА НЕДОСТУПНА</h1><p id="error-message">Это устройство не поддерживает WebGL 2.</p><button id="error-retry" type="button" class="menu-button">ПЕРЕЗАПУСТИТЬ</button></section>

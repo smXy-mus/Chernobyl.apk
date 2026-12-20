@@ -41,6 +41,17 @@ try{
   const expectedPropPositions={"field-radio-body":[8,-18],"bus-stop-crate-a":[-18,8],"bench-seat":[12,18],"lamp-post":[-8,14],"cabinet-body":[22,7]};
   const expectedModelUrls={"field-radio-body":"models/props/field-radio.gltf","bus-stop-crate-a":"models/props/bus-stop-prop-kit.gltf","bench-seat":"models/props/pripyat-bench.gltf","lamp-post":"models/props/pripyat-street-lamp.gltf","cabinet-body":"models/props/pripyat-electrical-cabinet.gltf"};for(const [nodeName,expected] of Object.entries(expectedPropPositions)){const node=engine.scene.getObjectByName(nodeName);let root=node;while(root&&root.userData.runtimeAssetUrl!==expectedModelUrls[nodeName])root=root.parent;while(root&&root!==engine.scene&&(Math.abs(root.position.x-expected[0])>.001||Math.abs(root.position.z-expected[1])>.001))root=root.parent;if(!node||!root||root===engine.scene)throw new Error("Missing placed GLTF root for "+nodeName);if(Math.abs(root.position.x-expected[0])>.001||Math.abs(root.position.z-expected[1])>.001)throw new Error("Prop placement incorrect: "+nodeName);}
   if(engine.world.colliders.length<=collidersBeforeAssets)throw new Error("GLTF collider extras were not registered in the world");
+  const envPlayer=engine.player;
+  envPlayer.position.set(-2.2,0,-.5);envPlayer.yaw=0;envPlayer.pitch=0;envPlayer.forward.set(0,0,-1);
+  if(!engine.environment.interact(envPlayer)||!engine.environment.glassBroken)throw new Error("Engine did not connect E-style glass interaction to the environment module");
+  envPlayer.position.set(2.4,0,-2.6);envPlayer.forward.set(0,0,-1);
+  if(!engine.environment.interact(envPlayer)||!engine.environment.signToppled)throw new Error("Engine road sign interaction failed");
+  envPlayer.position.set(-5.35,0,-2.0);envPlayer.forward.set(0,0,-1);
+  if(!engine.environment.interact(envPlayer)||!engine.environment.doorOpen)throw new Error("Engine service door interaction failed");
+  const environmentCheckpoint=engine._snapshot();
+  engine.environment.glassBroken=false;engine.environment.glass.visible=true;engine.environment.signToppled=false;engine.environment.signSettled=false;engine.environment.signPivot.rotation.z=0;engine.environment.doorOpen=false;engine.environment.doorAngle=0;engine.environment.doorPivot.rotation.y=0;
+  engine._restore(environmentCheckpoint);
+  if(!engine.environment.glassBroken||!engine.environment.signToppled||!engine.environment.doorOpen)throw new Error("Environmental interaction states did not survive engine save/restore");
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   engine.pause();
   const pauseCheckpoint=engine.saves.load("auto");

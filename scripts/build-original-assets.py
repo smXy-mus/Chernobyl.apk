@@ -1070,7 +1070,7 @@ ASSETS = {
         ],
     },
     "jupiter-factory-window-and-stairwell-pack": {
-        "zone": "zone-industrial", "target": "jupiter-factory-distant-block-shell",
+        "zone": "zone-start", "target": "jupiter-factory-distant-block-shell",
         "description": "Large Jupiter factory shell detail pack with rows of empty industrial window openings, concrete mullions, weathered floor bands and vertical stairwell glazing.",
         "parts": [
             *[part(f"empty-window-{row}-{col}", "dark-rubber", [-9.0+col*3.0, 2.1+row*2.8, .24], [2.0, 1.8, .10]) for row in range(4) for col in range(7)],

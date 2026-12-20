@@ -35,6 +35,9 @@ require("chernobyl-reactor-4-new-safe-confinement" in WORLD and
 # not enough to represent the mixed birch, poplar and broadleaf cover in Pripyat.
 require("_addTreeCanopies(name,positions,shape=\"broadleaf\")" in WORLD,
         "shared instanced canopy builder is missing")
+require("this.lodGroups.push({name,center,levels,current:0})" in WORLD and
+        "const clusterCount=lod===0?3:(lod===1?2:1)" in WORLD,
+        "tree canopy batches must retain the three distance-based LOD tiers")
 require("new THREE.SphereGeometry(1,7,5)" in WORLD and
         "new THREE.CylinderGeometry(.12,.22,3.4,5)" in WORLD,
         "tree crowns and trunks must use the optimized low-poly instanced geometry")
@@ -46,7 +49,8 @@ require("fairground-trees" in WORLD and "pripyat-birch-and-poplar" in WORLD and
 for marker in ("yaniv-station-ticket-hall-glazing", "yaniv-station-sign-panel",
                "yaniv-station-canopy", "yaniv-station-roof-cornice"):
     require(marker in WORLD, f"missing station landmark detail: {marker}")
-require('station.userData.landmark="Yaniv railway station"' in WORLD,
+require('station.userData.landmark="Yaniv railway station"' in WORLD and
+        'id:"yaniv-railway-station"' in WORLD,
         "railway building landmark metadata is missing")
 
 print(f"Vegetation canopy, Yaniv station and Unit 4 visibility contracts: PASS (camera {far_plane:.0f} m, reactor {distance:.1f} m)")

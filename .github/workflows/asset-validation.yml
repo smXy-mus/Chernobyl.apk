@@ -61,7 +61,7 @@ jobs:
       - name: Run browser integration tests
         run: |
           npm install --no-save playwright@1.52.0
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
           python3 -m http.server 8765 >/tmp/chernobyl-test-server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID' EXIT

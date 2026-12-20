@@ -1042,6 +1042,10 @@ ASSETS = {
             part("view-platform-rail-south", "oxidized-steel", [0, 7.0, 2.35], [4.8, .10, .10]),
             part("view-platform-rail-east", "oxidized-steel", [2.35, 7.0, 0], [.10, .10, 4.8]),
             part("view-platform-rail-west", "oxidized-steel", [-2.35, 7.0, 0], [.10, .10, 4.8]),
+            *[part(f"wide-lakeside-stair-{i}", "dirty-concrete",
+                   [-i*1.15, .78-i*.045, 9.0+i*1.05], [6.8, .18, 1.15],
+                   rotation_y=-.46)
+              for i in range(16)],
         ],
     },
 
@@ -1056,8 +1060,7 @@ ASSETS = {
             *[part(f"mooring-bollard-{i}", "oxidized-steel", [-9.0+i*6.0, .95, -1.65], [.36, 1.2, .36]) for i in range(4)],
             *[part(f"pier-rail-post-{i}", "oxidized-steel", [-10.0+i*2.0, .95, -2.35], [.10, 1.2, .10]) for i in range(11)],
             part("pier-rail-top", "oxidized-steel", [0, 1.55, -2.35], [21.0, .10, .10]),
-            *[part(f"approach-ramp-step-{i}", "dirty-concrete", [0, .18+i*.06, -5.0-i*.9], [7.0, .24, .95], rotation_z=-.08)
-              for i in range(8)],
+            part("shore-approach-ramp", "dirty-concrete", [0, .28, -6.8], [8.0, .36, 9.0]),
         ],
     },
     "meteor-hydrofoil-static-display": {
@@ -1316,12 +1319,12 @@ PLACEMENTS = {
 "avangard-stadium-terrace": {"position": [57.0, 0.0, -137.0]},
 
 "jupiter-factory-external-stair-kit": {"position": [-94.0, 0.0, -114.6]},
-"riverport-terminal-facade-kit": {"position": [128.0, 0.0, 298.0]},
+"riverport-terminal-facade-kit": {"position": [148.0, 0.0, 292.0]},
 "cafe-pripyat-riverside-canopy": {"position": [120.0, 0.0, 300.0]},
-"riverport-pier-mooring-kit": {"position": [98.0, 0.0, 337.0]},
-"meteor-hydrofoil-static-display": {"position": [77.0, 0.0, 343.0], "rotation": [0.0, Math.PI / 2.0, 0.0]},
+"riverport-pier-mooring-kit": {"position": [102.0, 0.0, 337.0]},
+"meteor-hydrofoil-static-display": {"position": [82.0, 0.0, 343.0]},
 "riverport-cargo-gantry-crane": {"position": [157.0, 0.0, 329.0]},
-"riverside-reed-cluster": {"position": [115.0, 0.0, 316.0]},
+"riverside-reed-cluster": {"position": [118.0, 0.0, 317.0]},
 "sixteen-storey-rooftop-star-frame": {"position": [-58.0, 46.0, -80.0]},
 
 "hotel-polissya-facade-detail-pack": {"position": [55.0, 0.0, -17.85]},

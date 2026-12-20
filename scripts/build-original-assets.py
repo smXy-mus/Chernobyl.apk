@@ -336,7 +336,7 @@ ASSETS = {
             part("side-panel-right", "glass-dull", [1.58, 1.25, .02], [.045, 2.35, .88]),
             part("bench-seat", "weathered-wood", [0, .58, .12], [2.25, .12, .40]),
         ],
-    },,
+    },
 
     "playground-slide": {
         "zone": "zone-start", "target": "pripyat-park-playground",

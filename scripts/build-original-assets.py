@@ -985,7 +985,7 @@ ASSETS = {
         ],
     },
     "riverport-terminal-facade-kit": {
-        "zone": "zone-start", "target": "pripyat-riverport-terminal",
+        "zone": "zone-drainage", "target": "pripyat-riverport-terminal",
         "description": "Riverside terminal facade module with repeated tall glazing bays, concrete piers, deep entrance canopy and weathered roof parapet.",
         "parts": [
             part("terminal-foundation", "dirty-concrete", [0, .18, 0], [17.0, .36, 7.0]),
@@ -1002,7 +1002,7 @@ ASSETS = {
         ],
     },
     "cafe-pripyat-riverside-canopy": {
-        "zone": "zone-start", "target": "cafe-pripyat-riverfront",
+        "zone": "zone-drainage", "target": "cafe-pripyat-riverfront",
         "description": "Small riverside cafe entrance and terrace canopy with concrete posts, faded fascia, broad windows and low terrace balustrade.",
         "parts": [
             part("cafe-foundation", "dirty-concrete", [0, .14, 0], [9.0, .28, 4.4]),
@@ -1228,19 +1228,19 @@ PLACEMENTS = {
 "music-school-window-bands": {"position": [42.0, 0.0, -43.0]},
 "avangard-stadium-terrace": {"position": [57.0, 0.0, -137.0]},
 
-"jupiter-factory-external-stair-kit": {"position": [-78.0, 0.0, -126.0]},
-"riverport-terminal-facade-kit": {"position": [128.0, 0.0, 92.0]},
-"cafe-pripyat-riverside-canopy": {"position": [116.0, 0.0, 101.0]},
-"sixteen-storey-rooftop-star-frame": {"position": [-58.0, 48.0, -80.0]},
+"jupiter-factory-external-stair-kit": {"position": [-94.0, 0.0, -114.6]},
+"riverport-terminal-facade-kit": {"position": [128.0, 0.0, 298.0]},
+"cafe-pripyat-riverside-canopy": {"position": [116.0, 0.0, 306.0]},
+"sixteen-storey-rooftop-star-frame": {"position": [-58.0, 46.0, -80.0]},
 
 "hotel-polissya-facade-detail-pack": {"position": [55.0, 0.0, -17.85]},
 "energetik-long-facade-extension": {"position": [26.0, 0.0, -21.5]},
 "prometheus-entrance-and-plaza-pack": {"position": [75.0, 0.0, -36.5]},
 "hospital-126-courtyard-wing-pack": {"position": [74.0, 0.0, -52.0]},
-"jupiter-factory-window-and-stairwell-pack": {"position": [-78.0, 0.0, -126.0]},
+"jupiter-factory-window-and-stairwell-pack": {"position": [-78.0, 0.0, -116.1]},
 "school-number-one-courtyard-facade-pack": {"position": [0.0, 0.0, -399.0]},
-"residential-nine-storey-corner-balcony-pack": {"position": [28.0, 0.0, -61.0]},
-"pripyat-central-square-street-furniture-pack": {"position": [55.0, 0.0, -5.0]},
+"residential-nine-storey-corner-balcony-pack": {"position": [49.1, 0.0, -61.0], "rotation": [0.0, math.pi / 2.0, 0.0]},
+"pripyat-central-square-street-furniture-pack": {"position": [75.0, 0.0, -31.0]},
 }
 
 def cube_geometry():

@@ -115,6 +115,7 @@ jobs:
             echo "All 39 KTX2 PBR maps are already present; skipping source download and conversion."
           fi
           python3 scripts/build-asset-manifest.py
+          python3 scripts/build-asset-catalog.py
           python3 scripts/check-runtime-manifest.py
           python3 scripts/check-texture-targets.py
 
@@ -123,7 +124,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/src/main/assets/textures/surfaces app/src/main/assets/models app/src/main/assets/audio assets/manifest/runtime-assets.json assets/manifest/asset-sources.json assets/manifest.js app/src/main/assets/manifest.js
+          git add app/src/main/assets/textures/surfaces app/src/main/assets/models app/src/main/assets/audio assets/manifest/runtime-assets.json assets/manifest/asset-sources.json assets/manifest/ASSET_CATALOG.md assets/manifest.js app/src/main/assets/manifest.js
           git add -f assets/manifest/source-checksums.sha256
           if ! git diff --cached --quiet; then
             git commit -m "Add verified runtime environment assets [skip ci]"

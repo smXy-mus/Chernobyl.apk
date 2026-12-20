@@ -1004,36 +1004,82 @@ def cube_geometry():
     return positions, normals, indices
 
 def write_gltf(asset_id, spec):
+    """Write one draw-call per material by baking each part into a merged mesh."""
     parts = spec["parts"]
     materials = sorted({p["material"] for p in parts})
     material_index = {name: i for i, name in enumerate(materials)}
-    positions, normals, indices = cube_geometry()
-    raw = struct.pack("<" + "f"*len(positions), *positions)
-    normal_offset = len(raw)
-    raw += struct.pack("<" + "f"*len(normals), *normals)
-    while len(raw) % 4:
-        raw += b"\0"
-    index_offset = len(raw)
-    raw += struct.pack("<" + "H"*len(indices), *indices)
-    blob = base64.b64encode(raw).decode("ascii")
-    nodes = []
-    for p in parts:
-        nodes.append({
-            "name": p["name"],
-            "mesh": material_index[p["material"]],
-            "translation": p["translation"],
-            "scale": p["scale"],
-        })
+    cube_positions, cube_normals, cube_indices = cube_geometry()
+    raw = bytearray()
+    buffer_views = []
+    accessors = []
     meshes = []
-    for name in materials:
+    nodes = []
+
+    def add_view(payload, target):
+        while len(raw) % 4:
+            raw.append(0)
+        offset = len(raw)
+        raw.extend(payload)
+        view_index = len(buffer_views)
+        buffer_views.append({
+            "buffer": 0, "byteOffset": offset, "byteLength": len(payload), "target": target
+        })
+        return view_index
+
+    for material in materials:
+        positions = []
+        normals = []
+        indices = []
+        for item in parts:
+            if item["material"] != material:
+                continue
+            tx, ty, tz = item["translation"]
+            sx, sy, sz = item["scale"]
+            base = len(positions) // 3
+            for index in range(0, len(cube_positions), 3):
+                positions.extend((
+                    cube_positions[index] * sx + tx,
+                    cube_positions[index + 1] * sy + ty,
+                    cube_positions[index + 2] * sz + tz,
+                ))
+                normals.extend(cube_normals[index:index + 3])
+            indices.extend(base + value for value in cube_indices)
+
+        position_bytes = struct.pack("<" + "f" * len(positions), *positions)
+        normal_bytes = struct.pack("<" + "f" * len(normals), *normals)
+        index_bytes = struct.pack("<" + "I" * len(indices), *indices)
+        position_view = add_view(position_bytes, 34962)
+        normal_view = add_view(normal_bytes, 34962)
+        index_view = add_view(index_bytes, 34963)
+
+        position_accessor = len(accessors)
+        accessors.append({
+            "bufferView": position_view, "componentType": 5126,
+            "count": len(positions) // 3, "type": "VEC3",
+            "min": [min(positions[i::3]) for i in range(3)],
+            "max": [max(positions[i::3]) for i in range(3)],
+        })
+        normal_accessor = len(accessors)
+        accessors.append({
+            "bufferView": normal_view, "componentType": 5126,
+            "count": len(normals) // 3, "type": "VEC3",
+        })
+        index_accessor = len(accessors)
+        accessors.append({
+            "bufferView": index_view, "componentType": 5125,
+            "count": len(indices), "type": "SCALAR",
+            "min": [min(indices)], "max": [max(indices)],
+        })
         meshes.append({
-            "name": name,
+            "name": material,
             "primitives": [{
-                "attributes": {"POSITION": 0, "NORMAL": 1},
-                "indices": 2,
-                "material": material_index[name],
+                "attributes": {"POSITION": position_accessor, "NORMAL": normal_accessor},
+                "indices": index_accessor,
+                "material": material_index[material],
             }],
         })
+        nodes.append({"name": material, "mesh": len(meshes) - 1})
+
     mats = []
     for name in materials:
         color, metallic, roughness = MATS[name]
@@ -1045,28 +1091,29 @@ def write_gltf(asset_id, spec):
                 "roughnessFactor": roughness,
             },
         })
+
     document = {
-        "asset": {"version": "2.0", "generator": "CHERNOBYL_FP original environment asset generator; CC0 1.0"},
+        "asset": {"version": "2.0", "generator": "CHERNOBYL_FP merged environment asset generator; CC0 1.0"},
         "scene": 0,
         "scenes": [{"nodes": list(range(len(nodes)))}],
         "nodes": nodes,
         "meshes": meshes,
         "materials": mats,
-        "buffers": [{"byteLength": len(raw), "uri": "data:application/octet-stream;base64," + blob}],
-        "bufferViews": [
-            {"buffer": 0, "byteOffset": 0, "byteLength": normal_offset, "target": 34962},
-            {"buffer": 0, "byteOffset": normal_offset, "byteLength": index_offset-normal_offset, "target": 34962},
-            {"buffer": 0, "byteOffset": index_offset, "byteLength": len(raw)-index_offset, "target": 34963},
-        ],
-        "accessors": [
-            {"bufferView": 0, "componentType": 5126, "count": 24, "type": "VEC3",
-             "min": [-.5,-.5,-.5], "max": [.5,.5,.5]},
-            {"bufferView": 1, "componentType": 5126, "count": 24, "type": "VEC3"},
-            {"bufferView": 2, "componentType": 5123, "count": 36, "type": "SCALAR",
-             "min": [0], "max": [23]},
-        ],
-        "extras": {"description": spec["description"], "license": "CC0-1.0",
-                   "project": "CHERNOBYL_FP", "zone": spec["zone"], "target": spec["target"]},
+        "buffers": [{
+            "byteLength": len(raw),
+            "uri": "data:application/octet-stream;base64," + base64.b64encode(raw).decode("ascii"),
+        }],
+        "bufferViews": buffer_views,
+        "accessors": accessors,
+        "extras": {
+            "description": spec["description"],
+            "license": "CC0-1.0",
+            "project": "CHERNOBYL_FP",
+            "zone": spec["zone"],
+            "target": spec["target"],
+            "partCount": len(parts),
+            "mergedMaterialMeshCount": len(materials),
+        },
     }
     out = MODEL_DIR / f"{asset_id}.gltf"
     out.parent.mkdir(parents=True, exist_ok=True)

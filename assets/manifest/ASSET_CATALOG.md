@@ -10,11 +10,11 @@ Generated from the current APK asset manifest. Every listed file is bundled loca
 
 | Exact filename | Format | Exact bytes | SHA-256 | Zone(s) | License | Creator | Purpose / source |
 |---|---|---:|---|---|---|---|---|
-| audio/ambience/metal-creak-loop.ogg | audio / ogg | 20085 | 19eddf07ac1d4171e0129e2a4543ac61e3affd3ce0faf9584c30516a283983d6 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/metal-creak-loop.ogg | audio / ogg | 18649 | 7a6303cbc4fb9c01bf81e64a25882f4d4dc8c25127da492eb6beb352ca5e9add | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
 | audio/ambience/pripyat-wind.ogg | audio / ogg | 4559 | e7ffc44da99009fa7e7012b2ad1e183983e0114a8831e95b24f8bd938c7a5f4b | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/transformer-hum-loop.ogg | audio / ogg | 36754 | 250a13aa1fc916407dfaab865615390a5266047707853f122c63ba75606eca39 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/water-drips-loop.ogg | audio / ogg | 37010 | bd0eade7474a596df4d75e3f02a563b115550d969c6e5ce20f1b5f79dff7d1e5 | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/wind-gust-loop.ogg | audio / ogg | 60273 | 43d88718f97d1421b74a860026a7696fbaf9dab2250a3d1376e05b0e8b5b9f5f | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/transformer-hum-loop.ogg | audio / ogg | 35290 | 9845afba2feaae7c628fe0a4b1f886618268792feef9617713ce9f422dd3254d | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/water-drips-loop.ogg | audio / ogg | 35543 | a18b07eed63c49f5e0380768911b62c966600492837b20e0ebd20ca5a0f64d53 | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/wind-gust-loop.ogg | audio / ogg | 58617 | 65df46ce4cac5b2cc57b0268b7608ca2944e8f59b877e1cacc15ab62b677445c | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
 | models/environment/apartment-door-frame.gltf | model / gltf | 2903 | f5ccbaa42eb348712faf6da290f4d4aa9de7aee40ca18f4b4ef0671e1f49abf7 | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-interior-doors |
 | models/environment/apartment-radiator.gltf | model / gltf | 3279 | 639735887d58d056e6a17b99362a85e1c7ac065b0f67e39bc4825d3874fd3e1b | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-interior-radiators |
 | models/environment/broken-fence-panel.gltf | model / gltf | 3141 | 768e288a3a9e9b725ff8bfacba6fd67b9dc9da25ad97f4e73dce2e3475a896f8 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | industrial-yard-fence |

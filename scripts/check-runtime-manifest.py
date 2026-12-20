@@ -166,6 +166,28 @@ def main():
     source_runtime = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
     source_items = source_runtime.get("assets", [])
     local_metadata = source_runtime.get("localAssets", {})
+    for url, metadata in local_metadata.items():
+        for key in ("license", "author", "source"):
+            if not isinstance(metadata.get(key), str) or not metadata[key].strip():
+                raise SystemExit(f"Local asset is missing provenance metadata ({key}): {url}")
+
+    source_manifest = json.loads((ROOT / "assets/manifest/asset-sources.json").read_text(encoding="utf-8"))
+    source_records = source_manifest.get("assets", [])
+    source_ids = [item.get("id") for item in source_records]
+    if len(source_ids) != len(set(source_ids)):
+        raise SystemExit("Duplicate source IDs in asset-sources.json")
+    for item in source_records:
+        for key in ("id", "url", "type", "format", "size", "license", "author", "attribution"):
+            if not item.get(key):
+                raise SystemExit(f"Source asset record is missing {key}: {item.get('id')}")
+        if not str(item["url"]).startswith(("https://", "http://")) or int(item["size"]) <= 0:
+            raise SystemExit(f"Source asset URL/size is invalid: {item['id']}")
+        if item.get("sourceDownloaded"):
+            if item.get("sizeEstimated") or not re.fullmatch(r"[a-fA-F0-9]{64}", str(item.get("checksum", ""))):
+                raise SystemExit(f"Downloaded source lacks measured size or SHA-256: {item['id']}")
+        elif not item.get("sizeEstimated") or not item.get("note"):
+            raise SystemExit(f"Unverified source candidate must be explicitly marked estimated: {item['id']}")
+
     manifests = [ROOT / "assets/manifest.js", APP / "manifest.js"]
     loaded = [load_manifest(path) for path in manifests]
     if loaded[0] != loaded[1]:

@@ -974,7 +974,7 @@ ASSETS = {
         ],
     },
     "jupiter-factory-external-stair-kit": {
-        "zone": "zone-industrial", "target": "jupiter-factory-distant-block-shell",
+        "zone": "zone-start", "target": "jupiter-factory-distant-block-shell",
         "description": "Multi-level weathered external industrial escape stair and landing kit for the Jupiter factory shell; static architectural scenery.",
         "parts": [
             *[part(f"landing-{i}", "dirty-concrete", [0, 1.1+i*3.1, 0], [4.8, .22, 2.8]) for i in range(4)],
@@ -1095,7 +1095,7 @@ ASSETS = {
         ],
     },
     "pripyat-central-square-street-furniture-pack": {
-        "zone": "zone-start", "target": "hotel-polissya",
+        "zone": "zone-start", "target": "cinema-prometheus",
         "description": "Central square large public-realm kit with raised concrete planters, broad paving strips, low bollards and long weathered bench modules.",
         "parts": [
             *[part(f"planter-{i}", "dirty-concrete", [-9.0+i*6.0, .38, 6.0], [4.2, .76, 1.4]) for i in range(4)],
@@ -1107,7 +1107,7 @@ ASSETS = {
         ],
     },
     "sixteen-storey-rooftop-star-frame": {
-        "zone": "zone-start", "target": "sixteen-storey-tower-roof",
+        "zone": "zone-start", "target": "sixteen-storey-tower",
         "description": "Low-poly five-point Soviet rooftop star silhouette frame for the Pripyat sixteen-storey residential tower; rotated structural bars and roof mounts.",
         "parts": [
             part("star-edge-top-to-lower-right", "signal-red", [.375, .50, 0], [3.10, .22, .18], -1.326),
@@ -1219,18 +1219,18 @@ PLACEMENTS = {
 "music-school-window-bands": {"position": [42.0, 0.0, -43.0]},
 "avangard-stadium-terrace": {"position": [57.0, 0.0, -137.0]},
 
-"jupiter-factory-external-stair-kit": {"position": [264.0, 0.0, -258.0]},
+"jupiter-factory-external-stair-kit": {"position": [-78.0, 0.0, -126.0]},
 "riverport-terminal-facade-kit": {"position": [128.0, 0.0, 92.0]},
 "cafe-pripyat-riverside-canopy": {"position": [116.0, 0.0, 101.0]},
-"sixteen-storey-rooftop-star-frame": {"position": [-58.0, 48.0, -72.95]},
+"sixteen-storey-rooftop-star-frame": {"position": [-58.0, 48.0, -80.0]},
 
 "hotel-polissya-facade-detail-pack": {"position": [55.0, 0.0, -17.85]},
 "energetik-long-facade-extension": {"position": [26.0, 0.0, -21.5]},
 "prometheus-entrance-and-plaza-pack": {"position": [75.0, 0.0, -36.5]},
 "hospital-126-courtyard-wing-pack": {"position": [74.0, 0.0, -52.0]},
-"jupiter-factory-window-and-stairwell-pack": {"position": [264.0, 0.0, -258.0]},
+"jupiter-factory-window-and-stairwell-pack": {"position": [-78.0, 0.0, -126.0]},
 "school-number-one-courtyard-facade-pack": {"position": [0.0, 0.0, -399.0]},
-"residential-nine-storey-corner-balcony-pack": {"position": [28.0, 0.0, -55.0]},
+"residential-nine-storey-corner-balcony-pack": {"position": [28.0, 0.0, -61.0]},
 "pripyat-central-square-street-furniture-pack": {"position": [55.0, 0.0, -5.0]},
 }
 

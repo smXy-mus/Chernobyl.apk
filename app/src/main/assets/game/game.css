@@ -87,4 +87,7 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 #stamina-meter.active { opacity:.95; } 
 #stamina-meter>div { height:4px; margin-top:5px; background:rgba(180,188,166,.2); overflow:hidden; }
 #stamina-fill { display:block; width:100%; height:100%; background:#a6ad91; transition:width .08s linear,background .15s; }
-#stamina-fill.low { background:#bd936d; }\n
+#stamina-fill.low { background:#bd936d; }
+
+#combat-hud { position:absolute; z-index:2; top:42px; right:12px; max-width:min(260px,48vw); padding:6px 8px; border:1px solid rgba(184,192,170,.2); background:rgba(8,12,9,.62); color:rgba(195,198,184,.72); font:9px/1.4 monospace; letter-spacing:.04em; pointer-events:none; text-align:right; }
+#combat-hud[data-available="true"] { border-color:rgba(151,160,132,.45); }\n

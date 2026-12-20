@@ -52,6 +52,10 @@ These images are visual references only; do not copy them into the game as unlic
 - [ambientCG Plaster007](https://ambientcg.com/view?id=Plaster007) is applied to the Hospital No. 126 main body mesh for a broken, old white-painted wall finish. It should read as weathered institutional plaster, not fresh modern paint.
 - Both materials are CC0 1.0; the selected 1K-JPG source archives are converted to local KTX2 color, normal and roughness maps for offline use.
 
+## Fairground Ferris wheel landmark model
+
+The fairground wheel is now a standalone offline GLTF landmark asset rather than a second hand-built wheel inside the scene script. The generated model has a 16-section steel rim, 16 radial spokes, an inner hub brace, paired front/rear A-frame supports, concrete footings and twelve enclosed passenger gondolas with dark glazing. Geometry is merged by material during GLTF generation, so the detailed model remains a small number of draw calls instead of one draw call per beam or cabin part. It is a static environmental landmark; no ride animation or interaction is implied. Preserve the subdued weathered metal and faded cabin colours when refining it against the Chernobyl X fairground photographs.
+
 ## Woodland groundcover asset references
 
 The woodland zone should use irregular, sparse ground-level deadwood and fallen branches rather than a uniform decorative tree grid. The following Poly Haven CC0 models were selected because their source meshes remain within the project's 120,000-triangle mobile scenery cap:

@@ -1079,19 +1079,34 @@ ASSETS = {
             part("hydrofoil-rear-wing", "oxidized-steel", [-5.4, -.52, 0], [4.2, .16, .36]),
         ],
     },
-    "riverport-cargo-gantry-crane": {
-        "zone": "zone-drainage", "target": "pripyat-riverport-cargo-area",
-        "description": "Distant abandoned cargo-port gantry crane silhouette with paired legs, trussed boom, trolley and suspended hook.",
+    "yanivsky-zaton-four-cargo-cranes": {
+        "zone": "zone-cargo-port", "target": "yanivsky-zaton-cargo-quay",
+        "description": "Four separate weathered pedestal cargo cranes in a distant line on the Yanivsky Zaton quay, based on the real shoreline silhouettes.",
         "parts": [
-            *[part(f"gantry-leg-{i}", "oxidized-steel", [x, 7.2, 0], [.65, 14.4, .72]) for i,x in enumerate((-9.0,9.0))],
-            part("gantry-crossbeam", "oxidized-steel", [0, 14.3, 0], [20.0, .85, 1.1]),
-            part("boom-main", "oxidized-steel", [0, 15.2, 5.2], [23.0, .55, .65]),
-            *[part(f"boom-brace-{i}", "oxidized-steel", [-9.0+i*3.0, 14.9, 3.1], [.22, 3.0, .22], rotation_z=.45)
-              for i in range(7)],
-            part("trolley", "dark-rubber", [2.0, 14.7, 5.2], [2.4, .85, 1.5]),
-            part("hoist-cable", "oxidized-steel", [2.0, 12.0, 5.2], [.10, 4.5, .10]),
-            part("cargo-hook", "oxidized-steel", [2.0, 9.6, 5.2], [.42, .55, .42]),
-            *[part(f"crane-foot-{i}", "dirty-concrete", [x, .22, 0], [2.0, .44, 2.2]) for i,x in enumerate((-9.0,9.0))],
+            *[part(f"crane-{i}-quay-base", "dirty-concrete", [offset, .30, 0], [4.6, .60, 4.6])
+              for i,offset in enumerate((-60.0,-20.0,20.0,60.0))],
+            *[part(f"crane-{i}-pedestal", "oxidized-steel", [offset, 5.2, 0], [1.35, 9.5, 1.35])
+              for i,offset in enumerate((-60.0,-20.0,20.0,60.0))],
+            *[part(f"crane-{i}-turntable", "oxidized-steel", [offset, 10.1, 0], [3.8, .55, 3.8])
+              for i,offset in enumerate((-60.0,-20.0,20.0,60.0))],
+            *[part(f"crane-{i}-machinery-house", "oxidized-steel", [offset, 11.45, 0], [4.4, 2.15, 3.2])
+              for i,offset in enumerate((-60.0,-20.0,20.0,60.0))],
+            *[part(f"crane-{i}-operator-cabin", "faded-cream", [offset, 11.55, 1.95], [1.9, 1.65, 1.35])
+              for i,offset in enumerate((-60.0,-20.0,20.0,60.0))],
+            *[part(f"crane-{i}-lattice-jib", "oxidized-steel", [offset+direction*7.5, 14.4, 0], [18.0, .48, .55],
+                   rotation_z=direction*.36)
+              for i,(offset,direction) in enumerate(zip((-60.0,-20.0,20.0,60.0),(-1,1,-1,1)))],
+            *[part(f"crane-{i}-jib-brace-{j}", "oxidized-steel",
+                   [offset+direction*(2.0+j*2.0), 14.4+direction*(.8+j*.42), 0],
+                   [.18, 2.1, .18], rotation_z=direction*.72)
+              for i,(offset,direction) in enumerate(zip((-60.0,-20.0,20.0,60.0),(-1,1,-1,1)))
+              for j in range(6)],
+            *[part(f"crane-{i}-counterweight", "dirty-concrete", [offset-direction*3.3, 12.7, -.55], [3.4, 1.7, 2.0])
+              for i,(offset,direction) in enumerate(zip((-60.0,-20.0,20.0,60.0),(-1,1,-1,1)))],
+            *[part(f"crane-{i}-hoist-cable", "oxidized-steel", [offset+direction*15.0, 11.2, 0], [.10, 6.0, .10])
+              for i,(offset,direction) in enumerate(zip((-60.0,-20.0,20.0,60.0),(-1,1,-1,1)))],
+            *[part(f"crane-{i}-cargo-hook", "oxidized-steel", [offset+direction*15.0, 8.0, 0], [.42, .65, .42])
+              for i,(offset,direction) in enumerate(zip((-60.0,-20.0,20.0,60.0),(-1,1,-1,1)))],
         ],
     },
     "riverside-reed-cluster": {
@@ -1227,6 +1242,7 @@ ZONE_LAYOUT = {
     "zone-village": ((-250.0, 235.0), 185.0),
     "zone-railway": ((250.0, 235.0), 185.0),
     "zone-drainage": ((0.0, 335.0), 185.0),
+    "zone-cargo-port": ((285.0, 335.0), 180.0),
     "zone-estate": ((0.0, -365.0), 185.0),
 }
 
@@ -1323,7 +1339,7 @@ PLACEMENTS = {
 "cafe-pripyat-riverside-canopy": {"position": [120.0, 0.0, 300.0]},
 "riverport-pier-mooring-kit": {"position": [102.0, 0.0, 337.0]},
 "meteor-hydrofoil-static-display": {"position": [82.0, 0.0, 343.0]},
-"riverport-cargo-gantry-crane": {"position": [157.0, 0.0, 329.0]},
+"yanivsky-zaton-four-cargo-cranes": {"position": [300.0, 0.0, 335.0]},
 "riverside-reed-cluster": {"position": [118.0, 0.0, 317.0]},
 "sixteen-storey-rooftop-star-frame": {"position": [-58.0, 46.0, -80.0]},
 

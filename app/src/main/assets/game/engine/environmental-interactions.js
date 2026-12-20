@@ -76,14 +76,14 @@ export class EnvironmentalInteractions {
   _buildCabinet(){
     const bodyMat=new THREE.MeshStandardMaterial({color:0x55594f,metalness:.28,roughness:.82});
     const doorMat=new THREE.MeshStandardMaterial({color:0x77796b,metalness:.42,roughness:.68});
-    const root=new THREE.Group();root.position.set(6.5,0,-8.5);root.name="interactive-electrical-cabinet";this.root.add(root);
+    const root=new THREE.Group();root.position.set(6.5,0,-19.2);root.name="interactive-electrical-cabinet";this.root.add(root);
     const body=new THREE.Mesh(new THREE.BoxGeometry(.92,1.42,.48),bodyMat);body.position.y=.71;root.add(body);
     this.cabinetPivot=new THREE.Group();this.cabinetPivot.position.set(-.45,0,.255);this.cabinetPivot.name="interactive-electrical-cabinet-door";root.add(this.cabinetPivot);
     const panel=new THREE.Mesh(new THREE.BoxGeometry(.84,1.34,.055),doorMat);panel.position.set(.42,.71,0);this.cabinetPivot.add(panel);
     const handle=new THREE.Mesh(new THREE.BoxGeometry(.045,.2,.07),bodyMat);handle.position.set(.76,.7,.045);this.cabinetPivot.add(handle);
     this.cabinetPivot.userData.environmentAction="open-cabinet";this.cabinetAngle=0;
-    this.cabinetBodyCollider=this.world?.addCollider({type:"aabb",id:"interactive-electrical-cabinet-body",min:[6.02,0,-8.78],max:[6.98,1.42,-8.28]})||null;
-    this.cabinetDoorCollider=this.world?.addCollider({type:"aabb",id:"interactive-electrical-cabinet-door",min:[6.02,0,-8.28],max:[6.98,1.42,-8.19]})||null;
+    this.cabinetBodyCollider=this.world?.addCollider({type:"aabb",id:"interactive-electrical-cabinet-body",min:[6.02,0,-19.48],max:[6.98,1.42,-18.98]})||null;
+    this.cabinetDoorCollider=this.world?.addCollider({type:"aabb",id:"interactive-electrical-cabinet-door",min:[6.02,0,-18.98],max:[6.98,1.42,-18.89]})||null;
   }
   _buildAlleySwitch(){
     const metal=new THREE.MeshStandardMaterial({color:0x50564e,metalness:.48,roughness:.78});

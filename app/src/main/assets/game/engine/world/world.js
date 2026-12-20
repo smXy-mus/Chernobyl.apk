@@ -839,6 +839,13 @@ export class World {
         }
       }
     }
+    let nearestZone=null,nearestDistance=Infinity;
+    for(let i=0;i<definitions.length;i++){
+      const def=definitions[i];if(!desired.has(def.id)||!this.zones.get(def.id)?.loaded)continue;
+      const dx=position.x-def.center[0],dz=position.z-def.center[2],distance=dx*dx+dz*dz;
+      if(distance<nearestDistance){nearestDistance=distance;nearestZone=def.id;}
+    }
+    if(nearestZone)this.activeZone=nearestZone;
     for(const [id,zone] of this.zones){
       if(!zone.loaded||this.zoneLoading.has(id))continue;
       const def=definitions.find(item=>item.id===id);

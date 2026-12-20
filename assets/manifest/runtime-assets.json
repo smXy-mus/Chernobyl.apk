@@ -1,5 +1,5 @@
 {
-  "version": 36,
+  "version": 37,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -2189,7 +2189,10 @@
     },
     "audio/ambience/pripyat-wind.ogg": {
       "required": true,
-      "zone": "zone-start"
+      "zone": "zone-start",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored offline ambience loop"
     },
     "models/environment/railway-signal.gltf": {
       "required": false,

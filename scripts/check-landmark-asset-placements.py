@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the landmark asset placements against known Pripyat scene anchors."""
 import importlib.util
+import json
 import math
 from pathlib import Path
 

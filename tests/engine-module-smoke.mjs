@@ -1,6 +1,22 @@
 import assert from "node:assert/strict";
 import { QUALITY_PRESETS, getRenderSize } from "../app/src/main/assets/game/engine/core/quality.js";
 import { AudioMixer } from "../app/src/main/assets/game/engine/audio/audio-mixer.js";
+globalThis.window = { AssetManager: {} };
+await import("../app/src/main/assets/game/asset-runtime.js");
+const requiresKTX2 = globalThis.window.AssetRuntime.requiresKTX2;
+assert.equal(requiresKTX2(new TextEncoder().encode(JSON.stringify({asset:{version:"2.0"}})).buffer),false,
+  "ordinary glTF JSON must not require the KTX2 transcoder");
+assert.equal(requiresKTX2(new TextEncoder().encode(JSON.stringify({extensionsUsed:["KHR_texture_basisu"]})).buffer),true,
+  "glTF with KHR_texture_basisu must request the KTX2 transcoder");
+const glbJson = new TextEncoder().encode(JSON.stringify({extensionsRequired:["KHR_texture_basisu"]}));
+const glbLength = Math.ceil(glbJson.length / 4) * 4;
+const glb = new ArrayBuffer(20 + glbLength);
+const glbView = new DataView(glb);
+glbView.setUint32(0,0x46546c67,true); glbView.setUint32(4,2,true);
+glbView.setUint32(8,glb.byteLength,true); glbView.setUint32(12,glbLength,true);
+glbView.setUint32(16,0x4e4f534a,true);
+new Uint8Array(glb,20,glbJson.length).set(glbJson);
+assert.equal(requiresKTX2(glb),true,"GLB JSON chunk extension detection failed");
 const engine = await import("../app/src/main/assets/game/engine/index.js");
 assert.ok(engine.GameEngine, "GameEngine export missing");
 for (const id of ["low", "medium", "high"]) {
@@ -22,7 +38,7 @@ for (const [id, dimensions] of Object.entries(expected)) {
   const size = getRenderSize(1920,1080,id,2);
   assert.deepEqual([size.width,size.height],dimensions,id+" render target does not match the approved resolution");
 }
-console.log("Engine module graph and quality pixel budgets: PASS");
+console.log("Engine module graph, KTX2 extension detection and quality pixel budgets: PASS");
 const decodedAudioIds = [];
 const createdSources = [];
 class FakeAudioContext {

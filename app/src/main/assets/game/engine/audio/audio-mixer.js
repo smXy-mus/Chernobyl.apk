@@ -22,6 +22,7 @@ export class AudioMixer {
   }
   setVolume(bus,value){if(!Object.prototype.hasOwnProperty.call(this.levels,bus))throw new Error("Unknown audio bus: "+bus);this.levels[bus]=clamp(value);this._apply();return this.levels[bus];}
   async resume(){if(this.context&&this.context.state==="suspended")await this.context.resume();}
+  async suspend(){if(this.context&&this.context.state==="running")await this.context.suspend();}
   startAmbience(){
     if(!this.available||this.ambienceActive)return this.ambienceActive;
     if(!this._startProceduralAmbience())return false;

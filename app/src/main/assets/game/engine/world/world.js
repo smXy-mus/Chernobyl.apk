@@ -475,8 +475,10 @@ export class World {
     road("industrial-yard-main-road",250,-245,8,145);
     for(let i=0;i<4;i++)block("industrial-long-workshop-"+i,198+i*35,-220,25,15,7.5+i%2*2,i%2?brick:pale,2);
     for(let i=0;i<3;i++){
-      const tank=new THREE.Mesh(new THREE.CylinderGeometry(5,5,8,12),makeMaterial(0x666b63));tank.position.set(210+i*39,4, -286);tank.name="industrial-storage-tank-"+i;this.scene.add(tank);
-      const cap=new THREE.Mesh(new THREE.CylinderGeometry(5,5,.35,12),rust);cap.position.set(210+i*39,8.15,-286);this.scene.add(cap);
+      const tankX=210+i*39;
+      const tank=new THREE.Mesh(new THREE.CylinderGeometry(5,5,8,12),makeMaterial(0x666b63));tank.position.set(tankX,4,-286);tank.name="industrial-storage-tank-"+i;this.scene.add(tank);
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(5,5,.35,12),rust);cap.position.set(tankX,8.15,-286);this.scene.add(cap);
+      this.addCollider({type:"aabb",id:"industrial-storage-tank-collider-"+i,min:[tankX-5,0,-291],max:[tankX+5,8.5,-281]});
     }
     for(let i=0;i<5;i++){const pipe=new THREE.Mesh(new THREE.BoxGeometry(2,.22,78),rust);pipe.position.set(185+i*31,5.2,-245);pipe.name="industrial-pipe-rack-"+i;this.scene.add(pipe);}
     this.addCollider({type:"aabb",id:"industrial-yard-fence-west",min:[170,0,-315],max:[172,2.2,-175]});
@@ -503,15 +505,27 @@ export class World {
     }
     block("railway-depot",286,275,32,18,6.2,brick,2);
     block("railway-platform-shelter",213,275,25,7,3.4,pale,0);
-    for(let i=0;i<5;i++){const signal=new THREE.Mesh(new THREE.BoxGeometry(.22,5,.22),rust);signal.position.set(184+i*32,2.5,168);signal.name="railway-signal-"+i;this.scene.add(signal);}
+    for(let i=0;i<5;i++){
+      const x=184+i*32,signal=new THREE.Mesh(new THREE.BoxGeometry(.22,5,.22),rust);
+      signal.position.set(x,2.5,168);signal.name="railway-signal-"+i;this.scene.add(signal);
+      this.addCollider({type:"aabb",id:"railway-signal-collider-"+i,min:[x-.16,0,167.84],max:[x+.16,5,168.16]});
+    }
 
     // District E — floodplain / drainage reserve: open water channel, concrete banks,
     // maintenance bridges and reeds; mostly open space to create a different pacing.
     pad("drainage-reserve-ground",0,335,220,112,0x465047);
     const water=new THREE.Mesh(new THREE.PlaneGeometry(190,34),new THREE.MeshStandardMaterial({color:0x354744,roughness:.28,metalness:.18}));
     water.rotation.x=-Math.PI/2;water.position.set(0,.035,335);water.name="drainage-water-channel";this.scene.add(water);
-    for(const z of [316,354]){const bank=new THREE.Mesh(new THREE.BoxGeometry(210,.55,4),concrete);bank.position.set(0,.25,z);bank.name="drainage-concrete-bank";this.scene.add(bank);}
-    for(const x of [-62,0,62]){const bridge=new THREE.Mesh(new THREE.BoxGeometry(12,.5,42),concrete);bridge.position.set(x,.35,335);bridge.name="drainage-maintenance-bridge";this.scene.add(bridge);}
+    for(let i=0;i<2;i++){
+      const z=i===0?316:354,bank=new THREE.Mesh(new THREE.BoxGeometry(210,.55,4),concrete);
+      bank.position.set(0,.25,z);bank.name="drainage-concrete-bank-"+i;this.scene.add(bank);
+      this.addCollider({type:"aabb",id:"drainage-concrete-bank-collider-"+i,min:[-105,0,z-2],max:[105,.55,z+2]});
+    }
+    for(let i=0;i<3;i++){
+      const x=[-62,0,62][i],bridge=new THREE.Mesh(new THREE.BoxGeometry(12,.5,42),concrete);
+      bridge.position.set(x,.35,335);bridge.name="drainage-maintenance-bridge-"+i;this.scene.add(bridge);
+      this.addCollider({type:"aabb",id:"drainage-maintenance-bridge-collider-"+i,min:[x-6,.08,314],max:[x+6,.62,356]});
+    }
     trees("drainage-reeds-and-willows",0,335,56,105,48);
 
     // District F — outer residential estate: larger slab blocks, parking courts,

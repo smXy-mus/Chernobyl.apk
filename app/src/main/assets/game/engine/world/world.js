@@ -815,16 +815,16 @@ export class World {
     instanceBatch("yaniv-cargo-rail-spur-rails",new THREE.BoxGeometry(.14,.16,72),makeMaterial(0x77766b),cargoRails);
 
     // Two loading sheds flank the crane working area; doors and docks face the apron.
-    const cargoWest=block("yaniv-cargo-warehouse-west",218,307,28,20,8.2,brick,2);
-    const cargoEast=block("yaniv-cargo-warehouse-east",382,307,28,20,8.2,pale,2);
+    const cargoWest=block("yaniv-cargo-warehouse-west",220,307,28,20,8.2,brick,2);
+    const cargoEast=block("yaniv-cargo-warehouse-east",380,307,28,20,8.2,pale,2);
     cargoWest.userData.landmark="Yanivsky Zaton west freight shed";
     cargoEast.userData.landmark="Yanivsky Zaton east freight shed";
     const cargoDoors=[],cargoDocks=[],cargoRoofVents=[];
-    for(const x of [211,218,225,375,382,389]){
+    for(const x of [213,220,227,373,380,387]){
       cargoDoors.push({x,y:2.45,z:317.12});
       cargoDocks.push({x,y:.32,z:320.2});
     }
-    for(const x of [212,224,376,388])cargoRoofVents.push({x,y:8.7,z:307});
+    for(const x of [214,226,374,386])cargoRoofVents.push({x,y:8.7,z:307});
     instanceBatch("yaniv-cargo-warehouse-loading-doors",new THREE.BoxGeometry(3.4,4.9,.12),makeMaterial(0x303733),cargoDoors);
     instanceBatch("yaniv-cargo-warehouse-loading-docks",new THREE.BoxGeometry(5,.64,3.8),concrete,cargoDocks);
     instanceBatch("yaniv-cargo-warehouse-roof-vents",new THREE.BoxGeometry(1.6,.7,1.5),rust,cargoRoofVents);
@@ -853,9 +853,9 @@ export class World {
     for(const p of [...cargoContainerPositions,...cargoContainerUpper])for(const sx of [-1,1])for(const sz of [-1,1])containerCorners.push({x:p.x+sx*5.82,y:p.y,z:p.z+sz*1.31});
     instanceBatch("yaniv-cargo-container-corner-castings",new THREE.BoxGeometry(.22,2.72,.22),rust,containerCorners);
     const containerEndDoors=[],containerLockBars=[];
-    for(const p of [...cargoContainerPositions,...cargoContainerUpper])for(const side of [-1,1]){
-      containerEndDoors.push({x:p.x+side*6.06,y:p.y,z:p.z,ry:Math.PI/2});
-      for(const offset of [-.42,.42])containerLockBars.push({x:p.x+side*6.13,y:p.y,z:p.z+offset,ry:Math.PI/2});
+    for(const p of [...cargoContainerPositions,...cargoContainerUpper])for(const side of [-1,1])for(const leaf of [-1,1]){
+      containerEndDoors.push({x:p.x+side*6.06,y:p.y,z:p.z+leaf*.62});
+      containerLockBars.push({x:p.x+side*6.13,y:p.y,z:p.z+leaf*.62});
     }
     instanceBatch("yaniv-cargo-container-end-doors",new THREE.BoxGeometry(.08,2.25,1.15),containerBlue,containerEndDoors);
     instanceBatch("yaniv-cargo-container-lock-bars",new THREE.BoxGeometry(.09,2.35,.09),rust,containerLockBars);
@@ -883,17 +883,20 @@ export class World {
     instanceBatch("yaniv-cargo-quay-light-heads",new THREE.BoxGeometry(.9,.22,.35),pale,quayLampHeads);
 
     // Perimeter fencing leaves the railway access and quay service lane open.
-    const cargoFencePosts=[],cargoFenceRails=[];
+    const cargoFencePosts=[],cargoFenceSideRails=[],cargoFenceCrossRails=[];
     for(const x of [205,395])for(let z=280;z<=376;z+=8)cargoFencePosts.push({x,y:1.15,z});
     for(const z of [280,376]){
       for(let x=205;x<=395;x+=8)if(!((z===280&&x>=277&&x<=343)||(z===376&&x>=280&&x<=320)))cargoFencePosts.push({x,y:1.15,z});
     }
-    for(const x of [205,395])for(let z=284;z<=372;z+=8)for(const y of [.65,1.75])cargoFenceRails.push({x,y,z});
-    for(const z of [280,376])for(let x=209;x<=391;x+=8)if(!((z===280&&x>=277&&x<=293)||(z===376&&x>=280&&x<=320)))for(const y of [.65,1.75])cargoFenceRails.push({x,y,z});
+    for(const x of [205,395])for(let z=284;z<=372;z+=8)for(const y of [.65,1.75])cargoFenceSideRails.push({x,y,z});
+    for(const z of [280,376])for(let x=209;x<=391;x+=8)if(!((z===280&&x>=277&&x<=343)||(z===376&&x>=280&&x<=320)))for(const y of [.65,1.75])cargoFenceCrossRails.push({x,y,z});
     instanceBatch("yaniv-cargo-yard-fence-posts",new THREE.BoxGeometry(.16,2.3,.16),rust,cargoFencePosts);
-    instanceBatch("yaniv-cargo-yard-fence-rails",new THREE.BoxGeometry(8,.12,.12),rust,cargoFenceRails);
+    instanceBatch("yaniv-cargo-yard-fence-side-rails",new THREE.BoxGeometry(.12,.12,8),rust,cargoFenceSideRails);
+    instanceBatch("yaniv-cargo-yard-fence-cross-rails",new THREE.BoxGeometry(8,.12,.12),rust,cargoFenceCrossRails);
     this.addCollider({type:"aabb",id:"yaniv-cargo-yard-west-fence",min:[204.9,0,280],max:[205.1,2.3,376]});
     this.addCollider({type:"aabb",id:"yaniv-cargo-yard-east-fence",min:[394.9,0,280],max:[395.1,2.3,376]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-north-fence-west",min:[205,0,279.9],max:[277,2.3,280.1]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-north-fence-east",min:[343,0,279.9],max:[395,2.3,280.1]});
     this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence-west",min:[205,0,375.9],max:[280,2.3,376.1]});
     this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence-east",min:[320,0,375.9],max:[395,2.3,376.1]});
     this.landmarks.push({id:"yanivsky-zaton-cargo-port",name:"Грузовой порт Янивского затона",position:[300,0,335]});

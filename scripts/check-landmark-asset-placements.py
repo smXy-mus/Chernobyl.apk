@@ -186,6 +186,20 @@ require_zone(stadium_gate, "zone-start")
 require(ASSETS[stadium_gate].get("target") == "avangard-stadium",
         "Avangard gate target metadata is incorrect")
 
+# Yanivsky Zaton gatehouse belongs beside the cargo-yard entrance, outside the road lane.
+cargo_gatehouse = "yaniv-cargo-port-gatehouse-facade-kit"
+require(cargo_gatehouse in ASSETS, "Yanivsky cargo gatehouse facade asset is missing")
+gatehouse_parts = {part["name"]: part for part in ASSETS[cargo_gatehouse]["parts"]}
+for required_part in ("gatehouse-staff-door", "gatehouse-inspection-window",
+                      "gatehouse-canopy", "gatehouse-roof-vent", "gatehouse-downpipe"):
+    require(required_part in gatehouse_parts, f"Cargo gatehouse is missing {required_part}")
+require(sum(name.startswith("КПП") for name in gatehouse_parts) == 0,
+        "Gatehouse sign text must be represented by generated glyph meshes, not a placeholder node")
+require_zone(cargo_gatehouse, "zone-cargo-port")
+require(ASSETS[cargo_gatehouse].get("target") == "yaniv-cargo-port-gatehouse",
+        "Cargo gatehouse target metadata is incorrect")
+require_position(cargo_gatehouse, (270.0, 0.0, 291.5), tolerance=0.01)
+
 # Schoolyard court must remain beside School No.1 and stream with the estate.
 school_court = "school-yard-sports-court-kit"
 require(school_court in ASSETS, "School No.1 sports-court dressing is missing")

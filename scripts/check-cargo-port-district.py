@@ -22,6 +22,7 @@ markers = (
     'yaniv-cargo-containers-blue',
     'yaniv-cargo-containers-green',
     'yaniv-cargo-container-corrugation',
+    'yaniv-cargo-container-collider-',
     'yaniv-cargo-quay-water',
     'yaniv-cargo-quay-retaining-wall',
     'yaniv-cargo-yard-south-fence-west',

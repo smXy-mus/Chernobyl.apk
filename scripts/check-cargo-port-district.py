@@ -16,6 +16,8 @@ markers = (
     'pad("yaniv-cargo-quay-apron",300,330,194,74',
     'road("yaniv-cargo-port-access-road",335,242.5,9,85)',
     'road("yaniv-cargo-yard-entry-road",310,285,50,9)',
+    'block("yaniv-cargo-port-gatehouse",270,289,6,5,3.2',
+    'yaniv-cargo-port-gatehouse',
     'new THREE.BoxGeometry(180,.05,3)',
     'new THREE.BoxGeometry(180,.16,.13)',
     'for(const offset of [-.72,.72])rails.push({x:250,y:.23,z:z+offset})',

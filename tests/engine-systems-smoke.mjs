@@ -89,6 +89,7 @@ assert.ok(world.lodGroups.some(group=>group.name==="woodland-dense-birch"),"wood
 assert.ok(world.lodGroups.some(group=>group.name==="drainage-reeds-and-willows"),"drainage willow canopy group missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-quay-apron"),"Yaniv cargo quay ground apron missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-warehouse-west")&&scene.getObjectByName("yaniv-cargo-warehouse-east"),"cargo loading sheds missing");
+assert.ok(scene.getObjectByName("yaniv-cargo-dock-hazard-stripes")&&scene.getObjectByName("yaniv-cargo-dock-bumpers")&&scene.getObjectByName("yaniv-cargo-warehouse-drain-grates"),"cargo dock safety markings and drainage details missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-containers-rust")&&scene.getObjectByName("yaniv-cargo-containers-blue")&&scene.getObjectByName("yaniv-cargo-containers-green"),"cargo container colour batches missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-container-corrugation"),"freight containers lack corrugated side detail");
 assert.ok(scene.getObjectByName("yaniv-cargo-rail-spur-rails")&&scene.getObjectByName("yaniv-cargo-rail-spur-buffer-stops"),"cargo rail spur and buffer stops missing");

@@ -1,0 +1,405 @@
+#!/usr/bin/env python3
+"""Generate compact, original CC0 environment props and ambience for CHERNOBYL_FP.
+
+All geometry is embedded in glTF 2.0 buffers. The generated assets use only
+Python's standard library plus ffmpeg for OGG Vorbis encoding.
+"""
+import base64
+import hashlib
+import json
+import math
+import random
+import shutil
+import struct
+import subprocess
+import tempfile
+import wave
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODEL_DIR = ROOT / "app/src/main/assets/models/environment"
+AUDIO_DIR = ROOT / "app/src/main/assets/audio/ambience"
+RUNTIME_FILE = ROOT / "assets/manifest/runtime-assets.json"
+
+# Material values are deliberately muted and weathered for the Pripyat setting.
+MATS = {
+    "oxidized-steel": ([0.19, 0.22, 0.20, 1], 0.52, 0.88),
+    "faded-green-paint": ([0.20, 0.27, 0.21, 1], 0.18, 0.92),
+    "concrete": ([0.34, 0.35, 0.32, 1], 0.0, 0.98),
+    "dirty-concrete": ([0.25, 0.27, 0.25, 1], 0.0, 1.0),
+    "weathered-wood": ([0.25, 0.20, 0.13, 1], 0.0, 0.98),
+    "dark-rubber": ([0.075, 0.085, 0.078, 1], 0.0, 1.0),
+    "glass-dull": ([0.22, 0.29, 0.27, 1], 0.08, 0.42),
+    "faded-cream": ([0.55, 0.52, 0.43, 1], 0.0, 0.94),
+    "signal-red": ([0.38, 0.075, 0.045, 1], 0.08, 0.48),
+    "signal-amber": ([0.42, 0.29, 0.075, 1], 0.08, 0.48),
+    "signal-green": ([0.12, 0.29, 0.16, 1], 0.08, 0.48),
+}
+
+def part(name, material, xyz, scale):
+    return {"name": name, "material": material, "translation": xyz, "scale": scale}
+
+ASSETS = {
+    "railway-signal": {
+        "zone": "zone-railway", "target": "railway-signals",
+        "description": "Low-poly railway signal mast with three weathered indicator lenses; visual scenery prop only.",
+        "parts": [
+            part("mast", "oxidized-steel", [0, 1.9, 0], [.12, 3.8, .12]),
+            part("base", "dirty-concrete", [0, .18, 0], [.48, .36, .48]),
+            part("signal-housing", "faded-green-paint", [0, 2.85, 0], [.52, 1.12, .34]),
+            part("red-lens", "signal-red", [0, 3.18, .19], [.25, .20, .06]),
+            part("amber-lens", "signal-amber", [0, 2.86, .19], [.25, .20, .06]),
+            part("green-lens", "signal-green", [0, 2.54, .19], [.25, .20, .06]),
+        ],
+    },
+    "railway-platform-shelter": {
+        "zone": "zone-railway", "target": "railway-platform-shelter",
+        "description": "Compact weathered railway platform shelter with roof, rear panel and bench.",
+        "parts": [
+            part("left-post", "oxidized-steel", [-1.25, 1.25, -.55], [.12, 2.5, .12]),
+            part("right-post", "oxidized-steel", [1.25, 1.25, -.55], [.12, 2.5, .12]),
+            part("rear-post-left", "oxidized-steel", [-1.25, 1.25, .55], [.12, 2.5, .12]),
+            part("rear-post-right", "oxidized-steel", [1.25, 1.25, .55], [.12, 2.5, .12]),
+            part("roof", "faded-green-paint", [0, 2.48, 0], [2.85, .16, 1.5]),
+            part("rear-panel", "faded-cream", [0, 1.45, .55], [2.35, 1.55, .08]),
+            part("bench-seat", "weathered-wood", [0, .58, -.05], [1.85, .12, .42]),
+            part("bench-support-a", "oxidized-steel", [-.72, .29, -.05], [.10, .58, .10]),
+            part("bench-support-b", "oxidized-steel", [.72, .29, -.05], [.10, .58, .10]),
+        ],
+    },
+    "concrete-road-barrier": {
+        "zone": "zone-start", "target": "roadside-concrete-barriers",
+        "description": "Heavy weathered roadside concrete barrier with faded reflective panels.",
+        "parts": [
+            part("barrier-body", "concrete", [0, .48, 0], [2.4, .96, .62]),
+            part("base-foot", "dirty-concrete", [0, .12, 0], [2.65, .24, .82]),
+            part("reflector-left", "faded-cream", [-.72, .55, .321], [.42, .24, .025]),
+            part("reflector-right", "faded-cream", [.72, .55, .321], [.42, .24, .025]),
+        ],
+    },
+    "soviet-road-sign": {
+        "zone": "zone-start", "target": "pripyat-road-signage",
+        "description": "Weathered rectangular roadside sign plate on a simple metal post; blank surface for later in-game lettering.",
+        "parts": [
+            part("sign-post", "oxidized-steel", [0, 1.55, 0], [.10, 3.1, .10]),
+            part("sign-panel", "faded-green-paint", [0, 2.55, 0], [1.25, .72, .10]),
+            part("sign-face", "faded-cream", [0, 2.55, .057], [1.12, .59, .018]),
+            part("post-foot", "dirty-concrete", [0, .12, 0], [.34, .24, .34]),
+        ],
+    },
+    "industrial-pipe-rack": {
+        "zone": "zone-industrial", "target": "industrial-pipe-racks",
+        "description": "Low-poly industrial pipe rack with three horizontal pipes and two steel supports.",
+        "parts": [
+            part("support-left", "oxidized-steel", [-1.45, 1.0, 0], [.18, 2.0, .75]),
+            part("support-right", "oxidized-steel", [1.45, 1.0, 0], [.18, 2.0, .75]),
+            part("pipe-upper", "oxidized-steel", [0, 1.65, -.22], [3.05, .18, .18]),
+            part("pipe-middle", "faded-green-paint", [0, 1.0, 0], [3.05, .22, .22]),
+            part("pipe-lower", "oxidized-steel", [0, .38, .22], [3.05, .16, .16]),
+            part("base-left", "concrete", [-1.45, .12, 0], [.52, .24, .9]),
+            part("base-right", "concrete", [1.45, .12, 0], [.52, .24, .9]),
+        ],
+    },
+    "water-pump-unit": {
+        "zone": "zone-woodland", "target": "woodland-pump-house-interior",
+        "description": "Small abandoned water-pump assembly with motor housing, base and pipe sections.",
+        "parts": [
+            part("concrete-base", "concrete", [0, .18, 0], [1.8, .36, 1.0]),
+            part("pump-body", "oxidized-steel", [0, .78, 0], [.78, .82, .72]),
+            part("motor-cap", "faded-green-paint", [0, 1.28, 0], [.66, .22, .62]),
+            part("pipe-left", "oxidized-steel", [-.72, .92, 0], [.65, .18, .18]),
+            part("pipe-up", "oxidized-steel", [-1.0, 1.18, 0], [.18, .52, .18]),
+            part("pipe-right", "oxidized-steel", [.65, .58, 0], [.62, .18, .18]),
+            part("control-box", "faded-cream", [.25, 1.35, .48], [.38, .42, .16]),
+        ],
+    },
+    "electrical-transformer": {
+        "zone": "zone-woodland", "target": "woodland-utility-transformer",
+        "description": "Compact outdoor electrical transformer cabinet with insulator blocks and concrete plinth.",
+        "parts": [
+            part("plinth", "concrete", [0, .16, 0], [1.4, .32, 1.05]),
+            part("cabinet", "faded-green-paint", [0, 1.02, 0], [1.12, 1.45, .82]),
+            part("front-door", "oxidized-steel", [0, 1.02, .42], [.82, 1.08, .045]),
+            part("top-cover", "oxidized-steel", [0, 1.80, 0], [1.25, .12, .94]),
+            part("insulator-a", "faded-cream", [-.36, 1.98, -.22], [.16, .24, .16]),
+            part("insulator-b", "faded-cream", [0, 1.98, -.22], [.16, .24, .16]),
+            part("insulator-c", "faded-cream", [.36, 1.98, -.22], [.16, .24, .16]),
+        ],
+    },
+    "drainage-grate": {
+        "zone": "zone-drainage", "target": "drainage-channel-grates",
+        "description": "Rectangular storm-drain grate with outer frame and parallel metal bars.",
+        "parts": [
+            part("outer-frame", "oxidized-steel", [0, .06, 0], [1.8, .12, 1.1]),
+            *[part(f"bar-{i}", "oxidized-steel", [-.72 + i*.24, .13, 0], [.075, .12, .98]) for i in range(7)],
+            part("crossbar-a", "oxidized-steel", [0, .14, -.42], [1.68, .10, .08]),
+            part("crossbar-b", "oxidized-steel", [0, .14, .42], [1.68, .10, .08]),
+        ],
+    },
+    "wooden-pallet": {
+        "zone": "zone-industrial", "target": "industrial-yard-pallets",
+        "description": "Weathered low-poly timber shipping pallet made from runners and deck boards.",
+        "parts": [
+            part("runner-left", "weathered-wood", [-.48, .10, 0], [.16, .20, 1.1]),
+            part("runner-mid", "weathered-wood", [0, .10, 0], [.16, .20, 1.1]),
+            part("runner-right", "weathered-wood", [.48, .10, 0], [.16, .20, 1.1]),
+            *[part(f"deck-board-{i}", "weathered-wood", [-.48 + i*.16, .24, 0], [.13, .08, 1.25]) for i in range(7)],
+        ],
+    },
+    "park-trash-bin": {
+        "zone": "zone-start", "target": "pripyat-park-furniture",
+        "description": "Old public-park waste bin with metal body, rim and four short supports.",
+        "parts": [
+            part("bin-body", "faded-green-paint", [0, .62, 0], [.62, 1.0, .56]),
+            part("bin-rim", "oxidized-steel", [0, 1.14, 0], [.68, .10, .62]),
+            part("bin-lid", "oxidized-steel", [0, 1.23, 0], [.72, .08, .66]),
+            part("leg-a", "oxidized-steel", [-.22, .12, -.18], [.08, .24, .08]),
+            part("leg-b", "oxidized-steel", [.22, .12, -.18], [.08, .24, .08]),
+            part("leg-c", "oxidized-steel", [-.22, .12, .18], [.08, .24, .08]),
+            part("leg-d", "oxidized-steel", [.22, .12, .18], [.08, .24, .08]),
+        ],
+    },
+    "school-desk": {
+        "zone": "zone-estate", "target": "school-classroom-furniture",
+        "description": "Simple abandoned classroom desk with a worn wood top, steel legs and modesty panel.",
+        "parts": [
+            part("desk-top", "weathered-wood", [0, .82, 0], [1.2, .12, .72]),
+            part("leg-front-left", "oxidized-steel", [-.48, .40, -.25], [.07, .8, .07]),
+            part("leg-front-right", "oxidized-steel", [.48, .40, -.25], [.07, .8, .07]),
+            part("leg-back-left", "oxidized-steel", [-.48, .40, .25], [.07, .8, .07]),
+            part("leg-back-right", "oxidized-steel", [.48, .40, .25], [.07, .8, .07]),
+            part("modesty-panel", "weathered-wood", [0, .52, .22], [.88, .35, .07]),
+        ],
+    },
+    "apartment-radiator": {
+        "zone": "zone-start", "target": "apartment-interior-radiators",
+        "description": "Old sectional radiator with a row of low-poly metal fins and connecting rails.",
+        "parts": [
+            part("upper-header", "oxidized-steel", [0, .74, 0], [1.6, .10, .18]),
+            part("lower-header", "oxidized-steel", [0, .18, 0], [1.6, .10, .18]),
+            *[part(f"radiator-fin-{i}", "faded-cream", [-.66 + i*.22, .46, 0], [.15, .55, .30]) for i in range(7)],
+            part("pipe-left", "oxidized-steel", [-.82, .40, 0], [.10, .56, .10]),
+            part("pipe-right", "oxidized-steel", [.82, .40, 0], [.10, .56, .10]),
+        ],
+    },
+    "utility-pole": {
+        "zone": "zone-woodland", "target": "woodland-utility-poles",
+        "description": "Weathered utility pole with crossarm and ceramic insulator blocks; static scenery prop.",
+        "parts": [
+            part("pole", "weathered-wood", [0, 3.0, 0], [.22, 6.0, .22]),
+            part("crossarm", "weathered-wood", [0, 5.55, 0], [2.1, .16, .22]),
+            part("insulator-left", "faded-cream", [-.82, 5.78, 0], [.20, .32, .20]),
+            part("insulator-mid-left", "faded-cream", [-.28, 5.78, 0], [.20, .32, .20]),
+            part("insulator-mid-right", "faded-cream", [.28, 5.78, 0], [.20, .32, .20]),
+            part("insulator-right", "faded-cream", [.82, 5.78, 0], [.20, .32, .20]),
+            part("base", "concrete", [0, .12, 0], [.52, .24, .52]),
+        ],
+    },
+    "broken-fence-panel": {
+        "zone": "zone-industrial", "target": "industrial-yard-fence",
+        "description": "Weathered metal fence section with two posts and uneven horizontal rails.",
+        "parts": [
+            part("post-left", "oxidized-steel", [-1.15, .95, 0], [.14, 1.9, .14]),
+            part("post-right", "oxidized-steel", [1.15, .95, 0], [.14, 1.9, .14]),
+            part("top-rail", "faded-green-paint", [0, 1.68, 0], [2.25, .12, .10]),
+            part("middle-rail", "oxidized-steel", [0, .96, 0], [2.25, .10, .10]),
+            part("bottom-rail", "oxidized-steel", [0, .26, 0], [2.25, .10, .10]),
+            *[part(f"vertical-bar-{i}", "oxidized-steel", [-.82 + i*.41, .96, 0], [.07, 1.30, .08]) for i in range(5)],
+        ],
+    },
+    "stair-handrail": {
+        "zone": "zone-estate", "target": "apartment-stairwell-handrails",
+        "description": "Simple worn stairwell handrail section with two uprights and a sloped top rail.",
+        "parts": [
+            part("upright-left", "oxidized-steel", [-.85, .48, 0], [.09, .96, .09]),
+            part("upright-right", "oxidized-steel", [.85, .82, 0], [.09, 1.64, .09]),
+            part("top-rail", "oxidized-steel", [0, .72, 0], [1.9, .10, .10]),
+            part("lower-rail", "oxidized-steel", [0, .34, 0], [1.75, .08, .08]),
+        ],
+    },
+    "apartment-door-frame": {
+        "zone": "zone-start", "target": "apartment-interior-doors",
+        "description": "Worn apartment doorway frame with door leaf and transom panel.",
+        "parts": [
+            part("door-leaf", "faded-green-paint", [0, 1.05, 0], [1.0, 2.1, .10]),
+            part("frame-left", "faded-cream", [-.57, 1.08, 0], [.12, 2.25, .20]),
+            part("frame-right", "faded-cream", [.57, 1.08, 0], [.12, 2.25, .20]),
+            part("frame-top", "faded-cream", [0, 2.18, 0], [1.25, .12, .20]),
+            part("handle", "oxidized-steel", [.36, 1.05, .08], [.08, .18, .08]),
+        ],
+    },
+}
+
+def cube_geometry():
+    faces = [
+        ((0,0,1), [(-.5,-.5,.5),(.5,-.5,.5),(.5,.5,.5),(-.5,.5,.5)]),
+        ((0,0,-1), [(.5,-.5,-.5),(-.5,-.5,-.5),(-.5,.5,-.5),(.5,.5,-.5)]),
+        ((1,0,0), [(.5,-.5,.5),(.5,-.5,-.5),(.5,.5,-.5),(.5,.5,.5)]),
+        ((-1,0,0), [(-.5,-.5,-.5),(-.5,-.5,.5),(-.5,.5,.5),(-.5,.5,-.5)]),
+        ((0,1,0), [(-.5,.5,.5),(.5,.5,.5),(.5,.5,-.5),(-.5,.5,-.5)]),
+        ((0,-1,0), [(-.5,-.5,-.5),(.5,-.5,-.5),(.5,-.5,.5),(-.5,-.5,.5)]),
+    ]
+    positions, normals, indices = [], [], []
+    for normal, corners in faces:
+        base = len(positions) // 3
+        for corner in corners:
+            positions.extend(corner)
+            normals.extend(normal)
+        indices.extend([base, base+1, base+2, base, base+2, base+3])
+    return positions, normals, indices
+
+def write_gltf(asset_id, spec):
+    parts = spec["parts"]
+    materials = sorted({p["material"] for p in parts})
+    material_index = {name: i for i, name in enumerate(materials)}
+    positions, normals, indices = cube_geometry()
+    raw = struct.pack("<" + "f"*len(positions), *positions)
+    normal_offset = len(raw)
+    raw += struct.pack("<" + "f"*len(normals), *normals)
+    while len(raw) % 4:
+        raw += b"\0"
+    index_offset = len(raw)
+    raw += struct.pack("<" + "H"*len(indices), *indices)
+    blob = base64.b64encode(raw).decode("ascii")
+    nodes = []
+    for p in parts:
+        nodes.append({
+            "name": p["name"],
+            "mesh": material_index[p["material"]],
+            "translation": p["translation"],
+            "scale": p["scale"],
+        })
+    meshes = []
+    for name in materials:
+        meshes.append({
+            "name": name,
+            "primitives": [{
+                "attributes": {"POSITION": 0, "NORMAL": 1},
+                "indices": 2,
+                "material": material_index[name],
+            }],
+        })
+    mats = []
+    for name in materials:
+        color, metallic, roughness = MATS[name]
+        mats.append({
+            "name": name,
+            "pbrMetallicRoughness": {
+                "baseColorFactor": color,
+                "metallicFactor": metallic,
+                "roughnessFactor": roughness,
+            },
+        })
+    document = {
+        "asset": {"version": "2.0", "generator": "CHERNOBYL_FP original environment asset generator; CC0 1.0"},
+        "scene": 0,
+        "scenes": [{"nodes": list(range(len(nodes)))}],
+        "nodes": nodes,
+        "meshes": meshes,
+        "materials": mats,
+        "buffers": [{"byteLength": len(raw), "uri": "data:application/octet-stream;base64," + blob}],
+        "bufferViews": [
+            {"buffer": 0, "byteOffset": 0, "byteLength": normal_offset, "target": 34962},
+            {"buffer": 0, "byteOffset": normal_offset, "byteLength": index_offset-normal_offset, "target": 34962},
+            {"buffer": 0, "byteOffset": index_offset, "byteLength": len(raw)-index_offset, "target": 34963},
+        ],
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": 24, "type": "VEC3",
+             "min": [-.5,-.5,-.5], "max": [.5,.5,.5]},
+            {"bufferView": 1, "componentType": 5126, "count": 24, "type": "VEC3"},
+            {"bufferView": 2, "componentType": 5123, "count": 36, "type": "SCALAR",
+             "min": [0], "max": [23]},
+        ],
+        "extras": {"description": spec["description"], "license": "CC0-1.0",
+                   "project": "CHERNOBYL_FP", "zone": spec["zone"], "target": spec["target"]},
+    }
+    out = MODEL_DIR / f"{asset_id}.gltf"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    return out
+
+def synthesize_wav(path, seconds, sample_rate, kind):
+    rng = random.Random("chernobyl-fp-" + kind)
+    count = int(seconds * sample_rate)
+    frames = bytearray()
+    low = 0.0
+    low2 = 0.0
+    for i in range(count):
+        t = i / sample_rate
+        noise = rng.uniform(-1.0, 1.0)
+        low = low * .985 + noise * .015
+        low2 = low2 * .997 + noise * .003
+        if kind == "wind":
+            gust = .42 + .20 * math.sin(2 * math.pi * .055 * t) + .12 * math.sin(2 * math.pi * .021 * t + 1.2)
+            value = (low * .72 + low2 * .28) * gust
+        elif kind == "transformer":
+            value = .10 * math.sin(2*math.pi*50*t) + .055*math.sin(2*math.pi*100*t) + .035*low
+            value *= .78 + .12 * math.sin(2*math.pi*.07*t)
+        elif kind == "water":
+            value = .018 * low
+            for center in (0.7, 2.1, 3.8, 5.4, 7.0):
+                phase = t % 8.0
+                dt = phase - center
+                if 0 <= dt < .28:
+                    value += .28 * math.exp(-dt*18) * math.sin(2*math.pi*(620-900*dt)*dt)
+        elif kind == "metal":
+            value = .015 * low
+            for center in (.35, 2.1, 3.5):
+                dt = t - center
+                if 0 <= dt < .65:
+                    value += .18 * math.exp(-dt*5.5) * math.sin(2*math.pi*(150+45*math.sin(dt*7))*dt)
+        else:
+            value = .02 * low
+        value = max(-.75, min(.75, value))
+        frames.extend(struct.pack("<h", int(value * 32767)))
+    with wave.open(str(path), "wb") as stream:
+        stream.setnchannels(1)
+        stream.setsampwidth(2)
+        stream.setframerate(sample_rate)
+        stream.writeframes(frames)
+
+def build_audio():
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise SystemExit("ffmpeg is required to encode the generated ambience as OGG Vorbis.")
+    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    specs = [
+        ("wind-gust-loop", 12, "wind", "Soft low-frequency outdoor wind bed with slow gust variation."),
+        ("transformer-hum-loop", 8, "transformer", "Quiet distant electrical transformer hum for industrial/utility areas."),
+        ("water-drips-loop", 8, "water", "Sparse soft water drips for drainage and abandoned interiors."),
+        ("metal-creak-loop", 4, "metal", "Subtle short resonant metal structure creaks; environmental ambience only."),
+    ]
+    with tempfile.TemporaryDirectory(prefix="chernobyl-audio-") as temp:
+        for asset_id, duration, kind, description in specs:
+            wav_path = Path(temp) / (asset_id + ".wav")
+            out = AUDIO_DIR / (asset_id + ".ogg")
+            synthesize_wav(wav_path, duration, 22050, kind)
+            subprocess.run([
+                ffmpeg, "-y", "-loglevel", "error", "-i", str(wav_path),
+                "-ac", "1", "-ar", "22050", "-c:a", "libvorbis", "-q:a", "3",
+                str(out)
+            ], check=True)
+            if not out.is_file() or out.stat().st_size == 0:
+                raise SystemExit(f"OGG encoding failed: {out}")
+            print(f"{out.relative_to(ROOT)}: {out.stat().st_size} bytes SHA-256 {hashlib.sha256(out.read_bytes()).hexdigest()} — {description}")
+
+def main():
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    runtime = json.loads(RUNTIME_FILE.read_text(encoding="utf-8"))
+    local = runtime.setdefault("localAssets", {})
+    generated = 0
+    for asset_id, spec in ASSETS.items():
+        out = write_gltf(asset_id, spec)
+        relative = out.relative_to(ROOT / "app/src/main/assets").as_posix()
+        local[relative] = {"required": False, "zone": spec["zone"], "target": spec["target"],
+                           "license": "CC0-1.0", "author": "CHERNOBYL_FP project"}
+        generated += 1
+        print(f"{relative}: {out.stat().st_size} bytes; {len(spec['parts'])} parts; {spec['zone']}")
+    runtime["version"] = int(runtime.get("version", 1)) + 1
+    RUNTIME_FILE.write_text(json.dumps(runtime, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    build_audio()
+    print(f"Generated {generated} original embedded-glTF environment props and 4 original OGG ambience loops.")
+
+if __name__ == "__main__":
+    main()

@@ -7,17 +7,16 @@ const _eye=new THREE.Vector3();
 const _targetCenter=new THREE.Vector3();
 const _rayDirection=new THREE.Vector3();
 const _targetBounds=new THREE.Box3();
+const _sphereCenter=new THREE.Vector3();
+const _closestPoint=new THREE.Vector3();
 function segmentIntersectsAabb(origin,direction,distance,min,max){
-  let near=0,far=distance-.08;
-  const values=[origin.x,origin.y,origin.z],directions=[direction.x,direction.y,direction.z];
-  for(let axis=0;axis<3;axis++){
-    const d=directions[axis],o=values[axis];
-    if(Math.abs(d)<1e-8){if(o<min[axis]||o>max[axis])return false;continue;}
-    let a=(min[axis]-o)/d,b=(max[axis]-o)/d;
-    if(a>b){const swap=a;a=b;b=swap;}
-    near=Math.max(near,a);far=Math.min(far,b);
-    if(near>far)return false;
-  }
+  let near=0,far=distance-.08,a,b;
+  if(Math.abs(direction.x)<1e-8){if(origin.x<min[0]||origin.x>max[0])return false;}
+  else{a=(min[0]-origin.x)/direction.x;b=(max[0]-origin.x)/direction.x;if(a>b){const swap=a;a=b;b=swap;}near=Math.max(near,a);far=Math.min(far,b);if(near>far)return false;}
+  if(Math.abs(direction.y)<1e-8){if(origin.y<min[1]||origin.y>max[1])return false;}
+  else{a=(min[1]-origin.y)/direction.y;b=(max[1]-origin.y)/direction.y;if(a>b){const swap=a;a=b;b=swap;}near=Math.max(near,a);far=Math.min(far,b);if(near>far)return false;}
+  if(Math.abs(direction.z)<1e-8){if(origin.z<min[2]||origin.z>max[2])return false;}
+  else{a=(min[2]-origin.z)/direction.z;b=(max[2]-origin.z)/direction.z;if(a>b){const swap=a;a=b;b=swap;}near=Math.max(near,a);far=Math.min(far,b);if(near>far)return false;}
   return far>=0&&near<distance-.08;
 }
 
@@ -133,12 +132,13 @@ export class EnvironmentalInteractions {
       if(collider===targetCollider||(target===this.cabinetPivot&&collider===this.cabinetBodyCollider))continue;
       if(collider.type==="aabb"&&segmentIntersectsAabb(_eye,_rayDirection,distance,collider.min,collider.max))return false;
       if(collider.type==="sphere"){
-        _offset.set(collider.center[0]-_eye.x,collider.center[1]-_eye.y,collider.center[2]-_eye.z);
+        _sphereCenter.set(collider.center[0],collider.center[1],collider.center[2]);
+        _offset.copy(_sphereCenter).sub(_eye);
         const along=_offset.dot(_rayDirection);
         if(along>=0&&along<distance-.08){
-          const closest=_eye.clone().addScaledVector(_rayDirection,along);
+          _closestPoint.copy(_eye).addScaledVector(_rayDirection,along);
           const radius=collider.radius;
-          if(closest.distanceToSquared(new THREE.Vector3(...collider.center))<radius*radius)return false;
+          if(_closestPoint.distanceToSquared(_sphereCenter)<radius*radius)return false;
         }
       }
     }

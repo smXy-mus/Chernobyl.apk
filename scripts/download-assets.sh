@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TEX="$ROOT/app/src/main/assets/textures/source"
+TEX="$ROOT/assets/source-textures"
 mkdir -p "$TEX"
 
 # Verified ambientCG 1K JPG PBR archives. Source ZIPs are staging only.
@@ -33,4 +33,4 @@ done
 echo "SHA-256 list written to assets/manifest/source-checksums.sha256"
 echo
 echo "Next: inspect ZIP contents, convert maps to KTX2, and move only optimized runtime files"
-echo "into app/src/main/assets/textures/. Do not load source JPGs in the game."
+echo "into app/src/main/assets/textures/. Source archives stay outside app/src/main/assets and are never packaged."

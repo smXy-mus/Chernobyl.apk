@@ -62,6 +62,6 @@ grep -q 'id="inventory-panel"' app/src/main/assets/index.html
 grep -q 'inventoryOpen' app/src/main/assets/game/game.js
 grep -q '_renderInventory' app/src/main/assets/game/engine/index.js
 grep -q 'data-action="sprint"' app/src/main/assets/index.html
-grep -q 'action==="sprint"' app/src/main/assets/game/engine/input/input.js
+grep -q 'action==="sprint"' app/src/main/assets/game/engine/input/input.js\ngrep -q 'staminaDrain' app/src/main/assets/game/engine/player/player.js\ngrep -q 'id="stamina-fill"' app/src/main/assets/index.html\ngrep -q 'staminaFill' app/src/main/assets/game/engine/index.js
 grep -Fq 'onAndroidBack(){if($("inventory-panel")' app/src/main/assets/game/game.js
 echo "Android manifest/build, journal UI and Helio G88 rendering contracts: PASS"

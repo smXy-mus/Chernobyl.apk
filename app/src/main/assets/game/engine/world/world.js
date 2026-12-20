@@ -699,6 +699,9 @@ export class World {
     instanceBatch("village-garden-fence-posts",new THREE.BoxGeometry(.12,.86,.12),rust,gardenFencePosts);
     instanceBatch("village-garden-fence-back-rails",new THREE.BoxGeometry(18,.08,.08),rust,gardenFenceBack);
     instanceBatch("village-garden-fence-side-rails",new THREE.BoxGeometry(.08,.08,17),rust,gardenFenceSides);
+    // Small generated garden shed at the first plot; keep its body solid to traversal.
+    this.addCollider({type:"aabb",id:"village-yard-shed-collider",
+      min:[-308.4,0,200.1],max:[-303.6,3.3,203.9]});
     trees("village-garden-trees",-250,235,38,72,65);
 
     // District D — rail and logistics corridor: parallel tracks, sleepers, platform,
@@ -985,6 +988,20 @@ export class World {
     const slide=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,5.5),makeMaterial(0x73796f));
     slide.position.set(78,.83,-408.6);slide.rotation.x=-.3;slide.name="outer-estate-playground-slide";this.scene.add(slide);
     this.addCollider({type:"aabb",id:"outer-estate-slide-platform-collider",min:[76.9,1.5,-406],max:[79.1,1.8,-404]});
+
+    // The added School No.1 court is a visual asset kit; mirror its fence and
+    // fixed props in world collision so the player cannot walk through scenery.
+    const schoolCourtColliders=[
+      {id:"outer-estate-school-court-north-fence",min:[22.5,0,-417.1],max:[40.5,2.5,-416.9]},
+      {id:"outer-estate-school-court-west-fence",min:[22.4,0,-417],max:[22.8,2.5,-403]},
+      {id:"outer-estate-school-court-east-fence",min:[40.2,0,-417],max:[40.6,2.5,-403]},
+      {id:"outer-estate-school-court-south-west-fence",min:[22.5,0,-403.1],max:[28.5,2.5,-402.9]},
+      {id:"outer-estate-school-court-south-east-fence",min:[34.5,0,-403.1],max:[40.5,2.5,-402.9]},
+      {id:"outer-estate-school-court-basketball-pole",min:[31.38,0,-404.92],max:[31.62,3.75,-404.68]},
+      {id:"outer-estate-school-court-bench",min:[35.25,0,-414.9],max:[37.75,.85,-414.1]},
+      {id:"outer-estate-school-court-bin",min:[24.7,0,-405.6],max:[25.5,1.1,-404.8]}
+    ];
+    for(const collider of schoolCourtColliders)this.addCollider({type:"aabb",...collider});
     trees("outer-estate-green-belt",0,-365,46,116,61,"poplar");
 
     // Update navigation bounds and expose the new sectors as discoverable map regions.

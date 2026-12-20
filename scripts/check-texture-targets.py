@@ -30,7 +30,7 @@ def glb_node_names(path):
             raise SystemExit(f"Truncated GLB chunk while checking texture targets: {path}")
         if chunk_type == 0x4E4F534A:
             try:
-                document = json.loads(payload[start:end].rstrip(b"\\x00 \\t\\r\\n").decode("utf-8"))
+                document = json.loads(payload[start:end].rstrip(b"\x00 \t\r\n").decode("utf-8"))
             except (UnicodeDecodeError, json.JSONDecodeError) as error:
                 raise SystemExit(f"Invalid GLB JSON while checking texture targets: {path}: {error}")
             return {node.get("name") for node in document.get("nodes", []) if node.get("name")}
@@ -66,7 +66,8 @@ for path in MODELS.rglob("*.glb"):
 group_names = set()
 generated_mesh_names = set()
 for helper, suffix in (("block", "-shell"), ("apartment", "-shell"), ("lowBuilding", "-body")):
-    for name in re.findall(r"\\b" + helper + r'\\(\\s*["\\']([^"\\']+)["\\']', world):
+    pattern = r"\b" + helper + r'\(\s*["\']([^"\']+)["\']'
+    for name in re.findall(pattern, world):
         group_names.add(name)
         generated_mesh_names.add(name + suffix)
 

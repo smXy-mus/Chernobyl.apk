@@ -69,7 +69,12 @@ grep -q 'staminaFill' app/src/main/assets/game/engine/index.js
 ! grep -Fq '\\n#stamina' app/src/main/assets/game/game.css
 ! grep -Fq '\\n    <div id="stamina-meter"' app/src/main/assets/index.html
 bash -n "$0"
-grep -Fq 'onAndroidBack(){if($("inventory-panel")' app/src/main/assets/game/game.js
+grep -Fq 'onAndroidBack(){if(engine&&engine.debugOpen)' app/src/main/assets/game/game.js
+grep -q 'id="debug-panel"' app/src/main/assets/index.html
+grep -q 'id="debug-open"' app/src/main/assets/index.html
+grep -q 'F2' app/src/main/assets/game/engine/index.js
+grep -q '_renderDebugStats' app/src/main/assets/game/engine/index.js
+grep -q 'debugReloadZone' app/src/main/assets/game/engine/index.js
 echo "Android manifest/build, journal UI and Helio G88 rendering contracts: PASS"
 
 # Optional gameplay bridge is compatibility-only; no combat module is loaded.

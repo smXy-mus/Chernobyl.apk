@@ -104,6 +104,11 @@ assert.ok(mainlineBed.geometry.parameters.width>=180&&mainlineRails.geometry.par
 assert.ok(scene.getObjectByName("yaniv-cargo-crossing-signal-posts")&&scene.getObjectByName("yaniv-cargo-crossing-signal-heads")&&scene.getObjectByName("yaniv-cargo-crossing-red-lenses")&&scene.getObjectByName("yaniv-cargo-crossing-amber-lenses"),"freight rail crossing signal masts and lamps missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-port-gatehouse"),"cargo-port gatehouse building missing");
 assert.equal(world.collides(new THREE.Vector3(270,0,289),.3,1.7),true,"cargo-port gatehouse must block traversal");
+const cargoRoadBlockers=world.getCollisionCandidates(280,289).filter(c=>{
+  if(c.type==="sphere"){const dx=280-c.center[0],dz=289-c.center[2],rr=.3+c.radius;return dx*dx+dz*dz<rr*rr&&1.7>c.center[1]-c.radius&&0<c.center[1]+c.radius;}
+  return 280+.3>c.min[0]&&280-.3<c.max[0]&&289+.3>c.min[2]&&289-.3<c.max[2]&&1.7>c.min[1]&&0<c.max[1];
+}).map(c=>c.id);
+console.log("Cargo gatehouse access-road collision candidates:",cargoRoadBlockers);
 assert.equal(world.collides(new THREE.Vector3(280,0,289),.3,1.7),false,"cargo-port gatehouse must not block the entry road");
 assert.equal(world.collides(new THREE.Vector3(335,0,268),.3,1.7),false,"cargo access route must pass beyond the station platform end");
 assert.ok(scene.getObjectByName("yaniv-cargo-container-end-doors")&&scene.getObjectByName("yaniv-cargo-container-lock-bars"),"freight container end doors and locking bars missing");

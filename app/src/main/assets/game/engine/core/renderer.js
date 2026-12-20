@@ -12,7 +12,7 @@ export function createRenderer(canvas,presetId="low") {
   const quality=getQuality(presetId);
   const renderer=new THREE.WebGLRenderer({canvas,context:canvas.getContext("webgl2",{alpha:false,antialias:quality.antialias,powerPreference:"low-power"}),antialias:quality.antialias,alpha:false,depth:true,stencil:false,powerPreference:"low-power",preserveDrawingBuffer:false});
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-  renderer.shadowMap.enabled=quality.shadows;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.info.autoReset=false;
+  renderer.shadowMap.enabled=quality.shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.info.autoReset=false;
   const sky=makeSkyEnvironment(renderer);
   const postScene=new THREE.Scene(),postCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   const postMaterial=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},uAmount:{value:quality.postAmount},uTime:{value:0}},vertexShader:POST_VERTEX,fragmentShader:POST_FRAGMENT,depthTest:false,depthWrite:false,toneMapped:false});

@@ -1,7 +1,7 @@
 import * as THREE from "../../../lib/three.module.js";
 const MOVE=new THREE.Vector3(),SIDE=new THREE.Vector3(),FORWARD=new THREE.Vector3(),NEXT=new THREE.Vector3();
 export class Player {
-  constructor({scene,camera,settings={}}){
+  constructor({scene,camera,settings={},quality={id:"low"}}){
     this.scene=scene;this.camera=camera;this.scene.add(this.camera);this.position=new THREE.Vector3(0,0,4);this.previousPosition=this.position.clone();this.renderPosition=this.position.clone();this.velocity=new THREE.Vector3();this.forward=new THREE.Vector3(0,0,-1);this.previousYaw=0;this.previousPitch=0;
     this.yaw=0;this.pitch=0;this.baseHeight=settings.cameraHeight||1.7;this.height=this.baseHeight;this.cameraOffsetY=this.baseHeight;this.previousCameraOffsetY=this.baseHeight;this.crouchHeight=1.12;this.radius=.34;this.bodyHeight=1.75;
     this.speed=3.1;this.sprintSpeed=4.5;this.stamina=100;this.maxStamina=100;this.staminaDrain=24;this.staminaRecovery=18;this.sprinting=false;this.jumpVelocity=4.4;this.gravity=12.5;this.grounded=true;this.crouched=false;this.aiming=false;this.weaponVisible=true;this.flashlightOn=false;
@@ -13,7 +13,7 @@ export class Player {
     const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.32,8),metalMat);barrel.rotation.x=Math.PI/2;barrel.position.set(0,.015,-.36);this.weapon.add(barrel);
     const grip=new THREE.Mesh(new THREE.BoxGeometry(.09,.2,.11),gunMat);grip.position.set(0,-.15,.06);grip.rotation.x=-.18;this.weapon.add(grip);
     const hand=new THREE.Mesh(new THREE.BoxGeometry(.11,.12,.19),new THREE.MeshStandardMaterial({color:0x77756a,roughness:1}));hand.position.set(-.09,-.09,.1);this.weapon.add(hand);
-    this.flashlight=new THREE.SpotLight(0xd8d4b8,0,18,Math.PI/7,.4,1.4);this.flashlight.position.set(.1,.05,-.2);this.flashlight.target.position.set(.1,-.05,-5);this.camera.add(this.flashlight,this.flashlight.target);
+    this.flashlight=quality.id==="low"?new THREE.PointLight(0xd8d4b8,0,8,2):new THREE.SpotLight(0xd8d4b8,0,18,Math.PI/7,.4,1.4);this.flashlight.position.set(.1,.05,-.2);if(this.flashlight.target){this.flashlight.target.position.set(.1,-.05,-5);this.camera.add(this.flashlight.target);}this.camera.add(this.flashlight);
   }
   setSettings(settings){if(settings.cameraHeight)this.baseHeight=settings.cameraHeight;if(settings.fov){this.camera.fov=settings.fov;this.camera.updateProjectionMatrix();}if(typeof settings.reduceMotion==="boolean")this.allowMotion=!settings.reduceMotion;}
   look(dx,dy,sensitivity=0.002,invertY=false){this.yaw-=dx*sensitivity;this.pitch+=(invertY?dy:-dy)*sensitivity;this.pitch=Math.max(-1.35,Math.min(1.35,this.pitch));}
@@ -64,5 +64,5 @@ export class Player {
   interpolate(alpha){const t=Math.max(0,Math.min(1,alpha));this.renderPosition.lerpVectors(this.previousPosition,this.position,t);let dyaw=this.yaw-this.previousYaw;while(dyaw>Math.PI)dyaw-=Math.PI*2;while(dyaw< -Math.PI)dyaw+=Math.PI*2;const yaw=this.previousYaw+dyaw*t,pitch=this.previousPitch+(this.pitch-this.previousPitch)*t;const cameraOffset=this.previousCameraOffsetY+(this.cameraOffsetY-this.previousCameraOffsetY)*t;this.camera.position.set(this.renderPosition.x,this.renderPosition.y+cameraOffset,this.renderPosition.z);this.camera.rotation.set(pitch,yaw,0);}
   getState(){return {position:[this.position.x,this.position.y,this.position.z],yaw:this.yaw,pitch:this.pitch,height:this.baseHeight,stamina:this.stamina,flashlightOn:this.flashlightOn};}
   loadState(state){if(!state)return;if(Array.isArray(state.position)&&state.position.length===3)this.position.fromArray(state.position);this.previousPosition.copy(this.position);this.renderPosition.copy(this.position);this.velocity.set(0,0,0);this.grounded=true;this.smoothTarget=null;this.yaw=Number(state.yaw)||0;this.pitch=Math.max(-1.35,Math.min(1.35,Number(state.pitch)||0));this.previousYaw=this.yaw;this.previousPitch=this.pitch;if(state.height)this.baseHeight=state.height;this.height=this.baseHeight;this.cameraOffsetY=this.baseHeight;this.previousCameraOffsetY=this.baseHeight;this.stamina=Number.isFinite(state.stamina)?Math.max(0,Math.min(this.maxStamina,state.stamina)):this.maxStamina;this.sprinting=false;this.flashlightOn=state.flashlightOn===true;this.flashlight.intensity=this.flashlightOn?2.1:0;}
-  dispose(){this.camera.remove(this.weapon,this.flashlight,this.flashlight.target);this.scene.remove(this.camera);this.weapon.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
+  dispose(){this.camera.remove(this.weapon,this.flashlight);if(this.flashlight.target)this.camera.remove(this.flashlight.target);this.scene.remove(this.camera);this.weapon.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
 }

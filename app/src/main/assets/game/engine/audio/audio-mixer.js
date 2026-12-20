@@ -72,7 +72,12 @@ export class AudioMixer {
       source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};return true;
     }catch(_){return false;}
   }
-  playFootstep(){return this._noiseBurst(.17,260,.105,"lowpass");}
+  playFootstep(surface="concrete"){
+    if(surface==="water")return this._noiseBurst(.22,720,.09,"bandpass");
+    if(surface==="dirt"||surface==="grass")return this._noiseBurst(.14,430,.075,"lowpass");
+    if(surface==="gravel")return this._noiseBurst(.16,980,.085,"highpass");
+    return this._noiseBurst(.17,260,.105,"lowpass");
+  }
   playRadioStatic(){return this._noiseBurst(.72,1450,.075,"bandpass");}
   playDistantCreak(){
     if(!this.available)return false;

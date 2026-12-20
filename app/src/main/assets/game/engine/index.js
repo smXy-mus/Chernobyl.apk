@@ -44,7 +44,7 @@ export class GameEngine {
     this.combatBridge.init();
     this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audio.getState()});
     this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now),onError:error=>{console.error("[Engine] frame loop stopped",error);this.pause();this._notify("ОШИБКА ДВИЖКА · "+(error&&error.message?error.message:"неизвестная ошибка"));}});
-    this.started=false;this.contextLifecycle=new WebGLContextLifecycle({canvas,onLost:()=>{this.contextWasRunning=this.started;this.pause();this._notify("ГРАФИКА ПРИОСТАНОВЛЕНА · ОЖИДАНИЕ ВОССТАНОВЛЕНИЯ WEBGL");},onRestored:()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();if(this.started)this.resume();this._notify("ГРАФИКА WEBGL ВОССТАНОВЛЕНА");}});this.lastInteraction=0;this.interactionPromptLast="";this.stepTimer=0;this.creakTimer=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this._renderInventory();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
+    this.started=false;this.contextLifecycle=new WebGLContextLifecycle({canvas,onLost:()=>{this.contextWasRunning=this.started;this.pause();this._notify("ГРАФИКА ПРИОСТАНОВЛЕНА · ОЖИДАНИЕ ВОССТАНОВЛЕНИЯ WEBGL");},onRestored:()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();if(this.started)this.resume();this._notify("ГРАФИКА WEBGL ВОССТАНОВЛЕНА");}});this.lastInteraction=0;this.interactionPromptLast="";this.stepTimer=0;this.creakTimer=0;this.location="ПРИПЯТЬ · ОКРАИНА";this.currentZoneId="zone-start";this.debugAccumulator=0;this.debugOpen=false;this._bindUI();this._renderSlots();this._renderInventory();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
     window.addEventListener("resize",this._onResize=()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();});
   }
   _createQuestManager(){this.quests=new QuestManager({state:this.gameState.story.questState||{},onChange:event=>{const definitions=this.quests?.definitions||[];const total=definitions.reduce((sum,q)=>sum+q.stages.length,0);const finished=definitions.reduce((sum,q)=>sum+(this.quests.state.completed[q.id]?q.stages.length:0),0)+(this.quests.state.activeQuest?this.quests.state.stageIndex:0);this.gameState.completion=total?Math.round(finished/total*100):0;this.gameState.story.questState=this.quests.state;this._renderQuestObjective();this._notify(event.allCompleted?"ИСТОРИЯ ПРОЙДЕНА":event.completed?"ГЛАВА ЗАВЕРШЕНА · "+event.objective:"ЭТАП ВЫПОЛНЕН · "+event.objective);if(event.completed)this.audio?.playQuestComplete();else this.audio?.playInteraction(true);}});this.gameState.story.questState=this.quests.state;this._updateStoryCompletion();this._renderQuestObjective();}
@@ -68,7 +68,38 @@ export class GameEngine {
     if(this.ui.saveQuick)this.ui.saveQuick.addEventListener("click",()=>this._save("auto"));
     if(this.ui.saveOpen)this.ui.saveOpen.addEventListener("click",()=>this.ui.savePanel?.classList.toggle("visible"));
     if(this.ui.slots){this.ui.slots.addEventListener("click",e=>{const b=e.target.closest("[data-save-action]");if(!b)return;const slot=b.dataset.slot,action=b.dataset.saveAction;try{if(action==="save")this._save(slot);if(action==="load"){const d=this.saves.load(slot);if(d)this._notify("Загружено: "+d.location);}if(action==="delete")this.saves.delete(slot);this._renderSlots();}catch(err){this._notify(err.message);}});}
+    if(this.ui.debugOpen)this.ui.debugOpen.addEventListener("click",()=>this._setDebugOpen(!this.debugOpen));
+    if(this.ui.debugClose)this.ui.debugClose.addEventListener("click",()=>this._setDebugOpen(false));
+    if(this.ui.debugSave)this.ui.debugSave.addEventListener("click",()=>this._save("auto"));
+    if(this.ui.debugReloadZone)this.ui.debugReloadZone.addEventListener("click",()=>this._reloadDebugZone());
+    window.addEventListener("keydown",this._onDebugKey=e=>{if(e.code==="F2"){e.preventDefault();this._setDebugOpen(!this.debugOpen);}else if(e.code==="Escape"&&this.debugOpen){e.preventDefault();this._setDebugOpen(false);}});
     if(this.ui.testRun)this.ui.testRun.addEventListener("click",()=>this.tests.run().then(r=>this._notify("Автотест: "+r.passed+" PASS / "+r.failed+" FAIL")));
+  }
+  _setDebugOpen(open){
+    this.debugOpen=!!open;
+    this.ui.debugPanel?.classList.toggle("visible",this.debugOpen);
+    this.ui.debugPanel?.setAttribute("aria-hidden",this.debugOpen?"false":"true");
+    if(this.debugOpen)this._renderDebugStats(true);
+  }
+  _renderDebugStats(force=false){
+    if(!this.ui.debugStats||(!this.debugOpen&&!force))return;
+    const p=this.performanceMonitor.getStats(),mem=this.getAssetMemoryStats(),v=this.player.position;
+    const heap=p.jsHeapBytes==null?"—":(p.jsHeapBytes/1048576).toFixed(1)+" MiB";
+    this.ui.debugStats.textContent=[
+      "BUILD: DEBUG MENU ACTIVE","ZONE: "+this.currentZoneId+" · "+this.location,
+      "PLAYER: X "+v.x.toFixed(2)+" / Y "+v.y.toFixed(2)+" / Z "+v.z.toFixed(2),
+      "FPS: "+(p.fps?p.fps.toFixed(1):"сбор…")+" · FRAME: "+(p.frameMs?p.frameMs.toFixed(1)+" ms":"—"),
+      "DRAW CALLS: "+p.drawCalls+" · TRIANGLES: "+p.triangles,
+      "GEOMETRIES: "+p.geometries+" · TEXTURES: "+p.textures,"JS HEAP: "+heap,
+      "RENDER: "+p.width+" × "+p.height+" · QUALITY: "+this.settings.quality.toUpperCase(),
+      "ASSET MEMORY: "+(mem?JSON.stringify(mem):"нет данных")
+    ].join("\\n");
+  }
+  async _reloadDebugZone(){
+    const button=this.ui.debugReloadZone;if(button)button.disabled=true;
+    try{await this.world.loadZone(this.currentZoneId||"zone-start");this._notify("ЗОНА ПЕРЕЗАГРУЖЕНА");}
+    catch(error){this._notify("ОШИБКА ЗАГРУЗКИ ЗОНЫ · "+(error.message||error));}
+    finally{if(button)button.disabled=false;this._renderDebugStats(true);}
   }
   _notify(message){if(this.ui.notice){this.ui.notice.textContent=message;this.ui.notice.classList.add("visible");clearTimeout(this.noticeTimer);this.noticeTimer=setTimeout(()=>this.ui.notice.classList.remove("visible"),2600);}else console.info(message);}
   _renderSlots(){if(!this.ui.slots)return;const slots=this.saves?this.saves.list():[];this.ui.slots.innerHTML=slots.map(s=>{const label=s.exists?this.saves.formatSlot(s):s.slot.toUpperCase()+" · ПУСТО";return '<div class="save-row"><span>'+label.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</span><div><button data-save-action="save" data-slot="'+s.slot+'">СОХР.</button><button data-save-action="load" data-slot="'+s.slot+'" '+(s.exists?"":"disabled")+'>ЗАГР.</button>'+(s.slot!=="auto"?'<button data-save-action="delete" data-slot="'+s.slot+'" '+(s.exists?"":"disabled")+'>УДАЛ.</button>':"")+'</div></div>';}).join("");}
@@ -86,7 +117,7 @@ export class GameEngine {
     this.started=true;
     const audioReady=this.audio.resume().catch(error=>{console.warn("[Audio] resume failed",error);return false;});
     try{
-      await this.world.loadZone("zone-start");
+      await this.world.loadZone("zone-start");this.currentZoneId="zone-start";
     }catch(error){
       this.started=false;
       this.loop.stop();
@@ -99,7 +130,7 @@ export class GameEngine {
     this.saves.startAutosave(()=>this.location);
     this._notify("СЦЕНА АКТИВНА · "+this.location+" · "+this.quests.getObjective());
   }
-  _update(dt){const input=this.input.sample();this.player.update(dt,input,this.world);this.combatBridge.update(dt,input);if(this.ui.staminaFill){this.ui.staminaFill.style.width=(this.player.stamina/this.player.maxStamina*100).toFixed(1)+"%";this.ui.staminaFill.classList.toggle("low",this.player.stamina<25);this.ui.staminaFill.parentElement?.classList.toggle("active",this.player.sprinting||this.player.stamina<this.player.maxStamina);}this.world.update(dt,this.player);this.environment.update(dt);this._updateInteractionPrompt();if(this.quests.update(this.player.position,this.world.landmarks||[])){}this.discoveries.update(this.player.position);this.gameState.gameTimeSeconds+=dt;const moving=Math.hypot(input.moveX,input.moveY)>.18;if(this.player.grounded&&moving){this.stepTimer+=dt;const interval=input.sprint ? .36 : .52;if(this.stepTimer>=interval){this.stepTimer-=interval;this.audio.playFootstep();}}else this.stepTimer=0;this.creakTimer+=dt;if(this.creakTimer>31){this.creakTimer=0;this.audio.playDistantCreak();}
+  _update(dt){this.debugAccumulator+=dt;if(this.debugAccumulator>=.25){this.debugAccumulator=0;this._renderDebugStats();}const input=this.input.sample();this.player.update(dt,input,this.world);this.combatBridge.update(dt,input);if(this.ui.staminaFill){this.ui.staminaFill.style.width=(this.player.stamina/this.player.maxStamina*100).toFixed(1)+"%";this.ui.staminaFill.classList.toggle("low",this.player.stamina<25);this.ui.staminaFill.parentElement?.classList.toggle("active",this.player.sprinting||this.player.stamina<this.player.maxStamina);}this.world.update(dt,this.player);this.environment.update(dt);this._updateInteractionPrompt();if(this.quests.update(this.player.position,this.world.landmarks||[])){}this.discoveries.update(this.player.position);this.gameState.gameTimeSeconds+=dt;const moving=Math.hypot(input.moveX,input.moveY)>.18;if(this.player.grounded&&moving){this.stepTimer+=dt;const interval=input.sprint ? .36 : .52;if(this.stepTimer>=interval){this.stepTimer-=interval;this.audio.playFootstep();}}else this.stepTimer=0;this.creakTimer+=dt;if(this.creakTimer>31){this.creakTimer=0;this.audio.playDistantCreak();}
     if(input.flashlightPressed)this._notify(this.player.flashlightOn?"Фонарь включён":"Фонарь выключен");
     if(input.weaponPressed)this._notify("Снаряжение готово");
     if(input.interactPressed)this._interact();
@@ -124,9 +155,9 @@ export class GameEngine {
   }
   resume(){if(!this.started||this.contextLifecycle.isLost())return;this.audio.resume().catch(error=>console.warn("[Audio] resume failed",error));this.loop.start();this.saves.startAutosave(()=>this.location);}
   setLocation(location){if(location!==this.location){this.location=location;this._save("auto");}}
-  async loadZone(id,location){await this.world.loadZone(id);if(location)this.setLocation(location);}
+  async loadZone(id,location){await this.world.loadZone(id);this.currentZoneId=id;if(location)this.setLocation(location);this._renderDebugStats(true);}
   getAssetMemoryStats(){return window.AssetRuntime?.getStats()||null;}
   getAssetProgress(){return window.AssetManager?.getProgress()||null;}
   getPerformanceStats(){return this.performanceMonitor.getStats();}
-  dispose(){this.contextLifecycle.dispose();this.pause();this.tests.dispose();this.input.dispose();this.combatBridge.dispose();this.environment.dispose();this.player.dispose();this.world.dispose();this.audio.dispose();this.renderContext.dispose();window.removeEventListener("resize",this._onResize);}
+  dispose(){window.removeEventListener("keydown",this._onDebugKey);this.contextLifecycle.dispose();this.pause();this.tests.dispose();this.input.dispose();this.combatBridge.dispose();this.environment.dispose();this.player.dispose();this.world.dispose();this.audio.dispose();this.renderContext.dispose();window.removeEventListener("resize",this._onResize);}
 }

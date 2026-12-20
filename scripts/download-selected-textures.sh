@@ -11,10 +11,15 @@ printf '%s\n' "${PACKS[@]}" | xargs -r -P 4 -I '{}' bash -euo pipefail -c '
   tex="$2"
   id="$3"
   file="${id}_1K-JPG.zip"
-  echo "==> Downloading ${file}"
-  curl -fL --connect-timeout 15 --max-time 120 --retry 3 --retry-delay 2 --retry-max-time 360 --retry-all-errors "https://ambientcg.com/get?file=${file}" -o "$tex/$file"
-  test -s "$tex/$file"
-  unzip -t "$tex/$file" >/dev/null
+  if [[ -s "$tex/$file" ]] && unzip -t "$tex/$file" >/dev/null 2>&1; then
+    echo "==> Reusing cached ${file}"
+  else
+    rm -f "$tex/$file"
+    echo "==> Downloading ${file}"
+    curl -fL --connect-timeout 15 --max-time 120 --retry 3 --retry-delay 2 --retry-max-time 360 --retry-all-errors "https://ambientcg.com/get?file=${file}" -o "$tex/$file"
+    test -s "$tex/$file"
+    unzip -t "$tex/$file" >/dev/null
+  fi
 ' _ "$ROOT" "$TEX" '{}'
 CHECKSUMS="$ROOT/assets/manifest/source-checksums.sha256"
 : > "$CHECKSUMS"

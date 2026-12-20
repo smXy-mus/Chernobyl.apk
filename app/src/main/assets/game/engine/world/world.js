@@ -797,13 +797,19 @@ export class World {
     cargoCrossing.position.set(335,.025,260);cargoCrossing.name="yaniv-cargo-rail-crossing-deck";this.scene.add(cargoCrossing);
     const cargoCrossingNorth=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);
     cargoCrossingNorth.position.set(335,.025,225);cargoCrossingNorth.name="yaniv-cargo-rail-crossing-deck-north";this.scene.add(cargoCrossingNorth);
-    const cargoCrossingPosts=[],cargoCrossingArms=[];
+    const cargoCrossingPosts=[],cargoCrossingArms=[],cargoCrossingSignalPosts=[],cargoCrossingSignalHeads=[];
     for(const z of [220.2,229.8,255.2,264.8]){
-      cargoCrossingPosts.push({x:335,y:1.35,z});
+      cargoCrossingPosts.push({x:330.5,y:1.35,z});
       cargoCrossingArms.push({x:335,y:2.55,z});
+      cargoCrossingSignalPosts.push({x:339.5,y:1.8,z});
+      cargoCrossingSignalHeads.push({x:339.5,y:2.75,z});
+      this.addCollider({type:"aabb",id:"yaniv-cargo-crossing-gate-post-collider-"+z,min:[330.4,0,z-.1],max:[330.6,2.7,z+.1]});
+      this.addCollider({type:"aabb",id:"yaniv-cargo-crossing-signal-post-collider-"+z,min:[339.4,0,z-.1],max:[339.6,3.2,z+.1]});
     }
     instanceBatch("yaniv-cargo-crossing-gate-posts",new THREE.BoxGeometry(.18,2.7,.18),rust,cargoCrossingPosts);
     instanceBatch("yaniv-cargo-crossing-gate-arms",new THREE.BoxGeometry(9,.12,.16),makeMaterial(0xb2a58a),cargoCrossingArms);
+    instanceBatch("yaniv-cargo-crossing-signal-posts",new THREE.CylinderGeometry(.13,.16,3.6,6),rust,cargoCrossingSignalPosts);
+    instanceBatch("yaniv-cargo-crossing-signal-heads",new THREE.BoxGeometry(.58,.82,.38),makeMaterial(0x5b3830),cargoCrossingSignalHeads);
     const cargoSpurCrossing=new THREE.Mesh(new THREE.BoxGeometry(8,.08,3.8),concrete);
     cargoSpurCrossing.position.set(326,.025,285);cargoSpurCrossing.name="yaniv-cargo-rail-spur-crossing-deck";this.scene.add(cargoSpurCrossing);
     const cargoRailBed=new THREE.Mesh(new THREE.BoxGeometry(3.2,.06,72),asphalt);

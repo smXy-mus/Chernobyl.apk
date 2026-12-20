@@ -62,7 +62,7 @@ lodCamera.x=12.1;world.updateLOD(lodCamera,42);
 assert.equal(lodProbe.userData.level,1,"LOD hysteresis should retain LOD1 above 12m");
 lodCamera.x=11.9;world.updateLOD(lodCamera,42);
 assert.equal(lodProbe.userData.level,0,"LOD1 should return to LOD0 below 12m");
-lodCamera.x=40.1;world.updateLOD(lodCamera,42);
+lodCamera.x=40.1;world.updateLOD(lodCamera,42);world.updateLOD(lodCamera,42);
 assert.equal(lodProbe.userData.level,2,"LOD1 should switch to LOD2 beyond 40m");
 lodCamera.x=37.1;world.updateLOD(lodCamera,42);
 assert.equal(lodProbe.userData.level,2,"LOD hysteresis should retain LOD2 above 37m");

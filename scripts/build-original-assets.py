@@ -1008,6 +1008,104 @@ ASSETS = {
             part("terrace-top-rail", "oxidized-steel", [0, 1.02, 2.25], [7.0, .10, .10]),
         ],
     },
+
+    "hotel-polissya-facade-detail-pack": {
+        "zone": "zone-start", "target": "hotel-polissya",
+        "description": "Large architectural detail pack for the Hotel Polissya landmark: repeated recessed window surrounds, horizontal facade bands, rooftop parapet and entrance-side concrete piers.",
+        "parts": [
+            *[part(f"window-surround-{row}-{col}", "dirty-concrete", [-7.2+col*2.4, 3.1+row*2.45, .16], [1.55, 1.72, .22]) for row in range(4) for col in range(7)],
+            *[part(f"window-shadow-{row}-{col}", "dark-rubber", [-7.2+col*2.4, 3.1+row*2.45, .29], [1.15, 1.30, .08]) for row in range(4) for col in range(7)],
+            *[part(f"horizontal-belt-{i}", "faded-cream", [0, 1.75+i*2.45, .12], [18.0, .16, .28]) for i in range(5)],
+            *[part(f"vertical-pier-{i}", "dirty-concrete", [-8.4+i*4.2, 5.0, .10], [.30, 10.0, .34]) for i in range(5)],
+            part("roof-parapet", "dirty-concrete", [0, 10.25, 0], [18.4, .55, .65]),
+            part("entrance-side-column-left", "dirty-concrete", [-2.4, 1.65, .42], [.38, 3.3, .72]),
+            part("entrance-side-column-right", "dirty-concrete", [2.4, 1.65, .42], [.38, 3.3, .72]),
+        ],
+    },
+    "energetik-long-facade-extension": {
+        "zone": "zone-start", "target": "energetik-building",
+        "description": "Extended Energetik civic facade module with repeated vertical glazing bays, concrete fins, deep sill bands and roof coping.",
+        "parts": [
+            *[part(f"vertical-glazing-{i}", "glass-dull", [-12.0+i*2.0, 2.45, .10], [1.25, 4.0, .12]) for i in range(13)],
+            *[part(f"concrete-fin-{i}", "dirty-concrete", [-13.0+i*2.0, 2.5, .25], [.24, 5.0, .42]) for i in range(14)],
+            *[part(f"horizontal-spandrel-{i}", "faded-cream", [0, .55+i*2.0, .18], [27.0, .38, .52]) for i in range(3)],
+            part("roof-coping", "dirty-concrete", [0, 5.15, 0], [27.4, .38, .75]),
+            part("end-pier-left", "dirty-concrete", [-13.25, 2.55, .16], [.5, 5.1, .6]),
+            part("end-pier-right", "dirty-concrete", [13.25, 2.55, .16], [.5, 5.1, .6]),
+        ],
+    },
+    "prometheus-entrance-and-plaza-pack": {
+        "zone": "zone-start", "target": "prometheus-cinema",
+        "description": "Prometheus cinema entrance frontage and plaza architectural kit with broad canopy, poster recesses, facade pilasters and circular mosaic plinth.",
+        "parts": [
+            part("main-canopy", "dirty-concrete", [0, 4.15, 1.0], [13.0, .34, 2.8]),
+            *[part(f"canopy-column-{i}", "dirty-concrete", [-5.4+i*3.6, 2.0, 2.12], [.34, 4.0, .34]) for i in range(4)],
+            *[part(f"poster-recess-{i}", "dark-rubber", [-4.5+i*3.0, 2.45, .18], [1.8, 2.2, .12]) for i in range(4)],
+            *[part(f"poster-frame-{i}", "faded-cream", [-4.5+i*3.0, 2.45, .27], [1.95, 2.35, .10]) for i in range(4)],
+            part("mosaic-plinth", "dirty-concrete", [0, .48, 3.2], [4.8, .96, 1.0]),
+            *[part(f"plaza-step-{i}", "concrete", [0, .12+i*.16, 5.0+i*.55], [12.0, .22, .52]) for i in range(3)],
+            part("side-pilaster-left", "dirty-concrete", [-6.4, 2.5, .10], [.38, 5.0, .5]),
+            part("side-pilaster-right", "dirty-concrete", [6.4, 2.5, .10], [.38, 5.0, .5]),
+        ],
+    },
+    "hospital-126-courtyard-wing-pack": {
+        "zone": "zone-start", "target": "pripyat-hospital-126",
+        "description": "Hospital No.126 courtyard-side architectural extension with repeated institutional window bays, floor slab bands, corner piers and covered service entrance.",
+        "parts": [
+            *[part(f"ward-window-{row}-{col}", "glass-dull", [-8.0+col*2.25, 2.0+row*2.4, .12], [1.25, 1.55, .10]) for row in range(3) for col in range(8)],
+            *[part(f"window-reveal-{row}-{col}", "dirty-concrete", [-8.0+col*2.25, 2.0+row*2.4, .22], [1.55, 1.82, .18]) for row in range(3) for col in range(8)],
+            *[part(f"floor-band-{i}", "faded-cream", [0, .55+i*2.4, .05], [18.2, .24, .38]) for i in range(4)],
+            *[part(f"corner-pier-{i}", "dirty-concrete", [-8.9+i*17.8, 3.8, 0], [.42, 7.6, .62]) for i in range(2)],
+            part("service-canopy", "dirty-concrete", [0, 3.15, 1.2], [5.0, .24, 2.2]),
+            *[part(f"canopy-post-{i}", "oxidized-steel", [-2.2+i*4.4, 1.55, 2.15], [.14, 3.1, .14]) for i in range(2)],
+        ],
+    },
+    "jupiter-factory-window-and-stairwell-pack": {
+        "zone": "zone-industrial", "target": "jupiter-factory-distant-block-shell",
+        "description": "Large Jupiter factory shell detail pack with rows of empty industrial window openings, concrete mullions, weathered floor bands and vertical stairwell glazing.",
+        "parts": [
+            *[part(f"empty-window-{row}-{col}", "dark-rubber", [-9.0+col*3.0, 2.1+row*2.8, .24], [2.0, 1.8, .10]) for row in range(4) for col in range(7)],
+            *[part(f"window-mullion-{row}-{col}", "dirty-concrete", [-9.0+col*3.0, 2.1+row*2.8, .34], [.14, 1.95, .18]) for row in range(4) for col in range(7)],
+            *[part(f"floor-slab-band-{i}", "dirty-concrete", [0, .65+i*2.8, .08], [21.0, .28, .5]) for i in range(5)],
+            *[part(f"stairwell-glass-{i}", "glass-dull", [11.0, 1.6+i*2.8, .12], [1.4, 2.1, .12]) for i in range(4)],
+            part("roof-parapet", "dirty-concrete", [0, 12.0, 0], [21.5, .48, .72]),
+        ],
+    },
+    "school-number-one-courtyard-facade-pack": {
+        "zone": "zone-estate", "target": "outer-estate-school",
+        "description": "School No.1 courtyard facade detail pack with long window rhythm, concrete reveals, entrance canopy and damaged parapet sections; non-interior static architecture.",
+        "parts": [
+            *[part(f"classroom-window-{row}-{col}", "glass-dull", [-10.0+col*2.5, 2.0+row*2.4, .12], [1.55, 1.55, .10]) for row in range(2) for col in range(9)],
+            *[part(f"window-reveal-{row}-{col}", "dirty-concrete", [-10.0+col*2.5, 2.0+row*2.4, .22], [1.82, 1.82, .18]) for row in range(2) for col in range(9)],
+            *[part(f"facade-pier-{i}", "dirty-concrete", [-11.25+i*2.5, 2.6, .08], [.28, 5.2, .40]) for i in range(10)],
+            part("entrance-canopy", "dirty-concrete", [0, 3.4, 1.1], [5.4, .28, 2.4]),
+            *[part(f"canopy-post-{i}", "oxidized-steel", [-2.4+i*4.8, 1.65, 2.2], [.14, 3.3, .14]) for i in range(2)],
+            *[part(f"parapet-fragment-{i}", "dirty-concrete", [-8.0+i*5.2, 5.35, 0], [3.6, .28, .52]) for i in range(4)],
+        ],
+    },
+    "residential-nine-storey-corner-balcony-pack": {
+        "zone": "zone-start", "target": "residential-nine-storey-east-slab",
+        "description": "Large residential corner facade pack with repeated concrete balcony slabs, recessed balcony doors, vertical service risers and rooftop parapet.",
+        "parts": [
+            *[part(f"balcony-slab-{floor}-{bay}", "dirty-concrete", [-5.0+bay*2.5, .85+floor*2.45, .75], [2.2, .18, 1.35]) for floor in range(8) for bay in range(5)],
+            *[part(f"balcony-sidewall-{floor}-{bay}-{side}", "faded-cream", [-5.0+bay*2.5+side*1.05, 1.35+floor*2.45, .18], [.12, 1.0, 1.2]) for floor in range(8) for bay in range(5) for side in (-1,1)],
+            *[part(f"balcony-rail-{floor}-{bay}", "oxidized-steel", [-5.0+bay*2.5, 1.25+floor*2.45, 1.35], [2.1, .08, .08]) for floor in range(8) for bay in range(5)],
+            *[part(f"vertical-service-riser-{i}", "oxidized-steel", [-5.8+i*3.0, 9.0, -.12], [.12, 18.0, .12]) for i in range(4)],
+            part("roof-parapet", "dirty-concrete", [0, 10.2, 0], [13.2, .42, .65]),
+        ],
+    },
+    "pripyat-central-square-street-furniture-pack": {
+        "zone": "zone-start", "target": "pripyat-central-square",
+        "description": "Central square large public-realm kit with raised concrete planters, broad paving strips, low bollards and long weathered bench modules.",
+        "parts": [
+            *[part(f"planter-{i}", "dirty-concrete", [-9.0+i*6.0, .38, 6.0], [4.2, .76, 1.4]) for i in range(4)],
+            *[part(f"planter-soil-{i}", "weathered-wood", [-9.0+i*6.0, .79, 6.0], [3.8, .08, 1.05]) for i in range(4)],
+            *[part(f"paving-strip-{i}", "concrete", [0, .04, -8.0+i*2.0], [26.0, .08, .18]) for i in range(9)],
+            *[part(f"bollard-{i}", "dirty-concrete", [-11.0+i*2.2, .48, -2.0], [.32, .96, .32]) for i in range(11)],
+            *[part(f"bench-seat-{i}", "weathered-wood", [-9.0+i*6.0, .62, 9.0], [4.0, .14, .52]) for i in range(4)],
+            *[part(f"bench-leg-{i}", "oxidized-steel", [-10.4+i*6.0, .30, 9.0], [.14, .60, .42]) for i in range(8)],
+        ],
+    },
     "sixteen-storey-rooftop-star-frame": {
         "zone": "zone-start", "target": "sixteen-storey-tower-roof",
         "description": "Low-poly five-point Soviet rooftop star silhouette frame for the Pripyat sixteen-storey residential tower; rotated structural bars and roof mounts.",
@@ -1125,6 +1223,15 @@ PLACEMENTS = {
 "riverport-terminal-facade-kit": {"position": [128.0, 0.0, 92.0]},
 "cafe-pripyat-riverside-canopy": {"position": [116.0, 0.0, 101.0]},
 "sixteen-storey-rooftop-star-frame": {"position": [-58.0, 48.0, -72.95]},
+
+"hotel-polissya-facade-detail-pack": {"position": [55.0, 0.0, -17.85]},
+"energetik-long-facade-extension": {"position": [26.0, 0.0, -21.5]},
+"prometheus-entrance-and-plaza-pack": {"position": [75.0, 0.0, -36.5]},
+"hospital-126-courtyard-wing-pack": {"position": [74.0, 0.0, -52.0]},
+"jupiter-factory-window-and-stairwell-pack": {"position": [264.0, 0.0, -258.0]},
+"school-number-one-courtyard-facade-pack": {"position": [0.0, 0.0, -399.0]},
+"residential-nine-storey-corner-balcony-pack": {"position": [28.0, 0.0, -55.0]},
+"pripyat-central-square-street-furniture-pack": {"position": [55.0, 0.0, -5.0]},
 }
 
 def cube_geometry():

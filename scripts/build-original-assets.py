@@ -493,7 +493,7 @@ ASSETS = {
         "zone": "zone-drainage", "target": "drainage-bank-access",
         "description": "Modular concrete maintenance steps descending from the drainage bank.",
         "parts": [
-            ...Array.from({length:6}, (_,i) => part("step-"+i, "dirty-concrete", [0,.12+i*.12,-i*.34], [1.6,.24,.68])),
+            *[part(f"step-{i}", "dirty-concrete", [0,.12+i*.12,-i*.34], [1.6,.24,.68]) for i in range(6)],
             part("side-left", "concrete", [-.88,.52,-.85], [.16,1.05,2.4]),
             part("side-right", "concrete", [.88,.52,-.85], [.16,1.05,2.4]),
         ],

@@ -20,25 +20,25 @@ The five models are deliberately low-poly static props: a field radio, a bus-sto
 - Models must be authored/decimated to the budgets below before shipping. Source model polygon counts are not runtime budgets.
 - Audio is mono OGG for positional effects; long ambience is streamed/looped. Keep music optional and compressed.
 
-## Textures — verified ambientCG CC0 packs
+## Textures — ambientCG source candidates (not yet downloaded)
 
-The asset pages below were checked for their exact IDs and CC0 license. Direct archive URL format is the one linked by the page's 1K-JPG download control: `https://ambientcg.com/get?file=<ID>_1K-JPG.zip`. Sizes are the page-listed archive sizes; they are source ZIP sizes, not final KTX2 sizes. Author: ambientCG project / ambientCG contributors (individual per-material author is not exposed on these pages). Attribution is not required by CC0.
+These are 37 planned 1K-JPG source archive candidates. Their URLs use ambientCG's direct-download URL pattern and each record carries the proposed CC0 license/creator attribution. **They have not yet been downloaded and verified in this repository.** The listed sizes in `asset-sources.json` are estimates, not measured archive sizes; replace them with exact byte counts and SHA-256 values after a successful download. The source metadata names ambientCG as the creator/attribution label; per-material creator details still need confirmation from each asset page. Attribution is not required under CC0, but credit is retained in project metadata.
 
 | Name / exact pack | Direct archive | Page | Source size | Format | License / author | Use |
 |---|---|---|---:|---|---|---|
-| Concrete043B | [ZIP](https://ambientcg.com/get?file=Concrete043B_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete043B) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | damaged concrete, rubble |
+| Concrete043B | [ZIP](https://ambientcg.com/get?file=Concrete043B_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete043B) | ~7 MB est. | JPG PBR maps in ZIP | proposed CC0 / ambientCG | damaged concrete, rubble |
 | Concrete041B | [ZIP](https://ambientcg.com/get?file=Concrete041B_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete041B) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | worn concrete walls |
-| Concrete034 | [ZIP](https://ambientcg.com/get?file=Concrete034_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete034) | 3 MB | JPG PBR maps in ZIP | CC0 / ambientCG | pale plaster/concrete interior |
-| Concrete036 | [ZIP](https://ambientcg.com/get?file=Concrete036_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete036) | 6 MB | JPG PBR maps in ZIP | CC0 / ambientCG | dark old plaster |
-| Concrete035 | [ZIP](https://ambientcg.com/get?file=Concrete035_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete035) | 4 MB | JPG PBR maps in ZIP | CC0 / ambientCG | rough plaster |
+| Concrete034 | [ZIP](https://ambientcg.com/get?file=Concrete034_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete034) | ~3 MB est. | JPG PBR maps in ZIP | proposed CC0 / ambientCG | pale plaster/concrete interior |
+| Concrete036 | [ZIP](https://ambientcg.com/get?file=Concrete036_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete036) | ~6 MB est. | JPG PBR maps in ZIP | proposed CC0 / ambientCG | dark old plaster |
+| Concrete035 | [ZIP](https://ambientcg.com/get?file=Concrete035_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Concrete035) | ~4 MB est. | JPG PBR maps in ZIP | proposed CC0 / ambientCG | rough plaster |
 | Plaster001 | [ZIP](https://ambientcg.com/get?file=Plaster001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Plaster001) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | cracked/aged wall base |
 | Plaster002 | [ZIP](https://ambientcg.com/get?file=Plaster002_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Plaster002) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | interior wall variation |
 | Rust001 | [ZIP](https://ambientcg.com/get?file=Rust001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Rust001) | 3 MB | JPG PBR maps in ZIP | CC0 / ambientCG | rust decals / corroded metal |
-| Rust004 | [ZIP](https://ambientcg.com/get?file=Rust004_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Rust004) | 8 MB | JPG PBR maps in ZIP | CC0 / ambientCG | industrial rust |
-| PaintedMetal001 | [ZIP](https://ambientcg.com/get?file=PaintedMetal001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=PaintedMetal001) | 9 MB | JPG PBR maps in ZIP | CC0 / ambientCG | chipped painted panels |
+| Rust004 | [ZIP](https://ambientcg.com/get?file=Rust004_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Rust004) | ~8 MB est. | JPG PBR maps in ZIP | proposed CC0 / ambientCG | industrial rust |
+| PaintedMetal001 | [ZIP](https://ambientcg.com/get?file=PaintedMetal001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=PaintedMetal001) | ~9 MB est. | JPG PBR maps in ZIP | proposed CC0 / ambientCG | chipped painted panels |
 | Asphalt001 | [ZIP](https://ambientcg.com/get?file=Asphalt001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Asphalt001) | 5 MB | JPG PBR maps in ZIP | CC0 / ambientCG | road surface |
 | Asphalt019 | [ZIP](https://ambientcg.com/get?file=Asphalt019_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Asphalt019) | 8 MB | JPG PBR maps in ZIP | CC0 / ambientCG | damaged road |
-| Grass001 | [ZIP](https://ambientcg.com/get?file=Grass001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Grass001) | 10 MB | JPG PBR maps in ZIP | CC0 / ambientCG | ground cover / grass patch |
+| Grass001 | [ZIP](https://ambientcg.com/get?file=Grass001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Grass001) | ~10 MB est. | JPG PBR maps in ZIP | proposed CC0 / ambientCG | ground cover / grass patch |
 | Wood001 | [ZIP](https://ambientcg.com/get?file=Wood001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Wood001) | 7 MB | JPG PBR maps in ZIP | CC0 / ambientCG | boards, furniture |
 | Wood078 | [ZIP](https://ambientcg.com/get?file=Wood078_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Wood078) | 8 MB | JPG PBR maps in ZIP | CC0 / ambientCG | weathered timber |
 | Fabric001 | [ZIP](https://ambientcg.com/get?file=Fabric001_1K-JPG.zip) | [page](https://ambientcg.com/view?id=Fabric001) | 6 MB | JPG PBR maps in ZIP | CC0 / ambientCG | dusty cloth / curtains |

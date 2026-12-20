@@ -65,6 +65,17 @@ export class World {
     this._buildExpandedDistricts();
   }
   getGeometry(key,factory){if(!this.geometryCache.has(key))this.geometryCache.set(key,factory());return this.geometryCache.get(key);}
+  getSurfaceAt(x,z){
+    if(x<-178&&z>165&&z<310)return "dirt";
+    if(x<-175&&z<-170&&z>-320)return "grass";
+    if(x>165&&z>165&&z<310)return "gravel";
+    if(Math.abs(x)<112&&z>310&&z<360){
+      const onBridge=[-62,0,62].some(center=>Math.abs(x-center)<6.2);
+      return onBridge?"concrete":"water";
+    }
+    if(z<-300&&z>-440)return "concrete";
+    return "concrete";
+  }
   _buildProceduralZone(){
     // Pripyat central district blockout. Layout is based on the real street plan
     // and photo references; dimensions are gameplay-scale approximations.

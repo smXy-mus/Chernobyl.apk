@@ -55,4 +55,7 @@ for texture in surface-concrete043b-color surface-asphalt001-color surface-plast
   grep -q "$texture" assets/manifest/runtime-assets.json
   test -s "app/src/main/assets/textures/surfaces/$texture.ktx2"
 done
-echo "Android manifest/build and Helio G88 rendering contracts: PASS"
+grep -q 'id="inventory-panel"' app/src/main/assets/index.html
+grep -q 'inventoryOpen' app/src/main/assets/game/game.js
+grep -q '_renderInventory' app/src/main/assets/game/engine/index.js
+echo "Android manifest/build, journal UI and Helio G88 rendering contracts: PASS"

@@ -1189,7 +1189,7 @@ def main():
         if distance > radius + 35.0:
             misplaced.append(f"{asset_id}: position is {distance:.1f}m from {zone} streaming centre (limit {radius + 35.0:.1f}m)")
     if misplaced:
-        raise SystemExit("Environment assets are outside their streaming zones:\\n" + "\\n".join(misplaced))
+        raise SystemExit("Environment assets are outside their streaming zones:\n" + "\n".join(misplaced))
     changed = False
     generated = 0
     for asset_id, spec in ASSETS.items():

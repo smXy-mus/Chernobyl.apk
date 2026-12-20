@@ -1,5 +1,5 @@
 {
-  "version": 25,
+  "version": 27,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -153,6 +153,84 @@
       "license": "CC0",
       "author": "ambientCG",
       "source": "https://ambientcg.com/view?id=Asphalt001"
+    },
+    {
+      "id": "surface-bricks097-color",
+      "url": "textures/surfaces/surface-bricks097-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 676404,
+      "checksum": "e76972246dbafc9d3457df226d5a551d411755571bdbf548fdcc0d3569d96a90",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "zones": [
+        "zone-start"
+      ],
+      "target": "jupiter-factory-distant-block-shell",
+      "targets": [],
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        3,
+        3
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Bricks097"
+    },
+    {
+      "id": "surface-bricks097-normal",
+      "url": "textures/surfaces/surface-bricks097-normal.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 572411,
+      "checksum": "846932eb9654f9a8af97aa78d188a135ce078cedbc91e2c5d7ec4f9b58c4fe97",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "zones": [
+        "zone-start"
+      ],
+      "target": "jupiter-factory-distant-block-shell",
+      "targets": [],
+      "slot": "normalMap",
+      "colorSpace": "linear",
+      "repeat": [
+        3,
+        3
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Bricks097"
+    },
+    {
+      "id": "surface-bricks097-roughness",
+      "url": "textures/surfaces/surface-bricks097-roughness.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 586269,
+      "checksum": "6a384b15745183f33ed0247059da658794f78e674ae9a1f04ae8a28382f291c8",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "zones": [
+        "zone-start"
+      ],
+      "target": "jupiter-factory-distant-block-shell",
+      "targets": [],
+      "slot": "roughnessMap",
+      "colorSpace": "linear",
+      "repeat": [
+        3,
+        3
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Bricks097"
     },
     {
       "id": "surface-bricks100-color",
@@ -312,7 +390,7 @@
       "zones": [
         "zone-start"
       ],
-      "target": "outer-estate-school",
+      "target": "outer-estate-school-shell",
       "targets": [],
       "slot": "map",
       "colorSpace": "srgb",
@@ -338,7 +416,7 @@
       "zones": [
         "zone-start"
       ],
-      "target": "outer-estate-school",
+      "target": "outer-estate-school-shell",
       "targets": [],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -364,7 +442,7 @@
       "zones": [
         "zone-start"
       ],
-      "target": "outer-estate-school",
+      "target": "outer-estate-school-shell",
       "targets": [],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -1062,8 +1140,8 @@
       "url": "textures/surfaces/surface-metal001-normal.ktx2",
       "type": "texture",
       "format": "ktx2",
-      "size": 445279,
-      "checksum": "2cfb40c5e5e0a8849c825ea70f94f8087f94421f5e6253c965be63fa2a51be4c",
+      "size": 445278,
+      "checksum": "c900b9fd12c2594171703fa50583b89795033e024c9eebce92152af07718ae90",
       "required": true,
       "enabled": true,
       "bundled": true,
@@ -1511,6 +1589,84 @@
       "source": "https://ambientcg.com/view?id=Plaster001"
     },
     {
+      "id": "surface-plaster007-color",
+      "url": "textures/surfaces/surface-plaster007-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 1177119,
+      "checksum": "7bc1a7879d257b843680653b3fdd0595fa0dc682a1c13e8b6053af9f9e40bac9",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "zones": [
+        "zone-start"
+      ],
+      "target": "pripyat-hospital-126-body",
+      "targets": [],
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        2,
+        2
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Plaster007"
+    },
+    {
+      "id": "surface-plaster007-normal",
+      "url": "textures/surfaces/surface-plaster007-normal.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 1233037,
+      "checksum": "4c27e76e0d5b6a78902373975a43e545d80c3272ad4daa0093111b531cc00787",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "zones": [
+        "zone-start"
+      ],
+      "target": "pripyat-hospital-126-body",
+      "targets": [],
+      "slot": "normalMap",
+      "colorSpace": "linear",
+      "repeat": [
+        2,
+        2
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Plaster007"
+    },
+    {
+      "id": "surface-plaster007-roughness",
+      "url": "textures/surfaces/surface-plaster007-roughness.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 1135695,
+      "checksum": "71edccd2cc9c8c1c3ce19e7a1ef4c0791006161b3d692243ec22aebb08b2e2bf",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "zones": [
+        "zone-start"
+      ],
+      "target": "pripyat-hospital-126-body",
+      "targets": [],
+      "slot": "roughnessMap",
+      "colorSpace": "linear",
+      "repeat": [
+        2,
+        2
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Plaster007"
+    },
+    {
       "id": "surface-roofingtiles001-color",
       "url": "textures/surfaces/surface-roofingtiles001-color.ktx2",
       "type": "texture",
@@ -1713,8 +1869,8 @@
       "url": "textures/surfaces/surface-tiles001-color.ktx2",
       "type": "texture",
       "format": "ktx2",
-      "size": 847436,
-      "checksum": "11914259856ef13df444f4ea76e0bb28fea52f503248110a78bb103022e1cf62",
+      "size": 847437,
+      "checksum": "00c33d72a22ff003a49142b7666fe27d2ad1cd03753c11b7923d42dd7d1dac0f",
       "required": true,
       "enabled": true,
       "bundled": true,

@@ -22,20 +22,28 @@ export class AudioMixer {
   }
   setVolume(bus,value){if(!Object.prototype.hasOwnProperty.call(this.levels,bus))throw new Error("Unknown audio bus: "+bus);this.levels[bus]=clamp(value);this._apply();return this.levels[bus];}
   async resume(){if(this.context&&this.context.state==="suspended")await this.context.resume();}
-  async startAmbience(){
+  startAmbience(){
     if(!this.available||this.ambienceActive)return this.ambienceActive;
+    if(!this._startProceduralAmbience())return false;
+    this._loadBundledAmbience();
+    return true;
+  }
+  async _loadBundledAmbience(){
     try{
       const runtime=window.AssetRuntime;
-      if(runtime&&typeof runtime.decodeAudio==="function"){
-        const buffer=await runtime.decodeAudio("audio_ambience_pripyat-wind_ogg",this.context);
-        if(!this.available||this.ambienceActive)return this.ambienceActive;
-        const source=this.context.createBufferSource(),gain=this.context.createGain();
-        source.buffer=buffer;source.loop=true;gain.gain.value=.22;
-        source.connect(gain);gain.connect(this.musicNode);source.start();
-        this.ambienceNodes=[source,gain];this.ambienceActive=true;return true;
+      if(!runtime||typeof runtime.decodeAudio!=="function")return false;
+      const buffer=await runtime.decodeAudio("audio_ambience_pripyat-wind_ogg",this.context);
+      if(!this.available||!this.ambienceActive)return false;
+      const ctx=this.context,now=ctx.currentTime,source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=buffer;source.loop=true;gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.22,now+.45);
+      source.connect(gain);gain.connect(this.musicNode);source.start();
+      const previous=this.ambienceNodes.slice();
+      for(const node of previous){
+        if(node.gain&&typeof node.gain.setTargetAtTime==="function")node.gain.setTargetAtTime(0,now,.08);
+        if(typeof node.stop==="function")window.setTimeout(()=>{try{node.stop();node.disconnect();}catch(_){}},600);
       }
-    }catch(error){this.error=error&&error.message?error.message:String(error);console.warn("[Audio] bundled ambience unavailable; using procedural fallback.",error);}
-    return this._startProceduralAmbience();
+      this.ambienceNodes=[source,gain];this.ambienceSource="bundled";return true;
+    }catch(error){this.error=error&&error.message?error.message:String(error);console.warn("[Audio] bundled ambience unavailable; procedural fallback remains active.",error);return false;}
   }
   _startProceduralAmbience(){
     if(!this.available||this.ambienceActive)return this.ambienceActive;

@@ -1,6 +1,6 @@
 import * as THREE from "../../../lib/three.module.js";
 const V3=new THREE.Vector3(),BOX=new THREE.Box3(),SPHERE=new THREE.Sphere();
-const LOD_HIGH=0,LOD_MID=1,LOD_FAR=2;
+const LOD_HIGH=0,LOD_MID=1,LOD_FAR=2,LOD_HIDDEN=3;
 const SURFACE_TEXTURES=new Map();
 function surfaceTexture(color){
   const key=Number(color).toString(16);
@@ -742,15 +742,19 @@ export class World {
     return landing;
   }
   updateLOD(cameraPosition,farDistance=68){
-    const midEnter=15,midExit=12,farEnter=40,farExit=37;
+    const midEnter=15,midExit=12,farEnter=40,farExit=37,maxDistance=Math.max(43,farDistance||68),returnDistance=maxDistance-3;
     for(let i=0;i<this.lodObjects.length;i++){const obj=this.lodObjects[i],d=obj.position.distanceTo(cameraPosition),old=obj.userData.level;let next=old;
-      if(old===LOD_HIGH){if(d>midEnter)next=LOD_MID;}
+      if(old!==LOD_HIDDEN&&d>maxDistance)next=LOD_HIDDEN;
+      else if(old===LOD_HIDDEN&&d<returnDistance)next=LOD_FAR;
+      else if(old===LOD_HIGH){if(d>midEnter)next=LOD_MID;}
       else if(old===LOD_MID){if(d<midExit)next=LOD_HIGH;else if(d>farEnter)next=LOD_FAR;}
-      else if(d<farExit)next=LOD_MID;
+      else if(old===LOD_FAR&&d<farExit)next=LOD_MID;
       obj.userData.level=next;const levels=obj.userData.levels;for(let j=0;j<levels.length;j++)levels[j].visible=j===next;
     }
     for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],d=group.center.distanceTo(cameraPosition);let next=group.current;
-      if(next===LOD_HIGH&&d>midEnter)next=LOD_MID;
+      if(next!==LOD_HIDDEN&&d>maxDistance)next=LOD_HIDDEN;
+      else if(next===LOD_HIDDEN&&d<returnDistance)next=LOD_FAR;
+      else if(next===LOD_HIGH&&d>midEnter)next=LOD_MID;
       else if(next===LOD_MID){if(d<midExit)next=LOD_HIGH;else if(d>farEnter)next=LOD_FAR;}
       else if(next===LOD_FAR&&d<farExit)next=LOD_MID;
       group.current=next;for(let j=0;j<3;j++)group.levels[j].visible=j===next;

@@ -212,4 +212,17 @@ require(ASSETS[village_shed].get("target") == "village-yard-storage",
         "Village shed target metadata is incorrect")
 require_position(village_shed, (-306.0, 0.0, 202.0), tolerance=0.01)
 
-print("Landmark asset anchors, roofline details, Avangard gate and School No.1 court and village shed, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")
+# Woodland utility hut facade details are anchored to the hut shell and remain in its zone.
+woodland_hut = "woodland-utility-hut-facade-kit"
+require(woodland_hut in ASSETS, "Woodland utility hut facade kit is missing")
+hut_names = [part["name"] for part in ASSETS[woodland_hut]["parts"]]
+for required_part in ("hut-service-door", "hut-window-0", "hut-window-1",
+                      "hut-window-reveal-top-0", "hut-window-reveal-side-1-1",
+                      "hut-roof-vent-left", "hut-downpipe"):
+    require(required_part in hut_names, f"Woodland utility hut is missing {required_part}")
+require_zone(woodland_hut, "zone-woodland")
+require(ASSETS[woodland_hut].get("target") == "woodland-utility-hut",
+        "Woodland utility hut target metadata is incorrect")
+require_position(woodland_hut, (-278.0, 0.0, -232.0), tolerance=0.01)
+
+print("Landmark asset anchors, roofline details, Avangard gate and School No.1 court and village shed and woodland hut, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")

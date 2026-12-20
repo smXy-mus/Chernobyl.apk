@@ -63,11 +63,11 @@ def main():
             output = OUTPUT_DIR / f"{asset_id}.ktx2"
             command = [basisu, "-ktx2", "-uastc", "-uastc_rdo_l", "1.0",
                        "-mipmap", "-validate_output", "-output_file", str(output),
-                       str(extracted)]
+                       "-file", str(extracted)]
             subprocess.run(command, check=True)
             if not output.is_file() or output.stat().st_size == 0:
                 raise SystemExit(f"Basis Universal did not create {output}")
-            subprocess.run([basisu, "-validate", str(output)], check=True,
+            subprocess.run([basisu, "-validate", "-file", str(output)], check=True,
                            stdout=subprocess.DEVNULL)
             runtime_assets[asset_id] = {
                 "id": asset_id,

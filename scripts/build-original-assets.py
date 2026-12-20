@@ -979,8 +979,8 @@ ASSETS = {
         "parts": [
             *[part(f"landing-{i}", "dirty-concrete", [0, 1.1+i*3.1, 0], [4.8, .22, 2.8]) for i in range(4)],
             *[part(f"stair-flight-{i}", "dirty-concrete", [0, .52+i*3.1, 1.15], [4.1, .18, 2.2]) for i in range(3)],
-            *[part(f"stair-stringer-{i}", "oxidized-steel", [x, .72+i*3.1, 1.12], [.16, 1.9, 2.55]) for i in range(6) for x in (-2.05, 2.05)],
-            *[part(f"landing-rail-{i}", "oxidized-steel", [x, 1.65+i*3.1, -.92], [.10, 1.05, 2.55]) for i in range(8) for x in (-2.25, 2.25)],
+            *[part(f"stair-stringer-{i}-{side}", "oxidized-steel", [x, .72+i*3.1, 1.12], [.16, 1.9, 2.55]) for i in range(3) for side,x in enumerate((-2.05, 2.05))],
+            *[part(f"landing-rail-{i}-{side}", "oxidized-steel", [x, 1.65+i*3.1, -.92], [.10, 1.05, 2.55]) for i in range(4) for side,x in enumerate((-2.25, 2.25))],
             *[part(f"stair-riser-{i}", "dirty-concrete", [0, .25+i*.24, .45+i*.30], [3.7, .12, .18]) for i in range(10)],
         ],
     },

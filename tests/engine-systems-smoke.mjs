@@ -94,7 +94,7 @@ assert.equal(restoredEnvironment.glassBroken,true,"broken glass state did not re
 const signPlayer={position:new THREE.Vector3(2.4,0,-2.6),forward:new THREE.Vector3(0,0,-1)};
 assert.equal(environment.interact(signPlayer),true,"nearby road sign interaction was not detected");
 assert.equal(environment.signToppled,true,"road sign state was not marked toppled");
-assert.equal(environment.signCollider,null,"upright road sign collider was not replaced on toppling");
+assert.ok(environment.signCollider&&environment.signCollider.id==="interactive-road-sign-fallen","upright road sign collider was not replaced on toppling");
 assert.ok(world.colliders.some(collider=>collider.id==="interactive-road-sign-fallen"),"fallen road sign did not block the ground");
 for(let i=0;i<80;i++)environment.update(1/60);
 assert.ok(environment.signPivot.rotation.z>0.1,"road sign did not animate its fall");

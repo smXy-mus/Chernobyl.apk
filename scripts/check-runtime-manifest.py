@@ -184,6 +184,10 @@ def main():
         for key in ("id", "type", "format", "size", "checksum", "required"):
             if generated.get(key) != item.get(key):
                 raise SystemExit(f"Runtime metadata mismatch for {item.get('url')}: {key}")
+    zone_definitions = {
+        item.get("id"): item for item in manifest.get("zones", [])
+        if isinstance(item, dict) and item.get("id")
+    }
     for url, metadata in local_metadata.items():
         generated = by_url.get(url)
         if not generated or not generated.get("bundled"):
@@ -196,6 +200,22 @@ def main():
                 value = metadata[key]
                 if not isinstance(value, list) or len(value) != 3 or any(not isinstance(v, (int, float)) for v in value):
                     raise SystemExit(f"Invalid {key} transform for {url}")
+        if url.lower().endswith((".gltf", ".glb")):
+            zone_id = metadata.get("zone")
+            position = metadata.get("position")
+            zone = zone_definitions.get(zone_id)
+            if not zone or not isinstance(position, list) or len(position) != 3:
+                raise SystemExit(f"Bundled model lacks a valid streaming zone or position: {url}")
+            center = zone.get("center")
+            if not isinstance(center, list) or len(center) != 3:
+                raise SystemExit(f"Streaming zone has no valid center: {zone_id}")
+            radius = max(40.0, float(zone.get("radius") or 185.0)) + 35.0
+            distance = math.hypot(float(position[0]) - float(center[0]),
+                                  float(position[2]) - float(center[2]))
+            if distance > radius:
+                raise SystemExit(
+                    f"Model is outside its streaming zone ({distance:.1f}m > {radius:.1f}m): {url} [{zone_id}]"
+                )
         if "scale" in metadata:
             value = metadata["scale"]
             values = value if isinstance(value, list) else [value] * 3

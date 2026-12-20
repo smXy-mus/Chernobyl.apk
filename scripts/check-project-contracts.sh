@@ -24,8 +24,8 @@ grep -q 'shadows:false' "$QUALITY"
 grep -q 'postEffects:false' "$QUALITY"
 grep -q 'shadowMap:2048' "$QUALITY"
 grep -q 'deviceRatio>1?1' "$QUALITY"
-grep -q 'THREE.PCFShadowMap' "$RENDERER"
-! grep -q 'THREE.PCFSoftShadowMap' "$RENDERER"
+grep -q 'THREE.PCFSoftShadowMap' "$RENDERER"
+! grep -q 'THREE.PCFShadowMap' "$RENDERER"
 grep -q 'function readBundled(asset)' app/src/main/assets/game/asset-manager.js
 test -s scripts/convert-ambientcg-textures.py
 test -s scripts/download-selected-textures.sh

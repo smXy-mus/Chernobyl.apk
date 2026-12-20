@@ -3,7 +3,7 @@ export class AudioMixer {
   constructor(settings={}){
     this.levels={master:clamp(settings.masterVolume??1),effects:clamp(settings.effectsVolume??1),music:clamp(settings.musicVolume??1)};
     this.context=null;this.masterNode=null;this.effectsNode=null;this.musicNode=null;this.available=false;this.error="";
-    this.ambienceNodes=[];this.ambienceActive=false;
+    this.ambienceNodes=[];this.zoneAmbienceNodes=[];this.ambienceZone="";this.ambienceRequest=0;this.ambienceActive=false;
     const AudioContextClass=window.AudioContext||window.webkitAudioContext;
     if(!AudioContextClass){this.error="Web Audio API недоступен";return;}
     try{
@@ -45,6 +45,41 @@ export class AudioMixer {
       if(previous.length)window.setTimeout(()=>{for(const node of previous){try{if(typeof node.stop==="function")node.stop();}catch(_){}try{node.disconnect();}catch(_){}}},600);
       this.ambienceNodes=[source,gain];this.ambienceSource="bundled";return true;
     }catch(error){this.error=error&&error.message?error.message:String(error);console.warn("[Audio] bundled ambience unavailable; procedural fallback remains active.",error);return false;}
+  }
+  async setAmbienceZone(zoneId){
+    if(!this.available||!this.ambienceActive||this.ambienceZone===zoneId)return false;
+    const profiles={
+      "zone-woodland":[["audio_ambience_woodland-birds-loop_ogg",.075],["audio_ambience_dry-leaves-loop_ogg",.035]],
+      "zone-industrial":[["audio_ambience_transformer-hum-loop_ogg",.055],["audio_ambience_metal-creak-loop_ogg",.025]],
+      "zone-village":[["audio_ambience_wind-gust-loop_ogg",.055],["audio_ambience_woodland-birds-loop_ogg",.025]],
+      "zone-railway":[["audio_ambience_railway-distant-hum-loop_ogg",.06]],
+      "zone-drainage":[["audio_ambience_water-drips-loop_ogg",.06]],
+      "zone-estate":[["audio_ambience_abandoned-room-tone-loop_ogg",.05],["audio_ambience_dry-leaves-loop_ogg",.025]]
+    };
+    const selected=profiles[zoneId]||[],request=++this.ambienceRequest;
+    const runtime=window.AssetRuntime;
+    if(selected.length&&(!runtime||typeof runtime.decodeAudio!=="function"))return false;
+    const decoded=await Promise.all(selected.map(async ([id,level])=>{
+      try{return {buffer:await runtime.decodeAudio(id,this.context),level};}
+      catch(error){console.warn("[Audio] zone ambience unavailable:",id,error);return null;}
+    }));
+    if(request!==this.ambienceRequest||!this.available||!this.ambienceActive)return false;
+    const ctx=this.context,now=ctx.currentTime,previous=this.zoneAmbienceNodes.slice(),next=[];
+    for(const item of decoded){
+      if(!item)continue;
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=item.buffer;source.loop=true;gain.gain.setValueAtTime(0,now);
+      gain.gain.linearRampToValueAtTime(item.level,now+.9);
+      source.connect(gain);gain.connect(this.musicNode);source.start();
+      next.push(source,gain);
+    }
+    for(const node of previous){
+      if(node.gain&&typeof node.gain.setTargetAtTime==="function")node.gain.setTargetAtTime(0,now,.18);
+    }
+    if(previous.length)window.setTimeout(()=>{
+      for(const node of previous){try{if(typeof node.stop==="function")node.stop();}catch(_){}try{node.disconnect();}catch(_){}}
+    },1100);
+    this.zoneAmbienceNodes=next;this.ambienceZone=zoneId;return true;
   }
   _startProceduralAmbience(){
     if(!this.available||this.ambienceActive)return this.ambienceActive;
@@ -108,10 +143,12 @@ export class AudioMixer {
       });return true;
     }catch(_){return false;}
   }
-  getState(){return {masterVolume:this.levels.master,effectsVolume:this.levels.effects,musicVolume:this.levels.music,available:this.available,contextState:this.context?this.context.state:"unavailable",gainGraphConnected:!!(this.masterNode&&this.effectsNode&&this.musicNode&&this.masterNode.numberOfOutputs>0&&this.effectsNode.numberOfOutputs>0&&this.musicNode.numberOfOutputs>0),ambienceActive:this.ambienceActive};}
+  getState(){return {masterVolume:this.levels.master,effectsVolume:this.levels.effects,musicVolume:this.levels.music,available:this.available,contextState:this.context?this.context.state:"unavailable",gainGraphConnected:!!(this.masterNode&&this.effectsNode&&this.musicNode&&this.masterNode.numberOfOutputs>0&&this.effectsNode.numberOfOutputs>0&&this.musicNode.numberOfOutputs>0),ambienceActive:this.ambienceActive,ambienceZone:this.ambienceZone,zoneAmbienceLayers:this.zoneAmbienceNodes.length/2};}
   dispose(){
     for(const node of this.ambienceNodes){try{if(typeof node.stop==="function")node.stop();}catch(_){}try{node.disconnect();}catch(_){}}
-    this.ambienceNodes.length=0;this.ambienceActive=false;
+    this.ambienceNodes.length=0;this.ambienceRequest++;this.ambienceActive=false;
+    for(const node of this.zoneAmbienceNodes){try{if(typeof node.stop==="function")node.stop();}catch(_){}try{node.disconnect();}catch(_){}}
+    this.zoneAmbienceNodes.length=0;this.ambienceZone="";
     if(this.context){const context=this.context;this.context=null;this.available=false;context.close().catch(()=>{});}
     this.masterNode=this.effectsNode=this.musicNode=null;
   }

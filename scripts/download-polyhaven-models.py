@@ -71,22 +71,22 @@ def collect_files(node, path=()):
 
 def choose_variant(tree):
     files = list(collect_files(tree))
-    glb = [(p, f) for p, f in files if urllib.parse.urlparse(f["url"]).path.lower().endswith(".glb")]
-    if glb:
-        return min(glb, key=lambda item: (item[1]["size"], item[0]))
-    # Poly Haven also provides glTF ZIP packages. Prefer 1K, then 2K; the
-    # package contains the buffers and textures needed to embed into one GLB.
-    zips = [(p, f) for p, f in files
-            if urllib.parse.urlparse(f["url"]).path.lower().endswith(".zip")
-            and any("gltf" in part.lower() for part in p)]
-    if zips:
-        def rank(item):
-            path, record = item
-            text = "/".join(path).lower()
-            resolution = 0 if "1k" in text else 1 if "2k" in text else 2
-            return (resolution, record["size"])
-        return min(zips, key=rank)
-    return None
+    candidates = []
+    for path, record in files:
+        extension = urllib.parse.urlparse(record["url"]).path.lower()
+        if extension.endswith(".glb"):
+            kind_rank = 0
+        elif extension.endswith(".zip") and any("gltf" in part.lower() for part in path):
+            kind_rank = 1
+        else:
+            continue
+        path_text = "/".join(path).lower()
+        resolution_rank = 0 if "1k" in path_text else 1 if "2k" in path_text else 2 if "4k" in path_text else 3
+        candidates.append(((resolution_rank, kind_rank, record["size"]), path, record))
+    if not candidates:
+        return None
+    _, path, record = min(candidates, key=lambda item: item[0])
+    return path, record
 
 def safe_extract(zip_path, destination):
     base = destination.resolve()
@@ -179,6 +179,8 @@ def main():
                 added += 1
                 print(f"ADDED {relative}: {output.stat().st_size} bytes; author={author}; scale={scale:.6f}; source MD5 verified")
             except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+                if output.exists():
+                    output.unlink()
                 skipped.append(f"{asset_id}: {error}")
     if added:
         runtime["version"] = int(runtime.get("version", 1)) + 1

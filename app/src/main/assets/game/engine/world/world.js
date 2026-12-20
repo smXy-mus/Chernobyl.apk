@@ -48,12 +48,13 @@ export class World {
     this.scene.fog=new THREE.FogExp2(0x697267,0.022);
     this.environmentLights=[];
     this._buildProceduralZone();
+    this._buildExpandedDistricts();
   }
   getGeometry(key,factory){if(!this.geometryCache.has(key))this.geometryCache.set(key,factory());return this.geometryCache.get(key);}
   _buildProceduralZone(){
     // Pripyat central district blockout. Layout is based on the real street plan
     // and photo references; dimensions are gameplay-scale approximations.
-    const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,280),makeMaterial(0x30372f));
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(840,840),makeMaterial(0x30372f));
     ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.position.y=-0.08;ground.name="pripyat-ground";this.scene.add(ground);
     const roadMat=makeMaterial(0x242925),sidewalkMat=makeMaterial(0x62645a),concreteMat=makeMaterial(0x77786e),roofMat=makeMaterial(0x353a36);
     const facadeA=makeMaterial(0x77796f),facadeB=makeMaterial(0x8a8170),facadeC=makeMaterial(0x777b79),brickMat=makeMaterial(0x795b4b);
@@ -411,6 +412,114 @@ export class World {
       {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
       {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]}
     ];
+  }
+  _buildExpandedDistricts(){
+    // Expand the playable footprint to roughly 3x in each horizontal direction.
+    // The original civic core stays intact; six deliberately different districts
+    // are added around it and linked by roads so the larger map is not empty padding.
+    const asphalt=makeMaterial(0x252b27),concrete=makeMaterial(0x77796f),brick=makeMaterial(0x765b4a);
+    const pale=makeMaterial(0x89877a),rust=makeMaterial(0x665747),forest=makeMaterial(0x39483a);
+    const road=(name,x,z,w,d,rotation=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.05,d),asphalt);m.name=name;m.position.set(x,-.025,z);m.rotation.y=rotation;this.scene.add(m);};
+    const pad=(name,x,z,w,d,color)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.08,d),makeMaterial(color));m.name=name;m.position.set(x,-.045,z);this.scene.add(m);};
+    const block=(name,x,z,w,d,h,mat,style=0)=>{
+      const g=new THREE.Group();g.name=name;g.position.set(x,0,z);
+      const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);body.name=name+"-shell";body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+      const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.4,.3,d+.4),rust);roof.position.y=h+.15;g.add(roof);
+      const cols=Math.max(2,Math.floor(w/3.5)),rows=Math.max(1,Math.floor(h/3));
+      const winMat=new THREE.MeshStandardMaterial({color:style===2?0x343b38:0x303735,roughness:.82});
+      const win=new THREE.InstancedMesh(new THREE.BoxGeometry(.8,1.05,.07),winMat,cols*rows*2),o=new THREE.Object3D();let n=0;
+      for(let y=0;y<rows;y++)for(let c=0;c<cols;c++){o.position.set(-w/2+(c+.5)*w/cols,1.3+y*2.7,d/2+.05);o.updateMatrix();win.setMatrixAt(n++,o.matrix);o.position.z=-d/2-.05;o.updateMatrix();win.setMatrixAt(n++,o.matrix);}
+      win.count=n;win.instanceMatrix.needsUpdate=true;g.add(win);this.scene.add(g);
+      this.addCollider({type:"aabb",id:name,min:[x-w/2,0,z-d/2],max:[x+w/2,h,z+d/2]});return g;
+    };
+    const trees=(name,cx,cz,count,rx,rz)=>{
+      const positions=[];for(let i=0;i<count;i++){const a=i*2.399963,r=.35+((i*37)%100)/100;positions.push([cx+Math.cos(a)*rx*r,2.7,cz+Math.sin(a)*rz*r]);}
+      this._addInstancedLOD(name,new THREE.ConeGeometry(1.45,5.6,7),new THREE.ConeGeometry(1.2,4.8,5),new THREE.PlaneGeometry(2.2,4.5),forest,positions);
+    };
+    // Six radial connectors: the player can walk from the central district into each region.
+    road("north-west-connector",-125,-185,9,180);
+    road("north-east-connector",125,-185,9,180);
+    road("south-west-connector",-125,105,9,180);
+    road("south-east-connector",125,105,9,180);
+    road("far-north-avenue",0,-265,260,10);
+    road("far-south-avenue",0,205,260,10);
+    road("west-cross-avenue",-265,0,10,250);
+    road("east-cross-avenue",265,0,10,250);
+
+    // District A — overgrown woodland edge: broken service tracks, irregular tree belts,
+    // a small ranger/utility hut and a clearing; no regular urban street grid.
+    pad("woodland-clearing",-250,-245,142,132,0x3e493c);
+    road("woodland-service-track",-250,-245,5,128,.22);
+    block("woodland-utility-hut",-278,-232,12,9,3.2,brick,0);
+    block("woodland-pump-house",-222,-268,16,12,4.1,pale,2);
+    trees("woodland-dense-birch",-250,-245,92,67,61);
+    for(let i=0;i<8;i++){const x=-310+(i%4)*38,z=-294+Math.floor(i/4)*82;const stump=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,.55,6),rust);stump.position.set(x,.28,z);this.scene.add(stump);}
+
+    // District B — industrial service yard: long sheds, loading apron, pipe racks,
+    // storage tanks and a rail spur; deliberately orthogonal and hard-surfaced.
+    pad("industrial-yard-apron",250,-245,154,132,0x454943);
+    road("industrial-yard-main-road",250,-245,8,145);
+    for(let i=0;i<4;i++)block("industrial-long-workshop-"+i,198+i*35,-220,25,15,7.5+i%2*2,i%2?brick:pale,2);
+    for(let i=0;i<3;i++){
+      const tank=new THREE.Mesh(new THREE.CylinderGeometry(5,5,8,12),makeMaterial(0x666b63));tank.position.set(210+i*39,4, -286);tank.name="industrial-storage-tank-"+i;this.scene.add(tank);
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(5,5,.35,12),rust);cap.position.set(210+i*39,8.15,-286);this.scene.add(cap);
+    }
+    for(let i=0;i<5;i++){const pipe=new THREE.Mesh(new THREE.BoxGeometry(2,.22,78),rust);pipe.position.set(185+i*31,5.2,-245);pipe.name="industrial-pipe-rack-"+i;this.scene.add(pipe);}
+    this.addCollider({type:"aabb",id:"industrial-yard-fence-west",min:[170,0,-315],max:[172,2.2,-175]});
+
+    // District C — low-rise residential fringe: detached houses, gardens and narrow lanes.
+    pad("village-fringe-ground",-250,235,150,138,0x55584d);
+    road("village-main-lane",-250,235,6,145);
+    road("village-cross-lane",-250,235,142,5);
+    for(let i=0;i<12;i++){
+      const x=-304+(i%4)*36,z=185+Math.floor(i/4)*48;
+      const house=block("village-house-"+i,x,z,12+(i%3)*2,9,3.2+(i%2)*.5,i%2?brick:pale,i%3);
+      const porch=new THREE.Mesh(new THREE.BoxGeometry(4,.16,2),concrete);porch.position.set(x,1.1,z+5.5);porch.name="village-house-porch-"+i;this.scene.add(porch);
+      const garden=new THREE.Mesh(new THREE.BoxGeometry(18,.035,17),makeMaterial(i%2?0x4c5844:0x5b5948));garden.position.set(x,.01,z+17);this.scene.add(garden);
+    }
+    trees("village-garden-trees",-250,235,38,72,65);
+
+    // District D — rail and logistics corridor: parallel tracks, sleepers, platform,
+    // signal posts and a compact depot; a linear visual rhythm unlike the civic core.
+    pad("railway-ballast-yard",250,235,164,132,0x4c4c43);
+    for(let t=0;t<3;t++){
+      const z=190+t*35;road("railway-track-bed-"+t,250,z,158,3);
+      for(let i=0;i<30;i++){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(2.8,.12,.32),rust);sleeper.position.set(174+i*5.2,.12,z);sleeper.name="railway-sleeper-"+t+"-"+i;this.scene.add(sleeper);}
+      for(const x of [174,326]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.13,.16,158),makeMaterial(0x77766b));rail.position.set(x,.23,z);this.scene.add(rail);}
+    }
+    block("railway-depot",286,275,32,18,6.2,brick,2);
+    block("railway-platform-shelter",213,275,25,7,3.4,pale,0);
+    for(let i=0;i<5;i++){const signal=new THREE.Mesh(new THREE.BoxGeometry(.22,5,.22),rust);signal.position.set(184+i*32,2.5,168);signal.name="railway-signal-"+i;this.scene.add(signal);}
+
+    // District E — floodplain / drainage reserve: open water channel, concrete banks,
+    // maintenance bridges and reeds; mostly open space to create a different pacing.
+    pad("drainage-reserve-ground",0,335,220,112,0x465047);
+    const water=new THREE.Mesh(new THREE.PlaneGeometry(190,34),new THREE.MeshStandardMaterial({color:0x354744,roughness:.28,metalness:.18}));
+    water.rotation.x=-Math.PI/2;water.position.set(0,.035,335);water.name="drainage-water-channel";this.scene.add(water);
+    for(const z of [316,354]){const bank=new THREE.Mesh(new THREE.BoxGeometry(210,.55,4),concrete);bank.position.set(0,.25,z);bank.name="drainage-concrete-bank";this.scene.add(bank);}
+    for(const x of [-62,0,62]){const bridge=new THREE.Mesh(new THREE.BoxGeometry(12,.5,42),concrete);bridge.position.set(x,.35,335);bridge.name="drainage-maintenance-bridge";this.scene.add(bridge);}
+    trees("drainage-reeds-and-willows",0,335,56,105,48);
+
+    // District F — outer residential estate: larger slab blocks, parking courts,
+    // open green strips and a school-like low civic building.
+    pad("outer-estate-ground",0,-365,250,138,0x50564e);
+    road("outer-estate-boulevard",0,-365,10,150);
+    road("outer-estate-east-street",95,-365,7,130);
+    road("outer-estate-west-street",-95,-365,7,130);
+    for(let i=0;i<6;i++)block("outer-estate-slab-"+i,-92+(i%3)*92,-322+Math.floor(i/3)*86,48,13,i%3===0?8.2:14.5,i%2?facadeA:facadeB,i%2);
+    block("outer-estate-school",0,-410,42,22,5.5,pale,0);
+    for(let i=0;i<8;i++){const carpark=new THREE.Mesh(new THREE.BoxGeometry(8,.04,3),asphalt);carpark.position.set(-105+i*30,.03,-430);carpark.name="outer-estate-parking-bay-"+i;this.scene.add(carpark);}
+    trees("outer-estate-green-belt",0,-365,46,116,61);
+
+    // Update navigation bounds and expose the new sectors as discoverable map regions.
+    this.landmarks.push(
+      {id:"woodland-edge",name:"Лесная окраина",position:[-250,0,-245]},
+      {id:"industrial-yard",name:"Промышленная зона",position:[250,0,-245]},
+      {id:"village-fringe",name:"Посёлок на окраине",position:[-250,0,235]},
+      {id:"railway-corridor",name:"Железнодорожный узел",position:[250,0,235]},
+      {id:"drainage-reserve",name:"Дренажный канал",position:[0,0,335]},
+      {id:"outer-estate",name:"Дальний микрорайон",position:[0,0,-365]}
+    );
   }
   _grassPositions(){const p=[];for(let i=0;i<160;i++){const x=((i*37)%290)/10-14.5,z=-((i*61)%720)/10-2;p.push([x,.32,z]);}return p;}
   _addInstanced(name,geometry,material,positions){

@@ -42,7 +42,10 @@ require("shape===\"willow\"" in WORLD and "shape===\"poplar\"" in WORLD and "new
         "new THREE.CylinderGeometry(.12,.22,3.4,5)" in WORLD,
         "tree crowns and trunks must use the optimized low-poly instanced geometry")
 require("fairground-trees" in WORLD and "pripyat-birch-and-poplar" in WORLD and "pripyat-poplar" in WORLD and
-        "woodland-dense-birch" in WORLD and "village-garden-trees" in WORLD,
+        "trees(\"woodland-dense-birch\",-250,-245,92,67,61,\"birch\")" in WORLD and
+        "trees(\"drainage-reeds-and-willows\",0,335,56,105,48,\"willow\")" in WORLD and
+        "trees(\"outer-estate-green-belt\",0,-365,46,116,61,\"poplar\")" in WORLD and
+        "village-garden-trees" in WORLD,
         "one or more major tree belts lost their canopy builder")
 
 # The fairground wheel is now loaded as one offline GLTF landmark, not duplicated in world.js.

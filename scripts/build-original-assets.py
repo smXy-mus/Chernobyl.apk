@@ -973,6 +973,55 @@ ASSETS = {
             part("side-retaining-wall-right", "concrete", [8.0, 1.5, -2.0], [.35, 3.0, 10.0]),
         ],
     },
+    "jupiter-factory-external-stair-kit": {
+        "zone": "zone-industrial", "target": "jupiter-factory-distant-block-shell",
+        "description": "Multi-level weathered external industrial escape stair and landing kit for the Jupiter factory shell; static architectural scenery.",
+        "parts": [
+            *[part(f"landing-{i}", "dirty-concrete", [0, 1.1+i*3.1, 0], [4.8, .22, 2.8]) for i in range(4)],
+            *[part(f"stair-flight-{i}", "dirty-concrete", [0, .52+i*3.1, 1.15], [4.1, .18, 2.2]) for i in range(3)],
+            *[part(f"stair-stringer-{i}", "oxidized-steel", [x, .72+i*3.1, 1.12], [.16, 1.9, 2.55]) for i in range(6) for x in (-2.05, 2.05)],
+            *[part(f"landing-rail-{i}", "oxidized-steel", [x, 1.65+i*3.1, -.92], [.10, 1.05, 2.55]) for i in range(8) for x in (-2.25, 2.25)],
+            *[part(f"stair-riser-{i}", "dirty-concrete", [0, .25+i*.24, .45+i*.30], [3.7, .12, .18]) for i in range(10)],
+        ],
+    },
+    "riverport-terminal-facade-kit": {
+        "zone": "zone-start", "target": "pripyat-riverport-terminal",
+        "description": "Riverside terminal facade module with repeated tall glazing bays, concrete piers, deep entrance canopy and weathered roof parapet.",
+        "parts": [
+            *[part(f"glazing-bay-{i}", "glass-dull", [-7.0+i*2.0, 2.45, 0], [1.45, 4.2, .10]) for i in range(8)],
+            *[part(f"pier-{i}", "dirty-concrete", [-8.0+i*2.0, 2.5, .12], [.22, 5.0, .28]) for i in range(9)],
+            part("lower-spandrel", "faded-cream", [0, .55, .08], [16.2, .75, .25]),
+            part("upper-parapet", "dirty-concrete", [0, 5.05, 0], [16.4, .45, .55]),
+            part("entrance-canopy", "dirty-concrete", [0, 3.65, 1.35], [5.4, .24, 2.6]),
+            *[part(f"canopy-support-{i}", "oxidized-steel", [x, 1.8, 2.42], [.16, 3.6, .16]) for i,x in enumerate([-2.4,2.4])],
+        ],
+    },
+    "cafe-pripyat-riverside-canopy": {
+        "zone": "zone-start", "target": "cafe-pripyat-riverfront",
+        "description": "Small riverside cafe entrance and terrace canopy with concrete posts, faded fascia, broad windows and low terrace balustrade.",
+        "parts": [
+            part("fascia", "faded-cream", [0, 3.15, 0], [8.4, .55, .42]),
+            part("roof-slab", "dirty-concrete", [0, 3.48, .25], [8.8, .22, 2.5]),
+            *[part(f"support-{i}", "oxidized-steel", [x, 1.65, 1.28], [.16, 3.3, .16]) for i,x in enumerate([-3.8,0,3.8])],
+            *[part(f"window-{i}", "glass-dull", [-2.7+i*1.8, 1.55, -.12], [1.55, 2.25, .10]) for i in range(4)],
+            *[part(f"terrace-post-{i}", "oxidized-steel", [-3.3+i*1.1, .52, 2.25], [.10, 1.04, .10]) for i in range(7)],
+            part("terrace-top-rail", "oxidized-steel", [0, 1.02, 2.25], [7.0, .10, .10]),
+        ],
+    },
+    "sixteen-storey-rooftop-star-frame": {
+        "zone": "zone-start", "target": "sixteen-storey-tower-roof",
+        "description": "Low-poly five-point Soviet rooftop star silhouette frame for the Pripyat sixteen-storey residential tower; architectural landmark detail.",
+        "parts": [
+            part("star-center", "signal-red", [0, 0, 0], [.48, .48, .20]),
+            part("upper-spoke", "signal-red", [0, 1.55, 0], [.22, 2.35, .18]),
+            part("upper-left-spoke", "signal-red", [-1.25, .50, 0], [2.05, .20, .18]),
+            part("upper-right-spoke", "signal-red", [1.25, .50, 0], [2.05, .20, .18]),
+            part("lower-left-spoke", "signal-red", [-.78, -.92, 0], [1.75, .20, .18]),
+            part("lower-right-spoke", "signal-red", [.78, -.92, 0], [1.75, .20, .18]),
+            part("mounting-post-left", "oxidized-steel", [-1.35, -1.65, -.22], [.12, 1.1, .12]),
+            part("mounting-post-right", "oxidized-steel", [1.35, -1.65, -.22], [.12, 1.1, .12]),
+        ],
+    },
 }
 
 ZONE_LAYOUT = {
@@ -1072,6 +1121,11 @@ PLACEMENTS = {
 "shopping-centre-storefront-bays": {"position": [-25.0, 0.0, -23.5]},
 "music-school-window-bands": {"position": [42.0, 0.0, -43.0]},
 "avangard-stadium-terrace": {"position": [57.0, 0.0, -137.0]},
+
+"jupiter-factory-external-stair-kit": {"position": [264.0, 0.0, -258.0]},
+"riverport-terminal-facade-kit": {"position": [128.0, 0.0, 92.0]},
+"cafe-pripyat-riverside-canopy": {"position": [116.0, 0.0, 101.0]},
+"sixteen-storey-rooftop-star-frame": {"position": [-58.0, 48.0, -72.95]},
 }
 
 def cube_geometry():

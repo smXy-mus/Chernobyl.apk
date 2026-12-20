@@ -2,23 +2,23 @@
 
 Generated from the current APK asset manifest. Every listed file is bundled locally for offline use. File sizes and SHA-256 hashes are read from the exact packaged file, not estimated.
 
-- Bundled files: **196**
-- Total payload: **106.96 MiB / 1024 MiB**
+- Bundled files: **197**
+- Total payload: **107.03 MiB / 1024 MiB**
 - Textures: KTX2/Basis runtime format; source ZIP/JPG archives are not packaged.
 - Models: embedded glTF 2.0; external buffers and remote dependencies are rejected.
 - Audio: mono OGG Vorbis.
 
 | Exact filename | Format | Exact bytes | SHA-256 | Zone(s) | License | Creator | Purpose / source |
 |---|---|---:|---|---|---|---|---|
-| audio/ambience/abandoned-room-tone-loop.ogg | audio / ogg | 43532 | 7a74a6c662216b8a8db186ccf64753688603f105fccd623680c30b3ea6ffa8b1 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/dry-leaves-loop.ogg | audio / ogg | 47511 | f71be6a3f40e135e748043edbe50f946885acb2492e14698dcdb7b7399bf6022 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/metal-creak-loop.ogg | audio / ogg | 18649 | 52982dc66ce2b6de262fff270f0497bf17356b9775bf1f287b556663ae2dadc3 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/abandoned-room-tone-loop.ogg | audio / ogg | 43532 | 4b57a588b8d0293bff177606e3feb3171f2c52bb7f109e0b38256c2ea7e1cf1c | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/dry-leaves-loop.ogg | audio / ogg | 47511 | 975b6d9eb04585fb5d5a5ba3eb58243aa792bd2c84f74b931e1b12c8996982a4 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/metal-creak-loop.ogg | audio / ogg | 18649 | b719261523f59a895df8f3e78f6f2f1849c3066acbf4c5414481ec5fc769e3c4 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
 | audio/ambience/pripyat-wind.ogg | audio / ogg | 4559 | e7ffc44da99009fa7e7012b2ad1e183983e0114a8831e95b24f8bd938c7a5f4b | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-authored offline ambience loop |
-| audio/ambience/railway-distant-hum-loop.ogg | audio / ogg | 51264 | eb8fcfcdb6e6f601fca3f1e1bf76c41c6609228e5b207e02cdfd44eada14d14b | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/transformer-hum-loop.ogg | audio / ogg | 35290 | e5d78a6812c261ec1c478760edcaea57d972078e9d1c84071cfdb4ca01c9aced | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/water-drips-loop.ogg | audio / ogg | 35543 | ac6884b74de8f15f341fdf554a2253f5acfe318c415e49e33c8655dac11c9bbf | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/wind-gust-loop.ogg | audio / ogg | 58617 | 892c9e3bc88a37d724e48f41c3f232d6f28f0fe7423c5ddcaacf76455edeef85 | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/woodland-birds-loop.ogg | audio / ogg | 49368 | 7c783b95ceb5b973b3f193b4671f4eda199b872e9dbda8b4d0551d92baaff4b5 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/railway-distant-hum-loop.ogg | audio / ogg | 51264 | 56089c2a6be3780fccb6de042b16aecb8c4f7fc84082f42d63999be63f579e10 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/transformer-hum-loop.ogg | audio / ogg | 35290 | 110000e13937d51480dca8673616ad43b579bbae2e2513774fb32d1d7cc10a3a | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/water-drips-loop.ogg | audio / ogg | 35543 | 44ad217fcac4178ffe250929d463515d08243288264cf3a0467c94d5c77aa061 | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/wind-gust-loop.ogg | audio / ogg | 58617 | b18aae69bc0ba3e0bb7bbfd07d897be0c6b1b460c73b672ad66f70bd4a3607c2 | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/woodland-birds-loop.ogg | audio / ogg | 49368 | 4c8181bb2a79ca72b4e80144b58a9f285791c66560334aad108c01c05e8259c0 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
 | models/environment/apartment-balcony-railing.gltf | model / gltf | 12544 | 892cbd7273abd64cc879cbcd800f72d272bf9724b91ba5b554ab64b3c0d4b805 | zone-estate | CC0-1.0 | CHERNOBYL_FP project | apartment-balcony-details |
 | models/environment/apartment-door-frame.gltf | model / gltf | 7559 | 3332f86a1aa566563661c5a4228f3f7fd0b64fd48bfe0333607ada54f636d792 | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-interior-doors |
 | models/environment/apartment-mailboxes.gltf | model / gltf | 15237 | 3fd4b057cca0879c16b60d09b01979e715b24ba845ec1a8f9d4c6ba2b773cc85 | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-mailboxes |
@@ -119,6 +119,7 @@ Generated from the current APK asset manifest. Every listed file is bundled loca
 | models/environment/woodland-dead-shrub.gltf | model / gltf | 7006 | 60884410136bc0ebbab1d53378181cb0e6b38092c5a2c7bfa6feef9fa231f66d | zone-woodland | CC0-1.0 | CHERNOBYL_FP project | woodland-shrubs |
 | models/environment/woodland-stump-cluster.gltf | model / gltf | 5079 | ae43e2db1e509aef68d507b5d92d7222a3313ed832f8d362a0b29b1a037df6c8 | zone-woodland | CC0-1.0 | CHERNOBYL_FP project | woodland-stumps |
 | models/environment/woodland-utility-hut-facade-kit.gltf | model / gltf | 31213 | 6dd9e1f2a320162dbb0c5c0341e7f0fcf46d7af6d3c23facc59bb8a007343af4 | zone-woodland | CC0-1.0 | CHERNOBYL_FP project | woodland-utility-hut |
+| models/environment/yaniv-cargo-port-gatehouse-facade-kit.gltf | model / gltf | 68613 | 687b287b70862bb2201dcea3c893f2a4b4271e5272ccad90fa7a71158d9216ea | zone-cargo-port | CC0-1.0 | CHERNOBYL_FP project | yaniv-cargo-port-gatehouse |
 | models/environment/yanivsky-zaton-four-cargo-cranes.gltf | model / gltf | 60455 | 796e4092eab06b2a6d87f2c9a5c978313a236677ac0d0e530620c71ab5edb5dc | zone-cargo-port | CC0-1.0 | CHERNOBYL_FP project | yanivsky-zaton-cargo-quay |
 | models/polyhaven/SchoolChair_01.glb | model / glb | 483792 | 0af19f5e53c453bc1479e9fd386677ee5a1007b388edb986b1484d15de341d48 | zone-estate | CC0-1.0 | Ethan Place | school-classroom-furniture |
 | models/polyhaven/SchoolDesk_01.glb | model / glb | 420696 | 7fd875306bf6d867132ffdec3cdb68f3d127174397fc3cf91c03837a16ed34e1 | zone-estate | CC0-1.0 | Ethan Place | school-classroom-furniture |

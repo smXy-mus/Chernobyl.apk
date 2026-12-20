@@ -1,5 +1,5 @@
 {
-  "version": 47,
+  "version": 49,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3808,6 +3808,19 @@
         31.5,
         0.0,
         -410.0
+      ]
+    },
+    "models/environment/yaniv-cargo-port-gatehouse-facade-kit.gltf": {
+      "required": false,
+      "zone": "zone-cargo-port",
+      "target": "yaniv-cargo-port-gatehouse",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        349.5,
+        0.0,
+        291.5
       ]
     }
   },

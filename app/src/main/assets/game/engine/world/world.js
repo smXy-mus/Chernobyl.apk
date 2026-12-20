@@ -238,7 +238,7 @@ export class World {
     monumentFlame.position.set(0,2.55,7.8);monumentFlame.rotation.x=.3;cinema.add(monumentFlame);
     const musicSchool=lowBuilding("pripyat-music-school",42,-48,14,10,4.2,facadeB,"plain");
     musicSchool.userData.landmark="Pripyat Music School";
-    const cityAdministration=lowBuilding("pripyat-city-administration",55,-13,18,12,5.2,facadeC,"civic");
+    const cityAdministration=lowBuilding("pripyat-city-administration",55,-7,18,12,5.2,facadeC,"civic");
     cityAdministration.userData.landmark="City Administration";
     const shoppingCentre=lowBuilding("pripyat-shopping-centre",-25,-30,18,13,4.8,facadeB,"plain");
     shoppingCentre.userData.landmark="Pripyat Shopping Centre";

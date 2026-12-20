@@ -228,6 +228,149 @@ ASSETS = {
             part("handle", "oxidized-steel", [.36, 1.05, .08], [.08, .18, .08]),
         ],
     },
+
+    "apartment-mailboxes": {
+        "zone": "zone-start", "target": "apartment-mailboxes",
+        "description": "Weathered Soviet apartment entrance mailbox bank with individual doors and label slots.",
+        "parts": [
+            part("backplate", "oxidized-steel", [0, .95, -.06], [1.55, 1.9, .12]),
+            *[part(f"mailbox-{i}", "faded-green-paint", [-.54 + (i % 3)*.54, .38 + (i // 3)*.48, .04], [.48, .40, .20]) for i in range(6)],
+            *[part(f"label-slot-{i}", "faded-cream", [-.54 + (i % 3)*.54, .48 + (i // 3)*.48, .151], [.28, .045, .018]) for i in range(6)],
+        ],
+    },
+    "concrete-planter": {
+        "zone": "zone-start", "target": "pripyat-park-planters",
+        "description": "Cracked rectangular concrete public-space planter with low soil bed and sparse dead stems.",
+        "parts": [
+            part("planter-body", "dirty-concrete", [0, .32, 0], [1.9, .64, .86]),
+            part("soil", "weathered-wood", [0, .66, 0], [1.58, .08, .58]),
+            *[part(f"dry-stem-{i}", "weathered-wood", [-.48 + i*.32, .91 + (i%2)*.10, -.12 + (i%3)*.12], [.035, .55 + (i%2)*.18, .035]) for i in range(4)],
+        ],
+    },
+    "stairwell-window-frame": {
+        "zone": "zone-estate", "target": "apartment-stairwell-window-frames",
+        "description": "Tall worn metal stairwell window frame with divided panes and muted dusty glass.",
+        "parts": [
+            part("frame-left", "oxidized-steel", [-.82, 1.35, 0], [.12, 2.7, .14]),
+            part("frame-right", "oxidized-steel", [.82, 1.35, 0], [.12, 2.7, .14]),
+            part("frame-top", "oxidized-steel", [0, 2.64, 0], [1.72, .12, .14]),
+            part("frame-bottom", "oxidized-steel", [0, .06, 0], [1.72, .12, .14]),
+            part("middle-rail", "oxidized-steel", [0, 1.35, 0], [1.62, .08, .12]),
+            part("vertical-mullion", "oxidized-steel", [0, 1.35, 0], [.08, 2.55, .12]),
+            part("left-pane", "glass-dull", [-.41, 1.35, -.015], [.70, 2.45, .035]),
+            part("right-pane", "glass-dull", [.41, 1.35, -.015], [.70, 2.45, .035]),
+        ],
+    },
+    "industrial-cable-reel": {
+        "zone": "zone-industrial", "target": "industrial-yard-cable-reels",
+        "description": "Large weathered timber-and-steel cable reel, static industrial yard scenery.",
+        "parts": [
+            part("axle", "oxidized-steel", [0, .72, 0], [.22, .22, 1.65]),
+            part("left-drum", "weathered-wood", [-.62, .72, 0], [1.22, 1.22, .14]),
+            part("right-drum", "weathered-wood", [.62, .72, 0], [1.22, 1.22, .14]),
+            *[part(f"barrel-rib-{i}", "weathered-wood", [(-.62 if i%2==0 else .62), .72, -.48 + (i//2)*.32], [.10, 1.08, .10]) for i in range(4)],
+            part("wound-cable", "dark-rubber", [0, .72, 0], [.92, .92, .82]),
+        ],
+    },
+    "railway-platform-bench": {
+        "zone": "zone-railway", "target": "railway-platform-furniture",
+        "description": "Long weathered railway platform bench with faded timber slats and cast-metal legs.",
+        "parts": [
+            part("seat", "weathered-wood", [0, .62, 0], [2.4, .14, .52]),
+            part("back", "weathered-wood", [0, 1.08, -.20], [2.4, .72, .12]),
+            part("leg-left", "oxidized-steel", [-.92, .30, 0], [.12, .60, .40]),
+            part("leg-right", "oxidized-steel", [.92, .30, 0], [.12, .60, .40]),
+            *[part(f"back-slat-{i}", "weathered-wood", [0, .83 + i*.22, -.20], [2.32, .07, .13]) for i in range(2)],
+        ],
+    },
+    "school-locker": {
+        "zone": "zone-estate", "target": "school-corridor-lockers",
+        "description": "Tall faded school corridor locker cabinet with separate doors and small vents.",
+        "parts": [
+            part("cabinet", "faded-green-paint", [0, 1.0, 0], [1.05, 2.0, .55]),
+            part("door-left", "oxidized-steel", [-.26, 1.0, .29], [.48, 1.86, .035]),
+            part("door-right", "oxidized-steel", [.26, 1.0, .29], [.48, 1.86, .035]),
+            *[part(f"vent-{i}", "dark-rubber", [-.26 + (i%2)*.52, 1.62 - (i//2)*.12, .314], [.18, .025, .018]) for i in range(8)],
+            part("base", "dirty-concrete", [0, .06, 0], [1.12, .12, .60]),
+        ],
+    },
+    "classroom-chair": {
+        "zone": "zone-estate", "target": "school-classroom-furniture",
+        "description": "Simple abandoned classroom chair with worn timber seat and backrest on a tubular steel frame.",
+        "parts": [
+            part("seat", "weathered-wood", [0, .48, 0], [.48, .10, .46]),
+            part("backrest", "weathered-wood", [0, .88, -.18], [.48, .62, .10]),
+            part("leg-front-left", "oxidized-steel", [-.18, .23, .16], [.045, .46, .045]),
+            part("leg-front-right", "oxidized-steel", [.18, .23, .16], [.045, .46, .045]),
+            part("leg-back-left", "oxidized-steel", [-.18, .23, -.16], [.045, .46, .045]),
+            part("leg-back-right", "oxidized-steel", [.18, .23, -.16], [.045, .46, .045]),
+        ],
+    },
+    "street-bollard": {
+        "zone": "zone-start", "target": "pripyat-street-bollards",
+        "description": "Short weathered concrete pedestrian bollard with faded paint band.",
+        "parts": [
+            part("concrete-post", "concrete", [0, .48, 0], [.42, .96, .42]),
+            part("paint-band", "faded-cream", [0, .72, .215], [.34, .18, .025]),
+            part("base", "dirty-concrete", [0, .10, 0], [.58, .20, .58]),
+        ],
+    },
+    "drainage-ladder": {
+        "zone": "zone-drainage", "target": "drainage-maintenance-ladders",
+        "description": "Fixed maintenance ladder section for the concrete drainage channel, static scenery.",
+        "parts": [
+            part("rail-left", "oxidized-steel", [-.42, 1.35, 0], [.09, 2.7, .10]),
+            part("rail-right", "oxidized-steel", [.42, 1.35, 0], [.09, 2.7, .10]),
+            *[part(f"rung-{i}", "oxidized-steel", [0, .22 + i*.34, 0], [.92, .075, .10]) for i in range(8)],
+        ],
+    },
+    "bus-stop-shelter": {
+        "zone": "zone-start", "target": "pripyat-bus-stop-shelter",
+        "description": "Weathered urban bus stop shelter with metal frame, faded roof and rear glass panels.",
+        "parts": [
+            part("post-left", "oxidized-steel", [-1.65, 1.25, 0], [.12, 2.5, .12]),
+            part("post-right", "oxidized-steel", [1.65, 1.25, 0], [.12, 2.5, .12]),
+            part("roof", "faded-green-paint", [0, 2.48, 0], [3.55, .16, 1.25]),
+            part("rear-panel", "glass-dull", [0, 1.25, -.48], [3.15, 2.35, .045]),
+            part("side-panel-left", "glass-dull", [-1.58, 1.25, .02], [.045, 2.35, .88]),
+            part("side-panel-right", "glass-dull", [1.58, 1.25, .02], [.045, 2.35, .88]),
+            part("bench-seat", "weathered-wood", [0, .58, .12], [2.25, .12, .40]),
+        ],
+    },
+}
+
+PLACEMENTS = {
+"field-radio": {"position": [1.5, 0.72, -4.0]},
+"bus-stop-prop-kit": {"position": [24.0, 0.0, -28.0]},
+"pripyat-bench": {"position": [18.0, 0.0, -8.0]},
+"pripyat-street-lamp": {"position": [11.0, 0.0, -18.0]},
+"pripyat-electrical-cabinet": {"position": [-12.0, 0.0, -16.0]},
+"railway-signal": {"position": [268.0, 0.0, 234.0]},
+"railway-platform-shelter": {"position": [246.0, 0.0, 250.0]},
+"concrete-road-barrier": {"position": [4.0, 0.0, -24.0]},
+"soviet-road-sign": {"position": [-8.0, 0.0, -28.0]},
+"industrial-pipe-rack": {"position": [263.0, 0.0, -249.0]},
+"water-pump-unit": {"position": [-256.0, 0.0, -246.0]},
+"electrical-transformer": {"position": [-238.0, 0.0, -256.0]},
+"drainage-grate": {"position": [0.0, 0.0, 332.0]},
+"wooden-pallet": {"position": [255.0, 0.0, -264.0]},
+"park-trash-bin": {"position": [15.0, 0.0, -9.0]},
+"school-desk": {"position": [8.0, 0.0, -362.0]},
+"apartment-radiator": {"position": [4.0, 0.0, -11.0]},
+"utility-pole": {"position": [-270.0, 0.0, -230.0]},
+"broken-fence-panel": {"position": [240.0, 0.0, -268.0]},
+"stair-handrail": {"position": [15.0, 0.0, -360.0]},
+"apartment-door-frame": {"position": [-5.0, 0.0, -12.0]},
+"apartment-mailboxes": {"position": [-15.0, 0.0, -12.0]},
+"concrete-planter": {"position": [14.0, 0.0, -4.0]},
+"stairwell-window-frame": {"position": [-12.0, 0.0, -362.0]},
+"industrial-cable-reel": {"position": [264.0, 0.0, -260.0]},
+"railway-platform-bench": {"position": [252.0, 0.0, 248.0]},
+"school-locker": {"position": [14.0, 0.0, -368.0]},
+"classroom-chair": {"position": [17.0, 0.0, -365.0]},
+"street-bollard": {"position": [-15.0, 0.0, -20.0]},
+"drainage-ladder": {"position": [18.0, 0.0, 337.0]},
+"bus-stop-shelter": {"position": [22.0, 0.0, -28.0]},
 }
 
 def cube_geometry():
@@ -408,9 +551,14 @@ def main():
             out = write_gltf(asset_id, spec)
             generated += 1
             changed = True
-        local.setdefault(relative, {"required": False, "zone": spec["zone"], "target": spec["target"],
-                                    "license": "CC0-1.0", "author": "CHERNOBYL_FP project",
-                                    "source": "Original project-authored low-poly environment asset"})
+        metadata = dict(local.get(relative, {}))
+        metadata.update({"required": False, "zone": spec["zone"], "target": spec["target"],
+                         "license": "CC0-1.0", "author": "CHERNOBYL_FP project",
+                         "source": "Original project-authored low-poly environment asset"})
+        metadata.update(PLACEMENTS.get(asset_id, {}))
+        if metadata != local.get(relative, {}):
+            changed = True
+        local[relative] = metadata
         print(f"{relative}: {out.stat().st_size} bytes; {len(spec['parts'])} parts; {spec['zone']}")
     audio_specs = [
         ("wind-gust-loop", "zone-start", "Soft outdoor wind bed with slow gust variation."),

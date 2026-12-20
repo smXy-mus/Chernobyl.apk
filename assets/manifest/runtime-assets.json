@@ -1774,7 +1774,8 @@
         "zone-start",
         "zone-industrial",
         "zone-railway",
-        "zone-estate"
+        "zone-estate",
+        "zone-cargo-port"
       ],
       "target": "cabinet-body",
       "targets": [
@@ -1787,7 +1788,13 @@
         "railway-platform-sign-posts",
         "outer-estate-swing-posts",
         "outer-estate-swing-top-bar",
-        "outer-estate-swing-seats"
+        "outer-estate-swing-seats",
+        "gatehouse-roof-vent",
+        "gatehouse-downpipe",
+        "gatehouse-canopy-post-0",
+        "gatehouse-canopy-post-1",
+        "yaniv-cargo-container-lock-bars",
+        "yaniv-cargo-crossing-signal-posts"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -1814,7 +1821,8 @@
         "zone-start",
         "zone-industrial",
         "zone-railway",
-        "zone-estate"
+        "zone-estate",
+        "zone-cargo-port"
       ],
       "target": "cabinet-body",
       "targets": [
@@ -1827,7 +1835,13 @@
         "railway-platform-sign-posts",
         "outer-estate-swing-posts",
         "outer-estate-swing-top-bar",
-        "outer-estate-swing-seats"
+        "outer-estate-swing-seats",
+        "gatehouse-roof-vent",
+        "gatehouse-downpipe",
+        "gatehouse-canopy-post-0",
+        "gatehouse-canopy-post-1",
+        "yaniv-cargo-container-lock-bars",
+        "yaniv-cargo-crossing-signal-posts"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -1854,7 +1868,8 @@
         "zone-start",
         "zone-industrial",
         "zone-railway",
-        "zone-estate"
+        "zone-estate",
+        "zone-cargo-port"
       ],
       "target": "cabinet-body",
       "targets": [
@@ -1867,7 +1882,13 @@
         "railway-platform-sign-posts",
         "outer-estate-swing-posts",
         "outer-estate-swing-top-bar",
-        "outer-estate-swing-seats"
+        "outer-estate-swing-seats",
+        "gatehouse-roof-vent",
+        "gatehouse-downpipe",
+        "gatehouse-canopy-post-0",
+        "gatehouse-canopy-post-1",
+        "yaniv-cargo-container-lock-bars",
+        "yaniv-cargo-crossing-signal-posts"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",

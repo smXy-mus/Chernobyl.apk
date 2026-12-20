@@ -451,6 +451,13 @@ export class World {
     const minX=c.type==="sphere"?c.center[0]-c.radius:c.min[0],maxX=c.type==="sphere"?c.center[0]+c.radius:c.max[0],minZ=c.type==="sphere"?c.center[2]-c.radius:c.min[2],maxZ=c.type==="sphere"?c.center[2]+c.radius:c.max[2];
     for(let x=Math.floor(minX/this.gridSize);x<=Math.floor(maxX/this.gridSize);x++)for(let z=Math.floor(minZ/this.gridSize);z<=Math.floor(maxZ/this.gridSize);z++){const key=x+":"+z;let bucket=this.grid.get(key);if(!bucket){bucket=[];this.grid.set(key,bucket);}bucket.push(c);}return c;
   }
+  removeCollider(collider){
+    const index=this.colliders.indexOf(collider);
+    if(index<0)return false;
+    this.colliders.splice(index,1);
+    this._rebuildGrid();
+    return true;
+  }
   _rebuildGrid(){this.grid.clear();for(let i=0;i<this.colliders.length;i++){const c=this.colliders[i],minX=c.type==="sphere"?c.center[0]-c.radius:c.min[0],maxX=c.type==="sphere"?c.center[0]+c.radius:c.max[0],minZ=c.type==="sphere"?c.center[2]-c.radius:c.min[2],maxZ=c.type==="sphere"?c.center[2]+c.radius:c.max[2];for(let x=Math.floor(minX/this.gridSize);x<=Math.floor(maxX/this.gridSize);x++)for(let z=Math.floor(minZ/this.gridSize);z<=Math.floor(maxZ/this.gridSize);z++){const key=x+":"+z;let bucket=this.grid.get(key);if(!bucket){bucket=[];this.grid.set(key,bucket);}bucket.push(c);}}}
   _cellKey(x,z){return Math.floor(x/this.gridSize)+":"+Math.floor(z/this.gridSize);}
   getCollisionCandidates(x,z){

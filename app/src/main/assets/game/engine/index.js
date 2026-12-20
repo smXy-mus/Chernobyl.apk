@@ -30,8 +30,8 @@ function readSettings(){
 }
 function writeSettings(settings){try{localStorage.setItem("chernobyl-settings",JSON.stringify(settings));}catch(e){console.warn("[Settings] save failed",e);}}
 export class GameEngine {
-  constructor({canvas,joystick,stick,ui,manifest=window.ASSET_MANIFEST}){
-    this.canvas=canvas;this.joystick=joystick;this.stick=stick;this.ui=ui||{};this.manifest=manifest;this.settings=readSettings();this.quality=getQuality(this.settings.quality);
+  constructor({canvas,joystick,stick,ui,manifest=window.ASSET_MANIFEST,debugEnabled=true}){
+    this.canvas=canvas;this.joystick=joystick;this.stick=stick;this.ui=ui||{};this.manifest=manifest;this.debugEnabled=debugEnabled===true;this.settings=readSettings();this.quality=getQuality(this.settings.quality);
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x697267);this.camera=new THREE.PerspectiveCamera(this.settings.fov,1,.08,140);
     this.renderContext=createRenderer(canvas,this.settings.quality);this.renderer=this.renderContext.renderer;this.performanceMonitor=new PerformanceMonitor({renderer:this.renderer,renderContext:this.renderContext,element:this.ui.performance,enabled:this.settings.showPerformance});this.scene.background=this.renderContext.sky.background;this.scene.environment=this.renderContext.sky.environment;
     this.world=new World({scene:this.scene,renderer:this.renderer,manifest:this.manifest,quality:this.quality});
@@ -73,14 +73,17 @@ export class GameEngine {
     if(this.ui.saveQuick)this.ui.saveQuick.addEventListener("click",()=>this._save("auto"));
     if(this.ui.saveOpen)this.ui.saveOpen.addEventListener("click",()=>this.ui.savePanel?.classList.toggle("visible"));
     if(this.ui.slots){this.ui.slots.addEventListener("click",e=>{const b=e.target.closest("[data-save-action]");if(!b)return;const slot=b.dataset.slot,action=b.dataset.saveAction;try{if(action==="save")this._save(slot);if(action==="load"){const d=this.saves.load(slot);if(d)this._notify("Загружено: "+d.location);}if(action==="delete")this.saves.delete(slot);this._renderSlots();}catch(err){this._notify(err.message);}});}
-    if(this.ui.debugOpen)this.ui.debugOpen.addEventListener("click",()=>this._setDebugOpen(!this.debugOpen));
-    if(this.ui.debugClose)this.ui.debugClose.addEventListener("click",()=>this._setDebugOpen(false));
-    if(this.ui.debugSave)this.ui.debugSave.addEventListener("click",()=>this._save("auto"));
-    if(this.ui.debugReloadZone)this.ui.debugReloadZone.addEventListener("click",()=>this._reloadDebugZone());
-    window.addEventListener("keydown",this._onDebugKey=e=>{if(e.code==="F2"){e.preventDefault();this._setDebugOpen(!this.debugOpen);}else if(e.code==="Escape"&&this.debugOpen){e.preventDefault();this._setDebugOpen(false);}});
-    if(this.ui.testRun)this.ui.testRun.addEventListener("click",()=>this.tests.run().then(r=>this._notify("Автотест: "+r.passed+" PASS / "+r.failed+" FAIL")));
+    if(this.debugEnabled){
+      if(this.ui.debugOpen)this.ui.debugOpen.addEventListener("click",()=>this._setDebugOpen(!this.debugOpen));
+      if(this.ui.debugClose)this.ui.debugClose.addEventListener("click",()=>this._setDebugOpen(false));
+      if(this.ui.debugSave)this.ui.debugSave.addEventListener("click",()=>this._save("auto"));
+      if(this.ui.debugReloadZone)this.ui.debugReloadZone.addEventListener("click",()=>this._reloadDebugZone());
+      window.addEventListener("keydown",this._onDebugKey=e=>{if(e.code==="F2"){e.preventDefault();this._setDebugOpen(!this.debugOpen);}else if(e.code==="Escape"&&this.debugOpen){e.preventDefault();this._setDebugOpen(false);}});
+      if(this.ui.testRun)this.ui.testRun.addEventListener("click",()=>this.tests.run().then(r=>this._notify("Автотест: "+r.passed+" PASS / "+r.failed+" FAIL")));
+    }
   }
   _setDebugOpen(open){
+    if(!this.debugEnabled)return;
     this.debugOpen=!!open;
     this.ui.debugPanel?.classList.toggle("visible",this.debugOpen);
     this.ui.debugPanel?.setAttribute("aria-hidden",this.debugOpen?"false":"true");

@@ -96,10 +96,11 @@ assert.ok(scene.getObjectByName("yaniv-cargo-containers-rust")&&scene.getObjectB
 assert.ok(scene.getObjectByName("yaniv-cargo-container-corrugation"),"freight containers lack corrugated side detail");
 assert.ok(scene.getObjectByName("yaniv-cargo-rail-spur-rails")&&scene.getObjectByName("yaniv-cargo-rail-spur-buffer-stops"),"cargo rail spur and buffer stops missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-rail-crossing-deck-north")&&scene.getObjectByName("yaniv-cargo-rail-spur-crossing-deck"),"rail crossing decks missing");
-assert.ok(scene.getObjectByName("yaniv-cargo-crossing-signal-posts")&&scene.getObjectByName("yaniv-cargo-crossing-signal-heads"),"freight rail crossing signal masts missing");
+assert.ok(scene.getObjectByName("yaniv-cargo-crossing-signal-posts")&&scene.getObjectByName("yaniv-cargo-crossing-signal-heads")&&scene.getObjectByName("yaniv-cargo-crossing-red-lenses")&&scene.getObjectByName("yaniv-cargo-crossing-amber-lenses"),"freight rail crossing signal masts and lamps missing");
 assert.equal(world.collides(new THREE.Vector3(335,0,268),.3,1.7),false,"cargo access route must pass beyond the station platform end");
 assert.ok(scene.getObjectByName("yaniv-cargo-container-end-doors")&&scene.getObjectByName("yaniv-cargo-container-lock-bars"),"freight container end doors and locking bars missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-quay-water")&&scene.getObjectByName("yaniv-cargo-quay-retaining-wall"),"cargo quay waterfront missing");
+assert.ok(scene.getObjectByName("yaniv-cargo-quay-rubber-fenders")&&scene.getObjectByName("yaniv-cargo-quay-ladder-rails")&&scene.getObjectByName("yaniv-cargo-quay-ladder-rungs"),"cargo quay fenders and access ladders missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-yard-fence-side-rails")&&scene.getObjectByName("yaniv-cargo-yard-fence-cross-rails"),"cargo perimeter fence rails must follow both axes");
 assert.ok(world.landmarks.some(item=>item.id==="yanivsky-zaton-cargo-port"),"cargo port discovery landmark missing");
 assert.equal(world.collides(new THREE.Vector3(300,0,369.5),.3,1.7),true,"cargo quay retaining wall must block entry into water");

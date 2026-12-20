@@ -371,6 +371,7 @@
       return sum + (a.enabled !== false && a.bundled ? (a.size || 0) : 0);
     }, 0);
   }
+  function totalAssetBytes() { return packagedBytes() + estimate(); }
   function init(opts) {
     options = Object.assign(options, opts || {});
     manifest = global.ASSET_MANIFEST || { version: 1, assets: [], zones: [] };
@@ -389,8 +390,11 @@
     progress = { totalBytes: 0, loadedBytes: 0, totalFiles: 0, completedFiles: 0, startedAt: Date.now(), bytesPerSecond: 0, etaSeconds: null,
     active: 0, errors: [], warning: "" };
     requiredAssets.forEach(trackAsset);
-    if (packagedBytes() > 1024 * 1024 * 1024)
-      progress.warning = "Пакет игровых ресурсов превышает лимит 1 ГиБ. Пересоберите и оптимизируйте ресурсы.";
+    var plannedBytes = totalAssetBytes();
+    if (plannedBytes > 250 * 1024 * 1024)
+      progress.warning = "Объём ресурсов превышает 250 МБ: проверьте свободное место и квоту хранилища перед загрузкой.";
+    if (plannedBytes > 1024 * 1024 * 1024)
+      progress.warning = "Общий объём игровых ресурсов превышает лимит 1 ГиБ. Сократите или оптимизируйте пакет.";
     return openDatabase().then(function (database) {
       db = database;
       CACHE_NAME = CACHE_PREFIX + String(manifest.version);
@@ -493,6 +497,7 @@
     setSimulateOffline: function (value) { options.simulateOffline = !!value; },
     estimateBytes: estimate,
     getPackagedBytes: packagedBytes,
+    getTotalAssetBytes: totalAssetBytes,
     getStorageMode: function () { return storageMode; },
     getMemoryBytes: function () { return memoryBytes; },
     getVersion: function () { return manifest ? manifest.version : null; }

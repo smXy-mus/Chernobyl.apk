@@ -606,6 +606,26 @@ export class World {
     instanceBatch("railway-rails",new THREE.BoxGeometry(.13,.16,158),makeMaterial(0x77766b),rails);
     block("railway-depot",286,275,32,18,6.2,brick,2);
     block("railway-platform-shelter",213,275,25,7,3.4,pale,0);
+    const platform=new THREE.Mesh(new THREE.BoxGeometry(150,.4,6),concrete);
+    platform.position.set(250,.2,268);platform.name="railway-platform";this.scene.add(platform);
+    this.addCollider({type:"aabb",id:"railway-platform-collider",min:[175,0,265],max:[325,.4,271]});
+    const platformRamps=[];
+    platformRamps.push({x:173,y:.2,z:268,rz:Math.atan(.4/4)});
+    platformRamps.push({x:327,y:.2,z:268,rz:-Math.atan(.4/4)});
+    this.addRamp({minX:171,maxX:175,minZ:265,maxZ:271,startY:0,endY:.4,axis:"x"});
+    this.addRamp({minX:325,maxX:329,minZ:265,maxZ:271,startY:.4,endY:0,axis:"x"});
+    instanceBatch("railway-platform-end-ramps",new THREE.BoxGeometry(4,.08,6),concrete,platformRamps);
+    const platformBenches=[];
+    for(const x of [198,228,258,288,318])platformBenches.push({x,y:.68,z:269.2});
+    instanceBatch("railway-platform-benches",new THREE.BoxGeometry(3,.16,.55),rust,platformBenches);
+    const platformSignPosts=[];
+    for(const x of [190,310])platformSignPosts.push({x,y:2.1,z:264.8});
+    instanceBatch("railway-platform-sign-posts",new THREE.BoxGeometry(.12,4.2,.12),rust,platformSignPosts);
+    const platformSign=new THREE.Mesh(new THREE.BoxGeometry(5,1.1,.16),makeMaterial(0x51594e));
+    platformSign.position.set(250,3.2,264.8);platformSign.name="railway-platform-sign";this.scene.add(platformSign);
+    const platformEdge=[];
+    for(let x=179;x<=321;x+=5)platformEdge.push({x,y:.414,z:265.45});
+    instanceBatch("railway-platform-edge-markers",new THREE.BoxGeometry(2.4,.025,.18),lanePaint,platformEdge);
     const signalItems=[];
     for(let i=0;i<5;i++){
       const x=184+i*32;signalItems.push({x,y:2.5,z:168});

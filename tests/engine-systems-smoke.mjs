@@ -13,7 +13,27 @@ const { DiscoveryManager } = await import("../app/src/main/assets/game/engine/wo
 const { Player } = await import("../app/src/main/assets/game/engine/player/player.js");
 const { SaveManager } = await import("../app/src/main/assets/game/engine/save/save.js");
 const { EnvironmentalInteractions } = await import("../app/src/main/assets/game/engine/environmental-interactions.js");
+const { WebGLContextLifecycle } = await import("../app/src/main/assets/game/engine/core/webgl-lifecycle.js");
 const { QUALITY_PRESETS, getRenderSize } = await import("../app/src/main/assets/game/engine/core/quality.js");
+class FakeCanvas {
+  constructor(){this.listeners=new Map();}
+  addEventListener(type,listener){if(!this.listeners.has(type))this.listeners.set(type,new Set());this.listeners.get(type).add(listener);}
+  removeEventListener(type,listener){this.listeners.get(type)?.delete(listener);}
+  dispatch(type,event={}){for(const listener of this.listeners.get(type)||[])listener(event);}
+}
+const contextCanvas=new FakeCanvas();let lostEvents=0,restoredEvents=0,prevented=false;
+const contextLifecycle=new WebGLContextLifecycle({canvas:contextCanvas,onLost:()=>lostEvents++,onRestored:()=>restoredEvents++});
+contextCanvas.dispatch("webglcontextlost",{preventDefault(){prevented=true;}});
+contextCanvas.dispatch("webglcontextlost",{preventDefault(){}});
+assert.equal(prevented,true,"WebGL context loss must be prevented so restoration can run");
+assert.equal(contextLifecycle.isLost(),true,"WebGL context loss state was not recorded");
+assert.equal(lostEvents,1,"duplicate context-loss events must not pause twice");
+contextCanvas.dispatch("webglcontextrestored");
+assert.equal(contextLifecycle.isLost(),false,"WebGL context restore did not clear the lost state");
+assert.equal(restoredEvents,1,"WebGL restore callback did not run exactly once");
+contextLifecycle.dispose();
+contextCanvas.dispatch("webglcontextlost",{preventDefault(){}});
+assert.equal(lostEvents,1,"disposed WebGL lifecycle still handled events");
 assert.equal(QUALITY_PRESETS.low.shadows,false,"Low must not render dynamic shadows");
 assert.equal(QUALITY_PRESETS.low.postEffects,false,"Low must not run a full-screen post pass");
 assert.equal(QUALITY_PRESETS.medium.postEffects,false,"Medium must not run a full-screen post pass");

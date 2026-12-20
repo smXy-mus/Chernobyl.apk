@@ -21,7 +21,8 @@ jobs:
           node-version: "22"
       - name: Validate manifest sources and generator
         run: |
-          python -m py_compile scripts/build-asset-manifest.py scripts/build-original-assets.py scripts/build-asset-catalog.py scripts/download-polyhaven-models.py
+          python -m py_compile scripts/build-asset-manifest.py scripts/build-original-assets.py scripts/build-asset-catalog.py scripts/download-polyhaven-models.py scripts/check-landmark-asset-placements.py
+          python scripts/check-landmark-asset-placements.py
           python -m json.tool assets/manifest/asset-sources.json >/dev/null
           python -m json.tool assets/manifest/runtime-assets.json >/dev/null
           python scripts/build-original-assets.py --models-only

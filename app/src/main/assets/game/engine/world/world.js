@@ -863,6 +863,7 @@ export class World {
     // Quay edge, shallow basin and bollards complete the waterfront silhouette.
     const cargoWater=new THREE.Mesh(new THREE.PlaneGeometry(176,48),new THREE.MeshStandardMaterial({color:0x354744,roughness:.3,metalness:.16}));
     cargoWater.rotation.x=-Math.PI/2;cargoWater.position.set(300,.025,394);cargoWater.name="yaniv-cargo-quay-water";this.scene.add(cargoWater);
+    this.addCollider({type:"aabb",id:"yaniv-cargo-water-basin-collider",min:[211,0,369.2],max:[389,3,418]});
     const quayWall=new THREE.Mesh(new THREE.BoxGeometry(180,1.6,1.2),concrete);
     quayWall.position.set(300,.8,368.6);quayWall.name="yaniv-cargo-quay-retaining-wall";this.scene.add(quayWall);
     this.addCollider({type:"aabb",id:"yaniv-cargo-quay-edge-collider",min:[210,0,368],max:[390,1.6,369.2]});

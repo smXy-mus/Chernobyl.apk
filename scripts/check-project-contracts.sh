@@ -66,5 +66,8 @@ grep -q 'action==="sprint"' app/src/main/assets/game/engine/input/input.js
 grep -q 'staminaDrain' app/src/main/assets/game/engine/player/player.js
 grep -q 'id="stamina-fill"' app/src/main/assets/index.html
 grep -q 'staminaFill' app/src/main/assets/game/engine/index.js
+! grep -Fq '\\n#stamina' app/src/main/assets/game/game.css
+! grep -Fq '\\n    <div id="stamina-meter"' app/src/main/assets/index.html
+bash -n "$0"
 grep -Fq 'onAndroidBack(){if($("inventory-panel")' app/src/main/assets/game/game.js
 echo "Android manifest/build, journal UI and Helio G88 rendering contracts: PASS"

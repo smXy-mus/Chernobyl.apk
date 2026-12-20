@@ -1,5 +1,5 @@
 {
-  "version": 16,
+  "version": 18,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3016,6 +3016,110 @@
         8.0,
         0.0,
         -350.0
+      ]
+    },
+    "models/environment/hotel-polissya-rooftop-sign-frame.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "hotel-polissya-rooftop-sign",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        55.0,
+        8.8,
+        -17.85
+      ]
+    },
+    "models/environment/hotel-polissya-entry-canopy.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "hotel-polissya-main-entrance",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        55.0,
+        0.0,
+        -17.85
+      ]
+    },
+    "models/environment/energetik-colonnade-kit.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "energetik-main-facade",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        26.0,
+        0.0,
+        -19.15
+      ]
+    },
+    "models/environment/prometheus-circular-mosaic.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "cinema-prometheus-circular-mosaic",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        75.0,
+        0.0,
+        -35.6
+      ]
+    },
+    "models/environment/hospital-ward-window-grid.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "hospital-126-ward-facade",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        74.0,
+        0.0,
+        -50.8
+      ]
+    },
+    "models/environment/residential-nine-storey-balcony-grid.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "residential-nine-storey-facade",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        95.0,
+        0.0,
+        -25.6
+      ]
+    },
+    "models/environment/school-long-window-bays.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "school-main-facade-windows",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        8.0,
+        0.0,
+        -350.0
+      ]
+    },
+    "models/environment/avangard-stadium-terrace.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "avangard-stadium-terraces",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        168.0,
+        0.0,
+        -82.0
       ]
     }
   },

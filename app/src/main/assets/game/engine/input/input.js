@@ -69,6 +69,14 @@ export class Input {
     const result=this.sampleState;result.moveX=this.moveX;result.moveY=this.moveY;result.jumpPressed=this.jumpPressed;result.interactPressed=this.interactPressed;result.flashlightPressed=this.flashlightPressed;result.weaponPressed=this.weaponPressed;result.crouch=this.crouch;result.sprint=this.sprint;result.aim=this.aim;result.fire=this.fire;result.reloadPressed=this.reloadPressed;result.swapPressed=this.swapPressed;
     this.jumpPressed=this.interactPressed=this.flashlightPressed=this.weaponPressed=this.reloadPressed=this.swapPressed=false;return result;
   }
+  reset(){
+    this.keys.clear();this.pointerMap.clear();this.lookPointer=null;this.moveX=this.moveY=0;this.touchMoveX=this.touchMoveY=0;
+    this.jumpPressed=this.interactPressed=this.flashlightPressed=this.weaponPressed=false;
+    this.reloadPressed=this.swapPressed=false;this.crouch=this.sprint=this.aim=this.fire=false;
+    this.locked=false;
+    if(this.stick)this.stick.style.transform="translate(0,0)";
+    if(document.pointerLockElement===this.canvas)document.exitPointerLock?.();
+  }
   dispose(){
     if(this.destroyed)return;this.destroyed=true;
     if(document.pointerLockElement===this.canvas)document.exitPointerLock?.();

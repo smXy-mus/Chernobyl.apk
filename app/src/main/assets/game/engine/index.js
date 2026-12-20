@@ -75,6 +75,7 @@ export class GameEngine {
       throw new Error("Не удалось загрузить обязательную стартовую зону: "+(error.message||error));
     }
     audioReady.then(()=>this.audio.startAmbience()).catch(error=>console.warn("[Audio] ambience start failed",error));
+    if(this.combatBridge.enemyCount===0)this.combatBridge.init();
     this.loop.start();
     this.saves.startAutosave(()=>this.location);
     this._notify("СЦЕНА АКТИВНА · "+this.location+" · "+this.quests.getObjective());

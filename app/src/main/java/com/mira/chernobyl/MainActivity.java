@@ -21,8 +21,6 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 
 public final class MainActivity extends Activity {
     private static final String GAME_URL = "file:///android_asset/index.html";
@@ -33,7 +31,7 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private boolean destroyed;
     private boolean showingRecovery;
-    private OnBackInvokedCallback backCallback;
+    private Object backCallback;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -49,9 +47,7 @@ public final class MainActivity extends Activity {
         createGameView(webState);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            backCallback = this::handleBackPressed;
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+            backCallback = Android13Back.register(this, this::handleBackPressed);
         }
     }
 
@@ -284,6 +280,23 @@ public final class MainActivity extends Activity {
         }
     }
 
+    @android.annotation.TargetApi(Build.VERSION_CODES.TIRAMISU)
+    private static final class Android13Back {
+        static Object register(Activity activity, Runnable action) {
+            android.window.OnBackInvokedCallback callback = action::run;
+            activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+            return callback;
+        }
+
+        static void unregister(Activity activity, Object callback) {
+            if (callback instanceof android.window.OnBackInvokedCallback) {
+                activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                        (android.window.OnBackInvokedCallback) callback);
+            }
+        }
+    }
+
     public final class AndroidBridge {
         @JavascriptInterface public void requestExit() { runOnUiThread(() -> finish()); }
         @JavascriptInterface public String getPlatform() { return "android"; }
@@ -294,7 +307,7 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy() {
         destroyed = true;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backCallback != null) {
-            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
+            Android13Back.unregister(this, backCallback);
             backCallback = null;
         }
         destroyGameView();

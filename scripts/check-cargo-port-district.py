@@ -43,7 +43,7 @@ for marker in markers:
 
 cargo = RUNTIME.get("localAssets", {}).get("models/environment/yanivsky-zaton-four-cargo-cranes.gltf", {})
 require(cargo.get("zone") == "zone-cargo-port", "four-crane model must remain in its own streaming zone")
-require(cargo.get("position") == [300, 0, 335], "cargo crane landmark anchor changed unexpectedly")
+require(cargo.get("position") == [300, 0, 350], "cargo crane landmark anchor changed unexpectedly")
 zone = next((item for item in RUNTIME.get("zones", []) if item.get("id") == "zone-cargo-port"), None)
 require(zone is not None, "cargo-port streaming zone is missing")
 require(zone.get("center") == [285, 0, 335] and zone.get("radius", 0) >= 180,

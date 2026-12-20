@@ -908,9 +908,9 @@ export class World {
 
     const quayFenders=[],quayLadders=[],quayLadderRungs=[];
     for(const x of [230,250,270,330,350,370]){
-      quayFenders.push({x,y:.52,z:368.0,rx:Math.PI/2});
-      for(const side of [-1,1])quayLadders.push({x:x+side*.34,y:.72,z:368.0});
-      for(let rung=0;rung<5;rung++)quayLadderRungs.push({x,y:.22+rung*.28,z:367.96});
+      quayFenders.push({x,y:.52,z:367.78,rx:Math.PI/2});
+      for(const side of [-1,1])quayLadders.push({x:x+side*.34,y:.72,z:367.82});
+      for(let rung=0;rung<5;rung++)quayLadderRungs.push({x,y:.22+rung*.28,z:367.82});
     }
     instanceBatch("yaniv-cargo-quay-rubber-fenders",new THREE.CylinderGeometry(.42,.42,.3,10),makeMaterial(0x303431),quayFenders);
     instanceBatch("yaniv-cargo-quay-ladder-rails",new THREE.BoxGeometry(.09,1.55,.09),makeMaterial(0x77766b),quayLadders);

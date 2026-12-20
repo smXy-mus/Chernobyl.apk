@@ -30,6 +30,7 @@ markers = (
     'yaniv-cargo-container-collider-',
     'yaniv-cargo-quay-water',
     'yaniv-cargo-quay-retaining-wall',
+    'yaniv-cargo-water-basin-collider',
     'yaniv-cargo-yard-fence-side-rails',
     'yaniv-cargo-yard-fence-cross-rails',
     'yaniv-cargo-yard-north-fence-west',
@@ -48,10 +49,10 @@ zone = next((item for item in RUNTIME.get("zones", []) if item.get("id") == "zon
 require(zone is not None, "cargo-port streaming zone is missing")
 require(zone.get("center") == [285, 0, 335] and zone.get("radius", 0) >= 180,
         "cargo-port streaming zone no longer covers the expanded district")
-require('if(!((z===280&&x>=277&&x<=343)||(z===376&&x>=280&&x<=320)))' in WORLD and
+require('if(!((z===280&&x>=277&&x<=343)||(z===358&&x>=280&&x<=320)))' in WORLD and
         'new THREE.BoxGeometry(.12,.12,8)' in WORLD and 'new THREE.BoxGeometry(8,.12,.12)' in WORLD,
         "cargo yard must preserve both railway and quay gate openings")
-require('id:"yaniv-cargo-quay-edge-collider"' in WORLD,
+require('id:"yaniv-cargo-quay-edge-collider"' in WORLD and 'id:"yaniv-cargo-water-basin-collider"' in WORLD,
         "water-edge collision is missing")
 
 print("Yanivsky Zaton cargo-port district layout and streaming anchor: PASS")

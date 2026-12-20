@@ -111,3 +111,9 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 .debug-actions button { min-height:42px; border:1px solid #596052; background:#202820; color:#c2c7b9; font-size:10px; letter-spacing:.08em; }
 #debug-open { border-color:rgba(151,160,132,.48)!important; }
 @media (max-width:520px) { .debug-actions { grid-template-columns:1fr; } }
+
+/* Android release builds never expose developer controls. */
+.release-build #debug-open,
+.release-build #debug-panel,
+.release-build #test-hotspot,
+.release-build .settings-card:has(#simulate-offline) { display:none !important; }

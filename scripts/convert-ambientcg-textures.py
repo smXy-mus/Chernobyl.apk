@@ -67,6 +67,8 @@ def main():
                               if name.lower().endswith((".jpg", ".jpeg"))]
                 existing_color = runtime_assets.get(asset_id, {})
                 shared_targets = existing_color.get("targets", [])
+                shared_zones = existing_color.get("zones") or [existing_color.get("zone", "zone-start")]
+                primary_zone = existing_color.get("zone", shared_zones[0])
                 map_specs = (
                     ("color", "Color", "map", "srgb"),
                     ("normal", "NormalGL", "normalMap", "linear"),
@@ -106,7 +108,8 @@ def main():
                         "required": True,
                         "enabled": True,
                         "bundled": True,
-                        "zone": "zone-start",
+                        "zone": primary_zone,
+                        "zones": shared_zones,
                         "target": target,
                         "targets": shared_targets,
                         "slot": slot,

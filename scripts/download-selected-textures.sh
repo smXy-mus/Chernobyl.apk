@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Download only the thirteen ambientCG source packs selected for the first playable zone.
+# Download selected ambientCG source packs for the playable districts.
 # Source ZIPs stay outside app/src/main/assets and are deleted after conversion.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TEX="$ROOT/assets/source-textures"
 mkdir -p "$TEX"
-PACKS=(Concrete043B Asphalt001 Plaster001 Rust001 Wood001 Metal001 Bricks100 Ground111 Metal010 Ground012 PaintedMetal001 Concrete041B Wood078 Concrete038 Concrete049)
+PACKS=(Concrete043B Asphalt001 Plaster001 Rust001 Wood001 Metal001 Bricks100 Ground111 Metal010 Ground012 PaintedMetal001 Concrete041B Wood078 Concrete038 Concrete049 Grass001 Moss002 RoofingTiles001 Tiles001)
 for id in "${PACKS[@]}"; do
   file="${id}_1K-JPG.zip"
   echo "==> Downloading ${file}"

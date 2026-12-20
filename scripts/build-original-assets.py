@@ -890,6 +890,16 @@ ASSETS = {
     },
 }
 
+ZONE_LAYOUT = {
+    "zone-start": ((0.0, 0.0), 230.0),
+    "zone-woodland": ((-250.0, -245.0), 185.0),
+    "zone-industrial": ((250.0, -245.0), 185.0),
+    "zone-village": ((-250.0, 235.0), 185.0),
+    "zone-railway": ((250.0, 235.0), 185.0),
+    "zone-drainage": ((0.0, 335.0), 185.0),
+    "zone-estate": ((0.0, -365.0), 185.0),
+}
+
 PLACEMENTS = {
 "field-radio": {"position": [1.5, 0.72, -4.0]},
 "bus-stop-prop-kit": {"position": [24.0, 0.0, -28.0]},
@@ -1167,6 +1177,19 @@ def main():
     missing_placements = sorted(set(ASSETS) - set(PLACEMENTS))
     if missing_placements:
         raise SystemExit("Original environment assets missing explicit placements: " + ", ".join(missing_placements))
+    misplaced = []
+    for asset_id, spec in ASSETS.items():
+        zone = spec["zone"]
+        if zone not in ZONE_LAYOUT:
+            misplaced.append(f"{asset_id}: unknown streaming zone {zone}")
+            continue
+        position = PLACEMENTS[asset_id]["position"]
+        (cx, cz), radius = ZONE_LAYOUT[zone]
+        distance = math.hypot(float(position[0]) - cx, float(position[2]) - cz)
+        if distance > radius + 35.0:
+            misplaced.append(f"{asset_id}: position is {distance:.1f}m from {zone} streaming centre (limit {radius + 35.0:.1f}m)")
+    if misplaced:
+        raise SystemExit("Environment assets are outside their streaming zones:\\n" + "\\n".join(misplaced))
     changed = False
     generated = 0
     for asset_id, spec in ASSETS.items():

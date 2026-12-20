@@ -86,6 +86,81 @@ def validate_gltf(path):
     return len(nodes)
 
 
+def validate_glb(path):
+    """Validate a self-contained glTF 2.0 binary container."""
+    payload = path.read_bytes()
+    if len(payload) < 20 or payload[:4] != b"glTF":
+        raise SystemExit(f"Invalid GLB magic/header: {path}")
+    version = int.from_bytes(payload[4:8], "little")
+    declared_length = int.from_bytes(payload[8:12], "little")
+    if version != 2 or declared_length != len(payload):
+        raise SystemExit(f"Invalid GLB version/declared length: {path}")
+    offset = 12
+    document = None
+    binary_length = 0
+    while offset < len(payload):
+        if offset + 8 > len(payload):
+            raise SystemExit(f"Truncated GLB chunk header: {path}")
+        chunk_length = int.from_bytes(payload[offset:offset+4], "little")
+        chunk_type = int.from_bytes(payload[offset+4:offset+8], "little")
+        start = offset + 8
+        end = start + chunk_length
+        if end > len(payload):
+            raise SystemExit(f"GLB chunk exceeds container length: {path}")
+        chunk = payload[start:end]
+        if chunk_type == 0x4E4F534A:
+            if document is not None:
+                raise SystemExit(f"GLB contains multiple JSON chunks: {path}")
+            try:
+                document = json.loads(chunk.rstrip(b"\x00 \t\r\n").decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as error:
+                raise SystemExit(f"Invalid GLB JSON chunk in {path}: {error}")
+        elif chunk_type == 0x004E4942:
+            binary_length = max(binary_length, chunk_length)
+        offset = end
+    if offset != len(payload) or not isinstance(document, dict):
+        raise SystemExit(f"GLB JSON chunk is missing or malformed: {path}")
+    if document.get("asset", {}).get("version") != "2.0":
+        raise SystemExit(f"GLB is not glTF 2.0: {path}")
+    buffers = document.get("buffers", [])
+    for buffer in buffers:
+        uri = buffer.get("uri")
+        if uri and not uri.startswith("data:"):
+            raise SystemExit(f"GLB references an external buffer URI: {path}")
+        if not uri and int(buffer.get("byteLength", 0)) > binary_length:
+            raise SystemExit(f"GLB buffer exceeds embedded BIN chunk: {path}")
+    views = document.get("bufferViews", [])
+    for view in views:
+        buffer_index = int(view.get("buffer", 0))
+        if buffer_index < 0 or buffer_index >= max(1, len(buffers)):
+            raise SystemExit(f"GLB bufferView references an invalid buffer: {path}")
+        start = int(view.get("byteOffset", 0))
+        end = start + int(view.get("byteLength", -1))
+        if start < 0 or end < start:
+            raise SystemExit(f"Invalid GLB bufferView range: {path}")
+        if buffers and not buffers[buffer_index].get("uri") and end > binary_length:
+            raise SystemExit(f"GLB bufferView exceeds embedded BIN chunk: {path}")
+    for image in document.get("images", []):
+        uri = image.get("uri")
+        if uri and not uri.startswith("data:"):
+            raise SystemExit(f"GLB references an external image URI: {path}")
+        if not uri and "bufferView" not in image:
+            raise SystemExit(f"GLB image has no embedded source: {path}")
+        if "bufferView" in image and not (0 <= int(image["bufferView"]) < len(views)):
+            raise SystemExit(f"GLB image references an invalid bufferView: {path}")
+    nodes = document.get("nodes", [])
+    meshes = document.get("meshes", [])
+    for node in nodes:
+        mesh = node.get("mesh")
+        if mesh is not None and not (0 <= int(mesh) < len(meshes)):
+            raise SystemExit(f"GLB node references an invalid mesh: {path}")
+    for scene in document.get("scenes", []):
+        for node in scene.get("nodes", []):
+            if not (0 <= int(node) < len(nodes)):
+                raise SystemExit(f"GLB scene references an invalid node: {path}")
+    return len(nodes)
+
+
 def main():
     source_runtime = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
     source_items = source_runtime.get("assets", [])
@@ -146,6 +221,9 @@ def main():
         if item.get("format") == "gltf":
             node_count = validate_gltf(path)
             print(f"Validated glTF: {item['id']} ({node_count} nodes)")
+        elif item.get("format") == "glb":
+            node_count = validate_glb(path)
+            print(f"Validated GLB: {item['id']} ({node_count} nodes; embedded resources only)")
     zone_ids = set()
     for zone in manifest.get("zones", []):
         if not isinstance(zone, dict) or not zone.get("id") or zone["id"] in zone_ids:

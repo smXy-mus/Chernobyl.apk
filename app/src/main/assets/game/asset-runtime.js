@@ -2,7 +2,7 @@
   "use strict";
   var ktxLoaderPromise = null, gltfLoaderPromise = null;
   var decodedTextures = new Map(), decodedModels = new Map();
-  var textureLoads = new Map(), modelLoads = new Map(), zoneEpochs = new Map();
+  var textureLoads = new Map(), textureLoadZones = new Map(), modelLoads = new Map(), zoneEpochs = new Map();
   var MAX_DECODED_BYTES = 160 * 1024 * 1024, decodedBytes = 0;
   function epoch(zone) { return zoneEpochs.get(zone || "global") || 0; }
 
@@ -104,22 +104,31 @@
   }
 
   function loadKTX2(id, renderer, zoneId, maxDimension) {
-    if (decodedTextures.has(id)) return Promise.resolve(decodedTextures.get(id).texture);
-    if (textureLoads.has(id)) return textureLoads.get(id);
-    var zone = zoneId || "global", startedAt = epoch(zone);
+    var zone = zoneId || "global";
+    if (decodedTextures.has(id)) {
+      decodedTextures.get(id).zones.add(zone);
+      return Promise.resolve(decodedTextures.get(id).texture);
+    }
+    if (textureLoads.has(id)) {
+      textureLoadZones.get(id).add(zone);
+      return textureLoads.get(id);
+    }
+    textureLoadZones.set(id, new Set([zone]));
     var task = Promise.all([getKTX2Loader(renderer), global.AssetManager.get(id)]).then(function (parts) {
       var objectUrl = URL.createObjectURL(new Blob([parts[1]], { type: "image/ktx2" }));
       return parts[0].loadAsync(objectUrl).then(function (texture) {
         URL.revokeObjectURL(objectUrl);
-        if (epoch(zone) !== startedAt) {
-          disposeTexture(texture);
-          throw new Error("Зона выгружена во время декодирования текстуры: " + zone);
-        }
         capTextureMipLevel(texture, maxDimension);
         var bytes = estimateTextureBytes(texture);
-        try { reserveDecoded(bytes, "текстуры");
+        try { reserveDecoded(bytes, "текстуры"); }
         catch (limitError) { disposeTexture(texture); throw limitError; }
-        decodedTextures.set(id, { texture: texture, zone: zone, bytes: bytes });
+        var users = textureLoadZones.get(id) || new Set();
+        if (!users.size) {
+          disposeTexture(texture);
+          decodedBytes = Math.max(0, decodedBytes - bytes);
+          throw new Error("Все зоны покинули ресурс во время декодирования: " + id);
+        }
+        decodedTextures.set(id, { texture: texture, zones: new Set(users), bytes: bytes });
         return texture;
       }, function (e) {
         URL.revokeObjectURL(objectUrl);
@@ -127,7 +136,8 @@
       });
     }).catch(function (e) { throw decodeFailure("KTX2-текстуры", e); });
     textureLoads.set(id, task);
-    task.then(function () { textureLoads.delete(id); }, function () { textureLoads.delete(id); });
+    task.then(function () { textureLoads.delete(id); textureLoadZones.delete(id); },
+      function () { textureLoads.delete(id); textureLoadZones.delete(id); });
     return task;
   }
 
@@ -217,8 +227,11 @@
         decodedModels.delete(id);
       }
     });
+    var zone = zoneId || "global";
+    textureLoadZones.forEach(function (users) { users.delete(zone); });
     decodedTextures.forEach(function (entry, id) {
-      if (entry.zone === zoneId) {
+      entry.zones.delete(zone);
+      if (!entry.zones.size) {
         disposeTexture(entry.texture);
         decodedBytes = Math.max(0, decodedBytes - (entry.bytes || 0));
         decodedTextures.delete(id);

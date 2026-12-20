@@ -51,6 +51,26 @@ try{
     if(actual.distanceTo(target)>.02)throw new Error("GLTF authored world position changed for "+nodeName+": "+actual.toArray().join(","));
     if(root.position.lengthSq()>.000001||Math.abs(root.rotation.x)+Math.abs(root.rotation.y)+Math.abs(root.rotation.z)>.0001)throw new Error("Bundled GLTF received an extra root transform: "+nodeName);
   }
+  const buildingFootprints=[
+    {name:"palace-of-culture-energetik",x:26,z:-30,w:34,d:17},
+    {name:"hotel-polissya",x:55,z:-24,w:22,d:12},
+    {name:"cinema-prometheus",x:75,z:-43,w:22,d:13},
+    {name:"pripyat-music-school",x:42,z:-48,w:14,d:10},
+    {name:"pripyat-city-administration",x:55,z:-13,w:18,d:12},
+    {name:"pripyat-shopping-centre",x:-25,z:-30,w:18,d:13},
+    {name:"residential-slab-east",x:95,z:-31,w:30,d:10},
+    {name:"microdistrict-1-block-b",x:23,z:-12,w:34,d:10},
+    {name:"pripyat-hospital-126",x:74,z:-61,w:29,d:18}
+  ];
+  for(const item of buildingFootprints){
+    if(!engine.scene.getObjectByName(item.name))throw new Error("Missing layout building: "+item.name);
+  }
+  for(let i=0;i<buildingFootprints.length;i++)for(let j=i+1;j<buildingFootprints.length;j++){
+    const a=buildingFootprints[i],b=buildingFootprints[j];
+    const overlapX=Math.min(a.x+a.w/2,b.x+b.w/2)-Math.max(a.x-a.w/2,b.x-b.w/2);
+    const overlapZ=Math.min(a.z+a.d/2,b.z+b.d/2)-Math.max(a.z-a.d/2,b.z-b.d/2);
+    if(overlapX>.05&&overlapZ>.05)throw new Error("Building footprint overlap: "+a.name+" / "+b.name+" ("+overlapX.toFixed(2)+" x "+overlapZ.toFixed(2)+" m)");
+  }
   if(engine.world.colliders.length<=collidersBeforeAssets)throw new Error("GLTF collider extras were not registered in the world");
   const envPlayer=engine.player;
   envPlayer.position.set(-2.2,0,-.5);envPlayer.yaw=0;envPlayer.pitch=0;envPlayer.forward.set(0,0,-1);envPlayer.camera.position.set(-2.2,1.7,-.5);

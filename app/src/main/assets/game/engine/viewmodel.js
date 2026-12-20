@@ -47,32 +47,25 @@ export class ViewModel {
     this._box(group,metal,[receiverW,receiverH,L*.47],[0,0,-L*.38]);
     this._box(group,dark,[receiverW*.94,receiverH*.28,L*.34],[0,receiverH*.58,-L*.4]);
     this._box(group,worn,[.012,receiverH*.48,L*.27],[receiverW*.51,0,-L*.38]);
-    this._box(group,dark,[.012,receiverH*.48,L*.27],[-receiverW*.51,0,-L*.38]);
     const barrelLen=this.weaponId==="pistol"? .25:this.weaponId==="shotgun"? .43:.38;
     this._cylinder(group,dark,this.weaponId==="shotgun"? .038:.022,this.weaponId==="shotgun"? .038:.022,barrelLen,[0,.008,-L*.69-barrelLen*.42],seg);
     this._cylinder(group,metal,this.weaponId==="shotgun"? .045:.028,this.weaponId==="shotgun"? .045:.028,.045,[0,.008,-L*.69-barrelLen*.82],seg);
     // Muzzle ring and front sight.
     this._cylinder(group,worn,this.weaponId==="shotgun"? .047:.03,this.weaponId==="shotgun"? .047:.03,.018,[0,.008,-L*.69-barrelLen*.9],seg);
     this._box(group,dark,[.035,.035,.075],[0,receiverH*.78,-L*.72]);
-    this._box(group,worn,[.012,.025,.035],[0,receiverH*.9,-L*.72]);
     // Trigger housing and grip.
     this._box(group,dark,[receiverW*.55,.12,.12],[0,-receiverH*.75,-L*.29]);
     this._box(group,polymer,[receiverW*.68,.23,.15],[0,-receiverH*1.35,-L*.19],[-.18,0,0]);
     this._box(group,rubber,[receiverW*.72,.025,.13],[0,-receiverH*2.35,-L*.19],[-.18,0,0]);
-    this._box(group,dark,[.075,.055,.12],[0,-receiverH*.65,-L*.23]);
-    this._box(group,dark,[.012,.11,.13],[receiverW*.25,-receiverH*.8,-L*.23]);
     // Magazine is animated independently during reload.
     const magazine=new THREE.Group();magazine.position.set(0,-receiverH*.78,-L*.48);group.add(magazine);
     const magWidth=this.weaponId==="pistol"? .065:.105;
     this._box(magazine,polymer,[magWidth,style.mag,this.weaponId==="shotgun"? .105:.14],[0,-style.mag*.52,0],this.weaponId==="rifle"?[.06,0,0]:null);
     this._box(magazine,dark,[magWidth*.9,.025,.145],[0,-style.mag-.012,0]);
-    for(let i=0;i<3;i++)this._box(magazine,worn,[magWidth*.88,.008,.012],[0,-.045-i*.045,.073]);
     // Side charging handle, selector, pins and compact rail segments.
     this._box(group,worn,[.035,.025,.12],[receiverW*.62,receiverH*.2,-L*.39]);
     this._cylinder(group,dark,.018,.018,.035,[receiverW*.67,receiverH*.2,-L*.39],seg,[0,0,Math.PI/2]);
-    for(let i=0;i<3;i++)this._cylinder(group,worn,.012,.012,.012,[receiverW*.57,receiverH*.1-i*.045,-L*.29+i*.07],6,[0,0,Math.PI/2]);
     this._box(group,dark,[.075,.035,L*.3],[0,receiverH*.8,-L*.36]);
-    for(let i=0;i<4;i++)this._box(group,worn,[.018,.012,.035],[0,receiverH*.82,-L*.25-i*.055]);
     // Fore-end and support furniture vary by weapon class.
     if(this.weaponId!=="pistol"){
       this._box(group,polymer,[receiverW*1.12,.13,L*.28],[0,-.015,-L*.68]);
@@ -94,12 +87,10 @@ export class ViewModel {
       this._box(group,polymer,[.12,.08,.28],[0,receiverH*.7,L*.02]);
     }else if(this.weaponId!=="pistol"){
       this._box(group,dark,[.055,.075,.09],[0,receiverH*.95,-L*.2]);
-      this._box(group,worn,[.018,.04,.05],[0,receiverH*1.35,-L*.2]);
     }
     // Subtle grip panels and fasteners.
     for(const side of [-1,1]){
       this._box(group,rubber,[.012,.13,.075],[side*(receiverW*.52),-receiverH*1.35,-L*.19],[0,0,-.12]);
-      this._cylinder(group,worn,.009,.009,.012,[side*(receiverW*.54),0,-L*.34],6,[0,0,Math.PI/2]);
     }
     this.weaponParts={group,magazine,style};
     this.equip=0;this.reloadActive=false;this.reloadClock=0;this.lastMag=null;

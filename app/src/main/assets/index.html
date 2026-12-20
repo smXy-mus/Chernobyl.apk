@@ -49,9 +49,10 @@
       <button data-action="weapon" aria-label="Оружие">СНАРЯЖ.</button>
       <button data-action="flashlight" aria-label="Фонарь">ФОНАРЬ</button>
     </div>
-    <div id="game-actions"><button id="open-inventory" type="button">ЖУРНАЛ</button><button id="quick-save" type="button">QUICK SAVE</button><button id="open-saves" type="button">СОХРАНЕНИЯ</button></div>
+    <div id="game-actions"><button id="debug-open" type="button">DEBUG · F2</button><button id="open-inventory" type="button">ЖУРНАЛ</button><button id="quick-save" type="button">QUICK SAVE</button><button id="open-saves" type="button">СОХРАНЕНИЯ</button></div>
     <section id="save-panel" class="panel"><div class="panel-inner"><h2>СОХРАНЕНИЯ</h2><div id="save-slots"></div><button id="close-saves" type="button">ЗАКРЫТЬ</button></div></section>
     <section id="inventory-panel" class="panel"><div class="panel-inner"><h2>ЖУРНАЛ И НАХОДКИ</h2><p class="panel-hint">Записи и документы, которые удалось обнаружить.</p><div id="inventory-items"></div><button id="close-inventory" type="button">ЗАКРЫТЬ</button></div></section>
+    <section id="debug-panel" class="panel debug-panel" aria-label="Отладочное меню" aria-hidden="true"><div class="panel-inner debug-inner"><div class="debug-heading"><div><p class="eyebrow">CHERNOBYL_FP · BUILD TOOLS</p><h2>DEBUG MENU</h2></div><button id="debug-close" type="button">×</button></div><pre id="debug-stats">ОЖИДАНИЕ ДАННЫХ…</pre><div class="debug-actions"><button id="debug-save" type="button">БЫСТРОЕ СОХРАНЕНИЕ</button><button id="debug-reload-zone" type="button">ПЕРЕЗАГРУЗИТЬ ЗОНУ</button></div><p class="panel-hint">F2 — открыть/закрыть · ESC — закрыть</p></div></section>
     <div id="notice" role="status"></div>
     <div id="test-hotspot" aria-label="Долгое нажатие для автотеста"></div>
   </main>

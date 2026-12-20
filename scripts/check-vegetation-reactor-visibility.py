@@ -45,6 +45,10 @@ require("fairground-trees" in WORLD and "pripyat-birch-and-poplar" in WORLD and
         "woodland-dense-birch" in WORLD and "village-garden-trees" in WORLD,
         "one or more major tree belts lost their canopy builder")
 
+# The fairground wheel is now loaded as one offline GLTF landmark, not duplicated in world.js.
+require("ferris-wheel-rim" not in WORLD and "ferris-wheel-gondolas" not in WORLD,
+        "procedural duplicate Ferris wheel must stay removed from the scene script")
+
 # Yaniv station should read as a passenger building, not only a generic depot box.
 for marker in ("yaniv-station-ticket-hall-glazing", "yaniv-station-sign-panel",
                "yaniv-station-canopy", "yaniv-station-roof-cornice"):

@@ -41,8 +41,8 @@ ASSETS = [
     {"id": "dead_tree_trunk", "zone": "zone-woodland", "position": [-244, 0, -235], "target": "woodland-fallen-trees", "size": 3.1},
     {"id": "tree_stump_01", "zone": "zone-woodland", "position": [-264, 0, -235], "target": "woodland-stumps", "size": 1.6},
     {"id": "tree_stump_02", "zone": "zone-woodland", "position": [-248, 0, -255], "target": "woodland-stumps", "size": 1.5},
-    {"id": "fir_tree_01", "zone": "zone-woodland", "position": [-285, 0, -248], "target": "woodland-conifers", "size": 6.5},
-    {"id": "pine_tree_01", "zone": "zone-woodland", "position": [-230, 0, -274], "target": "woodland-conifers", "size": 7.0},
+    {"id": "fir_sapling_medium", "zone": "zone-woodland", "position": [-285, 0, -248], "target": "woodland-conifers", "size": 6.5},
+    {"id": "pine_sapling_small", "zone": "zone-woodland", "position": [-230, 0, -274], "target": "woodland-conifers", "size": 7.0},
     {"id": "grass_medium_02", "zone": "zone-woodland", "position": [-248, 0, -226], "target": "woodland-ground-cover", "size": 0.7},
     {"id": "grass_bermuda_01", "zone": "zone-woodland", "position": [-260, 0, -250], "target": "woodland-ground-cover", "size": 0.7},
     {"id": "shrub_02", "zone": "zone-woodland", "position": [-235, 0, -240], "target": "woodland-shrubs", "size": 1.2},
@@ -117,6 +117,10 @@ def main():
                 info = request_json(f"https://api.polyhaven.com/info/{asset_id}")
                 if int(info.get("type", -1)) != 2:
                     skipped.append(f"{asset_id}: API record is not a model")
+                    continue
+                polycount = int(info.get("polycount") or 0)
+                if polycount > 120000:
+                    skipped.append(f"{asset_id}: {polycount} triangles exceeds the mobile scenery budget")
                     continue
                 tree = request_json(f"https://api.polyhaven.com/files/{asset_id}")
                 selected = choose_variant(tree)

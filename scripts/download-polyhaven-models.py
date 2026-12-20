@@ -162,7 +162,7 @@ def main():
                     raise RuntimeError(f"{asset_id}: output GLB is missing or unexpectedly small")
                 dimensions = info.get("dimensions") or []
                 maximum = max((float(v) for v in dimensions if float(v) > 0), default=0.0)
-                physical_max = maximum / 100.0 if maximum > 20.0 else maximum
+                physical_max = maximum / 100.0 if maximum > 0 else 0.0
                 scale = spec["size"] / physical_max if physical_max > 0 else 1.0
                 authors = info.get("authors") or {}
                 author = ", ".join(sorted(authors.keys())) if authors else "Poly Haven contributors"

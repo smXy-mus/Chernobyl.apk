@@ -200,4 +200,16 @@ require(ASSETS[school_court].get("target") == "outer-estate-school",
         "Schoolyard court target metadata is incorrect")
 require_position(school_court, (31.5, 0.0, -410.0), tolerance=0.01)
 
-print("Landmark asset anchors, roofline details, Avangard gate and School No.1 court, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")
+# Rural yard shed sits within the first village garden plot without crossing its fence.
+village_shed = "village-yard-shed-kit"
+require(village_shed in ASSETS, "Village garden shed asset is missing")
+shed_names = [part["name"] for part in ASSETS[village_shed]["parts"]]
+for required_part in ("shed-floor", "shed-rear-wall", "shed-door", "shed-window-glass",
+                      "shed-roof-left", "shed-roof-right", "rain-barrel-body"):
+    require(required_part in shed_names, f"Village shed is missing {required_part}")
+require_zone(village_shed, "zone-village")
+require(ASSETS[village_shed].get("target") == "village-yard-storage",
+        "Village shed target metadata is incorrect")
+require_position(village_shed, (-306.0, 0.0, 202.0), tolerance=0.01)
+
+print("Landmark asset anchors, roofline details, Avangard gate and School No.1 court and village shed, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")

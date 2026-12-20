@@ -98,7 +98,7 @@ export class GameEngine {
       "VIEWMODEL: "+JSON.stringify(this.viewModelBridge.getDiagnostics()),
       "RENDER: "+p.width+" × "+p.height+" · QUALITY: "+this.settings.quality.toUpperCase(),
       "ASSET MEMORY: "+(mem?JSON.stringify(mem):"нет данных")
-    ].join("\\n");
+    ].join("\n");
   }
   async _reloadDebugZone(){
     const button=this.ui.debugReloadZone;if(button)button.disabled=true;

@@ -115,6 +115,8 @@ assert.equal(world.collides(new THREE.Vector3(250,0,358),.3,1.7),true,"cargo yar
 assert.equal(world.collides(new THREE.Vector3(300,0,280),.3,1.7),false,"cargo yard north service gate must remain passable");
 assert.equal(world.collides(new THREE.Vector3(250,0,280),.3,1.7),true,"cargo yard north fence must block outside the service gate");
 assert.equal(world.collides(new THREE.Vector3(244,0,296),.3,1.7),true,"cargo container must block player traversal");
+assert.equal(world.collides(new THREE.Vector3(57,0,-145),.3,1.7),true,"Avangard closed entrance gate must block traversal");
+assert.equal(world.collides(new THREE.Vector3(65,0,-145),.3,1.7),false,"Avangard gate must leave a route around its outer edge");
 assert.equal(world.collides(new THREE.Vector3(31.5,0,-417),.3,1.7),true,"School No.1 court north fence must block traversal");
 assert.equal(world.collides(new THREE.Vector3(22.6,0,-410),.3,1.7),true,"School No.1 court west fence must block traversal");
 assert.equal(world.collides(new THREE.Vector3(40.4,0,-410),.3,1.7),true,"School No.1 court east fence must block traversal");

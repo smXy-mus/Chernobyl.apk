@@ -132,9 +132,11 @@ export class ViewModel {
     const aim=this.player.aiming?1:0;
     const reloadT=this.reloadDuration?clamp(this.reloadClock/this.reloadDuration,0,1):0;
     const reloadWave=this.reloadActive?Math.sin(reloadT*Math.PI):Math.sin(reloadT*Math.PI)*.45;
-    const baseX=aim ? .075 : .275,baseY=aim ? -.205 : -.285,baseZ=aim ? -.43 : -.52;
+    const aspect=Math.max(.35,this.camera.aspect||1),halfWidth=Math.abs(baseZ)*Math.tan((this.camera.fov||80)*Math.PI/360)*aspect;
+    const baseX=clamp(halfWidth*.56,.08,.34),baseY=aim ? .015 : .09,baseZ=aim ? -.43 : -.52;
     const targetX=baseX+bobX+(this.reloadActive?-.035*reloadWave:0);
-    const targetY=baseY-bobY-(this.kick*.28)-(this.reloadActive ? .12*reloadWave : 0);
+    const idle=motion&&!moving?Math.sin(this.time*1.7)*.004:0;
+    const targetY=baseY-bobY+idle-(this.kick*.28)-(this.reloadActive ? .12*reloadWave : 0);
     const targetZ=baseZ+this.kick*.62;
     const equipT=clamp(this.equip+step*4.5,0,1);this.equip=equipT;
     const equipEase=equipT*equipT*(3-2*equipT);
@@ -144,9 +146,9 @@ export class ViewModel {
     this.root.position.y+=(targetYWithEquip-this.root.position.y)*ease;
     this.root.position.z+=(targetZ-this.root.position.z)*ease;
     this.root.rotation.set(0,0,0);
-    this.pivot.rotation.x=(motion?Math.sin(phase)*.012*walk:0)+this.kick*.32+(this.reloadActive?-.42*reloadWave:0);
+    this.pivot.rotation.x=(motion?Math.sin(phase)*.012*walk:Math.sin(this.time*1.7)*.004)+this.kick*.32+(this.reloadActive?-.42*reloadWave:0);
     this.pivot.rotation.y=(motion?Math.sin(phase*.5)*.018*walk:0)+(this.reloadActive ? .08*reloadWave : 0);
-    this.pivot.rotation.z=(motion?Math.cos(phase*.5)*.018*walk:0)+(sprinting?-.035*walk:0);
+    this.pivot.rotation.z=(motion?Math.cos(phase*.5)*.018*walk:Math.sin(this.time*1.1)*.003)+(sprinting?-.035*walk:0);
     if(this.weaponParts){
       const magT=this.reloadActive?reloadWave:0;
       this.weaponParts.magazine.position.y=-this.weaponParts.style.height*.78-.2*magT;

@@ -1,5 +1,5 @@
 {
-  "version": 44,
+  "version": 46,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3774,7 +3774,7 @@
     "models/environment/village-yard-shed-kit.gltf": {
       "required": false,
       "zone": "zone-village",
-      "target": "village-yard-storage",
+      "target": "village-house-0",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",

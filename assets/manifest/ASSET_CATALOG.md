@@ -10,15 +10,15 @@ Generated from the current APK asset manifest. Every listed file is bundled loca
 
 | Exact filename | Format | Exact bytes | SHA-256 | Zone(s) | License | Creator | Purpose / source |
 |---|---|---:|---|---|---|---|---|
-| audio/ambience/abandoned-room-tone-loop.ogg | audio / ogg | 43532 | fc81992604c5b282bed0d2ff74c3575f9e43e6dfb2ea1d6451d2d89dc97a2d27 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/dry-leaves-loop.ogg | audio / ogg | 47511 | 177cb42894057606f31c7506ddebc1b111d25e3f6ebc4f02fe1f2e3bb5ca97f0 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/metal-creak-loop.ogg | audio / ogg | 18649 | 05c45cde5e5f5eb779d10ed87b929361c894be4e87029a693d48ce335002eb1e | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/abandoned-room-tone-loop.ogg | audio / ogg | 43532 | d135eddeeb67d45215cc37f305a2067f34edabbc3b537569292db77bf2182a48 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/dry-leaves-loop.ogg | audio / ogg | 47511 | 09aa2f07b5dea75dfada482e97e393936c0c52b29ad224e9942773dc39b3482b | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/metal-creak-loop.ogg | audio / ogg | 18649 | 81b451737fab575d06154a4541121546a976f1cc3109db17da607d32c8cf06b9 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
 | audio/ambience/pripyat-wind.ogg | audio / ogg | 4559 | e7ffc44da99009fa7e7012b2ad1e183983e0114a8831e95b24f8bd938c7a5f4b | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-authored offline ambience loop |
-| audio/ambience/railway-distant-hum-loop.ogg | audio / ogg | 51264 | d503d7a9a27e67103a8b4ec17b9e79f09adedfecd56210903e5ae0b189cb3879 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/transformer-hum-loop.ogg | audio / ogg | 35290 | 9b3ba7f6fd36cfe1dcc3e7614a56a92094d2f0499957864ba69b6d937d35edc2 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/water-drips-loop.ogg | audio / ogg | 35543 | ff8d2e8f44be7c9a1f2303d147c256a3f36568b87d7c7f741d9e0d3a26d98a0f | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/wind-gust-loop.ogg | audio / ogg | 58617 | 8900fe47fc716aa01dea2a8145ada9a54bf550103a1a7e6d3c196ce272a7f02f | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/woodland-birds-loop.ogg | audio / ogg | 49368 | 2dcde4bef053d12a140481a6f0c0c9510cc8c280beba128dfa7cd1f44ddb2949 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/railway-distant-hum-loop.ogg | audio / ogg | 51264 | ba0d2c3752e55fd32e8693f226085f17be66185a15e7bbd0826e53ff8a54da52 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
+| audio/ambience/transformer-hum-loop.ogg | audio / ogg | 35290 | cd897c9ad03dfc8f29697be358edc739bd5e6cd23c75db5332446dec42ca0010 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/water-drips-loop.ogg | audio / ogg | 35543 | baa24f684a114ffb7159d308202973c0bc174089ec4f9d969208749a95095cac | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/wind-gust-loop.ogg | audio / ogg | 58617 | caffd6d6239a6f9fb03845f1b9284e70d161091e3642d727679f1861251a98f4 | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/woodland-birds-loop.ogg | audio / ogg | 49368 | 9c75522f4953915662011fc03d6d92401c78a9f7e72a44d3afb6ffd2b2e4feb6 | global | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
 | models/environment/apartment-balcony-railing.gltf | model / gltf | 12544 | 892cbd7273abd64cc879cbcd800f72d272bf9724b91ba5b554ab64b3c0d4b805 | zone-estate | CC0-1.0 | CHERNOBYL_FP project | apartment-balcony-details |
 | models/environment/apartment-door-frame.gltf | model / gltf | 7559 | 3332f86a1aa566563661c5a4228f3f7fd0b64fd48bfe0333607ada54f636d792 | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-interior-doors |
 | models/environment/apartment-mailboxes.gltf | model / gltf | 15237 | 3fd4b057cca0879c16b60d09b01979e715b24ba845ec1a8f9d4c6ba2b773cc85 | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-mailboxes |
@@ -112,7 +112,7 @@ Generated from the current APK asset manifest. Every listed file is bundled loca
 | models/environment/village-well.gltf | model / gltf | 11110 | 34f701d90f172bcab2438ce0e966b9346d2202be7fe38403cbc3ffdd66682295 | zone-village | CC0-1.0 | CHERNOBYL_FP project | village-yard-wells |
 | models/environment/village-woodpile.gltf | model / gltf | 12566 | 3f327e0270991dd1907ffbdd80b25e6ce5e69f84f5ca627d7f6631cc524c24d8 | zone-village | CC0-1.0 | CHERNOBYL_FP project | village-yard-storage |
 | models/environment/village-yard-gate.gltf | model / gltf | 11587 | bdcc90336d044349edcbde479fac1e73e8b2e63e2f502696ff574e82ac7aa045 | zone-village | CC0-1.0 | CHERNOBYL_FP project | village-yard-fences |
-| models/environment/village-yard-shed-kit.gltf | model / gltf | 23559 | 800a9ad738a9744c25aa1186c7497e067a51a8c759c4e1efaf811a69042af7bf | zone-village | CC0-1.0 | CHERNOBYL_FP project | village-yard-storage |
+| models/environment/village-yard-shed-kit.gltf | model / gltf | 23554 | ea4eaecef39674f3fc39ed62a487b5d3f538652a8f4c19014b7cb6391dec90de | zone-village | CC0-1.0 | CHERNOBYL_FP project | village-house-0 |
 | models/environment/water-pump-unit.gltf | model / gltf | 10200 | c712a6bca80e9acc40528d37482ca22dfdb0eed80d21aa3f254c667e194b08f2 | zone-woodland | CC0-1.0 | CHERNOBYL_FP project | woodland-pump-house-interior |
 | models/environment/wooden-pallet.gltf | model / gltf | 10899 | af09adc081ef6dec5ad4749043465abc7c025cb1b10dcf7306f6ed49ea3bc53b | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | industrial-yard-pallets |
 | models/environment/woodland-concrete-culvert.gltf | model / gltf | 6566 | 6237f2da57648af7404452c3828409cbb31fd246e7c6f763fc45d3d68ada5b73 | zone-woodland | CC0-1.0 | CHERNOBYL_FP project | woodland-drainage-culverts |

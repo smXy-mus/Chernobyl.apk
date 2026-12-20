@@ -7,10 +7,11 @@ const _offset=new THREE.Vector3();
 export class EnvironmentalInteractions {
   constructor({scene,notify=()=>{}}){
     this.scene=scene;this.notify=notify;this.shards=[];this.disposed=false;
-    this.glassBroken=false;this.signToppled=false;
+    this.glassBroken=false;this.signToppled=false;this.doorOpen=false;
     this.root=new THREE.Group();this.root.name="environmental-interactions";scene.add(this.root);
     this._buildGlass();
     this._buildRoadSign();
+    this._buildDoor();
   }
   _buildGlass(){
     const frameMat=new THREE.MeshStandardMaterial({color:0x555b56,metalness:.45,roughness:.72});
@@ -33,12 +34,23 @@ export class EnvironmentalInteractions {
     this.signPivot.userData.environmentAction="topple-sign";
     this.signVelocity=0;this.signSettled=false;
   }
+  _buildDoor(){
+    const frameMat=new THREE.MeshStandardMaterial({color:0x55584f,metalness:.18,roughness:.88});
+    const doorMat=new THREE.MeshStandardMaterial({color:0x494b43,roughness:.94});
+    const frame=new THREE.Group();frame.position.set(-5.4,0,-4.5);frame.name="interactive-service-door-frame";this.root.add(frame);
+    for(const x of [0,1.2]){const post=new THREE.Mesh(new THREE.BoxGeometry(.1,2.25,.14),frameMat);post.position.set(x,1.125,0);frame.add(post);}
+    const lintel=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.14),frameMat);lintel.position.set(.6,2.2,0);frame.add(lintel);
+    this.doorPivot=new THREE.Group();this.doorPivot.position.set(-5.35,0,-4.5);this.doorPivot.name="interactive-service-door";this.root.add(this.doorPivot);
+    const panel=new THREE.Mesh(new THREE.BoxGeometry(1.12,2.12,.09),doorMat);panel.position.set(.56,1.06,0);this.doorPivot.add(panel);
+    const handle=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),frameMat);handle.position.set(1.0,1.02,.08);this.doorPivot.add(handle);
+    this.doorPivot.userData.environmentAction="open-door";this.doorAngle=0;
+  }
   interact(player){
     if(this.disposed||!player)return false;
     let target=null,dist=2.7;
-    const candidates=[this.glass,this.signPivot];
+    const candidates=[this.glass,this.signPivot,this.doorPivot];
     for(let i=0;i<candidates.length;i++){
-      const obj=candidates[i];if((obj===this.glass&&this.glassBroken)||(obj===this.signPivot&&this.signToppled))continue;
+      const obj=candidates[i];if((obj===this.glass&&this.glassBroken)||(obj===this.signPivot&&this.signToppled)||(obj===this.doorPivot&&this.doorOpen))continue;
       obj.getWorldPosition(_worldPos);_offset.copy(_worldPos).sub(player.position);_offset.y=0;
       const d=_offset.length();
       if(d<dist&&d>.001&&player.forward.dot(_offset.normalize())>.25){target=obj;dist=d;}
@@ -48,8 +60,10 @@ export class EnvironmentalInteractions {
       this.glassBroken=true;this.glass.visible=false;
       this._spawnGlassShards(this.glass.position);
       this.notify("Стекло разбито.");
-    }else{
+    }else if(target===this.signPivot){
       this.signToppled=true;this.signVelocity=1.9;this.notify("Дорожный знак расшатан и падает.");
+    }else{
+      this.doorOpen=true;this.notify("Дверь открыта.");
     }
     return true;
   }
@@ -65,6 +79,7 @@ export class EnvironmentalInteractions {
   update(dt){
     if(this.disposed)return;
     const step=Math.min(.05,Math.max(0,dt));
+    if(this.doorOpen&&this.doorAngle<1.22){this.doorAngle=Math.min(1.22,this.doorAngle+2.6*step);this.doorPivot.rotation.y=-this.doorAngle;}
     if(this.signToppled&&!this.signSettled){
       this.signPivot.rotation.z=Math.min(1.48,this.signPivot.rotation.z+2.8*step);
       if(this.signPivot.rotation.z>=1.48){this.signPivot.rotation.z=1.48;this.signSettled=true;this.signVelocity=0;}
@@ -75,11 +90,12 @@ export class EnvironmentalInteractions {
       if(s.life<=0){this.root.remove(s.mesh);s.mesh.geometry.dispose();this.shards.splice(i,1);}
     }
   }
-  serialize(){return {glassBroken:this.glassBroken,signToppled:this.signToppled};}
+  serialize(){return {glassBroken:this.glassBroken,signToppled:this.signToppled,doorOpen:this.doorOpen};}
   deserialize(data){
     if(!data)return;
     if(data.glassBroken){this.glassBroken=true;this.glass.visible=false;}
     if(data.signToppled){this.signToppled=true;this.signSettled=true;this.signPivot.rotation.z=1.48;}
+    if(data.doorOpen){this.doorOpen=true;this.doorAngle=1.22;this.doorPivot.rotation.y=-1.22;}
   }
   dispose(){
     if(this.disposed)return;this.disposed=true;

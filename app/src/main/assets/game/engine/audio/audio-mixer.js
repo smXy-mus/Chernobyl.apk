@@ -22,7 +22,22 @@ export class AudioMixer {
   }
   setVolume(bus,value){if(!Object.prototype.hasOwnProperty.call(this.levels,bus))throw new Error("Unknown audio bus: "+bus);this.levels[bus]=clamp(value);this._apply();return this.levels[bus];}
   async resume(){if(this.context&&this.context.state==="suspended")await this.context.resume();}
-  startAmbience(){
+  async startAmbience(){
+    if(!this.available||this.ambienceActive)return this.ambienceActive;
+    try{
+      const runtime=window.AssetRuntime;
+      if(runtime&&typeof runtime.decodeAudio==="function"){
+        const buffer=await runtime.decodeAudio("audio_ambience_pripyat-wind_ogg",this.context);
+        if(!this.available||this.ambienceActive)return this.ambienceActive;
+        const source=this.context.createBufferSource(),gain=this.context.createGain();
+        source.buffer=buffer;source.loop=true;gain.gain.value=.22;
+        source.connect(gain);gain.connect(this.musicNode);source.start();
+        this.ambienceNodes=[source,gain];this.ambienceActive=true;return true;
+      }
+    }catch(error){this.error=error&&error.message?error.message:String(error);console.warn("[Audio] bundled ambience unavailable; using procedural fallback.",error);}
+    return this._startProceduralAmbience();
+  }
+  _startProceduralAmbience(){
     if(!this.available||this.ambienceActive)return this.ambienceActive;
     try{
       const ctx=this.context,buffer=ctx.createBuffer(1,Math.max(1,ctx.sampleRate*2),ctx.sampleRate),data=buffer.getChannelData(0);

@@ -336,6 +336,167 @@ ASSETS = {
             part("side-panel-right", "glass-dull", [1.58, 1.25, .02], [.045, 2.35, .88]),
             part("bench-seat", "weathered-wood", [0, .58, .12], [2.25, .12, .40]),
         ],
+    },,
+
+    "playground-slide": {
+        "zone": "zone-start", "target": "pripyat-park-playground",
+        "description": "Weathered Soviet-era park slide with ladder, raised platform and sloped chute.",
+        "parts": [
+            part("left-leg", "oxidized-steel", [-.55, .65, -.55], [.10, 1.3, .10]),
+            part("right-leg", "oxidized-steel", [.55, .65, -.55], [.10, 1.3, .10]),
+            part("platform", "weathered-wood", [0, 1.25, -.55], [1.35, .14, 1.05]),
+            part("ladder-left", "oxidized-steel", [-.42, .62, -.95], [.08, 1.25, .08]),
+            part("ladder-right", "oxidized-steel", [.42, .62, -.95], [.08, 1.25, .08]),
+            part("slide-chute", "faded-green-paint", [0, .58, .48], [1.0, .12, 1.95]),
+            part("side-rail-left", "oxidized-steel", [-.52, .9, .18], [.08, .55, 1.05]),
+            part("side-rail-right", "oxidized-steel", [.52, .9, .18], [.08, .55, 1.05]),
+        ],
+    },
+    "playground-swing-frame": {
+        "zone": "zone-start", "target": "pripyat-park-playground",
+        "description": "Abandoned playground swing frame with two static hanging seats.",
+        "parts": [
+            part("top-beam", "oxidized-steel", [0, 2.45, 0], [3.8, .14, .16]),
+            part("leg-a", "oxidized-steel", [-1.65, 1.2, -.48], [.14, 2.4, .14]),
+            part("leg-b", "oxidized-steel", [-1.65, 1.2, .48], [.14, 2.4, .14]),
+            part("leg-c", "oxidized-steel", [1.65, 1.2, -.48], [.14, 2.4, .14]),
+            part("leg-d", "oxidized-steel", [1.65, 1.2, .48], [.14, 2.4, .14]),
+            part("chain-a", "oxidized-steel", [-.72, 1.55, 0], [.045, 1.75, .045]),
+            part("chain-b", "oxidized-steel", [-.28, 1.55, 0], [.045, 1.75, .045]),
+            part("seat-a", "weathered-wood", [-.5, .62, 0], [.62, .12, .32]),
+            part("chain-c", "oxidized-steel", [.72, 1.55, 0], [.045, 1.75, .045]),
+            part("chain-d", "oxidized-steel", [1.16, 1.55, 0], [.045, 1.75, .045]),
+            part("seat-b", "weathered-wood", [.94, .62, 0], [.62, .12, .32]),
+        ],
+    },
+    "park-fountain": {
+        "zone": "zone-start", "target": "pripyat-park-fountain",
+        "description": "Dry circular concrete park fountain with a low basin and central pedestal.",
+        "parts": [
+            part("basin-base", "dirty-concrete", [0, .18, 0], [3.8, .36, 3.8]),
+            part("basin-rim", "concrete", [0, .48, 0], [4.1, .22, 4.1]),
+            part("inner-bowl", "concrete", [0, .40, 0], [3.35, .16, 3.35]),
+            part("pedestal", "dirty-concrete", [0, .95, 0], [.72, .95, .72]),
+            part("top-bowl", "concrete", [0, 1.48, 0], [1.55, .22, 1.55]),
+            part("finial", "oxidized-steel", [0, 1.82, 0], [.20, .55, .20]),
+        ],
+    },
+    "village-well": {
+        "zone": "zone-village", "target": "village-yard-wells",
+        "description": "Small rural concrete well with a simple weathered timber canopy.",
+        "parts": [
+            part("well-base", "dirty-concrete", [0, .18, 0], [1.65, .36, 1.65]),
+            part("well-ring", "concrete", [0, .62, 0], [1.35, .65, 1.35]),
+            part("canopy-post-a", "weathered-wood", [-.78, 1.45, -.55], [.12, 1.7, .12]),
+            part("canopy-post-b", "weathered-wood", [.78, 1.45, -.55], [.12, 1.7, .12]),
+            part("canopy-post-c", "weathered-wood", [-.78, 1.45, .55], [.12, 1.7, .12]),
+            part("canopy-post-d", "weathered-wood", [.78, 1.45, .55], [.12, 1.7, .12]),
+            part("canopy-roof", "weathered-wood", [0, 2.42, 0], [2.05, .18, 1.75]),
+            part("crossbar", "oxidized-steel", [0, 1.85, 0], [1.65, .10, .10]),
+        ],
+    },
+    "village-yard-gate": {
+        "zone": "zone-village", "target": "village-yard-fences",
+        "description": "Weathered rural double-leaf metal yard gate with concrete posts.",
+        "parts": [
+            part("post-left", "concrete", [-1.65, 1.15, 0], [.32, 2.3, .32]),
+            part("post-right", "concrete", [1.65, 1.15, 0], [.32, 2.3, .32]),
+            part("gate-left-frame", "oxidized-steel", [-.78, 1.0, 0], [1.45, 1.8, .10]),
+            part("gate-right-frame", "oxidized-steel", [.78, 1.0, 0], [1.45, 1.8, .10]),
+            part("gate-left-bar-a", "oxidized-steel", [-1.18, 1.0, .08], [.055, 1.65, .055]),
+            part("gate-left-bar-b", "oxidized-steel", [-.78, 1.0, .08], [.055, 1.65, .055]),
+            part("gate-left-bar-c", "oxidized-steel", [-.38, 1.0, .08], [.055, 1.65, .055]),
+            part("gate-right-bar-a", "oxidized-steel", [.38, 1.0, .08], [.055, 1.65, .055]),
+            part("gate-right-bar-b", "oxidized-steel", [.78, 1.0, .08], [.055, 1.65, .055]),
+            part("gate-right-bar-c", "oxidized-steel", [1.18, 1.0, .08], [.055, 1.65, .055]),
+        ],
+    },
+    "industrial-drum-stack": {
+        "zone": "zone-industrial", "target": "industrial-yard-drums",
+        "description": "Static cluster of weathered industrial storage drums with muted painted steel.",
+        "parts": [
+            part("drum-a-body", "oxidized-steel", [-.72, .55, 0], [.72, 1.1, .72]),
+            part("drum-a-top", "faded-green-paint", [-.72, 1.12, 0], [.74, .08, .74]),
+            part("drum-b-body", "faded-green-paint", [.05, .55, 0], [.72, 1.1, .72]),
+            part("drum-b-top", "oxidized-steel", [.05, 1.12, 0], [.74, .08, .74]),
+            part("drum-c-body", "oxidized-steel", [.82, .55, 0], [.72, 1.1, .72]),
+            part("drum-c-top", "faded-green-paint", [.82, 1.12, 0], [.74, .08, .74]),
+            part("drum-d-body", "faded-green-paint", [-.34, 1.68, -.78], [.72, 1.1, .72]),
+            part("drum-d-top", "oxidized-steel", [-.34, 2.25, -.78], [.74, .08, .74]),
+        ],
+    },
+    "industrial-valve-assembly": {
+        "zone": "zone-industrial", "target": "industrial-pipe-valves",
+        "description": "Non-interactive static pipe valve and flanged pipe assembly for industrial scenery.",
+        "parts": [
+            part("pipe-horizontal", "oxidized-steel", [0, .72, 0], [2.8, .24, .24]),
+            part("flange-left", "faded-green-paint", [-.95, .72, 0], [.18, .72, .72]),
+            part("flange-right", "faded-green-paint", [.95, .72, 0], [.18, .72, .72]),
+            part("valve-body", "oxidized-steel", [0, 1.12, 0], [.62, .68, .62]),
+            part("valve-stem", "oxidized-steel", [0, 1.72, 0], [.12, .62, .12]),
+            part("valve-wheel", "faded-green-paint", [0, 2.08, 0], [.82, .12, .82]),
+            part("support-left", "concrete", [-.85, .22, 0], [.35, .44, .48]),
+            part("support-right", "concrete", [.85, .22, 0], [.35, .44, .48]),
+        ],
+    },
+    "railway-crossing-barrier": {
+        "zone": "zone-railway", "target": "railway-crossing-equipment",
+        "description": "Static raised railway crossing barrier with counterweight and striped arm; scenery only.",
+        "parts": [
+            part("base", "dirty-concrete", [0, .18, 0], [.85, .36, .85]),
+            part("post", "oxidized-steel", [0, 1.2, 0], [.18, 2.4, .18]),
+            part("pivot", "faded-green-paint", [0, 2.22, 0], [.48, .42, .42]),
+            part("arm", "faded-cream", [2.35, 2.18, 0], [4.7, .16, .18]),
+            part("stripe-a", "signal-red", [1.0, 2.18, .105], [.42, .18, .025]),
+            part("stripe-b", "signal-red", [2.0, 2.18, .105], [.42, .18, .025]),
+            part("stripe-c", "signal-red", [3.0, 2.18, .105], [.42, .18, .025]),
+            part("counterweight", "oxidized-steel", [-.48, 2.18, 0], [.65, .34, .42]),
+        ],
+    },
+    "school-blackboard": {
+        "zone": "zone-estate", "target": "school-classrooms",
+        "description": "Old classroom blackboard in a weathered timber frame.",
+        "parts": [
+            part("board", "oxidized-steel", [0, 1.35, 0], [2.8, 1.65, .10]),
+            part("frame-top", "weathered-wood", [0, 2.22, .08], [3.0, .12, .14]),
+            part("frame-bottom", "weathered-wood", [0, .48, .08], [3.0, .12, .14]),
+            part("frame-left", "weathered-wood", [-1.44, 1.35, .08], [.12, 1.75, .14]),
+            part("frame-right", "weathered-wood", [1.44, 1.35, .08], [.12, 1.75, .14]),
+            part("chalk-tray", "weathered-wood", [0, .42, .16], [2.75, .10, .28]),
+        ],
+    },
+    "school-corridor-door": {
+        "zone": "zone-estate", "target": "school-corridor-doors",
+        "description": "Worn painted school corridor door with inset panel and handle.",
+        "parts": [
+            part("door-leaf", "faded-green-paint", [0, 1.05, 0], [1.0, 2.1, .12]),
+            part("upper-panel", "faded-cream", [0, 1.52, .075], [.68, .68, .035]),
+            part("lower-panel", "weathered-wood", [0, .57, .075], [.68, .72, .035]),
+            part("handle", "oxidized-steel", [.36, 1.05, .12], [.08, .28, .08]),
+            part("frame-left", "weathered-wood", [-.58, 1.08, 0], [.12, 2.25, .18]),
+            part("frame-right", "weathered-wood", [.58, 1.08, 0], [.12, 2.25, .18]),
+            part("frame-top", "weathered-wood", [0, 2.18, 0], [1.28, .12, .18]),
+        ],
+    },
+    "apartment-balcony-railing": {
+        "zone": "zone-estate", "target": "apartment-balcony-details",
+        "description": "Weathered prefabricated apartment balcony railing with concrete end returns.",
+        "parts": [
+            part("top-rail", "oxidized-steel", [0, 1.05, 0], [3.2, .12, .12]),
+            part("bottom-rail", "oxidized-steel", [0, .18, 0], [3.2, .12, .12]),
+            part("end-left", "concrete", [-1.55, .55, 0], [.18, 1.1, .24]),
+            part("end-right", "concrete", [1.55, .55, 0], [.18, 1.1, .24]),
+            ...[-1.2,-.8,-.4,0,.4,.8,1.2].map((x,i) => part("baluster-"+i, "oxidized-steel", [x,.62,0], [.055,.88,.055])),
+        ],
+    },
+    "drainage-concrete-steps": {
+        "zone": "zone-drainage", "target": "drainage-bank-access",
+        "description": "Modular concrete maintenance steps descending from the drainage bank.",
+        "parts": [
+            ...Array.from({length:6}, (_,i) => part("step-"+i, "dirty-concrete", [0,.12+i*.12,-i*.34], [1.6,.24,.68])),
+            part("side-left", "concrete", [-.88,.52,-.85], [.16,1.05,2.4]),
+            part("side-right", "concrete", [.88,.52,-.85], [.16,1.05,2.4]),
+        ],
     },
 }
 
@@ -371,6 +532,19 @@ PLACEMENTS = {
 "street-bollard": {"position": [-15.0, 0.0, -20.0]},
 "drainage-ladder": {"position": [18.0, 0.0, 337.0]},
 "bus-stop-shelter": {"position": [22.0, 0.0, -28.0]},
+
+"playground-slide": {"position": [-22.0, 0.0, -18.0]},
+"playground-swing-frame": {"position": [-28.0, 0.0, -14.0]},
+"park-fountain": {"position": [0.0, 0.0, -42.0]},
+"village-well": {"position": [-252.0, 0.0, 242.0]},
+"village-yard-gate": {"position": [-238.0, 0.0, 228.0]},
+"industrial-drum-stack": {"position": [274.0, 0.0, -258.0]},
+"industrial-valve-assembly": {"position": [242.0, 0.0, -238.0]},
+"railway-crossing-barrier": {"position": [232.0, 0.0, 264.0]},
+"school-blackboard": {"position": [-8.0, 0.0, -370.0]},
+"school-corridor-door": {"position": [5.0, 0.0, -372.0]},
+"apartment-balcony-railing": {"position": [22.0, 0.0, -382.0]},
+"drainage-concrete-steps": {"position": [-24.0, 0.0, 344.0]},
 }
 
 def cube_geometry():
@@ -597,7 +771,7 @@ def main():
     if changed:
         runtime["version"] = int(runtime.get("version", 1)) + 1
         RUNTIME_FILE.write_text(json.dumps(runtime, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated {generated} new embedded-glTF environment props; 26 environment prop definitions and 4 original OGG ambience loops are managed by this script.")
+    print(f"Generated {generated} new embedded-glTF environment props; {len(ASSETS)} environment prop definitions and 4 original OGG ambience loops are managed by this script.")
 
 if __name__ == "__main__":
     main()

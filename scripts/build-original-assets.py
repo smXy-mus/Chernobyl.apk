@@ -1050,6 +1050,25 @@ ASSETS = {
             part("music-facade-sill", "dirty-concrete", [0, .18, .10], [14.0, .22, .24]),
         ],
     },
+    "avangard-stadium-entry-gate-kit": {
+        "zone": "zone-start", "target": "avangard-stadium",
+        "description": "Weathered static entrance gate for Avangard stadium: concrete gate piers, oxidized steel bars, a pedestrian turnstile frame and a low ticket-window kiosk; scenery only.",
+        "parts": [
+            part("gate-foundation-left", "dirty-concrete", [-5.4, .18, 0], [1.5, .36, 1.4]),
+            part("gate-foundation-right", "dirty-concrete", [5.4, .18, 0], [1.5, .36, 1.4]),
+            part("gate-pier-left", "dirty-concrete", [-5.4, 1.55, 0], [.72, 2.75, .72]),
+            part("gate-pier-right", "dirty-concrete", [5.4, 1.55, 0], [.72, 2.75, .72]),
+            part("gate-header", "dirty-concrete", [0, 2.82, 0], [10.8, .34, .68]),
+            *[part(f"gate-bar-{i}", "oxidized-steel", [-4.25+i*.53, 1.28, 0], [.095, 2.15, .12]) for i in range(17)],
+            part("gate-lower-rail", "oxidized-steel", [0, .38, 0], [9.4, .14, .16]),
+            part("gate-upper-rail", "oxidized-steel", [0, 2.22, 0], [9.4, .14, .16]),
+            part("turnstile-post", "oxidized-steel", [3.9, .92, .48], [.16, 1.75, .16]),
+            *[part(f"turnstile-arm-{i}", "oxidized-steel", [3.9, .92, .48], [1.05, .09, .09], rotation_z=i*math.pi/3) for i in range(3)],
+            part("ticket-kiosk-base", "dirty-concrete", [-7.2, .62, -.2], [2.4, 1.24, 1.8]),
+            part("ticket-kiosk-window", "glass-dull", [-7.2, 1.0, .74], [1.2, .52, .08]),
+            part("ticket-kiosk-roof", "faded-cream", [-7.2, 1.32, -.2], [2.65, .16, 2.0]),
+        ],
+    },
     "avangard-stadium-terrace": {
         "zone": "zone-start", "target": "stadium-grandstand",
         "description": "Low-poly concrete stadium terrace segment with repeated stepped seating tiers and a weathered access aisle.",
@@ -1413,6 +1432,7 @@ PLACEMENTS = {
 "shopping-centre-storefront-bays": {"position": [-25.0, 0.0, -23.5]},
 "music-school-window-bands": {"position": [42.0, 0.0, -43.0]},
 "avangard-stadium-terrace": {"position": [57.0, 0.0, -137.0]},
+"avangard-stadium-entry-gate-kit": {"position": [57.0, 0.0, -145.0]},
 
 "jupiter-factory-external-stair-kit": {"position": [-94.0, 0.0, -114.6]},
 "riverport-terminal-facade-kit": {"position": [148.0, 0.0, 292.0]},

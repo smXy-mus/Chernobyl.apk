@@ -67,13 +67,16 @@ def choose_variant(tree):
         extension = urllib.parse.urlparse(record["url"]).path.lower()
         if extension.endswith(".glb"):
             kind_rank = 0
-        elif extension.endswith(".zip") and any("gltf" in part.lower() for part in path):
+        elif extension.endswith(".gltf"):
             kind_rank = 1
+        elif extension.endswith(".zip") and any("gltf" in part.lower() for part in path):
+            kind_rank = 2
         else:
             continue
         path_text = "/".join(path).lower()
         resolution_rank = 0 if "1k" in path_text else 1 if "2k" in path_text else 2 if "4k" in path_text else 3
-        candidates.append(((resolution_rank, kind_rank, record["size"]), path, record))
+        dependency_size = sum(int(item.get("size", 0)) for item in (record.get("include") or {}).values())
+        candidates.append(((resolution_rank, kind_rank, record["size"] + dependency_size), path, record))
     if not candidates:
         return None
     _, path, record = min(candidates, key=lambda item: item[0])
@@ -119,8 +122,9 @@ def main():
                     skipped.append(f"{asset_id}: no self-contained GLB or glTF package exposed")
                     continue
                 _, record = selected
-                if record["size"] > MAX_DOWNLOAD:
-                    skipped.append(f"{asset_id}: selected source is over {MAX_DOWNLOAD // 1048576} MiB")
+                dependency_size = sum(int(item.get("size", 0)) for item in (record.get("include") or {}).values())
+                if record["size"] + dependency_size > MAX_DOWNLOAD:
+                    skipped.append(f"{asset_id}: selected source and dependencies exceed {MAX_DOWNLOAD // 1048576} MiB")
                     continue
                 payload = request_bytes(record["url"])
                 if len(payload) != record["size"]:
@@ -132,8 +136,28 @@ def main():
                 downloaded = temp / f"{asset_id}.source"
                 downloaded.write_bytes(payload)
                 output.parent.mkdir(parents=True, exist_ok=True)
-                if urllib.parse.urlparse(record["url"]).path.lower().endswith(".glb"):
+                source_extension = urllib.parse.urlparse(record["url"]).path.lower()
+                if source_extension.endswith(".glb"):
                     output.write_bytes(payload)
+                elif source_extension.endswith(".gltf"):
+                    source_dir = temp / f"{asset_id}-gltf"
+                    source_dir.mkdir()
+                    source_model = source_dir / f"{asset_id}.gltf"
+                    source_model.write_bytes(payload)
+                    for dependency_name, dependency in (record.get("include") or {}).items():
+                        relative = Path(dependency_name)
+                        if relative.is_absolute() or ".." in relative.parts:
+                            raise RuntimeError(f"{asset_id}: unsafe dependency path")
+                        dependency_path = source_dir / relative
+                        dependency_path.parent.mkdir(parents=True, exist_ok=True)
+                        dependency_payload = request_bytes(dependency["url"])
+                        if len(dependency_payload) != int(dependency["size"]):
+                            raise RuntimeError(f"{asset_id}: dependency size mismatch: {dependency_name}")
+                        dependency_md5 = str(dependency.get("md5", "")).lower()
+                        if dependency_md5 and hashlib.md5(dependency_payload).hexdigest() != dependency_md5:
+                            raise RuntimeError(f"{asset_id}: dependency MD5 mismatch: {dependency_name}")
+                        dependency_path.write_bytes(dependency_payload)
+                    run_gltf_transform(source_model, output)
                 else:
                     extracted = temp / asset_id
                     extracted.mkdir()

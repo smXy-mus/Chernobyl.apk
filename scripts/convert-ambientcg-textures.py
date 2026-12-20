@@ -32,6 +32,8 @@ SELECTION = {
     "PaintedMetal001": ("industrial-workshop-loading-doors", "surface-paintedmetal001-color", (2, 2)),
     "Concrete041B": ("drainage-concrete-banks", "surface-concrete041b-color", (4, 2)),
     "Wood078": ("outer-estate-bus-shelter-bench", "surface-wood078-color", (2, 2)),
+    "Concrete038": ("apartment-exterior-mossy-concrete", "surface-concrete038-color", (3, 3)),
+    "Concrete049": ("pripyat-cracked-road-edge", "surface-concrete049-color", (4, 4)),
 }
 
 

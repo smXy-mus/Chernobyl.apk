@@ -12,7 +12,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-concrete041b",
@@ -25,7 +28,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-concrete034",
@@ -38,7 +44,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-concrete036",
@@ -51,7 +60,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-concrete035",
@@ -64,7 +76,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-plaster001",
@@ -77,7 +92,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-plaster002",
@@ -90,7 +108,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-rust001",
@@ -103,7 +124,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-rust004",
@@ -116,7 +140,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-paintedmetal001",
@@ -129,7 +156,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-asphalt001",
@@ -142,7 +172,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-asphalt019",
@@ -155,7 +188,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-grass001",
@@ -168,7 +204,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-wood001",
@@ -181,7 +220,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-wood078",
@@ -194,7 +236,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-fabric001",
@@ -207,7 +252,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-fabric086",
@@ -220,7 +268,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-ground111",
@@ -233,7 +284,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-bricks100",
@@ -246,7 +300,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-metal001",
@@ -259,7 +316,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-metal010",
@@ -272,7 +332,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-metal012",
@@ -285,7 +348,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-metal021",
@@ -298,7 +364,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-metal028",
@@ -311,7 +380,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-metalplates001",
@@ -324,7 +396,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-ground002",
@@ -337,7 +412,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-ground010",
@@ -350,7 +428,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-ground012",
@@ -363,7 +444,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-tiles001",
@@ -376,7 +460,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-tiles101",
@@ -389,7 +476,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-tiles141",
@@ -402,7 +492,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-tiles139",
@@ -415,7 +508,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-tiles110",
@@ -428,7 +524,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-tiles106",
@@ -441,7 +540,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-tiles010",
@@ -454,7 +556,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-roofingtiles001",
@@ -467,7 +572,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     },
     {
       "id": "source-moss002",
@@ -480,7 +588,10 @@
       "enabled": false,
       "license": "CC0",
       "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
-      "sizeEstimated": true
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
     }
   ]
 }

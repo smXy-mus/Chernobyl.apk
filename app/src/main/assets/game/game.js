@@ -4,7 +4,7 @@ window.THREE=THREE;
 (function(){
   "use strict";
   const $=id=>document.getElementById(id);
-  const canvas=$("game-canvas"),boot=$("boot"),status=$("boot-status"),errorPanel=$("error"),errorMessage=$("error-message");
+  const canvas=$("game-canvas"),boot=$("boot"),status=$("boot-status"),errorPanel=$("error"),errorMessage=$("error-message"),errorRetry=$("error-retry");
   const mainMenu=$("main-menu"),assetStatus=$("asset-status"),assetDetail=$("asset-detail"),assetEstimate=$("asset-estimate");
   const assetBytesBar=$("asset-bytes-bar"),assetFilesBar=$("asset-files-bar"),assetFiles=$("asset-files"),assetEta=$("asset-eta");
   const retryAssets=$("retry-assets"),startGame=$("start-game"),simulateOffline=$("simulate-offline"),clearAssetCache=$("clear-asset-cache");
@@ -26,7 +26,7 @@ window.THREE=THREE;
     window.GameApp={onNativeReady(){},onNativePause(){engine&&engine.pause();},onNativeResume(){engine&&engine.resume();},onAndroidBack(){if($("inventory-panel").classList.contains("visible")){$("inventory-panel").classList.remove("visible");return true;}if($("save-panel").classList.contains("visible")){$("save-panel").classList.remove("visible");return true;}return false;},pause(){engine&&engine.pause();},resume(){engine&&engine.resume();},quality:engine.quality,preloadZone(id){return engine.loadZone(id);},releaseZone(id){engine.world.releaseZone(id);},getAssetProgress(){return engine.getAssetProgress();},getAssetMemoryStats(){return engine.getAssetMemoryStats();},runTests(){return engine.tests.run();},save(slot="auto"){return engine.saves.save(slot,engine.location);}};
     return engine.start();
   }
-  function setup(){if(!window.THREE||!window.AssetManager){fail("Не найдены локальные модули Three.js или AssetManager.");return;}if(!webgl2Available()){fail("WebGL 2 не поддерживается или отключён в Android System WebView. Обновите WebView и проверьте поддержку GPU.");return;}
+  function setup(){if(errorRetry)errorRetry.addEventListener("click",()=>window.location.reload());if(!window.THREE||!window.AssetManager){fail("Не найдены локальные модули Three.js или AssetManager.");return;}if(!webgl2Available()){fail("WebGL 2 не поддерживается или отключён в Android System WebView. Обновите WebView и проверьте поддержку GPU.");return;}
     status.textContent="ДВИЖОК ГОТОВ";boot.classList.add("hidden");
     simulateOffline.addEventListener("change",()=>{AssetManager.setSimulateOffline(simulateOffline.checked);assetDetail.textContent=simulateOffline.checked?"Офлайн-режим включён. Новые сетевые загрузки запрещены.":"Симуляция офлайна выключена.";});
     retryAssets.addEventListener("click",()=>{retryAssets.classList.add("hidden");runAssetInit();});

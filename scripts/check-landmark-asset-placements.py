@@ -195,6 +195,14 @@ for required_part in ("court-asphalt-pad", "basketball-backboard", "basketball-h
     require(required_part in court_names, f"School No.1 court is missing {required_part}")
 require(sum(name.startswith("yard-fence-mesh-bar-") for name in court_names) == 40,
         "School No.1 court perimeter mesh is incomplete")
+require(sum(name.startswith("yard-fence-side-mesh-") for name in court_names) == 54,
+        "School No.1 court side mesh is incomplete")
+entry_mesh = [part for part in ASSETS[school_court]["parts"]
+              if part["name"].startswith("yard-fence-entry-mesh-")]
+require(len(entry_mesh) == 26 and len({round(float(part["translation"][0]), 3) for part in entry_mesh}) == 26,
+        "School No.1 court entry mesh bars must be distinct and leave a central gate opening")
+require(sum(name.startswith("yard-fence-entry-post-") for name in court_names) == 4,
+        "School No.1 court entry gate posts are incomplete")
 require_zone(school_court, "zone-estate")
 require(ASSETS[school_court].get("target") == "outer-estate-school",
         "Schoolyard court target metadata is incorrect")

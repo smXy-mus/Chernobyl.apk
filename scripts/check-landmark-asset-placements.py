@@ -225,4 +225,19 @@ require(ASSETS[woodland_hut].get("target") == "woodland-utility-hut",
         "Woodland utility hut target metadata is incorrect")
 require_position(woodland_hut, (-278.0, 0.0, -232.0), tolerance=0.01)
 
-print("Landmark asset anchors, roofline details, Avangard gate and School No.1 court and village shed and woodland hut, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")
+# The village shed roof must form a pitched ridge, not an inverted V.
+shed_parts = {part["name"]: part for part in ASSETS[village_shed]["parts"]}
+require(float(shed_parts["shed-roof-left"]["rotationZ"]) > 0,
+        "Village shed left roof slope is inverted")
+require(float(shed_parts["shed-roof-right"]["rotationZ"]) < 0,
+        "Village shed right roof slope is inverted")
+require(near(float(shed_parts["shed-ridge-cap"]["translation"][1]), 2.85, 0.01),
+        "Village shed ridge cap no longer meets the roof peak")
+
+# Woodland window trims sit behind the glazing so they cannot occlude it.
+hut_parts = {part["name"]: part for part in ASSETS[woodland_hut]["parts"]}
+require(float(hut_parts["hut-window-reveal-top-0"]["translation"][2]) <
+        float(hut_parts["hut-window-0"]["translation"][2]),
+        "Woodland hut window reveal must remain behind the glass")
+
+print("Landmark asset anchors, roofline details, Avangard gate and School No.1 court and village shed roof and woodland hut, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")

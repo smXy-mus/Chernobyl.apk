@@ -126,7 +126,11 @@ export class GameEngine {
     this.started=true;
     const audioReady=this.audio.resume().catch(error=>{console.warn("[Audio] resume failed",error);return false;});
     try{
-      await this.world.loadZone("zone-start");this.currentZoneId="zone-start";
+      const startZone=await this.world.loadZone("zone-start");this.currentZoneId="zone-start";
+      if(startZone.warnings&&startZone.warnings.length){
+        console.warn("[Engine] start zone loaded with optional asset fallbacks:",startZone.warnings);
+        this._notify("МИР ЗАГРУЖЕН · пропущено необязательных ресурсов: "+startZone.warnings.length);
+      }
     }catch(error){
       this.started=false;
       this.loop.stop();

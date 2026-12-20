@@ -56,6 +56,11 @@ PIXEL_FONT = {
     "И": ("10001", "11001", "10101", "10101", "10011", "10001", "10001"),
     "К": ("10001", "10010", "10100", "11000", "10100", "10010", "10001"),
     "Т": ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
+    "М": ("10001", "11011", "10101", "10101", "10001", "10001", "10001"),
+    "Й": ("00100", "00000", "10001", "11001", "10101", "10011", "10001"),
+    "Ш": ("10101", "10101", "10101", "10101", "10101", "10101", "11111"),
+    "А": ("00100", "01010", "10001", "10001", "11111", "10001", "10001"),
+    "1": ("00100", "01100", "00100", "00100", "00100", "00100", "01110"),
 }
 
 
@@ -890,6 +895,37 @@ ASSETS = {
         "description": "Original low-poly Cyrillic rooftop lettering spelling ЭНЕРГЕТИК, sized to the existing Palace of Culture sign panel.",
         "parts": pixel_text("ЭНЕРГЕТИК", "faded-cream", [0, 7.15, .18], cell=.10, depth=.055),
     },
+    "prometheus-cinema-sign-letters": {
+        "zone": "zone-start", "target": "cinema-prometheus",
+        "description": "Original low-poly Cyrillic facade sign spelling ПРОМЕТЕЙ on the cinema frontage.",
+        "parts": [
+            part("sign-backplate", "faded-green-paint", [0, 0, 0], [6.2, .72, .12]),
+            *pixel_text("ПРОМЕТЕЙ", "faded-cream", [0, 0, .10], cell=.075, depth=.055),
+        ],
+    },
+    "school-number-one-sign-letters": {
+        "zone": "zone-estate", "target": "outer-estate-school",
+        "description": "Original low-poly Cyrillic school sign spelling ШКОЛА 1 on the entrance facade.",
+        "parts": [
+            part("sign-backplate", "faded-green-paint", [0, 0, 0], [5.4, .72, .12]),
+            *pixel_text("ШКОЛА 1", "faded-cream", [0, 0, .10], cell=.075, depth=.055),
+        ],
+    },
+    "five-storey-residential-entrance-kit": {
+        "zone": "zone-start", "target": "residential-slab-west",
+        "description": "Five-storey Soviet apartment entrance with concrete portal, recessed green door, shallow canopy, steel supports and entry steps.",
+        "parts": [
+            part("portal-left", "dirty-concrete", [-1.25, 1.35, .15], [.24, 2.7, .32]),
+            part("portal-right", "dirty-concrete", [1.25, 1.35, .15], [.24, 2.7, .32]),
+            part("portal-lintel", "dirty-concrete", [0, 2.72, .15], [2.74, .24, .32]),
+            part("recessed-entry-door", "faded-green-paint", [0, 1.18, .24], [1.42, 2.36, .12]),
+            part("entry-canopy", "dirty-concrete", [0, 3.08, .78], [3.7, .24, 1.55]),
+            part("canopy-support-left", "oxidized-steel", [-1.55, 1.56, 1.43], [.12, 3.12, .12]),
+            part("canopy-support-right", "oxidized-steel", [1.55, 1.56, 1.43], [.12, 3.12, .12]),
+            part("entry-steps", "dirty-concrete", [0, .14, .82], [2.8, .28, 1.5]),
+            part("mail-slot-panel", "oxidized-steel", [1.92, 1.2, .17], [.62, 1.18, .10]),
+        ],
+    },
     "city-administration-entrance-grid": {
         "zone": "zone-start", "target": "pripyat-city-administration",
         "description": "Civic administration frontage with a recessed central entrance, broad concrete lintel and evenly spaced dull-glass windows.",
@@ -1027,6 +1063,9 @@ PLACEMENTS = {
 "school-entrance-facade-kit": {"position": [0.0, 0.0, -399.0]},
 "sixteen-storey-tower-facade-grid": {"position": [-58.0, 0.0, -72.95]},
 "energetik-rooftop-sign-letters": {"position": [26.0, 0.0, -21.32]},
+"prometheus-cinema-sign-letters": {"position": [75.0, 5.0, -36.35]},
+"school-number-one-sign-letters": {"position": [0.0, 4.8, -399.0]},
+"five-storey-residential-entrance-kit": {"position": [-64.0, 0.0, -24.95]},
 "city-administration-entrance-grid": {"position": [55.0, 0.0, -1.0]},
 "shopping-centre-storefront-bays": {"position": [-25.0, 0.0, -23.5]},
 "music-school-window-bands": {"position": [42.0, 0.0, -43.0]},

@@ -13,7 +13,7 @@
     const version = Date.now();
     window.ASSET_MANIFEST = { version, assets: [
       { id:"offline-test-good", url:"/asset-test/good.bin", type:"model", format:"bin",
-        size:bytes.length, checksum:hash, required:true, enabled:true, zone:"test-zone" },
+        size:bytes.length, checksum:hash, required:true, enabled:true, zone:"zone-start" },
       { id:"offline-test-missing", url:"/asset-test/missing.bin", type:"model", format:"bin",
         size:bytes.length, checksum:hash, required:false, enabled:true, zone:"test-zone" },
       { id:"offline-test-corrupt", url:"/asset-test/corrupt.bin", type:"model", format:"bin",
@@ -36,7 +36,7 @@
       return;
     }
     AssetManager.setSimulateOffline(true);
-    AssetManager.releaseZone("test-zone");
+    AssetManager.releaseZone("zone-start");
     const cached = await AssetManager.get("offline-test-good");
     if (new TextDecoder().decode(cached) !== "chernobyl-offline-cache-test") throw new Error("Cached payload mismatch");
     if (networkCalls !== 4) throw new Error("Network was used for a cached offline file.");

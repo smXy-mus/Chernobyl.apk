@@ -575,7 +575,7 @@ export class World {
     }
     for(const z of [-265,205]){
       for(let x=-126;x<=126;x+=8)xRoadDashes.push({x,y:.008,z});
-      for(const side of [-1,1])xRoadEdges.push({x,y:.006,z:z+side*4.45,sx:260});
+      for(const side of [-1,1])xRoadEdges.push({x:0,y:.006,z:z+side*4.45,sx:260});
     }
     for(const x of [-265,265]){
       for(let z=-120;z<=120;z+=8)zRoadDashes.push({x,y:.008,z});

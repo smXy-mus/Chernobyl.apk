@@ -701,7 +701,7 @@ export class World {
     instanceBatch("village-garden-fence-side-rails",new THREE.BoxGeometry(.08,.08,17),rust,gardenFenceSides);
     // Small generated garden shed at the first plot; keep its body solid to traversal.
     this.addCollider({type:"aabb",id:"village-yard-shed-collider",
-      min:[-308.4,0,200.1],max:[-303.6,3.3,203.9]});
+      min:[-308.5,0,199.8],max:[-302.8,3.4,204.2]});
     trees("village-garden-trees",-250,235,38,72,65);
 
     // District D — rail and logistics corridor: parallel tracks, sleepers, platform,

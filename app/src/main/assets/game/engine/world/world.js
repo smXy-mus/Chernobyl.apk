@@ -63,6 +63,7 @@ export class World {
     }
     this._buildProceduralZone();
     this._buildExpandedDistricts();
+    this.powerPlant=this._buildDistantPowerPlant();
   }
   getGeometry(key,factory){if(!this.geometryCache.has(key))this.geometryCache.set(key,factory());return this.geometryCache.get(key);}
   getSurfaceAt(x,z){
@@ -466,6 +467,58 @@ export class World {
       {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
       {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]}
     ];
+  }
+  _buildDistantPowerPlant(){
+    // The real plant lies south-east of Pripyat. Keep it beyond the playable
+    // city footprint so it reads as a distant skyline landmark, not a nearby level prop.
+    const group=new THREE.Group();
+    group.name="chernobyl-npp-distant-silhouette";
+    group.position.set(670,0,740);
+    const shellMat=new THREE.MeshStandardMaterial({color:0x858d86,metalness:.28,roughness:.82,fog:false});
+    const concreteMat=new THREE.MeshStandardMaterial({color:0x656f68,roughness:.94,fog:false});
+    const roofMat=new THREE.MeshStandardMaterial({color:0x737d75,metalness:.16,roughness:.88,fog:false});
+    const darkMat=new THREE.MeshStandardMaterial({color:0x424b46,roughness:.96,fog:false});
+    const stackRed=new THREE.MeshStandardMaterial({color:0x8b655b,roughness:.9,fog:false});
+    const stackPale=new THREE.MeshStandardMaterial({color:0x9aa097,roughness:.9,fog:false});
+    const add=(name,geometry,material,x,y,z)=>{
+      const mesh=new THREE.Mesh(geometry,material);
+      mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=false;mesh.receiveShadow=false;
+      group.add(mesh);return mesh;
+    };
+    // New Safe Confinement: a long, pale arched enclosure over Unit 4.
+    const outer=24,inner=21;
+    const profile=new THREE.Shape();
+    profile.moveTo(-outer,0);profile.lineTo(outer,0);
+    profile.absarc(0,0,outer,0,Math.PI,false);profile.closePath();
+    const opening=new THREE.Path();
+    opening.moveTo(-inner,0);opening.absarc(0,0,inner,Math.PI,0,true);opening.lineTo(-inner,0);
+    profile.holes.push(opening);
+    const shellGeometry=new THREE.ExtrudeGeometry(profile,{depth:88,steps:1,bevelEnabled:false,curveSegments:28});
+    shellGeometry.translate(0,0,-44);
+    add("chernobyl-reactor-4-new-safe-confinement",shellGeometry,shellMat,0,0,0);
+    // The older reactor/turbine buildings remain visible beneath and beside the arch.
+    add("chernobyl-reactor-4-building",new THREE.BoxGeometry(34,15,58),concreteMat,0,7.5,-1);
+    add("chernobyl-reactor-4-roof",new THREE.BoxGeometry(31,1.1,55),roofMat,0,15.2,-1);
+    add("chernobyl-turbine-hall",new THREE.BoxGeometry(42,11,94),concreteMat,-43,5.5,-7);
+    add("chernobyl-turbine-hall-roof",new THREE.BoxGeometry(40,1.2,90),roofMat,-43,11.6,-7);
+    add("chernobyl-adjacent-unit",new THREE.BoxGeometry(30,18,42),concreteMat,43,9,-15);
+    add("chernobyl-adjacent-unit-roof",new THREE.BoxGeometry(28,1,40),roofMat,43,18.5,-15);
+    // The distinctive ventilation stack is deliberately narrow; no oversized cooling towers.
+    const stackX=31,stackZ=24,stackHeight=52;
+    add("chernobyl-ventilation-stack",new THREE.CylinderGeometry(2.2,3.1,stackHeight,10),stackPale,stackX,stackHeight/2,stackZ);
+    for(let i=0;i<4;i++){
+      const y=8+i*12;
+      add("chernobyl-ventilation-stack-band-"+i,new THREE.CylinderGeometry(2.23,2.23,1.35,10),i%2===0?stackRed:stackPale,stackX,y,stackZ);
+    }
+    // A restrained gantry silhouette helps the plant read as an industrial complex.
+    const gantryMat=roofMat;
+    for(const z of [-35,25]){
+      add("chernobyl-gantry-leg-left-"+z,new THREE.BoxGeometry(1.2,17,1.2),gantryMat,-69,8.5,z);
+      add("chernobyl-gantry-leg-right-"+z,new THREE.BoxGeometry(1.2,17,1.2),gantryMat,-17,8.5,z);
+      add("chernobyl-gantry-crossbeam-"+z,new THREE.BoxGeometry(54,1.2,1.2),gantryMat,-43,17,z);
+    }
+    this.scene.add(group);
+    return group;
   }
   _buildExpandedDistricts(){
     // Expand the playable footprint to roughly 3x in each horizontal direction.
@@ -944,5 +997,5 @@ export class World {
   }
   releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}if(zone.materialOverrides){for(let i=zone.materialOverrides.length-1;i>=0;i--){const override=zone.materialOverrides[i];if(override.node.material===override.applied)override.node.material=override.original;const applied=Array.isArray(override.applied)?override.applied:[override.applied];for(const material of applied)if(material&&typeof material.dispose==="function")material.dispose();}}if(zone.colliders&&zone.colliders.length){const removed=new Set(zone.colliders);this.colliders=this.colliders.filter(c=>!removed.has(c));this._rebuildGrid();}if(zone.hdri){if(this.scene.environment===zone.hdri)this.scene.environment=this.defaultEnvironment;zone.hdri.dispose();}if(zone.textureIds)for(let i=0;i<zone.textureIds.length;i++)this.textureCache.delete(zone.textureIds[i]);this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}
   update(dt,player){this.elapsed+=dt;this.zoneStreamTimer+=dt;if(this.zoneStreamTimer>=.75){this.zoneStreamTimer=0;this.updateZoneStreaming(player.position);}if(this.contactShadow)this.contactShadow.position.set(player.position.x,player.position.y+.012,player.position.z);if(this.fireLight)this.fireLight.intensity=1.05+Math.sin(this.elapsed*8)*.16+Math.sin(this.elapsed*17)*.07;this.updateLOD(player.camera.position,this.quality.farLod||68);if(this.quality.shadows)this.updateShadowCamera(player.camera.position,player.forward);if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}
-  dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);if(this.contactShadow){this.scene.remove(this.contactShadow);this.contactShadow.geometry.dispose();this.contactShadow.material.dispose();}if(this.contactShadowTexture)this.contactShadowTexture.dispose();const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;this.geometryCache.clear();this.textureCache.clear();SURFACE_TEXTURES.forEach(texture=>texture.dispose());SURFACE_TEXTURES.clear();}
+  dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);if(this.powerPlant)this.scene.remove(this.powerPlant);if(this.contactShadow){this.scene.remove(this.contactShadow);this.contactShadow.geometry.dispose();this.contactShadow.material.dispose();}if(this.contactShadowTexture)this.contactShadowTexture.dispose();const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;this.geometryCache.clear();this.textureCache.clear();SURFACE_TEXTURES.forEach(texture=>texture.dispose());SURFACE_TEXTURES.clear();}
 }

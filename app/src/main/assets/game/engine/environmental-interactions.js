@@ -48,6 +48,11 @@ export class EnvironmentalInteractions {
     const panel=new THREE.Mesh(new THREE.BoxGeometry(1.12,2.12,.09),doorMat);panel.position.set(.56,1.06,0);this.doorPivot.add(panel);
     const handle=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),frameMat);handle.position.set(1.0,1.02,.08);this.doorPivot.add(handle);
     this.doorPivot.userData.environmentAction="open-door";this.doorAngle=0;
+    this.doorFrameColliders=[
+      this.world?.addCollider({type:"aabb",id:"interactive-service-door-frame-left",min:[-5.46,0,-4.58],max:[-5.34,2.25,-4.42]})||null,
+      this.world?.addCollider({type:"aabb",id:"interactive-service-door-frame-right",min:[-4.26,0,-4.58],max:[-4.14,2.25,-4.42]})||null,
+      this.world?.addCollider({type:"aabb",id:"interactive-service-door-frame-lintel",min:[-6.05,2.14,-4.58],max:[-4.75,2.26,-4.42]})||null
+    ].filter(Boolean);
     this.doorCollider=this.world?.addCollider({type:"aabb",id:"interactive-service-door",min:[-5.42,0,-4.58],max:[-4.18,2.12,-4.42]})||null;
   }
   _buildCabinet(){
@@ -165,6 +170,8 @@ export class EnvironmentalInteractions {
     if(this.glassCollider&&this.world?.removeCollider(this.glassCollider))this.glassCollider=null;
     if(this.signCollider&&this.world?.removeCollider(this.signCollider))this.signCollider=null;
     if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;
+    for(const collider of this.doorFrameColliders||[])this.world?.removeCollider(collider);
+    this.doorFrameColliders=[];
     if(this.cabinetBodyCollider&&this.world?.removeCollider(this.cabinetBodyCollider))this.cabinetBodyCollider=null;
     if(this.cabinetDoorCollider&&this.world?.removeCollider(this.cabinetDoorCollider))this.cabinetDoorCollider=null;
     if(this.switchCollider&&this.world?.removeCollider(this.switchCollider))this.switchCollider=null;

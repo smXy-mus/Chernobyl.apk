@@ -174,10 +174,10 @@ export class World {
     apartment("microdistrict-3-nine-storey-north-east",27,-106,40,12,9,brickMat,{balconies:true});
     apartment("sixteen-storey-tower",-58,-80,18,14,16,facadeC,{balconies:true});
     apartment("residential-slab-west",-64,-30,30,10,5,facadeB,{balconies:true});
-    apartment("residential-slab-east",63,-31,30,10,5,facadeA,{balconies:true});
+    apartment("residential-slab-east",95,-31,30,10,5,facadeA,{balconies:true});
 
     // Central square landmarks: Hotel Polissya, Energetik Palace and Prometheus cinema.
-    const hotel=apartment("hotel-polissya",31,-24,22,12,6,facadeB,{balconies:false});
+    const hotel=apartment("hotel-polissya",55,-24,22,12,6,facadeB,{balconies:false});
     hotel.userData.landmark="Hotel Polissya";
     addBox(hotel,"hotel-central-facade",[5,8,.22],[0,8.5,6.12],facadeC);
     addBox(hotel,"hotel-roof-penthouse",[6.2,1.45,4.2],[0,14.45,0],facadeC);
@@ -195,7 +195,7 @@ export class World {
     const bays=new THREE.InstancedMesh(new THREE.BoxGeometry(1.65,5.2,.12),bayMat,9),bd=new THREE.Object3D();
     for(let i=0;i<9;i++){bd.position.set(-14+i*3.5,4.35,8.58);bd.updateMatrix();bays.setMatrixAt(i,bd.matrix);}
     bays.instanceMatrix.needsUpdate=true;bays.name="energetik-window-bays";palace.add(bays);
-    const cinema=lowBuilding("cinema-prometheus",59,-43,22,13,5.5,facadeB,"civic");
+    const cinema=lowBuilding("cinema-prometheus",75,-43,22,13,5.5,facadeB,"civic");
     cinema.userData.landmark="Cinema Prometheus";
     // The cinema sits east of Energetik; its forecourt includes the former Prometheus monument.
     const monumentBase=new THREE.Mesh(new THREE.CylinderGeometry(.72,.9,.42,8),concreteMat);
@@ -204,11 +204,11 @@ export class World {
     monumentBody.position.set(0,1.35,7.8);cinema.add(monumentBody);
     const monumentFlame=new THREE.Mesh(new THREE.TorusKnotGeometry(.34,.11,36,6,2,3),makeMaterial(0x77705e));
     monumentFlame.position.set(0,2.55,7.8);monumentFlame.rotation.x=.3;cinema.add(monumentFlame);
-    const musicSchool=lowBuilding("pripyat-music-school",55,-34,14,10,4.2,facadeB,"plain");
+    const musicSchool=lowBuilding("pripyat-music-school",42,-48,14,10,4.2,facadeB,"plain");
     musicSchool.userData.landmark="Pripyat Music School";
-    const cityAdministration=lowBuilding("pripyat-city-administration",39,-13,18,12,5.2,facadeC,"civic");
+    const cityAdministration=lowBuilding("pripyat-city-administration",55,-13,18,12,5.2,facadeC,"civic");
     cityAdministration.userData.landmark="City Administration";
-    const shoppingCentre=lowBuilding("pripyat-shopping-centre",-8,-30,18,13,4.8,facadeB,"plain");
+    const shoppingCentre=lowBuilding("pripyat-shopping-centre",-25,-30,18,13,4.8,facadeB,"plain");
     shoppingCentre.userData.landmark="Pripyat Shopping Centre";
     const mosaicRing=new THREE.Mesh(new THREE.TorusGeometry(2.15,.22,6,28),new THREE.MeshStandardMaterial({color:0x89745d,roughness:.95}));
     mosaicRing.position.set(0,3.55,6.65);cinema.add(mosaicRing);

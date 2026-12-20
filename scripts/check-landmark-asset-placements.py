@@ -75,4 +75,37 @@ require(45.8 <= star_y <= 46.2,
 # Public-realm furniture belongs to the Prometheus forecourt, not the hotel block.
 require_position("pripyat-central-square-street-furniture-pack", (75.0, 0.0, -31.0))
 
-print("Landmark asset anchors, facade offsets, rotations and streaming zones: PASS")
+# Cafe Pripyat must retain its distinctive lakefront architecture, not regress to a box.
+cafe_parts = ASSETS["cafe-pripyat-riverside-canopy"]["parts"]
+cafe_names = [part["name"] for part in cafe_parts]
+cafe_materials = {part["material"] for part in cafe_parts}
+require(sum(name.startswith("stained-glass-pane-") for name in cafe_names) == 8,
+        "Cafe Pripyat must retain eight colored stained-glass bays")
+require(sum(name.startswith("circular-terrace-segment-") for name in cafe_names) == 16,
+        "Cafe Pripyat circular terrace must contain 16 segments")
+require(sum(name.startswith("wide-lakeside-stair-") for name in cafe_names) == 16,
+        "Cafe Pripyat must have a broad stairway toward the dock")
+require(sum(name.startswith("view-platform-post-") for name in cafe_names) == 8,
+        "Cafe Pripyat rooftop viewing platform is incomplete")
+require(all(name in MODULE.MATS for name in cafe_materials),
+        "Cafe Pripyat references an undefined material")
+terrace_parts = [part for part in cafe_parts if part["name"].startswith("circular-terrace-segment-")]
+require(all(abs(float(part.get("rotationY", 0.0))) > 0.1 for part in terrace_parts),
+        "Circular terrace segments must use Y-axis orientation")
+
+# Passenger landing, hydrofoil and industrial cargo quay are separate shoreline elements.
+require_position("riverport-pier-mooring-kit", (102.0, 0.0, 337.0))
+require_position("meteor-hydrofoil-static-display", (82.0, 0.0, 343.0))
+require_position("riverport-cargo-gantry-crane", (157.0, 0.0, 329.0))
+require_position("riverside-reed-cluster", (118.0, 0.0, 317.0))
+for asset_id in ("riverport-pier-mooring-kit", "meteor-hydrofoil-static-display",
+                 "riverport-cargo-gantry-crane", "riverside-reed-cluster"):
+    require_zone(asset_id, "zone-drainage")
+pier_names = [part["name"] for part in ASSETS["riverport-pier-mooring-kit"]["parts"]]
+require("pier-deck" in pier_names and "shore-approach-ramp" in pier_names,
+        "Passenger pier deck or shore approach ramp is missing")
+crane_names = [part["name"] for part in ASSETS["riverport-cargo-gantry-crane"]["parts"]]
+require("gantry-crossbeam" in crane_names and "trolley" in crane_names,
+        "Cargo quay crane silhouette is incomplete")
+
+print("Landmark asset anchors, Cafe Pripyat geometry, riverfront kit and streaming zones: PASS")

@@ -64,6 +64,13 @@ These are supplementary groundcover models, not substitutes for standing birch a
 - Public buildings have different silhouettes from residential blocks. Do not reuse the same apartment-box shape for the Palace of Culture, cinema, hospital and hotel.
 - The game uses a restrained, overcast visual treatment, but the geometry and urban plan should remain recognizable in daylight reference images.
 
+## Civic signage and residential entrances
+
+- Cinema Prometheus now has a restrained Cyrillic `ПРОМЕТЕЙ` facade sign above its circular mosaic, keeping the mosaic visible as the primary facade feature.
+- The outer-estate school receives a compact `ШКОЛА 1` sign above its entrance so the low civic building reads as a school rather than another apartment block.
+- The five-storey west residential slab receives a separate concrete entrance portal, shallow canopy, recessed green door and entry steps. Keep these details small and weathered; do not turn the entrance into a modern storefront.
+- Sign lettering is generated from a small authored pixel font. Unsupported characters now fail the asset generator instead of silently disappearing.
+
 ## Accuracy and next work
 
 The current scene is a navigable greybox made from low-cost primitives and instanced repeated details. The central landmark layout is a gameplay-scale approximation: Energetik anchors the square, Hotel Polissya is southeast of it, Prometheus is farther east/northeast, and the Ferris wheel is northwest of Energetik. The latest layout pass also separates overlapping civic buildings and moves the generic east residential slab away from the civic frontage. City Administration, the shopping centre, and the music school are included as supporting civic masses. The scene uses low-cost primitives and instanced repeated details: apartment facade bands, balcony rails, rainwater pipes and roof vents; civic-building entrance details; courtyard paving, benches, sandbox and playground; fenced fairground/playground areas; parked Soviet-era vehicle silhouettes; and repeated street lamps. Repeated props are batched into InstancedMeshes to keep draw calls under control. It is intentionally not presented as a photogrammetric reconstruction. Next passes should replace the blockout with licensed, optimized assets while preserving the landmark layout and collision envelopes. A later world expansion should add separate locations such as the power-plant industrial complex, Red Forest, Duga radar and rural villages; they should not be squeezed into the first Pripyat district scene.

@@ -652,7 +652,11 @@ export class World {
     const bankItems=[];
     for(let i=0;i<2;i++){
       const z=i===0?316:354;bankItems.push({x:0,y:.25,z});
-      this.addCollider({type:"aabb",id:"drainage-concrete-bank-collider-"+i,min:[-105,0,z-2],max:[105,.55,z+2]});
+      const gaps=[[-105,-68],[-56,-6],[6,56],[68,105]];
+      for(let segment=0;segment<gaps.length;segment++){
+        const range=gaps[segment];
+        this.addCollider({type:"aabb",id:"drainage-concrete-bank-collider-"+i+"-"+segment,min:[range[0],0,z-2],max:[range[1],.55,z+2]});
+      }
     }
     instanceBatch("drainage-concrete-banks",new THREE.BoxGeometry(210,.55,4),concrete,bankItems);
     const bridgeItems=[],bridgeRampItems=[];

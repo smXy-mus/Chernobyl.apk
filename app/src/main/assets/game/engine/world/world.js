@@ -517,6 +517,7 @@ export class World {
             texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
             texture.repeat.set(Number(asset.repeat[0])||1,Number(asset.repeat[1])||1);
           }
+          texture.needsUpdate=true;
           zone.textures.push({texture,target:asset.target||"",slot:asset.slot||"map"});zone.textureIds.push(selectedId);this.textureCache.set(selectedId,texture);
         }
         if(asset.type==="hdri"){

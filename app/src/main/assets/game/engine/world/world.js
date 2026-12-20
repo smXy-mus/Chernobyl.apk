@@ -615,7 +615,7 @@ export class World {
     instanceBatch("railway-track-beds",new THREE.BoxGeometry(158,.05,3),asphalt,trackBeds);
     instanceBatch("railway-sleepers",new THREE.BoxGeometry(2.8,.12,.32),rust,sleepers);
     instanceBatch("railway-rails",new THREE.BoxGeometry(.13,.16,158),makeMaterial(0x77766b),rails);
-    block("railway-depot",286,275,32,18,6.2,brick,2);
+    block("railway-depot",286,292,32,18,6.2,brick,2);
     block("railway-platform-shelter",213,275,25,7,3.4,pale,0);
     const platform=new THREE.Mesh(new THREE.BoxGeometry(150,.4,6),concrete);
     platform.position.set(250,.2,268);platform.name="railway-platform";this.scene.add(platform);

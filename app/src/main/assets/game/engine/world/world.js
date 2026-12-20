@@ -707,12 +707,14 @@ export class World {
     const trackBeds=[],sleepers=[],rails=[];
     for(let t=0;t<3;t++){
       const z=190+t*35;trackBeds.push({x:250,y:-.025,z});
-      for(let i=0;i<30;i++)sleepers.push({x:174+i*5.2,y:.12,z});
-      for(const x of [174,326])rails.push({x,y:.23,z});
+      for(let i=0;i<34;i++)sleepers.push({x:166+i*5.2,y:.12,z});
+      for(const offset of [-.72,.72])rails.push({x:250,y:.23,z:z+offset});
     }
-    instanceBatch("railway-track-beds",new THREE.BoxGeometry(158,.05,3),asphalt,trackBeds);
+    // Extend the two eastern track crossings through the access road; all three
+    // ballast strips now remain continuous beneath the marked level crossings.
+    instanceBatch("railway-track-beds",new THREE.BoxGeometry(180,.05,3),asphalt,trackBeds);
     instanceBatch("railway-sleepers",new THREE.BoxGeometry(2.8,.12,.32),rust,sleepers);
-    instanceBatch("railway-rails",new THREE.BoxGeometry(.13,.16,158),makeMaterial(0x77766b),rails);
+    instanceBatch("railway-rails",new THREE.BoxGeometry(180,.16,.13),makeMaterial(0x77766b),rails);
     const station=block("railway-depot",286,292,32,18,6.2,brick,2);
     station.userData.landmark="Yaniv railway station";
     // The station faces the platform: a recessed passenger entrance, tall ticket-hall

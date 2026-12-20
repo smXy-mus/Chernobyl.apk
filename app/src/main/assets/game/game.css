@@ -116,4 +116,4 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 .release-build #debug-open,
 .release-build #debug-panel,
 .release-build #test-hotspot,
-.release-build .settings-card:has(#simulate-offline) { display:none !important; }
+.release-build #debug-settings { display:none !important; }

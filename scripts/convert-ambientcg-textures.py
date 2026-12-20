@@ -38,6 +38,7 @@ SELECTION = {
     "Moss002": ("hotel-central-facade", "surface-moss002-color", (2, 2)),
     "RoofingTiles001": ("hotel-roof-penthouse", "surface-roofingtiles001-color", (2, 2)),
     "Tiles001": ("drainage-concrete-banks", "surface-tiles001-color", (3, 3)),
+    "Concrete034": ("school-main-facade", "surface-concrete034-color", (3, 3)),
 }
 
 

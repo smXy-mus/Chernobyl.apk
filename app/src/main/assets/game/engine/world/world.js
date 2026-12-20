@@ -579,7 +579,7 @@ export class World {
     }
     for(const x of [-265,265]){
       for(let z=-120;z<=120;z+=8)zRoadDashes.push({x,y:.008,z});
-      for(const side of [-1,1])zRoadEdges.push({x:x+side*4.45,y:.006,z,sz:250});
+      for(const side of [-1,1])zRoadEdges.push({x:x+side*4.45,y:.006,z:0,sz:250});
     }
     const lanePaint=makeMaterial(0x9b9b80);
     instanceBatch("district-road-center-dashes-z",new THREE.BoxGeometry(.12,.018,2.6),lanePaint,zRoadDashes);

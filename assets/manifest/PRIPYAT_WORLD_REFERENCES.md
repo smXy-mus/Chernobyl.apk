@@ -46,6 +46,15 @@ These images are visual references only; do not copy them into the game as unlic
 | Hospital No. 126 | Eastern district landmark | Larger institutional block and courtyard scale |
 | Residential microdistricts | Urban enclosure and skyline | Long Soviet slab blocks, 5/9/16-storey height variation, balconies, flat roofs |
 
+## Woodland groundcover asset references
+
+The woodland zone should use irregular, sparse ground-level deadwood and fallen branches rather than a uniform decorative tree grid. The following Poly Haven CC0 models were selected because their source meshes remain within the project's 120,000-triangle mobile scenery cap:
+- [Dead Tree Trunk](https://polyhaven.com/a/dead_tree_trunk) — 102,000 triangles; weathered fallen log for forest-floor variation.
+- [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01) — 17,000 triangles; small branch cluster for scattered ground cover.
+- [Dead Quiver Branch 01](https://polyhaven.com/a/dead_quiver_branch_01) — 15,000 triangles; a compact branch silhouette for occasional debris, used sparingly so the woodland does not look like a desert scene.
+
+These are supplementary groundcover models, not substitutes for standing birch and pine vegetation. Place them asymmetrically near existing stumps and shrubs, keep paths readable, and avoid repeated identical rotations.
+
 ## Visual rules derived from photographs
 
 - Pripyat is not a handful of isolated cottages: the central city is dominated by repeated multi-storey Soviet residential slabs, public buildings and broad streets.

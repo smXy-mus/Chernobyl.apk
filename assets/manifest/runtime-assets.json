@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -41,6 +41,15 @@
         "outer-estate-west-street",
         "railway-track-beds",
         "industrial-yard-apron"
+      ],
+      "zones": [
+        "zone-start",
+        "zone-woodland",
+        "zone-industrial",
+        "zone-village",
+        "zone-railway",
+        "zone-drainage",
+        "zone-estate"
       ]
     },
     {
@@ -83,6 +92,12 @@
         "industrial-long-workshop-2-shell",
         "industrial-long-workshop-3-shell",
         "railway-depot-shell"
+      ],
+      "zones": [
+        "zone-start",
+        "zone-village",
+        "zone-industrial",
+        "zone-railway"
       ]
     },
     {
@@ -115,6 +130,14 @@
         "industrial-workshop-loading-ramps",
         "outer-estate-playground-slide",
         "village-house-porches"
+      ],
+      "zones": [
+        "zone-start",
+        "zone-village",
+        "zone-industrial",
+        "zone-railway",
+        "zone-drainage",
+        "zone-estate"
       ]
     },
     {
@@ -146,6 +169,13 @@
         "village-garden-plots",
         "drainage-reserve-ground",
         "outer-estate-playground-surface"
+      ],
+      "zones": [
+        "zone-start",
+        "zone-woodland",
+        "zone-village",
+        "zone-drainage",
+        "zone-estate"
       ]
     },
     {
@@ -174,6 +204,11 @@
         "railway-rails",
         "woodland-utility-poles",
         "woodland-power-crossarms"
+      ],
+      "zones": [
+        "zone-start",
+        "zone-woodland",
+        "zone-railway"
       ]
     },
     {
@@ -201,6 +236,10 @@
         "energetik-main-sign-panel",
         "railway-platform-sign",
         "railway-signals"
+      ],
+      "zones": [
+        "zone-start",
+        "zone-railway"
       ]
     },
     {
@@ -236,6 +275,12 @@
         "outer-estate-slab-3-shell",
         "outer-estate-slab-4-shell",
         "outer-estate-slab-5-shell"
+      ],
+      "zones": [
+        "zone-start",
+        "zone-woodland",
+        "zone-railway",
+        "zone-estate"
       ]
     },
     {
@@ -270,6 +315,12 @@
         "outer-estate-swing-posts",
         "outer-estate-swing-top-bar",
         "outer-estate-swing-seats"
+      ],
+      "zones": [
+        "zone-start",
+        "zone-industrial",
+        "zone-railway",
+        "zone-estate"
       ]
     },
     {
@@ -297,7 +348,132 @@
         "bench-seat",
         "railway-platform-benches",
         "outer-estate-bus-shelter-bench"
+      ],
+      "zones": [
+        "zone-start",
+        "zone-railway",
+        "zone-estate"
       ]
+    },
+    {
+      "id": "surface-ground012-color",
+      "url": "textures/surfaces/surface-ground012-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 0,
+      "checksum": null,
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-woodland",
+      "zones": [
+        "zone-woodland"
+      ],
+      "target": "woodland-clearing",
+      "targets": [
+        "woodland-clearing",
+        "woodland-service-track"
+      ],
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        5,
+        5
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Ground012"
+    },
+    {
+      "id": "surface-paintedmetal001-color",
+      "url": "textures/surfaces/surface-paintedmetal001-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 0,
+      "checksum": null,
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-industrial",
+      "zones": [
+        "zone-industrial"
+      ],
+      "target": "industrial-workshop-loading-doors",
+      "targets": [
+        "industrial-workshop-loading-doors",
+        "industrial-yard-fence-posts",
+        "industrial-yard-fence-long-rails",
+        "industrial-yard-fence-cross-rails"
+      ],
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        2,
+        2
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=PaintedMetal001"
+    },
+    {
+      "id": "surface-concrete041b-color",
+      "url": "textures/surfaces/surface-concrete041b-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 0,
+      "checksum": null,
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-drainage",
+      "zones": [
+        "zone-drainage",
+        "zone-railway"
+      ],
+      "target": "drainage-concrete-banks",
+      "targets": [
+        "drainage-concrete-banks",
+        "drainage-maintenance-bridges",
+        "railway-platform"
+      ],
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        4,
+        2
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Concrete041B"
+    },
+    {
+      "id": "surface-wood078-color",
+      "url": "textures/surfaces/surface-wood078-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 0,
+      "checksum": null,
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-estate",
+      "zones": [
+        "zone-estate"
+      ],
+      "target": "outer-estate-bus-shelter-bench",
+      "targets": [
+        "outer-estate-bus-shelter-bench",
+        "railway-platform-benches"
+      ],
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        2,
+        2
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Wood078"
     }
   ],
   "localAssets": {
@@ -325,5 +501,70 @@
       "required": true,
       "zone": "zone-start"
     }
-  }
+  },
+  "zones": [
+    {
+      "id": "zone-start",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "radius": 230
+    },
+    {
+      "id": "zone-woodland",
+      "center": [
+        -250,
+        0,
+        -245
+      ],
+      "radius": 185
+    },
+    {
+      "id": "zone-industrial",
+      "center": [
+        250,
+        0,
+        -245
+      ],
+      "radius": 185
+    },
+    {
+      "id": "zone-village",
+      "center": [
+        -250,
+        0,
+        235
+      ],
+      "radius": 185
+    },
+    {
+      "id": "zone-railway",
+      "center": [
+        250,
+        0,
+        235
+      ],
+      "radius": 185
+    },
+    {
+      "id": "zone-drainage",
+      "center": [
+        0,
+        0,
+        335
+      ],
+      "radius": 185
+    },
+    {
+      "id": "zone-estate",
+      "center": [
+        0,
+        0,
+        -365
+      ],
+      "radius": 185
+    }
+  ]
 }

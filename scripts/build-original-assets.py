@@ -1172,7 +1172,7 @@ def main():
     if changed:
         runtime["version"] = int(runtime.get("version", 1)) + 1
         RUNTIME_FILE.write_text(json.dumps(runtime, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated {generated} new embedded-glTF environment props; {len(ASSETS)} environment prop definitions and 4 original OGG ambience loops are managed by this script.")
+    print(f"Generated or refreshed {generated} embedded-glTF environment props; {len(ASSETS)} environment prop definitions and 4 original OGG ambience loops are managed by this script.")
 
 if __name__ == "__main__":
     main()

@@ -51,7 +51,7 @@ for prop in pripyat-bench pripyat-street-lamp pripyat-electrical-cabinet; do
   grep -q "models/props/${prop}.gltf" assets/manifest/runtime-assets.json
   test -s "app/src/main/assets/models/props/${prop}.gltf"
 done
-for texture in surface-concrete043b-color surface-asphalt001-color surface-plaster001-color surface-rust001-color surface-wood001-color surface-metal001-color; do
+for texture in surface-concrete043b-color surface-asphalt001-color surface-plaster001-color surface-rust001-color surface-wood001-color surface-metal001-color surface-bricks100-color surface-ground111-color surface-metal010-color; do
   grep -q "$texture" assets/manifest/runtime-assets.json
   test -s "app/src/main/assets/textures/surfaces/$texture.ktx2"
 done

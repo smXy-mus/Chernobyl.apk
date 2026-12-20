@@ -68,6 +68,25 @@ zone = next((item for item in RUNTIME.get("zones", []) if item.get("id") == "zon
 require(zone is not None, "cargo-port streaming zone is missing")
 require(zone.get("center") == [285, 0, 335] and zone.get("radius", 0) >= 180,
         "cargo-port streaming zone no longer covers the expanded district")
+
+# The weathered concrete PBR triplet must stream with both the school and the new cargo buildings.
+concrete_targets = {
+    "outer-estate-school-shell",
+    "yaniv-cargo-warehouse-west-shell",
+    "yaniv-cargo-warehouse-east-shell",
+    "yaniv-cargo-port-gatehouse-shell",
+}
+for suffix in ("color", "normal", "roughness"):
+    texture = next((item for item in RUNTIME.get("assets", [])
+                    if item.get("id") == f"surface-concrete034-{suffix}"), None)
+    require(texture is not None, f"Concrete034 {suffix} map is missing")
+    require(texture.get("zone") == "zone-estate" and
+            "zone-estate" in texture.get("zones", []) and
+            "zone-cargo-port" in texture.get("zones", []),
+            f"Concrete034 {suffix} map does not stream to estate and cargo port")
+    actual_targets = {texture.get("target")} | set(texture.get("targets", []))
+    require(concrete_targets.issubset(actual_targets),
+            f"Concrete034 {suffix} map is missing school or cargo building targets")
 require('if(!((z===280&&x>=277&&x<=343)||(z===358&&x>=280&&x<=320)))' in WORLD and
         'new THREE.BoxGeometry(.12,.12,8)' in WORLD and 'new THREE.BoxGeometry(8,.12,.12)' in WORLD,
         "cargo yard must preserve both railway and quay gate openings")

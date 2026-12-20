@@ -52,7 +52,12 @@
   function check(condition, message) { if (!condition) throw new Error(message); }
   try {
     var checksum = await hash(bytes);
-    window.ASSET_MANIFEST = mode === "bundled-file" ? { version: 1, assets: [{
+    window.ASSET_MANIFEST = mode === "required-only" ? { version: 1, assets: [
+      { id: "mandatory-file", url: "/scenario/mandatory.bin", type: "model", format: "bin",
+        size: bytes.length, checksum: checksum, required: true, enabled: true, zone: "zone-start" },
+      { id: "optional-file", url: "/scenario/optional.bin", type: "texture", format: "bin",
+        size: bytes.length, checksum: checksum, required: false, enabled: true, zone: "zone-start" }
+    ] } : mode === "bundled-file" ? { version: 1, assets: [{
       id: "packaged-file", url: "models/packaged.gltf", type: "model", format: "gltf",
       size: bytes.length, checksum: checksum, required: true, enabled: true, bundled: true, zone: "zone-start"
     }] } : mode === "package-budget" ? { version: 1, assets: [{
@@ -73,6 +78,16 @@
       return Promise.resolve(new Response(payload, { status: 200, headers: { "Content-Type": "application/octet-stream" } }));
     };
     await AssetManager.init();
+    if (mode === "required-only") {
+      check(calls === 1, "AssetManager.init should preload only the required start-zone file; calls=" + calls);
+      await AssetManager.preloadZone("zone-start");
+      check(calls === 1, "preloadZone fetched an optional PBR/decorative asset.");
+      var optional = await AssetManager.get("optional-file");
+      check(new TextDecoder().decode(optional) === "asset-test-v1", "Optional asset was not available on demand.");
+      check(calls === 2, "Optional asset should be fetched once when explicitly requested; calls=" + calls);
+      out.textContent = "PASS: startup preloads only mandatory files; optional assets load on demand.";
+      return;
+    }
     if (mode === "bundled-file") {
       const packaged = await AssetManager.get("packaged-file");
       check(new TextDecoder().decode(packaged) === "asset-test-v1", "Bundled APK payload was not read and verified.");

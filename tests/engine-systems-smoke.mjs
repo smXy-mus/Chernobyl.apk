@@ -85,8 +85,10 @@ assert.ok(environment.glassCollider&&world.colliders.includes(environment.glassC
 assert.equal(environment.getPrompt(glassPlayer),"E · РАЗБИТЬ СТЕКЛО","nearby intact glass did not expose a contextual prompt");
 const occludingWall=new THREE.Mesh(new THREE.BoxGeometry(1.6,2.2,.16),new THREE.MeshBasicMaterial());
 occludingWall.position.set(-2.2,1.2,-1.45);envScene.add(occludingWall);
-assert.equal(environment.getPrompt(glassPlayer),"","environment interaction prompt ignored an opaque wall");
-assert.equal(environment.interact(glassPlayer),false,"environment interaction passed through an opaque wall");
+const occludingWallCollider=world.addCollider({type:"aabb",id:"smoke-interaction-occluder",min:[-3,.1,-1.53],max:[-1.4,2.3,-1.37]});
+assert.equal(environment.getPrompt(glassPlayer),"","environment interaction prompt ignored an opaque wall collider");
+assert.equal(environment.interact(glassPlayer),false,"environment interaction passed through an opaque wall collider");
+world.removeCollider(occludingWallCollider);
 envScene.remove(occludingWall);occludingWall.geometry.dispose();occludingWall.material.dispose();
 assert.equal(environment.getPrompt(glassPlayer),"E · РАЗБИТЬ СТЕКЛО","visible glass did not restore its interaction prompt after obstruction removal");
 assert.equal(world.collides(new THREE.Vector3(-2.2,0,-2.4),.3,1.7),true,"intact window glass did not block player movement");

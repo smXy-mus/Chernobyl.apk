@@ -96,6 +96,7 @@ export class GameEngine {
   _render(alpha,now){this.player.interpolate(alpha);this.combatBridge.applyCameraShake(this.camera,1/60);this.renderContext.render(this.scene,this.camera,now);this.performanceMonitor.frame(now);}
   pause(){
     this.input.reset();
+    this.audio.suspend().catch(error=>console.warn("[Audio] suspend failed",error));
     this.loop.stop();
     this.saves.stopAutosave();
     if(this.started){
@@ -103,7 +104,7 @@ export class GameEngine {
       catch(error){console.warn("[Save] pause checkpoint failed",error);}
     }
   }
-  resume(){if(!this.started)return;this.loop.start();this.saves.startAutosave(()=>this.location);}
+  resume(){if(!this.started)return;this.audio.resume().catch(error=>console.warn("[Audio] resume failed",error));this.loop.start();this.saves.startAutosave(()=>this.location);}
   setLocation(location){if(location!==this.location){this.location=location;this._save("auto");}}
   async loadZone(id,location){await this.world.loadZone(id);if(location)this.setLocation(location);}
   getAssetMemoryStats(){return window.AssetRuntime?.getStats()||null;}

@@ -394,7 +394,7 @@ export class World {
       glint.position.set(position[0],position[1]+size[1]*.58,position[2]);glint.rotation.y=position[3]||0;glint.name=name+"-detail";this.scene.add(glint);
       return base;
     };
-    const radioEvidence=addEvidence("radio-log",[-10,.76,-8.15,.12],[.34,.08,.22],0x514b3d,"radio-log","На диктофоне осталась короткая запись: «Если кто-то услышит… мы ушли к больнице». Запись добавлена в журнал.");radioEvidence.visible=false;
+    const radioEvidence=addEvidence("radio-log",[-10,.76,-8.15,.12],[.34,.08,.22],0x514b3d,"radio-log","На диктофоне осталась короткая запись: «Если кто-то услышит… мы ушли к больнице». Запись добавлена в журнал.");radioEvidence.visible=true;
     addEvidence("hospital-register",[74,1.18,-51.2,0],[.42,.055,.3],0x6a6251,"hospital-register","В журнале отмечена незакрытая смена. Страница добавлена в журнал.");
     addEvidence("cinema-poster",[59,1.55,-35.6,0],[.62,.92,.035],0x77705c,"cinema-poster","На выцветшей афише ещё читается название последнего показа.");
     addEvidence("park-map",[21,1.22,-37.4,0],[.52,.62,.045],0x77766a,"park-map","Схема парка показывает закрытые дорожки и старый вход.");

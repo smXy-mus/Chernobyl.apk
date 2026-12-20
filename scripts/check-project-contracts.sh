@@ -28,6 +28,8 @@ grep -q 'THREE.PCFShadowMap' "$RENDERER"
 ! grep -q 'THREE.PCFSoftShadowMap' "$RENDERER"
 grep -q 'function readBundled(asset)' app/src/main/assets/game/asset-manager.js
 test -s scripts/convert-ambientcg-textures.py
+test -s scripts/download-selected-textures.sh
+test -s scripts/check-texture-targets.py
 grep -q 'loadKTX2(selectedId' app/src/main/assets/game/engine/world/world.js
 grep -q 'getObjectByName(entry.target)' app/src/main/assets/game/engine/world/world.js
 grep -q 'getPackagedBytes: packagedBytes' app/src/main/assets/game/asset-manager.js
@@ -48,5 +50,9 @@ test -s app/src/main/assets/models/props/bus-stop-prop-kit.gltf
 for prop in pripyat-bench pripyat-street-lamp pripyat-electrical-cabinet; do
   grep -q "models/props/${prop}.gltf" assets/manifest/runtime-assets.json
   test -s "app/src/main/assets/models/props/${prop}.gltf"
+done
+for texture in surface-concrete043b-color surface-asphalt001-color surface-plaster001-color surface-rust001-color surface-wood001-color surface-metal001-color; do
+  grep -q "$texture" assets/manifest/runtime-assets.json
+  test -s "app/src/main/assets/textures/surfaces/$texture.ktx2"
 done
 echo "Android manifest/build and Helio G88 rendering contracts: PASS"

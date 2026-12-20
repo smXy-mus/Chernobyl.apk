@@ -205,7 +205,7 @@ require(float(sign["translation"][2]) > 2.70,
 require_zone(cargo_gatehouse, "zone-cargo-port")
 require(ASSETS[cargo_gatehouse].get("target") == "yaniv-cargo-port-gatehouse",
         "Cargo gatehouse target metadata is incorrect")
-require_position(cargo_gatehouse, (270.0, 0.0, 291.5), tolerance=0.01)
+require_position(cargo_gatehouse, (349.5, 0.0, 291.5), tolerance=0.01)
 
 # Schoolyard court must remain beside School No.1 and stream with the estate.
 school_court = "school-yard-sports-court-kit"

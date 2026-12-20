@@ -1360,6 +1360,12 @@ ASSETS = {
             part("yard-fence-top-rail", "oxidized-steel", [0, 2.42, -7.0], [17.6, .10, .10]),
             part("yard-fence-bottom-rail", "oxidized-steel", [0, .20, -7.0], [17.6, .10, .10]),
             *[part(f"yard-fence-mesh-bar-{i}", "oxidized-steel", [-8.6+i*.44, 1.3, -7.0], [.035, 2.2, .035]) for i in range(40)],
+            *[part(f"yard-fence-side-post-{side}-{i}", "oxidized-steel", [x, 1.25, -6.0+i*2.0], [.12, 2.5, .12])
+              for side,x in enumerate((-8.9, 8.9)) for i in range(7)],
+            *[part(f"yard-fence-side-rail-{side}-{height}", "oxidized-steel", [x, y, 0], [.10, .10, 13.8])
+              for side,x in enumerate((-8.9, 8.9)) for height,y in enumerate((.20, 2.42))],
+            *[part(f"yard-fence-side-mesh-{side}-{i}", "oxidized-steel", [x, 1.3, -6.5+i*.5], [.035, 2.2, .035])
+              for side,x in enumerate((-8.9, 8.9)) for i in range(27)],
             part("yard-bench-seat", "weathered-wood", [5.0, .58, -4.5], [2.4, .14, .52]),
             *[part(f"yard-bench-leg-{i}", "oxidized-steel", [4.1+i*1.8, .30, -4.5], [.12, .58, .12]) for i in range(2)],
             part("yard-bin-body", "oxidized-steel", [-6.4, .48, 4.8], [.62, .96, .62]),

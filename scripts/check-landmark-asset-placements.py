@@ -97,7 +97,7 @@ require(all(abs(float(part.get("rotationY", 0.0))) > 0.1 for part in terrace_par
 # Passenger landing, hydrofoil and industrial cargo quay are separate shoreline elements.
 require_position("riverport-pier-mooring-kit", (102.0, 0.0, 337.0))
 require_position("meteor-hydrofoil-static-display", (82.0, 0.0, 343.0))
-require_position("yanivsky-zaton-four-cargo-cranes", (300.0, 0.0, 335.0))
+require_position("yanivsky-zaton-four-cargo-cranes", (300.0, 0.0, 350.0))
 require_position("riverside-reed-cluster", (118.0, 0.0, 317.0))
 for asset_id in ("riverport-pier-mooring-kit", "meteor-hydrofoil-static-display",
                  "riverside-reed-cluster"):

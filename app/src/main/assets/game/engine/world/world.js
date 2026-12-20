@@ -512,6 +512,11 @@ export class World {
         }
         if(asset.type==="texture"&&this.runtime){
           const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId);
+          if(asset.colorSpace==="srgb")texture.colorSpace=THREE.SRGBColorSpace;
+          if(Array.isArray(asset.repeat)&&asset.repeat.length===2){
+            texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+            texture.repeat.set(Number(asset.repeat[0])||1,Number(asset.repeat[1])||1);
+          }
           zone.textures.push({texture,target:asset.target||"",slot:asset.slot||"map"});zone.textureIds.push(selectedId);this.textureCache.set(selectedId,texture);
         }
         if(asset.type==="hdri"){
@@ -527,11 +532,9 @@ export class World {
       }
       for(let ti=0;ti<zone.textures.length;ti++){
         const entry=zone.textures[ti];if(!entry.target)continue;
-        for(let oi=0;oi<zone.objects.length;oi++)zone.objects[oi].traverse(node=>{
-          if(node.name!==entry.target||!node.material)return;
-          const mats=Array.isArray(node.material)?node.material:[node.material];
-          for(let mi=0;mi<mats.length;mi++){mats[mi][entry.slot]=entry.texture;mats[mi].needsUpdate=true;}
-        });
+        const node=this.scene.getObjectByName(entry.target);if(!node||!node.material)continue;
+        const mats=Array.isArray(node.material)?node.material:[node.material];
+        for(let mi=0;mi<mats.length;mi++){mats[mi][entry.slot]=entry.texture;mats[mi].needsUpdate=true;}
       }
       zone.loaded=true;this.activeZone=zoneId;return zone;
     }catch(e){this.releaseZone(zoneId);throw e;}

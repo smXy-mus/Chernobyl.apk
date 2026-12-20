@@ -93,3 +93,6 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 @media (max-height:520px) { #ammo-hud { bottom: max(128px,calc(env(safe-area-inset-bottom) + 128px)); } }
 
 #discovery-progress { position:absolute; z-index:2; top:116px; left:12px; padding:6px 9px; border-left:2px solid rgba(151,160,132,.48); background:rgba(8,12,9,.58); color:#aeb8a1; font-size:9px; letter-spacing:.1em; pointer-events:none; text-shadow:0 1px 2px #000; }
+
+#interaction-prompt { position:absolute; z-index:3; left:50%; bottom:calc(50% - 54px); transform:translateX(-50%); max-width:80vw; padding:7px 11px; border:1px solid rgba(184,192,170,.28); background:rgba(8,12,9,.78); color:#d0d5c7; font-size:10px; letter-spacing:.12em; opacity:0; pointer-events:none; transition:opacity .12s; white-space:nowrap; }
+#interaction-prompt.visible { opacity:1; }

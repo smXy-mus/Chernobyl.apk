@@ -67,6 +67,7 @@ export class GameEngine {
     if(this.ui.reduceMotion){this.ui.reduceMotion.checked=this.settings.reduceMotion;this.ui.reduceMotion.addEventListener("change",()=>{this.settings.reduceMotion=this.ui.reduceMotion.checked;this.player.setSettings({reduceMotion:this.settings.reduceMotion});writeSettings(this.settings);});}
     if(this.ui.performanceToggle){this.ui.performanceToggle.checked=this.settings.showPerformance;this.ui.performanceToggle.addEventListener("change",()=>{this.settings.showPerformance=this.ui.performanceToggle.checked;this.performanceMonitor.setEnabled(this.settings.showPerformance);writeSettings(this.settings);});}
     if(this.ui.viewModelToggle){this.ui.viewModelToggle.checked=this.settings.viewModelEnabled;this.ui.viewModelToggle.addEventListener("change",()=>{this.settings.viewModelEnabled=this.ui.viewModelToggle.checked;this.viewModelBridge.setEnabled(this.settings.viewModelEnabled);writeSettings(this.settings);});}
+    bindRange(this.ui.viewModelScale,"viewModelScale",v=>Math.max(.75,Math.min(1.2,Number(v))),v=>this.viewModelBridge.setScale(v));
     if(this.ui.inventoryOpen)this.ui.inventoryOpen.addEventListener("click",()=>{this._renderInventory();this.ui.inventoryPanel?.classList.add("visible");});
     if(this.ui.inventoryClose)this.ui.inventoryClose.addEventListener("click",()=>this.ui.inventoryPanel?.classList.remove("visible"));
     if(this.ui.saveQuick)this.ui.saveQuick.addEventListener("click",()=>this._save("auto"));

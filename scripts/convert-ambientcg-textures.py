@@ -39,7 +39,11 @@ def sha256(path):
 def main():
     basisu = shutil.which("basisu")
     if not basisu:
-        raise SystemExit("basisu was not found. Install Basis Universal and add basisu to PATH.")
+        local_basisu = ROOT / "node_modules/.bin/basisu"
+        if local_basisu.is_file():
+            basisu = str(local_basisu)
+    if not basisu:
+        raise SystemExit("basisu was not found on PATH or in node_modules/.bin.")
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     data = json.loads(RUNTIME_FILE.read_text(encoding="utf-8"))
     runtime_assets = {item["id"]: item for item in data.get("assets", [])}

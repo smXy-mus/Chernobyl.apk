@@ -37,7 +37,7 @@ export class SaveManager {
       if(typeof snapshot.story.questState.activeQuest!=="string")snapshot.story.questState.activeQuest=null;
     }else snapshot.story.questState={};
     snapshot.story.discoveries=isRecord(snapshot.story.discoveries)?snapshot.story.discoveries:{};
-    snapshot.gameTimeSeconds=finite(data.gameTimeSeconds,finite(data.gameTime,0,0,1e12)*60,0,1e12);
+    snapshot.gameTimeSeconds=finite(data.gameTimeSeconds,finite(data.gameTime,0,0,1e12),0,1e12);
     snapshot.gameTime=snapshot.gameTimeSeconds;
     snapshot.completion=finite(data.completion,0,0,100);
     snapshot.combat=isRecord(data.combat)?data.combat:null;

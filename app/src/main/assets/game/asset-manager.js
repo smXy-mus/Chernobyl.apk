@@ -387,8 +387,6 @@
     active: 0, errors: [], warning: "" };
     requiredAssets.forEach(trackAsset);
     var plannedBytes = totalAssetBytes();
-    if (plannedBytes > 250 * 1024 * 1024)
-      progress.warning = "Объём ресурсов превышает 250 МБ: проверьте свободное место и квоту хранилища перед загрузкой.";
     if (plannedBytes > 1024 * 1024 * 1024)
       progress.warning = "Общий объём игровых ресурсов превышает лимит 1 ГиБ. Сократите или оптимизируйте пакет.";
     return openDatabase().then(function (database) {

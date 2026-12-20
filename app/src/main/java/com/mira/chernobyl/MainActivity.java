@@ -17,15 +17,20 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public final class MainActivity extends Activity {
     private static final String GAME_URL = "file:///android_asset/index.html";
     private static final String STATE_WEBVIEW = "chernobyl.webview.state";
+    private static final int BACKGROUND_COLOR = Color.rgb(9, 11, 10);
+
     private WebView gameView;
     private FrameLayout root;
     private boolean destroyed;
+    private boolean showingRecovery;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -34,13 +39,25 @@ public final class MainActivity extends Activity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         configureWindow();
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(9, 11, 10));
+        root.setBackgroundColor(BACKGROUND_COLOR);
         setContentView(root);
 
-        gameView = new WebView(this);
-        gameView.setBackgroundColor(Color.rgb(9, 11, 10));
-        gameView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        WebSettings settings = gameView.getSettings();
+        Bundle webState = savedInstanceState == null ? null : savedInstanceState.getBundle(STATE_WEBVIEW);
+        createGameView(webState);
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+    }
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    private void createGameView(Bundle savedState) {
+        if (destroyed || root == null) return;
+        if (gameView != null) destroyGameView();
+
+        WebView view = new WebView(this);
+        gameView = view;
+        view.setBackgroundColor(BACKGROUND_COLOR);
+        view.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        view.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        WebSettings settings = view.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(false);
@@ -48,16 +65,24 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(true);
         settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setGeolocationEnabled(false);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
         settings.setLoadsImagesAutomatically(true);
         settings.setBlockNetworkLoads(true);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            settings.setSafeBrowsingEnabled(true);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        }
 
-        gameView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
-        gameView.setWebViewClient(new GameWebViewClient());
+        view.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
+        view.setWebViewClient(new GameWebViewClient());
         if (BuildConfig.DEBUG) {
-            gameView.setWebChromeClient(new WebChromeClient() {
+            view.setWebChromeClient(new WebChromeClient() {
                 @Override public boolean onConsoleMessage(ConsoleMessage message) {
                     android.util.Log.d("CHERNOBYL_WEB", message.message()
                             + " -- line " + message.lineNumber() + " (" + message.sourceId() + ")");
@@ -65,17 +90,22 @@ public final class MainActivity extends Activity {
                 }
             });
         } else {
-            gameView.setWebChromeClient(null);
+            view.setWebChromeClient(null);
         }
 
-        root.addView(gameView, new FrameLayout.LayoutParams(
+        root.removeAllViews();
+        root.addView(view, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
         boolean restored = false;
-        if (savedInstanceState != null) {
-            Bundle webState = savedInstanceState.getBundle(STATE_WEBVIEW);
-            if (webState != null) restored = gameView.restoreState(webState) != null;
+        if (savedState != null) {
+            try {
+                restored = view.restoreState(savedState) != null;
+            } catch (RuntimeException error) {
+                android.util.Log.w("CHERNOBYL_WEB", "WebView state restore failed; loading fresh game", error);
+            }
         }
-        if (!restored) gameView.loadUrl(GAME_URL);
+        if (!restored) view.loadUrl(GAME_URL);
     }
 
     private void configureWindow() {
@@ -92,11 +122,20 @@ public final class MainActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
 
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) enterImmersiveMode();
+    }
+
     @Override protected void onSaveInstanceState(Bundle outState) {
         if (gameView != null) {
             Bundle webState = new Bundle();
-            gameView.saveState(webState);
-            outState.putBundle(STATE_WEBVIEW, webState);
+            try {
+                gameView.saveState(webState);
+                outState.putBundle(STATE_WEBVIEW, webState);
+            } catch (RuntimeException error) {
+                android.util.Log.w("CHERNOBYL_WEB", "WebView state save failed", error);
+            }
         }
         super.onSaveInstanceState(outState);
     }
@@ -133,20 +172,58 @@ public final class MainActivity extends Activity {
                         if (!destroyed && (value == null || "false".equals(value)
                                 || "\"false\"".equals(value) || "null".equals(value))) finish();
                     });
-        } else finish();
+        } else {
+            finish();
+        }
     }
 
     private void showLoadError(String message) {
-        if (isFinishing() || destroyed) return;
+        if (isFinishing() || destroyed || root == null) return;
+        showingRecovery = true;
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        panel.setPadding(32, 32, 32, 32);
+        panel.setBackgroundColor(BACKGROUND_COLOR);
+
         TextView error = new TextView(this);
         error.setTextColor(Color.WHITE);
-        error.setTextSize(15);
-        error.setPadding(28, 28, 28, 28);
-        error.setText("Не удалось открыть игровые файлы.\n\n" + message
-                + "\n\nПроверьте, что index.html и локальные ресурсы включены в APK.");
+        error.setTextSize(16);
+        error.setText("Не удалось запустить игру.\n\n" + message
+                + "\n\nИгровые файлы должны находиться внутри APK. Сеть в игре отключена.");
+        panel.addView(error, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        Button retry = new Button(this);
+        retry.setText("ПЕРЕЗАПУСТИТЬ ИГРУ");
+        retry.setOnClickListener(v -> {
+            showingRecovery = false;
+            createGameView(null);
+        });
+        panel.addView(retry, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        Button exit = new Button(this);
+        exit.setText("ВЫЙТИ");
+        exit.setOnClickListener(v -> finish());
+        panel.addView(exit, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
         root.removeAllViews();
-        root.addView(error, new FrameLayout.LayoutParams(
+        root.addView(panel, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    private void destroyGameView() {
+        WebView old = gameView;
+        gameView = null;
+        if (old == null) return;
+        old.stopLoading();
+        old.removeJavascriptInterface("AndroidBridge");
+        old.setWebChromeClient(null);
+        old.setWebViewClient(null);
+        old.removeAllViews();
+        old.destroy();
     }
 
     private final class GameWebViewClient extends WebViewClient {
@@ -154,20 +231,24 @@ public final class MainActivity extends Activity {
                 WebView view, WebResourceRequest request) {
             String scheme = request.getUrl().getScheme();
             if ("file".equalsIgnoreCase(scheme) || "data".equalsIgnoreCase(scheme)
-                    || "blob".equalsIgnoreCase(scheme)
-                    || "about".equalsIgnoreCase(scheme)) {
+                    || "blob".equalsIgnoreCase(scheme) || "about".equalsIgnoreCase(scheme)) {
                 return super.shouldInterceptRequest(view, request);
             }
+            android.util.Log.w("CHERNOBYL_WEB", "Blocked non-local request: " + request.getUrl());
             return new android.webkit.WebResourceResponse(
                     "text/plain", "UTF-8", 403, "Blocked", null,
-                    new java.io.ByteArrayInputStream("Only bundled local assets are allowed".getBytes()));
+                    new java.io.ByteArrayInputStream(
+                            "Only bundled local assets are allowed".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         }
+
         @Override public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
             view.evaluateJavascript(
                     "window.GameApp && window.GameApp.onNativeReady && window.GameApp.onNativeReady();", null);
         }
-        @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+
+        @Override public void onReceivedError(
+                WebView view, WebResourceRequest request, WebResourceError error) {
             super.onReceivedError(view, request, error);
             if (request.isForMainFrame()) {
                 String description = error.getDescription() == null
@@ -175,8 +256,18 @@ public final class MainActivity extends Activity {
                 showLoadError("Код " + error.getErrorCode() + ": " + description);
             }
         }
+
         @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-            showLoadError("Графический процесс WebView завершился. Закройте и снова запустите приложение.");
+            String reason = detail.didCrash()
+                    ? "Графический процесс WebView аварийно завершился."
+                    : "Android завершил графический процесс WebView из-за нехватки ресурсов.";
+            android.util.Log.e("CHERNOBYL_WEB", reason + " rendererPriority=" + detail.rendererPriorityAtExit());
+            runOnUiThread(() -> {
+                if (gameView == view) {
+                    destroyGameView();
+                    showLoadError(reason + " Можно перезапустить игру.");
+                }
+            });
             return true;
         }
     }
@@ -190,13 +281,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         destroyed = true;
-        if (gameView != null) {
-            gameView.stopLoading();
-            gameView.removeJavascriptInterface("AndroidBridge");
-            gameView.removeAllViews();
-            gameView.destroy();
-            gameView = null;
-        }
+        destroyGameView();
         super.onDestroy();
     }
 }

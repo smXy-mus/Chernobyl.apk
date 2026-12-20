@@ -1023,7 +1023,7 @@ ASSETS = {
         ],
     },
     "energetik-long-facade-extension": {
-        "zone": "zone-start", "target": "energetik-building",
+        "zone": "zone-start", "target": "palace-of-culture-energetik",
         "description": "Extended Energetik civic facade module with repeated vertical glazing bays, concrete fins, deep sill bands and roof coping.",
         "parts": [
             *[part(f"vertical-glazing-{i}", "glass-dull", [-12.0+i*2.0, 2.45, .10], [1.25, 4.0, .12]) for i in range(13)],
@@ -1035,7 +1035,7 @@ ASSETS = {
         ],
     },
     "prometheus-entrance-and-plaza-pack": {
-        "zone": "zone-start", "target": "prometheus-cinema",
+        "zone": "zone-start", "target": "cinema-prometheus",
         "description": "Prometheus cinema entrance frontage and plaza architectural kit with broad canopy, poster recesses, facade pilasters and circular mosaic plinth.",
         "parts": [
             part("main-canopy", "dirty-concrete", [0, 4.15, 1.0], [13.0, .34, 2.8]),
@@ -1084,7 +1084,7 @@ ASSETS = {
         ],
     },
     "residential-nine-storey-corner-balcony-pack": {
-        "zone": "zone-start", "target": "residential-nine-storey-east-slab",
+        "zone": "zone-start", "target": "microdistrict-2-nine-storey-east",
         "description": "Large residential corner facade pack with repeated concrete balcony slabs, recessed balcony doors, vertical service risers and rooftop parapet.",
         "parts": [
             *[part(f"balcony-slab-{floor}-{bay}", "dirty-concrete", [-5.0+bay*2.5, .85+floor*2.45, .75], [2.2, .18, 1.35]) for floor in range(8) for bay in range(5)],
@@ -1095,7 +1095,7 @@ ASSETS = {
         ],
     },
     "pripyat-central-square-street-furniture-pack": {
-        "zone": "zone-start", "target": "pripyat-central-square",
+        "zone": "zone-start", "target": "hotel-polissya",
         "description": "Central square large public-realm kit with raised concrete planters, broad paving strips, low bollards and long weathered bench modules.",
         "parts": [
             *[part(f"planter-{i}", "dirty-concrete", [-9.0+i*6.0, .38, 6.0], [4.2, .76, 1.4]) for i in range(4)],

@@ -25,7 +25,7 @@ export class GameEngine {
     this.gameState={health:100,radiation:0,inventory:[],questFlags:{},story:{},gameTimeSeconds:0,completion:0};this._createQuestManager();
     this.saves=new SaveManager({getState:()=>this._snapshot(),loadState:data=>this._restore(data),onSlotsChanged:()=>this._renderSlots()});
     this.audio=new AudioMixer(this.settings.audio||{});
-    this.combatBridge=createCombatBridge({player:this.player,gameState:this.gameState,audio:this.audio,world:this.world});
+    this.combatBridge=createCombatBridge({player:this.player,gameState:this.gameState,audio:this.audio,world:this.world,ui:this.ui});
     this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audio.getState()});
     this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now)});
     this.started=false;this.lastInteraction=0;this.stepTimer=0;this.creakTimer=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this._renderInventory();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();

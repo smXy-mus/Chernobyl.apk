@@ -95,10 +95,7 @@ require('id:"yaniv-cargo-quay-edge-collider"' in WORLD and 'id:"yaniv-cargo-wate
 
 # Rust001 weathering must stream to the cargo gatehouse and exposed yard steel.
 rust_targets = {
-    "gatehouse-roof-vent",
-    "gatehouse-downpipe",
-    "gatehouse-canopy-post-0",
-    "gatehouse-canopy-post-1",
+    "gatehouse-weathered-steel",
     "yaniv-cargo-container-lock-bars",
     "yaniv-cargo-crossing-signal-posts",
 }

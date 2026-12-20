@@ -91,7 +91,7 @@ assert.ok(scene.getObjectByName("yaniv-cargo-quay-apron"),"Yaniv cargo quay grou
 assert.ok(scene.getObjectByName("yaniv-cargo-warehouse-west")&&scene.getObjectByName("yaniv-cargo-warehouse-east"),"cargo loading sheds missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-containers-rust")&&scene.getObjectByName("yaniv-cargo-containers-blue")&&scene.getObjectByName("yaniv-cargo-containers-green"),"cargo container colour batches missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-container-corrugation"),"freight containers lack corrugated side detail");
-assert.ok(scene.getObjectByName("yaniv-cargo-rail-spur-rails"),"cargo rail spur missing");
+assert.ok(scene.getObjectByName("yaniv-cargo-rail-spur-rails")&&scene.getObjectByName("yaniv-cargo-rail-spur-buffer-stops"),"cargo rail spur and buffer stops missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-rail-crossing-deck-north")&&scene.getObjectByName("yaniv-cargo-rail-spur-crossing-deck"),"rail crossing decks missing");
 assert.equal(world.collides(new THREE.Vector3(335,0,268),.3,1.7),false,"cargo access route must pass beyond the station platform end");
 assert.ok(scene.getObjectByName("yaniv-cargo-container-end-doors")&&scene.getObjectByName("yaniv-cargo-container-lock-bars"),"freight container end doors and locking bars missing");

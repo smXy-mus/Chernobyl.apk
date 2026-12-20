@@ -870,15 +870,16 @@ export class World {
     const cargoFencePosts=[],cargoFenceRails=[];
     for(const x of [205,395])for(let z=280;z<=376;z+=8)cargoFencePosts.push({x,y:1.15,z});
     for(const z of [280,376]){
-      for(let x=205;x<=395;x+=8)if(!(z===280&&x>=277&&x<=293))cargoFencePosts.push({x,y:1.15,z});
+      for(let x=205;x<=395;x+=8)if(!((z===280&&x>=277&&x<=293)||(z===376&&x>=280&&x<=320)))cargoFencePosts.push({x,y:1.15,z});
     }
     for(const x of [205,395])for(let z=284;z<=372;z+=8)for(const y of [.65,1.75])cargoFenceRails.push({x,y,z});
-    for(const z of [280,376])for(let x=209;x<=391;x+=8)if(!(z===280&&x>=277&&x<=293))for(const y of [.65,1.75])cargoFenceRails.push({x,y,z});
+    for(const z of [280,376])for(let x=209;x<=391;x+=8)if(!((z===280&&x>=277&&x<=293)||(z===376&&x>=280&&x<=320)))for(const y of [.65,1.75])cargoFenceRails.push({x,y,z});
     instanceBatch("yaniv-cargo-yard-fence-posts",new THREE.BoxGeometry(.16,2.3,.16),rust,cargoFencePosts);
     instanceBatch("yaniv-cargo-yard-fence-rails",new THREE.BoxGeometry(8,.12,.12),rust,cargoFenceRails);
     this.addCollider({type:"aabb",id:"yaniv-cargo-yard-west-fence",min:[204.9,0,280],max:[205.1,2.3,376]});
     this.addCollider({type:"aabb",id:"yaniv-cargo-yard-east-fence",min:[394.9,0,280],max:[395.1,2.3,376]});
-    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence",min:[205,0,375.9],max:[395,2.3,376.1]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence-west",min:[205,0,375.9],max:[280,2.3,376.1]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence-east",min:[320,0,375.9],max:[395,2.3,376.1]});
     this.landmarks.push({id:"yanivsky-zaton-cargo-port",name:"Грузовой порт Янивского затона",position:[300,0,335]});
 
     // District F — outer residential estate: larger slab blocks, parking courts,

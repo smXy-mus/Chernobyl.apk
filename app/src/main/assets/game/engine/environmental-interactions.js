@@ -92,7 +92,7 @@ export class EnvironmentalInteractions {
     }else if(target===this.signPivot){
       this.signToppled=true;this.signVelocity=1.9;
       if(this.signCollider&&this.world?.removeCollider(this.signCollider))this.signCollider=null;
-      this.signCollider=this.world?.addCollider({type:"aabb",id:"interactive-road-sign-fallen",min:[.25,0,-5.34],max:[2.55,.42,-5.06]})||null;
+      this.signCollider=this.world?.addCollider({type:"aabb",id:"interactive-road-sign-falling",min:[.25,0,-5.34],max:[2.55,2.1,-5.06]})||null;
       this.notify("Дорожный знак расшатан и падает.");
     }else if(target===this.doorPivot){
       this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.notify("Дверь открыта.");
@@ -122,7 +122,10 @@ export class EnvironmentalInteractions {
     if(this.doorOpen&&this.doorAngle<1.22){this.doorAngle=Math.min(1.22,this.doorAngle+2.6*step);this.doorPivot.rotation.y=-this.doorAngle;}
     if(this.signToppled&&!this.signSettled){
       this.signPivot.rotation.z=Math.min(1.48,this.signPivot.rotation.z+2.8*step);
-      if(this.signPivot.rotation.z>=1.48){this.signPivot.rotation.z=1.48;this.signSettled=true;this.signVelocity=0;}
+      if(this.signPivot.rotation.z>=1.48){this.signPivot.rotation.z=1.48;this.signSettled=true;this.signVelocity=0;
+        if(this.signCollider&&this.world?.removeCollider(this.signCollider))this.signCollider=null;
+        this.signCollider=this.world?.addCollider({type:"aabb",id:"interactive-road-sign-fallen",min:[.25,0,-5.34],max:[2.55,.42,-5.06]})||null;
+      }
     }
     for(let i=this.shards.length-1;i>=0;i--){
       const s=this.shards[i];s.life-=step;s.vy-=5.2*step;s.mesh.position.x+=s.vx*step;s.mesh.position.y=Math.max(.035,s.mesh.position.y+s.vy*step);s.mesh.position.z+=s.vz*step;

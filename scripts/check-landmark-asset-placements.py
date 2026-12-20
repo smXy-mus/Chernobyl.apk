@@ -193,8 +193,8 @@ gatehouse_parts = {part["name"]: part for part in ASSETS[cargo_gatehouse]["parts
 for required_part in ("gatehouse-staff-door", "gatehouse-inspection-window",
                       "gatehouse-canopy", "gatehouse-roof-vent", "gatehouse-downpipe"):
     require(required_part in gatehouse_parts, f"Cargo gatehouse is missing {required_part}")
-require(sum(name.startswith("КПП") for name in gatehouse_parts) == 0,
-        "Gatehouse sign text must be represented by generated glyph meshes, not a placeholder node")
+require(sum(name.startswith("letter-") for name in gatehouse_parts) >= 20,
+        "Cargo gatehouse must contain the generated Cyrillic КПП sign glyphs")
 require_zone(cargo_gatehouse, "zone-cargo-port")
 require(ASSETS[cargo_gatehouse].get("target") == "yaniv-cargo-port-gatehouse",
         "Cargo gatehouse target metadata is incorrect")

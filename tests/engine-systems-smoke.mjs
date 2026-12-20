@@ -84,6 +84,9 @@ assert.equal(lodProbe.userData.level,3,"Low preset should cull far LOD beyond it
 lodCamera.x=39.9;world.updateLOD(lodCamera,42);
 assert.equal(lodProbe.userData.level,2,"Culled LOD should return after 3m hysteresis");
 assert.ok(world.instanced.length >= 4, "instanced vegetation/props missing");
+assert.ok(world.lodGroups.some(group=>group.name==="pripyat-poplar"),"central Pripyat poplar belt missing");
+assert.ok(world.lodGroups.some(group=>group.name==="woodland-dense-birch"),"woodland birch canopy group missing");
+assert.ok(world.lodGroups.some(group=>group.name==="drainage-reeds-and-willows"),"drainage willow canopy group missing");
 assert.ok(Math.abs(world.getGroundHeight(0,312)-.27)<.02,"north drainage bridge ramp height is incorrect");
 assert.ok(Math.abs(world.getGroundHeight(0,358)-.27)<.02,"south drainage bridge ramp height is incorrect");
 assert.ok(Math.abs(world.getGroundHeight(191.5,-211.8)-.275)<.02,"industrial loading ramp height is incorrect");

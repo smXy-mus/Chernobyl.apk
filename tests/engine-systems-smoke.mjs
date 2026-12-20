@@ -142,6 +142,7 @@ restoredSwitch.dispose();
 
 const doorPlayer={position:new THREE.Vector3(-5.35,0,-2.0),forward:new THREE.Vector3(0,0,-1)};
 assert.ok(environment.doorCollider&&world.colliders.includes(environment.doorCollider),"closed service door collider was not registered");
+assert.equal(environment.doorFrameColliders.length,3,"service door frame colliders were not registered");
 assert.equal(environment.interact(doorPlayer),true,"nearby service door interaction was not detected");
 assert.equal(environment.doorOpen,true,"service door state was not marked open");
 assert.ok(environment.doorCollider&&world.colliders.includes(environment.doorCollider),"opening service door removed collision before animation");
@@ -149,7 +150,9 @@ assert.equal(world.collides(new THREE.Vector3(-4.8,0,-4.5),.2,1.7),true,"opening
 for(let i=0;i<30;i++)environment.update(1/60);
 assert.ok(environment.doorPivot.rotation.y<-.9,"service door did not animate open");
 assert.equal(environment.doorCollider,null,"opened service door retained its collision blocker");
-assert.equal(world.colliders.some(collider=>collider.id==="interactive-service-door"),false,"opened service door collider remained in the world grid");
+assert.equal(world.collides(new THREE.Vector3(-4.8,0,-4.5),.2,1.7),false,"opened doorway center remained blocked");
+assert.equal(world.collides(new THREE.Vector3(-5.4,0,-4.5),.2,1.7),true,"left door frame stopped blocking movement after opening");
+assert.equal(world.collides(new THREE.Vector3(-4.2,0,-4.5),.2,1.7),true,"right door frame stopped blocking movement after opening");
 const doorSave=environment.serialize();
 const restoredDoor=new EnvironmentalInteractions({scene:new THREE.Scene()});
 restoredDoor.deserialize(doorSave);
@@ -177,7 +180,9 @@ assert.ok(restoredCabinet.cabinetBodyCollider&&restoredCabinet.cabinetDoorCollid
 restoredCabinet.dispose();
 for(let i=0;i<50;i++)environment.update(1/30);
 assert.equal(environment.shards.length,0,"expired glass shards were not cleaned up");
-environment.dispose();assert.equal(environment.signCollider,null,"sign collider reference was not cleared on dispose");assert.equal(world.colliders.some(collider=>collider.id==="interactive-road-sign-fallen"||collider.id==="interactive-road-sign"||collider.id==="interactive-road-sign-falling"),false,"road sign collider remained after environment disposal");assert.equal(environment.glassCollider,null,"glass collider reference was not cleared on dispose");assert.equal(environment.doorCollider,null,"door collider reference was not cleared on dispose");assert.equal(environment.cabinetBodyCollider,null,"cabinet body collider reference was not cleared on dispose");assert.equal(environment.cabinetDoorCollider,null,"cabinet door collider reference was not cleared on dispose");assert.equal(world.colliders.some(collider=>collider.id.startsWith("interactive-electrical-cabinet-")),false,"cabinet collider remained in world after dispose");assert.equal(environment.switchCollider,null,"switch collider reference was not cleared on dispose");assert.equal(world.colliders.some(collider=>collider.id==="interactive-alley-light-switch"),false,"switch collider remained in world after dispose");restoredEnvironment.dispose();
+environment.dispose();assert.equal(environment.signCollider,null,"sign collider reference was not cleared on dispose");assert.equal(world.colliders.some(collider=>collider.id==="interactive-road-sign-fallen"||collider.id==="interactive-road-sign"||collider.id==="interactive-road-sign-falling"),false,"road sign collider remained after environment disposal");assert.equal(environment.glassCollider,null,"glass collider reference was not cleared on dispose");assert.equal(environment.doorCollider,null,"door collider reference was not cleared on dispose");
+assert.equal(environment.doorFrameColliders.length,0,"door frame collider references were not cleared on dispose");
+assert.equal(world.colliders.some(collider=>collider.id.startsWith("interactive-service-door-frame-")),false,"door frame collider remained in world after dispose");assert.equal(environment.cabinetBodyCollider,null,"cabinet body collider reference was not cleared on dispose");assert.equal(environment.cabinetDoorCollider,null,"cabinet door collider reference was not cleared on dispose");assert.equal(world.colliders.some(collider=>collider.id.startsWith("interactive-electrical-cabinet-")),false,"cabinet collider remained in world after dispose");assert.equal(environment.switchCollider,null,"switch collider reference was not cleared on dispose");assert.equal(world.colliders.some(collider=>collider.id==="interactive-alley-light-switch"),false,"switch collider remained in world after dispose");restoredEnvironment.dispose();
 assert.equal(envScene.children.length,0,"environment interaction objects leaked after dispose");
 assert.ok(camera.children.includes(player.weapon),"weapon was not attached to first-person camera");
 const staminaPlayer=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});

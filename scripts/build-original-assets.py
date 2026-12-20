@@ -1259,6 +1259,31 @@ ASSETS = {
               for i,(offset,direction) in enumerate(zip((-60.0,-20.0,20.0,60.0),(-1,1,-1,1)))],
         ],
     },
+    "yaniv-cargo-port-gatehouse-facade-kit": {
+        "zone": "zone-cargo-port", "target": "yaniv-cargo-port-gatehouse",
+        "description": "Small freight-yard gatehouse facade with a recessed staff door, inspection window, concrete canopy, roof vent, downpipe and original Cyrillic КПП sign; static industrial scenery.",
+        "parts": [
+            part("gatehouse-door-recess", "dirty-concrete", [-1.25, 1.18, 2.58], [1.55, 2.36, .18]),
+            part("gatehouse-staff-door", "faded-green-paint", [-1.25, 1.12, 2.70], [1.02, 2.18, .10]),
+            part("gatehouse-door-frame-left", "oxidized-steel", [-1.82, 1.18, 2.69], [.10, 2.38, .12]),
+            part("gatehouse-door-frame-right", "oxidized-steel", [-.68, 1.18, 2.69], [.10, 2.38, .12]),
+            part("gatehouse-inspection-window", "glass-dull", [1.15, 1.78, 2.66], [1.55, 1.0, .10]),
+            *[part(f"gatehouse-window-reveal-{edge}", "dirty-concrete", [x, y, 2.58], [sx, sy, .14])
+              for edge,x,y,sx,sy in (
+                  ("top",1.15,2.34,1.78,.12),("bottom",1.15,1.22,1.78,.12),
+                  ("left",.27,1.78,.12,1.0),("right",2.03,1.78,.12,1.0))],
+            part("gatehouse-canopy", "dirty-concrete", [0, 2.72, 3.12], [4.1, .20, 1.15]),
+            *[part(f"gatehouse-canopy-post-{side}", "oxidized-steel", [x, 1.35, 3.58], [.12, 2.7, .12])
+              for side,x in enumerate((-1.72,1.72))],
+            part("gatehouse-sign-panel", "faded-green-paint", [.05, 2.88, 2.62], [1.45, .42, .12]),
+            *pixel_text("КПП", "faded-cream", [.05, 2.88, 2.70], cell=.075, depth=.05),
+            part("gatehouse-entry-lamp", "signal-amber", [-1.25, 2.62, 2.75], [.28, .18, .10]),
+            part("gatehouse-roof-vent", "oxidized-steel", [1.8, 3.48, -.35], [.72, .48, .72]),
+            part("gatehouse-downpipe", "oxidized-steel", [2.78, 1.55, 2.38], [.09, 3.1, .09]),
+            part("gatehouse-step", "dirty-concrete", [-1.25, .12, 2.98], [1.65, .24, .72]),
+            part("gatehouse-base-course", "dirty-concrete", [0, .18, 2.52], [5.9, .20, .22]),
+        ],
+    },
     "riverside-reed-cluster": {
         "zone": "zone-drainage", "target": "pripyat-riverbank-vegetation",
         "description": "Sparse irregular riverbank reed clump for the waterline and abandoned shoreline; low-poly environmental groundcover.",
@@ -1537,6 +1562,7 @@ PLACEMENTS = {
 "riverport-pier-mooring-kit": {"position": [102.0, 0.0, 337.0]},
 "meteor-hydrofoil-static-display": {"position": [82.0, 0.0, 343.0]},
 "yanivsky-zaton-four-cargo-cranes": {"position": [300.0, 0.0, 350.0]},
+"yaniv-cargo-port-gatehouse-facade-kit": {"position": [270.0, 0.0, 291.5]},
 "riverside-reed-cluster": {"position": [118.0, 0.0, 317.0]},
 "sixteen-storey-rooftop-star-frame": {"position": [-58.0, 46.0, -80.0]},
 

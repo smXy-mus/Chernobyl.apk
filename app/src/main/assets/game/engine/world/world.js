@@ -99,18 +99,23 @@ export class World {
       const windows=new THREE.InstancedMesh(winGeo,windowMat,Math.max(1,Math.floor(w/3.1))*floors*2);
       const dummy=new THREE.Object3D();let wi=0;
       const cols=Math.max(2,Math.floor(w/3.1));
+      const glassDark=new THREE.Color(0x18211f),glassDusty=new THREE.Color(0x424a45),glassCold=new THREE.Color(0x2a3332);
       for(let floor=0;floor<floors;floor++)for(let col=0;col<cols;col++){
         const wx=-w/2+(col+.5)*w/cols,wy=1.15+floor*2.72;
-        dummy.position.set(wx,wy,d/2+.045);dummy.updateMatrix();windows.setMatrixAt(wi++,dummy.matrix);
-        dummy.position.set(wx,wy,-d/2-.045);dummy.updateMatrix();windows.setMatrixAt(wi++,dummy.matrix);
+        dummy.position.set(wx,wy,d/2+.045);dummy.updateMatrix();windows.setMatrixAt(wi,dummy.matrix);
+        const tone=(floor*17+col*13+Math.round(x*3))%19;
+        windows.setColorAt(wi++,tone===0?glassDark:(tone<4?glassDusty:glassCold));
+        dummy.position.set(wx,wy,-d/2-.045);dummy.updateMatrix();windows.setMatrixAt(wi,dummy.matrix);
+        windows.setColorAt(wi++,tone===3?glassDark:(tone<6?glassDusty:glassCold));
       }
-      windows.count=wi;windows.instanceMatrix.needsUpdate=true;windows.name=name+"-window-bands";group.add(windows);
+      windows.count=wi;windows.instanceMatrix.needsUpdate=true;if(windows.instanceColor)windows.instanceColor.needsUpdate=true;windows.name=name+"-window-bands";group.add(windows);
       // Narrow end-wall windows keep the slab silhouette readable without hundreds of draw calls.
       const endWindows=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,1.02,.72),windowMat,floors*4);let ei=0;
       for(let floor=0;floor<floors;floor++)for(let side=0;side<2;side++)for(let row=0;row<2;row++){
-        dummy.position.set((side?1:-1)*(w/2+.045),1.15+floor*2.72,-d/2+.9+row*(d-1.8));dummy.updateMatrix();endWindows.setMatrixAt(ei++,dummy.matrix);
+        dummy.position.set((side?1:-1)*(w/2+.045),1.15+floor*2.72,-d/2+.9+row*(d-1.8));dummy.updateMatrix();endWindows.setMatrixAt(ei,dummy.matrix);
+        endWindows.setColorAt(ei++,((floor*5+side*3+row)%7===0)?glassDark:glassCold);
       }
-      endWindows.count=ei;endWindows.instanceMatrix.needsUpdate=true;group.add(endWindows);
+      endWindows.count=ei;endWindows.instanceMatrix.needsUpdate=true;if(endWindows.instanceColor)endWindows.instanceColor.needsUpdate=true;group.add(endWindows);
       // Weathered facade rhythm: slab bands, balcony decks/rails, drain pipes and roof vents.
       const slabBand=new THREE.InstancedMesh(new THREE.BoxGeometry(w+.08,.075,.09),makeMaterial(0x696b62),Math.max(1,floors-1));
       for(let floor=1;floor<floors;floor++){dummy.position.set(0,floor*2.72,d/2+.035);dummy.updateMatrix();slabBand.setMatrixAt(floor-1,dummy.matrix);}
@@ -401,6 +406,30 @@ export class World {
     carBodies.name="soviet-sedan-fleet-bodies";carCabins.name="soviet-sedan-fleet-cabins";carWindshields.name="soviet-sedan-fleet-windshields";carRearWindows.name="soviet-sedan-fleet-rear-windows";carSideWindows.name="soviet-sedan-fleet-side-windows";carWheels.name="soviet-sedan-fleet-wheels";carBumpers.name="soviet-sedan-fleet-bumpers";
 
 
+    // Real Pripyat references show vegetation reclaiming the pavement edges,
+    // with leaf litter and broken asphalt rather than clean, empty road slabs.
+    const decayDummy=new THREE.Object3D(),weedItems=[],leafItems=[],crackItems=[];
+    for(let i=0;i<220;i++){
+      const side=i%2===0?-1:1,z=18-((i*37)%175),edge=7.1+((i*19)%34)/10;
+      weedItems.push({x:side*edge,y:.2,z,ry:(i*1.73)%6.28,sx:.65+(i%4)*.16,sy:.65+(i%5)*.12,sz:.65+(i%3)*.2});
+    }
+    const weedMesh=new THREE.InstancedMesh(new THREE.ConeGeometry(.12,.42,3),makeMaterial(0x566149),weedItems.length);
+    for(let i=0;i<weedItems.length;i++){const p=weedItems[i];decayDummy.position.set(p.x,p.y,p.z);decayDummy.rotation.y=p.ry;decayDummy.scale.set(p.sx,p.sy,p.sz);decayDummy.updateMatrix();weedMesh.setMatrixAt(i,decayDummy.matrix);}
+    weedMesh.instanceMatrix.needsUpdate=true;weedMesh.name="overgrown-road-edges";weedMesh.castShadow=false;weedMesh.receiveShadow=false;this.scene.add(weedMesh);this.instanced.push(weedMesh);
+    const leafGeometry=new THREE.PlaneGeometry(.34,.18),leafMaterial=new THREE.MeshBasicMaterial({color:0x625943,side:THREE.DoubleSide});
+    const leaves=new THREE.InstancedMesh(leafGeometry,leafMaterial,260);
+    for(let i=0;i<260;i++){
+      const x=((i*43)%940)/10-47,z=-((i*67)%1450)/10-4;
+      decayDummy.position.set(x,.012,z);decayDummy.rotation.set(-Math.PI/2,0,(i*2.17)%6.28);
+      const scale=.45+(i%5)*.17;decayDummy.scale.set(scale,scale,1);decayDummy.updateMatrix();leaves.setMatrixAt(i,decayDummy.matrix);
+    }
+    leaves.instanceMatrix.needsUpdate=true;leaves.name="fallen-leaves-and-litter";leaves.castShadow=false;leaves.receiveShadow=false;this.scene.add(leaves);this.instanced.push(leaves);
+    const cracks=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.012,.035),makeMaterial(0x151b18),96);
+    for(let i=0;i<96;i++){
+      const x=((i*29)%110)/10-5.5,z=16-((i*47)%180),length=.35+(i%6)*.24;
+      decayDummy.position.set(x,.018,z);decayDummy.rotation.y=((i*1.31)%1.2)-.6;decayDummy.scale.set(length,1,1);decayDummy.updateMatrix();cracks.setMatrixAt(i,decayDummy.matrix);
+    }
+    cracks.instanceMatrix.needsUpdate=true;cracks.name="cracked-lenin-avenue-asphalt";cracks.castShadow=false;cracks.receiveShadow=false;this.scene.add(cracks);this.instanced.push(cracks);
     this._addInstanced("roadside-grass",new THREE.ConeGeometry(.13,.62,3),makeMaterial(0x59634a),this._grassPositions());
     this._addBillboards();this._addDust();
 
@@ -730,7 +759,7 @@ export class World {
       {id:"outer-estate",name:"Дальний микрорайон",position:[0,0,-365]}
     );
   }
-  _grassPositions(){const p=[];for(let i=0;i<160;i++){const x=((i*37)%290)/10-14.5,z=-((i*61)%720)/10-2;p.push([x,.32,z]);}return p;}
+  _grassPositions(){const p=[];for(let i=0;i<160;i++){const side=i%2===0?-1:1,x=side*(8.1+((i*37)%66)/10),z=18-((i*61)%760)/10;p.push([x,.32,z]);}return p;}
   _addInstanced(name,geometry,material,positions){
     const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();
     for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%6.28;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}

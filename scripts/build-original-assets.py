@@ -466,7 +466,7 @@ ASSETS = {
         ],
     },
     "school-corridor-door": {
-        "zone": "zone-estate", "target": "school-corridor-doors",
+        "zone": "zone-estate", "target": "outer-estate-school",
         "description": "Worn painted school corridor door with inset panel and handle.",
         "parts": [
             part("door-leaf", "faded-green-paint", [0, 1.05, 0], [1.0, 2.1, .12]),
@@ -764,7 +764,7 @@ ASSETS = {
     },
 
     "hotel-polissya-rooftop-sign-frame": {
-        "zone": "zone-estate", "target": "hotel-polissya-rooftop-sign",
+        "zone": "zone-estate", "target": "hotel-roof-sign-panel",
         "description": "Original low-poly rooftop sign support and raised parapet frame for the Hotel Polissya skyline silhouette; blank geometry with no copied lettering.",
         "parts": [
             part("sign-backplate", "dirty-concrete", [0, .9, 0], [15.8, 1.8, .34]),
@@ -774,7 +774,7 @@ ASSETS = {
         ],
     },
     "hotel-polissya-entry-canopy": {
-        "zone": "zone-estate", "target": "hotel-polissya-main-entrance",
+        "zone": "zone-estate", "target": "hotel-entrance-marquee",
         "description": "Weathered Hotel Polissya entrance canopy with broad concrete slab, recessed supports and glazed lobby side panels.",
         "parts": [
             part("canopy-slab", "dirty-concrete", [0, 3.1, 1.4], [11.0, .34, 3.4]),
@@ -785,7 +785,7 @@ ASSETS = {
         ],
     },
     "energetik-colonnade-kit": {
-        "zone": "zone-estate", "target": "energetik-main-facade",
+        "zone": "zone-estate", "target": "palace-of-culture-energetik",
         "description": "Long Palace of Culture Energetik public facade rhythm with repeated concrete piers, upper fascia and deep entrance recesses.",
         "parts": [
             *[part(f"facade-pier-{i}", "dirty-concrete", [-12.0+i*4.0, 3.1, 0], [.28, 6.2, .38]) for i in range(7)],
@@ -795,7 +795,7 @@ ASSETS = {
         ],
     },
     "prometheus-circular-mosaic": {
-        "zone": "zone-estate", "target": "cinema-prometheus-circular-mosaic",
+        "zone": "zone-estate", "target": "cinema-prometheus",
         "description": "Original circular Soviet-era geometric mosaic feature for the Prometheus cinema facade, built from muted weathered tile blocks.",
         "parts": [
             part("mosaic-backing", "dirty-concrete", [0, 3.0, 0], [7.6, 7.6, .18]),
@@ -804,7 +804,7 @@ ASSETS = {
         ],
     },
     "hospital-ward-window-grid": {
-        "zone": "zone-estate", "target": "hospital-126-ward-facade",
+        "zone": "zone-estate", "target": "pripyat-hospital-126",
         "description": "Repeated institutional window grid and concrete floor bands for the long Hospital No. 126 ward facade.",
         "parts": [
             *[part(f"ward-window-{row}-{col}", "glass-dull", [-9.0+col*3.0, 1.8+row*3.0, 0], [1.72, 1.95, .12]) for row in range(4) for col in range(7)],
@@ -813,7 +813,7 @@ ASSETS = {
         ],
     },
     "residential-nine-storey-balcony-grid": {
-        "zone": "zone-estate", "target": "residential-nine-storey-facade",
+        "zone": "zone-estate", "target": "residential-slab-east",
         "description": "Nine-storey Soviet residential facade section with stacked balconies, slab edges, vertical drainage risers and dark window bays.",
         "parts": [
             *[part(f"balcony-slab-{row}", "dirty-concrete", [0, .65+row*2.85, .82], [8.6, .16, 1.55]) for row in range(9)],
@@ -824,7 +824,7 @@ ASSETS = {
         ],
     },
     "school-long-window-bays": {
-        "zone": "zone-estate", "target": "school-main-facade-windows",
+        "zone": "zone-estate", "target": "outer-estate-school",
         "description": "School facade module with long classroom window bands, concrete mullions and weathered sill courses.",
         "parts": [
             *[part(f"classroom-window-{row}-{col}", "glass-dull", [-9.0+col*3.0, 2.1+row*2.9, 0], [2.05, 1.85, .12]) for row in range(2) for col in range(7)],
@@ -833,7 +833,7 @@ ASSETS = {
         ],
     },
     "avangard-stadium-terrace": {
-        "zone": "zone-estate", "target": "avangard-stadium-terraces",
+        "zone": "zone-estate", "target": "stadium-grandstand",
         "description": "Low-poly concrete stadium terrace segment with repeated stepped seating tiers and a weathered access aisle.",
         "parts": [
             *[part(f"terrace-tier-{i}", "dirty-concrete", [0, .22+i*.28, -i*.62], [16.0, .42, 1.45]) for i in range(8)],
@@ -914,14 +914,15 @@ PLACEMENTS = {
 "prometheus-mosaic-panel": {"position": [75.0, 0.0, -35.6]},
 "hospital-126-entrance-kit": {"position": [74.0, 0.0, -50.8]},
 "residential-balcony-stack-kit": {"position": [95.0, 0.0, -25.6]},
-"hotel-polissya-rooftop-sign-frame": {"position": [55.0, 8.8, -17.85]},
+"hotel-polissya-rooftop-sign-frame": {"position": [55.0, 11.7, -21.82]},
 "hotel-polissya-entry-canopy": {"position": [55.0, 0.0, -17.85]},
-"energetik-colonnade-kit": {"position": [26.0, 0.0, -19.15]},
-"prometheus-circular-mosaic": {"position": [75.0, 0.0, -35.6]},
-"hospital-ward-window-grid": {"position": [74.0, 0.0, -50.8]},
-"residential-nine-storey-balcony-grid": {"position": [95.0, 0.0, -25.6]},
-"school-long-window-bays": {"position": [8.0, 0.0, -350.0]},
-"avangard-stadium-terrace": {"position": [168.0, 0.0, -82.0]},
+"energetik-colonnade-kit": {"position": [26.0, 0.0, -21.5]},
+"prometheus-circular-mosaic": {"position": [75.0, 0.0, -36.5]},
+"hospital-ward-window-grid": {"position": [74.0, 0.0, -52.0]},
+"residential-nine-storey-balcony-grid": {"position": [95.0, 0.0, -26.0]},
+"school-long-window-bays": {"position": [11.0, 0.0, -399.0]},
+"school-entrance-facade-kit": {"position": [0.0, 0.0, -399.0]},
+"avangard-stadium-terrace": {"position": [57.0, 0.0, -137.0]},
 }
 
 def cube_geometry():
@@ -1009,8 +1010,11 @@ def write_gltf(asset_id, spec):
     }
     out = MODEL_DIR / f"{asset_id}.gltf"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
-    return out
+    content = json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n"
+    changed = not out.is_file() or out.read_text(encoding="utf-8") != content
+    if changed:
+        out.write_text(content, encoding="utf-8")
+    return out, changed
 
 def synthesize_wav(path, seconds, sample_rate, kind):
     rng = random.Random("chernobyl-fp-" + kind)
@@ -1110,13 +1114,16 @@ def main():
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     runtime = json.loads(RUNTIME_FILE.read_text(encoding="utf-8"))
     local = runtime.setdefault("localAssets", {})
+    missing_placements = sorted(set(ASSETS) - set(PLACEMENTS))
+    if missing_placements:
+        raise SystemExit("Original environment assets missing explicit placements: " + ", ".join(missing_placements))
     changed = False
     generated = 0
     for asset_id, spec in ASSETS.items():
         out = MODEL_DIR / f"{asset_id}.gltf"
         relative = out.relative_to(ROOT / "app/src/main/assets").as_posix()
-        if not out.is_file():
-            out = write_gltf(asset_id, spec)
+        out, model_changed = write_gltf(asset_id, spec)
+        if model_changed:
             generated += 1
             changed = True
         metadata = dict(local.get(relative, {}))
@@ -1165,7 +1172,7 @@ def main():
     if changed:
         runtime["version"] = int(runtime.get("version", 1)) + 1
         RUNTIME_FILE.write_text(json.dumps(runtime, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated {generated} new embedded-glTF environment props; {len(ASSETS)} environment prop definitions and 4 original OGG ambience loops are managed by this script.")
+    print(f"Generated or refreshed {generated} embedded-glTF environment props; {len(ASSETS)} environment prop definitions and 4 original OGG ambience loops are managed by this script.")
 
 if __name__ == "__main__":
     main()

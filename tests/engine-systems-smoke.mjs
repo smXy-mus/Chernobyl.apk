@@ -102,6 +102,9 @@ assert.equal(cargoCrossingNorth.position.z,225,"cargo crossing must align with t
 const mainlineBed=scene.getObjectByName("railway-track-beds"),mainlineRails=scene.getObjectByName("railway-rails");
 assert.ok(mainlineBed.geometry.parameters.width>=180&&mainlineRails.geometry.parameters.width>=180&&mainlineRails.geometry.parameters.depth<.2,"mainline rails and ballast must extend beneath the cargo road crossings");
 assert.ok(scene.getObjectByName("yaniv-cargo-crossing-signal-posts")&&scene.getObjectByName("yaniv-cargo-crossing-signal-heads")&&scene.getObjectByName("yaniv-cargo-crossing-red-lenses")&&scene.getObjectByName("yaniv-cargo-crossing-amber-lenses"),"freight rail crossing signal masts and lamps missing");
+assert.ok(scene.getObjectByName("yaniv-cargo-port-gatehouse"),"cargo-port gatehouse building missing");
+assert.equal(world.collides(new THREE.Vector3(270,0,289),.3,1.7),true,"cargo-port gatehouse must block traversal");
+assert.equal(world.collides(new THREE.Vector3(280,0,289),.3,1.7),false,"cargo-port gatehouse must not block the entry road");
 assert.equal(world.collides(new THREE.Vector3(335,0,268),.3,1.7),false,"cargo access route must pass beyond the station platform end");
 assert.ok(scene.getObjectByName("yaniv-cargo-container-end-doors")&&scene.getObjectByName("yaniv-cargo-container-lock-bars"),"freight container end doors and locking bars missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-quay-water")&&scene.getObjectByName("yaniv-cargo-quay-retaining-wall"),"cargo quay waterfront missing");

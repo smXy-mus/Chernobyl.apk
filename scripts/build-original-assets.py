@@ -988,6 +988,11 @@ ASSETS = {
         "zone": "zone-start", "target": "pripyat-riverport-terminal",
         "description": "Riverside terminal facade module with repeated tall glazing bays, concrete piers, deep entrance canopy and weathered roof parapet.",
         "parts": [
+            part("terminal-foundation", "dirty-concrete", [0, .18, 0], [17.0, .36, 7.0]),
+            part("terminal-roof-slab", "dirty-concrete", [0, 5.35, -.15], [17.0, .42, 6.4]),
+            part("terminal-rear-wall", "faded-cream", [0, 2.65, -2.95], [16.4, 4.9, .32]),
+            part("terminal-side-wall-left", "dirty-concrete", [-8.15, 2.65, -1.35], [.32, 4.9, 3.4]),
+            part("terminal-side-wall-right", "dirty-concrete", [8.15, 2.65, -1.35], [.32, 4.9, 3.4]),
             *[part(f"glazing-bay-{i}", "glass-dull", [-7.0+i*2.0, 2.45, 0], [1.45, 4.2, .10]) for i in range(8)],
             *[part(f"pier-{i}", "dirty-concrete", [-8.0+i*2.0, 2.5, .12], [.22, 5.0, .28]) for i in range(9)],
             part("lower-spandrel", "faded-cream", [0, .55, .08], [16.2, .75, .25]),
@@ -1000,6 +1005,10 @@ ASSETS = {
         "zone": "zone-start", "target": "cafe-pripyat-riverfront",
         "description": "Small riverside cafe entrance and terrace canopy with concrete posts, faded fascia, broad windows and low terrace balustrade.",
         "parts": [
+            part("cafe-foundation", "dirty-concrete", [0, .14, 0], [9.0, .28, 4.4]),
+            part("cafe-rear-wall", "faded-cream", [0, 1.65, -.92], [8.3, 2.9, .28]),
+            part("cafe-side-wall-left", "dirty-concrete", [-4.1, 1.65, -.1], [.28, 2.9, 1.9]),
+            part("cafe-side-wall-right", "dirty-concrete", [4.1, 1.65, -.1], [.28, 2.9, 1.9]),
             part("fascia", "faded-cream", [0, 3.15, 0], [8.4, .55, .42]),
             part("roof-slab", "dirty-concrete", [0, 3.48, .25], [8.8, .22, 2.5]),
             *[part(f"support-{i}", "oxidized-steel", [x, 1.65, 1.28], [.16, 3.3, .16]) for i,x in enumerate([-3.8,0,3.8])],

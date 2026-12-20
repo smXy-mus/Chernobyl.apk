@@ -185,6 +185,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void requestExit() { runOnUiThread(() -> finish()); }
         @JavascriptInterface public String getPlatform() { return "android"; }
         @JavascriptInterface public int getApiLevel() { return Build.VERSION.SDK_INT; }
+        @JavascriptInterface public boolean isDebugBuild() { return BuildConfig.DEBUG; }
     }
 
     @Override protected void onDestroy() {

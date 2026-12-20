@@ -27,6 +27,9 @@ grep -q 'deviceRatio>1?1' "$QUALITY"
 grep -q 'THREE.PCFShadowMap' "$RENDERER"
 ! grep -q 'THREE.PCFSoftShadowMap' "$RENDERER"
 grep -q 'function readBundled(asset)' app/src/main/assets/game/asset-manager.js
+test -s scripts/convert-ambientcg-textures.py
+grep -q 'loadKTX2(selectedId' app/src/main/assets/game/engine/world/world.js
+grep -q 'getObjectByName(entry.target)' app/src/main/assets/game/engine/world/world.js
 grep -q 'getPackagedBytes: packagedBytes' app/src/main/assets/game/asset-manager.js
 grep -Fq 'MAX_RUNTIME_BYTES = 1024 * 1024 * 1024' scripts/build-asset-manifest.py
 grep -Fq 'TEX="$ROOT/assets/source-textures"' scripts/download-assets.sh

@@ -76,3 +76,9 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 
 #quest-objective { position:absolute; z-index:2; top:42px; left:12px; width:min(290px,62vw); padding:8px 10px; border-left:2px solid rgba(151,160,132,.72); background:rgba(8,12,9,.62); color:#c0c5b7; white-space:pre-line; font-size:10px; line-height:1.5; letter-spacing:.035em; pointer-events:none; text-shadow:0 1px 2px #000; }
 #quest-objective.completed { color:#8f9b86; border-left-color:rgba(112,139,102,.7); }
+
+#inventory-panel { position:absolute; inset:0; z-index:7; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.78); }
+#inventory-panel.visible { display:flex; }
+.panel-hint { color:#858b7e; font-size:11px; line-height:1.5; }
+.inventory-entry { padding:11px 9px; margin:7px 0; border-left:2px solid rgba(151,160,132,.65); background:rgba(35,43,35,.48); color:#c2c7b9; font-size:12px; line-height:1.5; }
+.inventory-empty { padding:16px 8px; color:#858b7e; font-size:11px; }

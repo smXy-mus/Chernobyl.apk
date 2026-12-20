@@ -38,10 +38,10 @@ require("_addTreeCanopies(name,positions,shape=\"broadleaf\")" in WORLD,
 require("this.lodGroups.push({name,center,levels,current:0})" in WORLD and
         "const clusterCount=lod===0?3:(lod===1?2:1)" in WORLD,
         "tree canopy batches must retain the three distance-based LOD tiers")
-require("new THREE.SphereGeometry(1,7,5)" in WORLD and
+require("shape===\"willow\"" in WORLD and "shape===\"poplar\"" in WORLD and "new THREE.SphereGeometry(1,7,5)" in WORLD and
         "new THREE.CylinderGeometry(.12,.22,3.4,5)" in WORLD,
         "tree crowns and trunks must use the optimized low-poly instanced geometry")
-require("fairground-trees" in WORLD and "pripyat-birch-and-poplar" in WORLD and
+require("fairground-trees" in WORLD and "pripyat-birch-and-poplar" in WORLD and "pripyat-poplar" in WORLD and
         "woodland-dense-birch" in WORLD and "village-garden-trees" in WORLD,
         "one or more major tree belts lost their canopy builder")
 

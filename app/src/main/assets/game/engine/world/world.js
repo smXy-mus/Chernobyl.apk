@@ -493,7 +493,22 @@ export class World {
     instanceBatch("industrial-storage-tank-caps",new THREE.CylinderGeometry(5,5,.35,12),rust,tankPositions.map(p=>({x:p.x,y:8.15,z:p.z})));
     const pipeItems=[];for(let i=0;i<5;i++)pipeItems.push({x:185+i*31,y:5.2,z:-245});
     instanceBatch("industrial-pipe-racks",new THREE.BoxGeometry(2,.22,78),rust,pipeItems);
-    this.addCollider({type:"aabb",id:"industrial-yard-fence-west",min:[170,0,-315],max:[172,2.2,-175]});
+    const yardFencePosts=[],yardFenceLongRails=[],yardFenceCrossRails=[];
+    for(const x of [170,330]){
+      for(let z=-315;z<=-175;z+=12)yardFencePosts.push({x,y:1.2,z});
+      for(let z=-309;z<=-181;z+=12)for(const y of [.72,1.82])yardFenceLongRails.push({x,y,z});
+      this.addCollider({type:"aabb",id:"industrial-yard-fence-side-"+x,min:[x-.08,0,-315],max:[x+.08,2.4,-175]});
+    }
+    for(const z of [-315,-175]){
+      for(const [a,b] of [[176,230],[270,324]]){
+        for(let x=a;x<=b;x+=12)yardFencePosts.push({x,y:1.2,z});
+        for(const y of [.72,1.82])for(let x=a+6;x<=b-6;x+=12)yardFenceCrossRails.push({x,y,z});
+        this.addCollider({type:"aabb",id:"industrial-yard-fence-edge-"+z+"-"+a,min:[a,0,z-.08],max:[b,2.4,z+.08]});
+      }
+    }
+    instanceBatch("industrial-yard-fence-posts",new THREE.BoxGeometry(.16,2.4,.16),rust,yardFencePosts);
+    instanceBatch("industrial-yard-fence-long-rails",new THREE.BoxGeometry(.12,.12,12),rust,yardFenceLongRails);
+    instanceBatch("industrial-yard-fence-cross-rails",new THREE.BoxGeometry(12,.12,.12),rust,yardFenceCrossRails);
 
     // District C — low-rise residential fringe: detached houses, gardens and narrow lanes.
     pad("village-fringe-ground",-250,235,150,138,0x55584d);

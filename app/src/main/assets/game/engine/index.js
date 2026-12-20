@@ -1,6 +1,7 @@
 import * as THREE from "../../lib/three.module.js";
 import { createRenderer, } from "./core/renderer.js";
 import { getQuality } from "./core/quality.js";
+import { WebGLContextLifecycle } from "./core/webgl-lifecycle.js";
 import { FixedLoop } from "./core/loop.js";
 import { World } from "./world/world.js";
 import { DiscoveryManager } from "./world/discovery-manager.js";
@@ -13,7 +14,18 @@ import { AudioMixer } from "./audio/audio-mixer.js";
 import { PerformanceMonitor } from "./core/performance.js";
 import { createCombatBridge } from "./combat-bridge.js";
 import { EnvironmentalInteractions } from "./environmental-interactions.js";
-function readSettings(){let stored={};try{stored=JSON.parse(localStorage.getItem("chernobyl-settings")||"{}")||{};}catch(_){}return Object.assign({quality:"low",fov:80,cameraHeight:1.7,sensitivity:1,invertY:false,reduceMotion:false,showPerformance:false},stored);}
+function readSettings(){
+  let stored={};try{stored=JSON.parse(localStorage.getItem("chernobyl-settings")||"{}")||{};}catch(_){}
+  if(!stored||typeof stored!=="object"||Array.isArray(stored))stored={};
+  const number=(value,fallback,min,max)=>{const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;};
+  return {
+    quality:["low","medium","high"].includes(stored.quality)?stored.quality:"low",
+    fov:number(stored.fov,80,75,85),cameraHeight:number(stored.cameraHeight,1.7,1.65,1.75),
+    sensitivity:number(stored.sensitivity,1,.3,2.5),invertY:stored.invertY===true,
+    reduceMotion:stored.reduceMotion===true,showPerformance:stored.showPerformance===true,
+    audio:stored.audio&&typeof stored.audio==="object"&&!Array.isArray(stored.audio)?stored.audio:{}
+  };
+}
 function writeSettings(settings){try{localStorage.setItem("chernobyl-settings",JSON.stringify(settings));}catch(e){console.warn("[Settings] save failed",e);}}
 export class GameEngine {
   constructor({canvas,joystick,stick,ui,manifest=window.ASSET_MANIFEST}){
@@ -32,7 +44,7 @@ export class GameEngine {
     this.combatBridge.init();
     this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audio.getState()});
     this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now),onError:error=>{console.error("[Engine] frame loop stopped",error);this.pause();this._notify("ОШИБКА ДВИЖКА · "+(error&&error.message?error.message:"неизвестная ошибка"));}});
-    this.started=false;this.lastInteraction=0;this.stepTimer=0;this.creakTimer=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this._renderInventory();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
+    this.started=false;this.contextLifecycle=new WebGLContextLifecycle({canvas,onLost:()=>{this.contextWasRunning=this.started;this.pause();this._notify("ГРАФИКА ПРИОСТАНОВЛЕНА · ОЖИДАНИЕ ВОССТАНОВЛЕНИЯ WEBGL");},onRestored:()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();if(this.started)this.resume();this._notify("ГРАФИКА WEBGL ВОССТАНОВЛЕНА");}});this.lastInteraction=0;this.stepTimer=0;this.creakTimer=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this._renderInventory();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
     window.addEventListener("resize",this._onResize=()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();});
   }
   _createQuestManager(){this.quests=new QuestManager({state:this.gameState.story.questState||{},onChange:event=>{const definitions=this.quests?.definitions||[];const total=definitions.reduce((sum,q)=>sum+q.stages.length,0);const finished=definitions.reduce((sum,q)=>sum+(this.quests.state.completed[q.id]?q.stages.length:0),0)+(this.quests.state.activeQuest?this.quests.state.stageIndex:0);this.gameState.completion=total?Math.round(finished/total*100):0;this.gameState.story.questState=this.quests.state;this._renderQuestObjective();this._notify(event.allCompleted?"ИСТОРИЯ ПРОЙДЕНА":event.completed?"ГЛАВА ЗАВЕРШЕНА · "+event.objective:"ЭТАП ВЫПОЛНЕН · "+event.objective);if(event.completed)this.audio?.playQuestComplete();else this.audio?.playInteraction(true);}});this.gameState.story.questState=this.quests.state;this._updateStoryCompletion();this._renderQuestObjective();}
@@ -83,7 +95,7 @@ export class GameEngine {
     }
     audioReady.then(()=>this.audio.startAmbience()).catch(error=>console.warn("[Audio] ambience start failed",error));
     if(this.combatBridge.enemyCount===0)this.combatBridge.init();
-    this.loop.start();
+    if(!this.contextLifecycle.isLost())this.loop.start();
     this.saves.startAutosave(()=>this.location);
     this._notify("СЦЕНА АКТИВНА · "+this.location+" · "+this.quests.getObjective());
   }
@@ -104,11 +116,11 @@ export class GameEngine {
       catch(error){console.warn("[Save] pause checkpoint failed",error);}
     }
   }
-  resume(){if(!this.started)return;this.audio.resume().catch(error=>console.warn("[Audio] resume failed",error));this.loop.start();this.saves.startAutosave(()=>this.location);}
+  resume(){if(!this.started||this.contextLifecycle.isLost())return;this.audio.resume().catch(error=>console.warn("[Audio] resume failed",error));this.loop.start();this.saves.startAutosave(()=>this.location);}
   setLocation(location){if(location!==this.location){this.location=location;this._save("auto");}}
   async loadZone(id,location){await this.world.loadZone(id);if(location)this.setLocation(location);}
   getAssetMemoryStats(){return window.AssetRuntime?.getStats()||null;}
   getAssetProgress(){return window.AssetManager?.getProgress()||null;}
   getPerformanceStats(){return this.performanceMonitor.getStats();}
-  dispose(){this.pause();this.tests.dispose();this.input.dispose();this.combatBridge.dispose();this.environment.dispose();this.player.dispose();this.world.dispose();this.audio.dispose();this.renderContext.dispose();window.removeEventListener("resize",this._onResize);}
+  dispose(){this.contextLifecycle.dispose();this.pause();this.tests.dispose();this.input.dispose();this.combatBridge.dispose();this.environment.dispose();this.player.dispose();this.world.dispose();this.audio.dispose();this.renderContext.dispose();window.removeEventListener("resize",this._onResize);}
 }

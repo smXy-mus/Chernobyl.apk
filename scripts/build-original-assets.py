@@ -645,7 +645,7 @@ ASSETS = {
         ],
     },
     "village-yard-shed-kit": {
-        "zone": "zone-village", "target": "village-yard-storage",
+        "zone": "zone-village", "target": "village-house-0",
         "description": "Small abandoned rural garden tool shed with weathered plank walls, a split pitched roof, narrow door, dull-glass window and rain barrel; static exterior scenery.",
         "parts": [
             part("shed-floor", "dirty-concrete", [0, .12, 0], [4.8, .24, 3.8]),

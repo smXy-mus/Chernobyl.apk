@@ -989,6 +989,12 @@ export class World {
     slide.position.set(78,.83,-408.6);slide.rotation.x=-.3;slide.name="outer-estate-playground-slide";this.scene.add(slide);
     this.addCollider({type:"aabb",id:"outer-estate-slide-platform-collider",min:[76.9,1.5,-406],max:[79.1,1.8,-404]});
 
+    // The Avangard entry gate is a closed static assembly with a solid collision line.
+    this.addCollider({type:"aabb",id:"avangard-stadium-entry-gate-collider",
+      min:[51.5,0,-145.4],max:[62.5,3.0,-144.6]});
+    this.addCollider({type:"aabb",id:"avangard-stadium-ticket-kiosk-collider",
+      min:[48.5,0,-146.2],max:[51.1,1.35,-144.2]});
+
     // The added School No.1 court is a visual asset kit; mirror its fence and
     // fixed props in world collision so the player cannot walk through scenery.
     const schoolCourtColliders=[

@@ -847,6 +847,7 @@ export class World {
       {id:"industrial-yard",name:"Промышленная зона",position:[250,0,-245]},
       {id:"village-fringe",name:"Посёлок на окраине",position:[-250,0,235]},
       {id:"railway-corridor",name:"Железнодорожный узел",position:[250,0,235]},
+      {id:"yaniv-railway-station",name:"Станция Янов",position:[286,0,292]},
       {id:"drainage-reserve",name:"Дренажный канал",position:[0,0,335]},
       {id:"outer-estate",name:"Дальний микрорайон",position:[0,0,-365]}
     );

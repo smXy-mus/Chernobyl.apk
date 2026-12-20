@@ -28,7 +28,11 @@ export class Player {
     FORWARD.set(-Math.sin(this.yaw),0,-Math.cos(this.yaw));SIDE.set(Math.cos(this.yaw),0,-Math.sin(this.yaw));
     MOVE.set(0,0,0).addScaledVector(SIDE,moveX).addScaledVector(FORWARD,-moveY);
     if(MOVE.lengthSq()>1)MOVE.normalize();
-    const wantsSprint=!!input.sprint&&MOVE.lengthSq()>.01&&this.grounded&&!this.crouched&&this.stamina>0;\n    const staminaDt=Math.max(0,Math.min(.1,dt));\n    if(wantsSprint){this.stamina=Math.max(0,this.stamina-this.staminaDrain*staminaDt);}else{this.stamina=Math.min(this.maxStamina,this.stamina+this.staminaRecovery*staminaDt);}\n    this.sprinting=wantsSprint&&this.stamina>0;\n    const speed=this.sprinting?this.sprintSpeed:this.speed;
+    const wantsSprint=!!input.sprint&&MOVE.lengthSq()>.01&&this.grounded&&!this.crouched&&this.stamina>0;
+    const staminaDt=Math.max(0,Math.min(.1,dt));
+    if(wantsSprint){this.stamina=Math.max(0,this.stamina-this.staminaDrain*staminaDt);}else{this.stamina=Math.min(this.maxStamina,this.stamina+this.staminaRecovery*staminaDt);}
+    this.sprinting=wantsSprint&&this.stamina>0;
+    const speed=this.sprinting?this.sprintSpeed:this.speed;
     NEXT.copy(this.position).addScaledVector(MOVE,speed*dt);
     NEXT.copy(this.position);NEXT.x=this.position.x+MOVE.x*speed*dt;if(!world.collides(NEXT,this.radius,this.height))this.position.x=NEXT.x;NEXT.copy(this.position);NEXT.z=this.position.z+MOVE.z*speed*dt;if(!world.collides(NEXT,this.radius,this.height))this.position.z=NEXT.z;
     this.grounded=false;

@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Regression checks for the Yanivsky Zaton cargo-port district."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WORLD = (ROOT / "app/src/main/assets/game/engine/world/world.js").read_text(encoding="utf-8")
+RUNTIME = __import__("json").loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("Cargo-port map check failed: " + message)
+
+
+markers = (
+    'pad("yaniv-cargo-quay-apron",300,330,190,104',
+    'road("yaniv-cargo-port-access-road",285,285,9,150)',
+    'block("yaniv-cargo-warehouse-west",218,307,28,20,8.2',
+    'block("yaniv-cargo-warehouse-east",382,307,28,20,8.2',
+    'yaniv-cargo-rail-spur-rails',
+    'yaniv-cargo-containers-rust',
+    'yaniv-cargo-containers-blue',
+    'yaniv-cargo-containers-green',
+    'yaniv-cargo-container-corrugation',
+    'yaniv-cargo-quay-water',
+    'yaniv-cargo-quay-retaining-wall',
+    'yaniv-cargo-yard-south-fence-west',
+    'yaniv-cargo-yard-south-fence-east',
+    'yanivsky-zaton-cargo-port',
+)
+for marker in markers:
+    require(marker in WORLD, f"missing cargo-port map feature: {marker}")
+
+cargo = RUNTIME.get("localAssets", {}).get("models/environment/yanivsky-zaton-four-cargo-cranes.gltf", {})
+require(cargo.get("zone") == "zone-cargo-port", "four-crane model must remain in its own streaming zone")
+require(cargo.get("position") == [300, 0, 335], "cargo crane landmark anchor changed unexpectedly")
+zone = next((item for item in RUNTIME.get("zones", []) if item.get("id") == "zone-cargo-port"), None)
+require(zone is not None, "cargo-port streaming zone is missing")
+require(zone.get("center") == [285, 0, 335] and zone.get("radius", 0) >= 180,
+        "cargo-port streaming zone no longer covers the expanded district")
+require('if(!((z===280&&x>=277&&x<=293)||(z===376&&x>=280&&x<=320)))' in WORLD,
+        "cargo yard must preserve both railway and quay gate openings")
+require('id:"yaniv-cargo-quay-edge-collider"' in WORLD,
+        "water-edge collision is missing")
+
+print("Yanivsky Zaton cargo-port district layout and streaming anchor: PASS")

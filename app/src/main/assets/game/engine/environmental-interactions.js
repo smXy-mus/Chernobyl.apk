@@ -70,6 +70,7 @@ export class EnvironmentalInteractions {
     this.alleyBulb=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),new THREE.MeshStandardMaterial({color:0xd9c69a,emissive:0xffc878,emissiveIntensity:.04,roughness:.4}));
     this.alleyBulb.position.set(9,3.15,-12);this.root.add(this.alleyBulb);
     this.alleyLight=new THREE.PointLight(0xffc987,0,10,2);this.alleyLight.position.copy(this.alleyBulb.position);this.root.add(this.alleyLight);
+    this.switchCollider=this.world?.addCollider({type:"aabb",id:"interactive-alley-light-switch",min:[8.72,0,-12.25],max:[9.28,1.42,-11.75]})||null;
   }
   interact(player){
     if(this.disposed||!player)return false;
@@ -138,6 +139,7 @@ export class EnvironmentalInteractions {
     if(this.disposed)return;this.disposed=true;
     if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;
     if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;
+    if(this.switchCollider&&this.world?.removeCollider(this.switchCollider))this.switchCollider=null;
     this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});
     if(this.shardMaterial){this.shardMaterial.dispose();this.shardMaterial=null;}
     if(this.root.parent)this.root.parent.remove(this.root);this.shards.length=0;

@@ -1,6 +1,6 @@
 export class AutoTest {
-  constructor({world,player,saveManager,assetManager=window.AssetManager,audioState=()=>({})}){
-    this.world=world;this.player=player;this.saves=saveManager;this.assets=assetManager;this.audioState=audioState;
+  constructor({world,player,saveManager,viewModelBridge=null,assetManager=window.AssetManager,audioState=()=>({})}){
+    this.world=world;this.player=player;this.saves=saveManager;this.viewModelBridge=viewModelBridge;this.assets=assetManager;this.audioState=audioState;
     this.results=[];this.overlay=null;this.hotspot=null;this.holdTimer=0;this.hotspotHandlers=null;this._installHotspot();
   }
   _installHotspot(){
@@ -37,6 +37,7 @@ export class AutoTest {
     }else this._skip("asset-load","No required runtime assets are present in runtime-assets.json.");
     const player=this.player;
     this._record("player-spawn",!!(player&&Number.isFinite(player.position.x)&&Number.isFinite(player.position.y)&&Number.isFinite(player.position.z)),player?"spawn="+player.position.toArray().join(","):"player missing");
+    if(this.viewModelBridge){const report=this.viewModelBridge.selfTest();this._record("viewmodel-load-geometry",report.meshOk,"meshes/triangles within mobile budget · "+JSON.stringify(report.active));this._record("viewmodel-animation",report.animationOk,"60-frame movement/recoil state simulation");this._record("viewmodel-cleanup",report.cleanupOk,"temporary viewmodel resources detached and disposed");}else this._skip("viewmodel","ViewModel bridge not attached.");
     let storageOk=false;
     try{const old=localStorage.getItem("__chernobyl_test__");localStorage.setItem("__chernobyl_test__",JSON.stringify({ok:true}));storageOk=JSON.parse(localStorage.getItem("__chernobyl_test__")).ok===true;if(old===null)localStorage.removeItem("__chernobyl_test__");else localStorage.setItem("__chernobyl_test__",old);}
     catch(error){storageOk=false;}

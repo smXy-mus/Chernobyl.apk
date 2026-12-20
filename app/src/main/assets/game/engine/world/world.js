@@ -849,7 +849,7 @@ export class World {
             texture.repeat.set(Number(asset.repeat[0])||1,Number(asset.repeat[1])||1);
           }
           texture.needsUpdate=true;
-          zone.textures.push({texture,target:asset.target||"",slot:asset.slot||"map"});zone.textureIds.push(selectedId);this.textureCache.set(selectedId,texture);
+          zone.textures.push({texture,target:asset.target||"",targets:Array.isArray(asset.targets)?asset.targets:[],slot:asset.slot||"map"});zone.textureIds.push(selectedId);this.textureCache.set(selectedId,texture);
         }
         if(asset.type==="hdri"){
           try{
@@ -863,15 +863,17 @@ export class World {
         }
       }
       for(let ti=0;ti<zone.textures.length;ti++){
-        const entry=zone.textures[ti];if(!entry.target)continue;
-        const node=this.scene.getObjectByName(entry.target);if(!node||!node.material)continue;
-        const originalMaterial=node.material;
-        const originalMaterials=Array.isArray(originalMaterial)?originalMaterial:[originalMaterial];
-        const clonedMaterials=originalMaterials.map(material=>material&&typeof material.clone==="function"?material.clone():material);
-        const appliedMaterial=Array.isArray(originalMaterial)?clonedMaterials:clonedMaterials[0];
-        zone.materialOverrides.push({node:node,original:originalMaterial,applied:appliedMaterial});
-        node.material=appliedMaterial;
-        for(let mi=0;mi<clonedMaterials.length;mi++){if(!clonedMaterials[mi])continue;clonedMaterials[mi][entry.slot]=entry.texture;clonedMaterials[mi].needsUpdate=true;}
+        const entry=zone.textures[ti],targets=entry.targets.length?entry.targets:(entry.target?[entry.target]:[]);
+        for(let targetIndex=0;targetIndex<targets.length;targetIndex++){
+          const node=this.scene.getObjectByName(targets[targetIndex]);if(!node||!node.material)continue;
+          const originalMaterial=node.material;
+          const originalMaterials=Array.isArray(originalMaterial)?originalMaterial:[originalMaterial];
+          const clonedMaterials=originalMaterials.map(material=>material&&typeof material.clone==="function"?material.clone():material);
+          const appliedMaterial=Array.isArray(originalMaterial)?clonedMaterials:clonedMaterials[0];
+          zone.materialOverrides.push({node:node,original:originalMaterial,applied:appliedMaterial});
+          node.material=appliedMaterial;
+          for(let mi=0;mi<clonedMaterials.length;mi++){if(!clonedMaterials[mi])continue;clonedMaterials[mi][entry.slot]=entry.texture;clonedMaterials[mi].needsUpdate=true;}
+        }
       }
       zone.loaded=true;this.activeZone=zoneId;return zone;
     }catch(e){this.releaseZone(zoneId);throw e;}

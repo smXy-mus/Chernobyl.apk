@@ -151,7 +151,8 @@
   function cached(asset) {
     return idbGet(asset.id).then(function (record) {
       if (record && record.version === manifest.version && record.checksum === asset.checksum && record.blob)
-        return record.blob;
+        return verify(record.blob, asset).then(function () { return record.blob; })
+          .catch(function () { return deleteCached(asset).then(function () { return null; }); });
       if (record && db) {
         try { db.transaction("files", "readwrite").objectStore("files").delete(asset.id); } catch (_) {}
       }
@@ -290,13 +291,8 @@
     }
     return cached(asset).then(function (blob) {
       if (blob) {
-        return verify(blob, asset).then(function () {
-          remember(asset, blob);
-          return blob.arrayBuffer();
-        }).catch(function (e) {
-          if (e && e.code !== "CHECKSUM") throw e;
-          return deleteCached(asset).then(function () { return download(asset); });
-        });
+        remember(asset, blob);
+        return blob.arrayBuffer();
       }
       return download(asset).then(function (fresh) {
         var record = { id: asset.id, url: asset.url, blob: fresh, checksum: asset.checksum,

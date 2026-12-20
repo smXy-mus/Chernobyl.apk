@@ -101,6 +101,8 @@ def main():
         raise SystemExit("Duplicate asset IDs in generated manifest")
     by_url = {item.get("url"): item for item in assets}
     for item in source_items:
+        if item.get("enabled") is False:
+            continue
         generated = by_url.get(item.get("url"))
         if not generated:
             raise SystemExit(f"runtime-assets.json entry missing from generated manifest: {item.get('url')}")

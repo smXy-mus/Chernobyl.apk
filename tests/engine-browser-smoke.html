@@ -51,10 +51,15 @@ try{
   if(!closedDoorCollider||!engine.world.colliders.includes(closedDoorCollider))throw new Error("Closed service door collision was not registered");
   if(!engine.environment.interact(envPlayer)||!engine.environment.doorOpen)throw new Error("Engine service door interaction failed");
   if(engine.environment.doorCollider!==null||engine.world.colliders.includes(closedDoorCollider))throw new Error("Opening the service door did not release its collision blocker");
+  envPlayer.position.set(6.5,0,-5.8);envPlayer.forward.set(0,0,-1);
+  const closedCabinetCollider=engine.environment.cabinetCollider;
+  if(!closedCabinetCollider||!engine.world.colliders.includes(closedCabinetCollider))throw new Error("Closed electrical cabinet collision was not registered");
+  if(!engine.environment.interact(envPlayer)||!engine.environment.cabinetOpen)throw new Error("Engine electrical cabinet interaction failed");
+  if(engine.environment.cabinetCollider!==null||engine.world.colliders.includes(closedCabinetCollider))throw new Error("Opening the electrical cabinet did not release its collision blocker");
   const environmentCheckpoint=engine._snapshot();
-  engine.environment.glassBroken=false;engine.environment.glass.visible=true;engine.environment.signToppled=false;engine.environment.signSettled=false;engine.environment.signPivot.rotation.z=0;engine.environment.doorOpen=false;engine.environment.doorAngle=0;engine.environment.doorPivot.rotation.y=0;
+  engine.environment.glassBroken=false;engine.environment.glass.visible=true;engine.environment.signToppled=false;engine.environment.signSettled=false;engine.environment.signPivot.rotation.z=0;engine.environment.doorOpen=false;engine.environment.doorAngle=0;engine.environment.doorPivot.rotation.y=0;engine.environment.cabinetOpen=false;engine.environment.cabinetAngle=0;engine.environment.cabinetPivot.rotation.y=0;
   engine._restore(environmentCheckpoint);
-  if(!engine.environment.glassBroken||!engine.environment.signToppled||!engine.environment.doorOpen)throw new Error("Environmental interaction states did not survive engine save/restore");
+  if(!engine.environment.glassBroken||!engine.environment.signToppled||!engine.environment.doorOpen||!engine.environment.cabinetOpen)throw new Error("Environmental interaction states did not survive engine save/restore");
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   engine.pause();
   const pauseCheckpoint=engine.saves.load("auto");

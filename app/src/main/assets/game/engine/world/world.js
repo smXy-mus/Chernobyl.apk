@@ -619,7 +619,7 @@ export class World {
     for(const x of [198,228,258,288,318])platformBenches.push({x,y:.68,z:269.2});
     instanceBatch("railway-platform-benches",new THREE.BoxGeometry(3,.16,.55),rust,platformBenches);
     const platformSignPosts=[];
-    for(const x of [190,310])platformSignPosts.push({x,y:2.1,z:264.8});
+    for(const x of [247.4,252.6])platformSignPosts.push({x,y:2.1,z:264.8});
     instanceBatch("railway-platform-sign-posts",new THREE.BoxGeometry(.12,4.2,.12),rust,platformSignPosts);
     const platformSign=new THREE.Mesh(new THREE.BoxGeometry(5,1.1,.16),makeMaterial(0x51594e));
     platformSign.position.set(250,3.2,264.8);platformSign.name="railway-platform-sign";this.scene.add(platformSign);

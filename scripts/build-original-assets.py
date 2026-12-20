@@ -1242,7 +1242,7 @@ ZONE_LAYOUT = {
     "zone-village": ((-250.0, 235.0), 185.0),
     "zone-railway": ((250.0, 235.0), 185.0),
     "zone-drainage": ((0.0, 335.0), 185.0),
-    "zone-cargo-port": ((285.0, 335.0), 180.0),
+    "zone-cargo-port": ((285.0, 335.0), 190.0),
     "zone-estate": ((0.0, -365.0), 185.0),
 }
 

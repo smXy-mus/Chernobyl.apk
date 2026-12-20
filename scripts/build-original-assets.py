@@ -35,10 +35,18 @@ MATS = {
     "signal-red": ([0.38, 0.075, 0.045, 1], 0.08, 0.48),
     "signal-amber": ([0.42, 0.29, 0.075, 1], 0.08, 0.48),
     "signal-green": ([0.12, 0.29, 0.16, 1], 0.08, 0.48),
+    "stained-glass-amber": ([0.48, 0.27, 0.075, 1], 0.04, 0.34),
+    "stained-glass-blue": ([0.075, 0.20, 0.31, 1], 0.04, 0.34),
+    "stained-glass-green": ([0.10, 0.28, 0.20, 1], 0.04, 0.34),
+    "stained-glass-red": ([0.36, 0.10, 0.075, 1], 0.04, 0.34),
+    "stained-glass-yellow": ([0.55, 0.42, 0.12, 1], 0.04, 0.34),
+    "river-water-dark": ([0.12, 0.19, 0.18, 1], 0.02, 0.62),
+    "reed-olive": ([0.24, 0.27, 0.13, 1], 0.0, 0.96),
 }
 
-def part(name, material, xyz, scale, rotation_z=0.0):
-    return {"name": name, "material": material, "translation": xyz, "scale": scale, "rotationZ": rotation_z}
+def part(name, material, xyz, scale, rotation_z=0.0, rotation_y=0.0):
+    return {"name": name, "material": material, "translation": xyz, "scale": scale,
+            "rotationZ": rotation_z, "rotationY": rotation_y}
 
 
 PIXEL_FONT = {
@@ -1003,21 +1011,100 @@ ASSETS = {
     },
     "cafe-pripyat-riverside-canopy": {
         "zone": "zone-drainage", "target": "cafe-pripyat-riverfront",
-        "description": "Small riverside cafe entrance and terrace canopy with concrete posts, faded fascia, broad windows and low terrace balustrade.",
+        "description": "Cafe Pripyat landmark shell with a full stained-glass lake-facing facade, broad roof terrace, V-shaped supports and elevated viewing platform.",
         "parts": [
-            part("cafe-foundation", "dirty-concrete", [0, .14, 0], [9.0, .28, 4.4]),
-            part("cafe-rear-wall", "faded-cream", [0, 1.65, -.92], [8.3, 2.9, .28]),
-            part("cafe-side-wall-left", "dirty-concrete", [-4.1, 1.65, -.1], [.28, 2.9, 1.9]),
-            part("cafe-side-wall-right", "dirty-concrete", [4.1, 1.65, -.1], [.28, 2.9, 1.9]),
-            part("fascia", "faded-cream", [0, 3.15, 0], [8.4, .55, .42]),
-            part("roof-slab", "dirty-concrete", [0, 3.48, .25], [8.8, .22, 2.5]),
-            *[part(f"support-{i}", "oxidized-steel", [x, 1.65, 1.28], [.16, 3.3, .16]) for i,x in enumerate([-3.8,0,3.8])],
-            *[part(f"window-{i}", "glass-dull", [-2.7+i*1.8, 1.55, -.12], [1.55, 2.25, .10]) for i in range(4)],
-            *[part(f"terrace-post-{i}", "oxidized-steel", [-3.3+i*1.1, .52, 2.25], [.10, 1.04, .10]) for i in range(7)],
-            part("terrace-top-rail", "oxidized-steel", [0, 1.02, 2.25], [7.0, .10, .10]),
+            part("cafe-foundation", "dirty-concrete", [0, .14, 0], [13.8, .28, 7.2]),
+            part("cafe-rear-wall", "faded-cream", [0, 1.85, -3.12], [13.0, 3.4, .30]),
+            part("cafe-side-wall-left", "dirty-concrete", [-6.35, 1.85, -1.35], [.30, 3.4, 3.8]),
+            part("cafe-side-wall-right", "dirty-concrete", [6.35, 1.85, -1.35], [.30, 3.4, 3.8]),
+            part("fascia", "faded-cream", [0, 3.72, -.05], [13.3, .48, .52]),
+            part("roof-slab", "dirty-concrete", [0, 3.98, .10], [13.8, .24, 7.0]),
+            *[part(f"stained-glass-pane-{i}", material, [-5.55+i*1.58, 2.0, .48], [1.38, 2.85, .12])
+              for i,material in enumerate(("stained-glass-amber","stained-glass-blue","stained-glass-green","stained-glass-red","stained-glass-yellow","stained-glass-green","stained-glass-blue","stained-glass-amber"))],
+            *[part(f"stained-glass-mullion-{i}", "oxidized-steel", [-6.25+i*1.58, 2.0, .57], [.09, 3.0, .16]) for i in range(9)],
+            *[part(f"v-support-left-{i}", "dirty-concrete", [-5.0+i*3.33, 1.78, 1.8], [.30, 3.55, .38], rotation_z=-.22)
+              for i in range(4)],
+            *[part(f"v-support-right-{i}", "dirty-concrete", [-5.0+i*3.33, 1.78, 1.8], [.30, 3.55, .38], rotation_z=.22)
+              for i in range(4)],
+            *[part(f"circular-terrace-segment-{i}", "dirty-concrete",
+                   [8.0*math.cos(i*math.tau/16), .42, 8.0*math.sin(i*math.tau/16)],
+                   [3.25, .42, .95], rotation_y=i*math.tau/16+math.pi/2)
+              for i in range(16)],
+            *[part(f"terrace-outer-rail-{i}", "oxidized-steel",
+                   [8.0*math.cos(i*math.tau/16), .95, 8.0*math.sin(i*math.tau/16)],
+                   [3.1, .10, .10], rotation_y=i*math.tau/16+math.pi/2)
+              for i in range(16)],
+            *[part(f"view-platform-post-{i}", "oxidized-steel",
+                   [2.2*math.cos(i*math.tau/8), 5.2, 2.2*math.sin(i*math.tau/8)], [.14, 2.45, .14])
+              for i in range(8)],
+            part("view-platform-deck", "dirty-concrete", [0, 6.45, 0], [5.0, .28, 5.0]),
+            part("view-platform-rail-north", "oxidized-steel", [0, 7.0, -2.35], [4.8, .10, .10]),
+            part("view-platform-rail-south", "oxidized-steel", [0, 7.0, 2.35], [4.8, .10, .10]),
+            part("view-platform-rail-east", "oxidized-steel", [2.35, 7.0, 0], [.10, .10, 4.8]),
+            part("view-platform-rail-west", "oxidized-steel", [-2.35, 7.0, 0], [.10, .10, 4.8]),
         ],
     },
 
+    "riverport-pier-mooring-kit": {
+        "zone": "zone-drainage", "target": "pripyat-riverport-terminal",
+        "description": "Passenger landing pier with concrete deck, approach ramp, mooring posts, fenders and safety rails.",
+        "parts": [
+            part("pier-deck", "dirty-concrete", [0, .35, 0], [24.0, .52, 5.0]),
+            *[part(f"pier-support-pile-{i}-{side}", "oxidized-steel", [-10.0+i*4.0, -1.0, z], [.34, 3.0, .34])
+              for i in range(6) for side,z in enumerate((-1.8,1.8))],
+            *[part(f"pier-edge-fender-{i}", "weathered-wood", [-10.0+i*4.0, .72, 2.35], [.55, .75, .32]) for i in range(6)],
+            *[part(f"mooring-bollard-{i}", "oxidized-steel", [-9.0+i*6.0, .95, -1.65], [.36, 1.2, .36]) for i in range(4)],
+            *[part(f"pier-rail-post-{i}", "oxidized-steel", [-10.0+i*2.0, .95, -2.35], [.10, 1.2, .10]) for i in range(11)],
+            part("pier-rail-top", "oxidized-steel", [0, 1.55, -2.35], [21.0, .10, .10]),
+            *[part(f"approach-ramp-step-{i}", "dirty-concrete", [0, .18+i*.06, -5.0-i*.9], [7.0, .24, .95], rotation_z=-.08)
+              for i in range(8)],
+        ],
+    },
+    "meteor-hydrofoil-static-display": {
+        "zone": "zone-drainage", "target": "pripyat-riverport-waterfront",
+        "description": "Static low-poly Soviet-era Meteor hydrofoil silhouette as a riverside navigation landmark; non-interactive scenery.",
+        "parts": [
+            part("hydrofoil-hull", "river-water-dark", [0, 1.05, 0], [16.0, 1.25, 3.5]),
+            part("bow-upper", "faded-cream", [6.2, 1.55, 0], [3.4, .62, 2.75], rotation_y=0.16),
+            part("stern-upper", "faded-cream", [-6.2, 1.55, 0], [3.0, .55, 2.85]),
+            part("deck", "dirty-concrete", [0, 1.78, 0], [10.5, .22, 2.75]),
+            part("passenger-cabin", "faded-cream", [-.2, 2.55, 0], [7.4, 1.45, 2.35]),
+            *[part(f"cabin-window-{i}", "glass-dull", [-3.0+i*1.2, 2.6, 1.20], [.86, .72, .10]) for i in range(6)],
+            *[part(f"foil-strut-{i}-{side}", "oxidized-steel", [x, .20, z], [.16, 1.7, .16], rotation_z=.10)
+              for i,x in enumerate((-4.0,4.0)) for side,z in enumerate((-.9,.9))],
+            part("hydrofoil-front-wing", "oxidized-steel", [0, -.62, 0], [8.5, .18, .42]),
+            part("hydrofoil-rear-wing", "oxidized-steel", [-5.4, -.52, 0], [4.2, .16, .36]),
+        ],
+    },
+    "riverport-cargo-gantry-crane": {
+        "zone": "zone-drainage", "target": "pripyat-riverport-cargo-area",
+        "description": "Distant abandoned cargo-port gantry crane silhouette with paired legs, trussed boom, trolley and suspended hook.",
+        "parts": [
+            *[part(f"gantry-leg-{i}", "oxidized-steel", [x, 7.2, 0], [.65, 14.4, .72]) for i,x in enumerate((-9.0,9.0))],
+            part("gantry-crossbeam", "oxidized-steel", [0, 14.3, 0], [20.0, .85, 1.1]),
+            part("boom-main", "oxidized-steel", [0, 15.2, 5.2], [23.0, .55, .65]),
+            *[part(f"boom-brace-{i}", "oxidized-steel", [-9.0+i*3.0, 14.9, 3.1], [.22, 3.0, .22], rotation_z=.45)
+              for i in range(7)],
+            part("trolley", "dark-rubber", [2.0, 14.7, 5.2], [2.4, .85, 1.5]),
+            part("hoist-cable", "oxidized-steel", [2.0, 12.0, 5.2], [.10, 4.5, .10]),
+            part("cargo-hook", "oxidized-steel", [2.0, 9.6, 5.2], [.42, .55, .42]),
+            *[part(f"crane-foot-{i}", "dirty-concrete", [x, .22, 0], [2.0, .44, 2.2]) for i,x in enumerate((-9.0,9.0))],
+        ],
+    },
+    "riverside-reed-cluster": {
+        "zone": "zone-drainage", "target": "pripyat-riverbank-vegetation",
+        "description": "Sparse irregular riverbank reed clump for the waterline and abandoned shoreline; low-poly environmental groundcover.",
+        "parts": [
+            *[part(f"reed-stem-{i}", "reed-olive",
+                   [math.sin(i*2.4)*.85, .8+(i%3)*.28, math.cos(i*1.7)*.75],
+                   [.10, 1.6+(i%3)*.56, .10], rotation_z=(i%2-.5)*.12)
+              for i in range(18)],
+            *[part(f"reed-seed-head-{i}", "weathered-wood",
+                   [math.sin(i*2.4)*.85, 1.8+(i%3)*.28, math.cos(i*1.7)*.75],
+                   [.13, .32, .13], rotation_z=(i%2-.5)*.12)
+              for i in range(18)],
+        ],
+    },
     "hotel-polissya-facade-detail-pack": {
         "zone": "zone-start", "target": "hotel-polissya",
         "description": "Large architectural detail pack for the Hotel Polissya landmark: repeated recessed window surrounds, horizontal facade bands, rooftop parapet and entrance-side concrete piers.",
@@ -1230,7 +1317,11 @@ PLACEMENTS = {
 
 "jupiter-factory-external-stair-kit": {"position": [-94.0, 0.0, -114.6]},
 "riverport-terminal-facade-kit": {"position": [128.0, 0.0, 298.0]},
-"cafe-pripyat-riverside-canopy": {"position": [116.0, 0.0, 306.0]},
+"cafe-pripyat-riverside-canopy": {"position": [120.0, 0.0, 300.0]},
+"riverport-pier-mooring-kit": {"position": [98.0, 0.0, 337.0]},
+"meteor-hydrofoil-static-display": {"position": [77.0, 0.0, 343.0], "rotation": [0.0, Math.PI / 2.0, 0.0]},
+"riverport-cargo-gantry-crane": {"position": [157.0, 0.0, 329.0]},
+"riverside-reed-cluster": {"position": [115.0, 0.0, 316.0]},
 "sixteen-storey-rooftop-star-frame": {"position": [-58.0, 46.0, -80.0]},
 
 "hotel-polissya-facade-detail-pack": {"position": [55.0, 0.0, -17.85]},
@@ -1296,19 +1387,27 @@ def write_gltf(asset_id, spec):
             base = len(positions) // 3
             for index in range(0, len(cube_positions), 3):
                 rotation_z = float(item.get("rotationZ", 0.0))
-                cosine, sine = math.cos(rotation_z), math.sin(rotation_z)
+                cosine_z, sine_z = math.cos(rotation_z), math.sin(rotation_z)
+                rotation_y = float(item.get("rotationY", 0.0))
+                cosine_y, sine_y = math.cos(rotation_y), math.sin(rotation_y)
                 local_x = cube_positions[index] * sx
                 local_y = cube_positions[index + 1] * sy
+                local_z = cube_positions[index + 2] * sz
+                rotated_x = local_x * cosine_z - local_y * sine_z
+                rotated_y = local_x * sine_z + local_y * cosine_z
+                rotated_z = local_z
                 positions.extend((
-                    local_x * cosine - local_y * sine + tx,
-                    local_x * sine + local_y * cosine + ty,
-                    cube_positions[index + 2] * sz + tz,
+                    rotated_x * cosine_y + rotated_z * sine_y + tx,
+                    rotated_y + ty,
+                    -rotated_x * sine_y + rotated_z * cosine_y + tz,
                 ))
                 normal_x, normal_y, normal_z = cube_normals[index:index + 3]
+                rotated_normal_x = normal_x * cosine_z - normal_y * sine_z
+                rotated_normal_y = normal_x * sine_z + normal_y * cosine_z
                 normals.extend((
-                    normal_x * cosine - normal_y * sine,
-                    normal_x * sine + normal_y * cosine,
-                    normal_z,
+                    rotated_normal_x * cosine_y + normal_z * sine_y,
+                    rotated_normal_y,
+                    -rotated_normal_x * sine_y + normal_z * cosine_y,
                 ))
             indices.extend(base + value for value in cube_indices)
 

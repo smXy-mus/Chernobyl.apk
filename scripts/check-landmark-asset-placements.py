@@ -216,8 +216,8 @@ for required_part in ("shed-floor", "shed-rear-wall", "shed-door", "shed-window-
                       "shed-roof-left", "shed-roof-right", "rain-barrel-body"):
     require(required_part in shed_names, f"Village shed is missing {required_part}")
 require_zone(village_shed, "zone-village")
-require(ASSETS[village_shed].get("target") == "village-yard-storage",
-        "Village shed target metadata is incorrect")
+require(ASSETS[village_shed].get("target") == "village-house-0",
+        "Village shed must attach to the first village house yard")
 require_position(village_shed, (-306.0, 0.0, 202.0), tolerance=0.01)
 
 # Woodland utility hut facade details are anchored to the hut shell and remain in its zone.

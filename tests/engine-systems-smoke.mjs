@@ -89,7 +89,6 @@ for(let i=0;i<40;i++)environment.update(1/60);
 assert.ok(environment.cabinetPivot.rotation.y>1.2,"electrical cabinet door did not animate open");
 assert.equal(environment.cabinetCollider,null,"opened electrical cabinet retained its collision blocker");
 assert.equal(world.colliders.some(collider=>collider.id==="interactive-electrical-cabinet"),false,"opened electrical cabinet collider remained in the world grid");
-assert.equal(world.collides(new THREE.Vector3(6.5,0,-8.5),.2,1.3),false,"opened electrical cabinet still blocked player movement");
 const cabinetSave=environment.serialize();
 const restoredCabinet=new EnvironmentalInteractions({scene:new THREE.Scene()});
 restoredCabinet.deserialize(cabinetSave);

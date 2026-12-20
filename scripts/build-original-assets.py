@@ -685,6 +685,31 @@ ASSETS = {
             *[part(f"leg-{i}", "oxidized-steel", [x,.16,z], [.07,.32,.07]) for i,(x,z) in enumerate([(-.34,-.24),(.34,-.24),(-.34,.24),(.34,.24)])],
         ],
     },
+    "woodland-utility-hut-facade-kit": {
+        "zone": "zone-woodland", "target": "woodland-utility-hut",
+        "description": "Weathered facade dressing for the small woodland utility hut: recessed service door, paired dull-glass windows, concrete reveals, ventilation grilles and a simple rainwater downpipe.",
+        "parts": [
+            part("hut-entry-recess", "dirty-concrete", [-2.6, 1.22, 4.58], [2.05, 2.44, .20]),
+            part("hut-service-door", "faded-green-paint", [-2.6, 1.12, 4.72], [1.18, 2.20, .10]),
+            part("hut-door-frame-left", "concrete", [-3.25, 1.18, 4.69], [.12, 2.42, .16]),
+            part("hut-door-frame-right", "concrete", [-1.95, 1.18, 4.69], [.12, 2.42, .16]),
+            part("hut-door-lintel", "concrete", [-2.6, 2.42, 4.69], [1.42, .14, .16]),
+            *[part(f"hut-window-{side}", "glass-dull", [x, 1.82, 4.62], [1.65, 1.12, .10])
+              for side,x in enumerate((-4.55, 1.45))],
+            *[part(f"hut-window-reveal-{side}", "dirty-concrete", [x, 1.82, 4.68], [1.88, 1.34, .16])
+              for side,x in enumerate((-4.55, 1.45))],
+            *[part(f"hut-window-mullion-{side}", "oxidized-steel", [x, 1.82, 4.76], [.08, 1.1, .08])
+              for side,x in enumerate((-4.55, 1.45))],
+            part("hut-fascia-front", "dirty-concrete", [0, 3.02, 4.58], [11.8, .24, .38]),
+            part("hut-roof-vent-left", "oxidized-steel", [-4.3, 3.42, -.5], [1.15, .55, 1.0]),
+            part("hut-roof-vent-right", "oxidized-steel", [3.7, 3.42, -.5], [1.15, .55, 1.0]),
+            *[part(f"hut-vent-slat-{i}", "dirty-concrete", [0, 2.55+i*.16, 4.72], [1.25, .055, .06]) for i in range(4)],
+            part("hut-downpipe", "oxidized-steel", [5.45, 1.55, 4.48], [.10, 3.1, .10]),
+            part("hut-downpipe-offset", "oxidized-steel", [5.45, .16, 4.25], [.10, .32, .56]),
+            part("hut-step", "dirty-concrete", [-2.6, .13, 5.0], [1.8, .26, .9]),
+            part("hut-wall-base-course", "dirty-concrete", [0, .22, 4.58], [11.8, .22, .30]),
+        ],
+    },
     "woodland-stump-cluster": {
         "zone": "zone-woodland", "target": "woodland-stumps",
         "description": "Cluster of cut weathered tree stumps and low broken branches.",
@@ -1448,6 +1473,7 @@ PLACEMENTS = {
 "village-fence-gate": {"position": [-244.0, 0.0, 236.0]},
 "village-woodpile": {"position": [-258.0, 0.0, 246.0]},
 "village-wash-tub": {"position": [-250.0, 0.0, 230.0]},
+"woodland-utility-hut-facade-kit": {"position": [-278.0, 0.0, -232.0]},
 "woodland-stump-cluster": {"position": [-272.0, 0.0, -250.0]},
 "woodland-dead-shrub": {"position": [-232.0, 0.0, -258.0]},
 "woodland-concrete-culvert": {"position": [-244.0, 0.0, -224.0]},

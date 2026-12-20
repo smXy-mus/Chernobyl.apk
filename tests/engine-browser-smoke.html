@@ -47,7 +47,10 @@ try{
   envPlayer.position.set(2.4,0,-2.6);envPlayer.forward.set(0,0,-1);
   if(!engine.environment.interact(envPlayer)||!engine.environment.signToppled)throw new Error("Engine road sign interaction failed");
   envPlayer.position.set(-5.35,0,-2.0);envPlayer.forward.set(0,0,-1);
+  const closedDoorCollider=engine.environment.doorCollider;
+  if(!closedDoorCollider||!engine.world.colliders.includes(closedDoorCollider))throw new Error("Closed service door collision was not registered");
   if(!engine.environment.interact(envPlayer)||!engine.environment.doorOpen)throw new Error("Engine service door interaction failed");
+  if(engine.environment.doorCollider!==null||engine.world.colliders.includes(closedDoorCollider))throw new Error("Opening the service door did not release its collision blocker");
   const environmentCheckpoint=engine._snapshot();
   engine.environment.glassBroken=false;engine.environment.glass.visible=true;engine.environment.signToppled=false;engine.environment.signSettled=false;engine.environment.signPivot.rotation.z=0;engine.environment.doorOpen=false;engine.environment.doorAngle=0;engine.environment.doorPivot.rotation.y=0;
   engine._restore(environmentCheckpoint);

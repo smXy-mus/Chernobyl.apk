@@ -39,8 +39,8 @@ SELECTION = {
     "RoofingTiles001": ("hotel-roof-penthouse", "surface-roofingtiles001-color", (2, 2)),
     "Tiles001": ("drainage-concrete-banks", "surface-tiles001-color", (3, 3)),
     "Concrete034": ("outer-estate-school", "surface-concrete034-color", (3, 3)),
-    "Bricks097": ("jupiter-factory-distant-block", "surface-bricks097-color", (3, 3)),
-    "Plaster007": ("pripyat-hospital-126", "surface-plaster007-color", (2, 2)),
+    "Bricks097": ("jupiter-factory-distant-block-shell", "surface-bricks097-color", (3, 3)),
+    "Plaster007": ("pripyat-hospital-126-body", "surface-plaster007-color", (2, 2)),
 }
 
 

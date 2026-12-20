@@ -111,6 +111,9 @@ jobs:
             app/src/main/assets/textures/surfaces/surface-concrete049-color.ktx2
             app/src/main/assets/textures/surfaces/surface-concrete049-normal.ktx2
             app/src/main/assets/textures/surfaces/surface-concrete049-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete034-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete034-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete034-roughness.ktx2
             app/src/main/assets/textures/surfaces/surface-grass001-color.ktx2
             app/src/main/assets/textures/surfaces/surface-grass001-normal.ktx2
             app/src/main/assets/textures/surfaces/surface-grass001-roughness.ktx2

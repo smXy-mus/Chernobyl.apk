@@ -1,5 +1,5 @@
 {
-  "version": 23,
+  "version": 25,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3318,6 +3318,45 @@
       "license": "CC0-1.0",
       "author": "Greg Zaal, Jenelle van Heerden",
       "source": "Poly Haven CC0 model: https://polyhaven.com/a/dead_quiver_branch_01"
+    },
+    "models/environment/prometheus-cinema-sign-letters.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "cinema-prometheus",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        75.0,
+        5.0,
+        -36.35
+      ]
+    },
+    "models/environment/school-number-one-sign-letters.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "outer-estate-school",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        0.0,
+        4.8,
+        -399.0
+      ]
+    },
+    "models/environment/five-storey-residential-entrance-kit.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "residential-slab-west",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -64.0,
+        0.0,
+        -24.95
+      ]
     }
   },
   "zones": [

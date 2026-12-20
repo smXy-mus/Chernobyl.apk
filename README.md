@@ -202,7 +202,7 @@ On the first run, the script downloads and prepares:
 - Android command-line tools, platform-tools, Android 34 and Build-Tools 34.0.0
 - Three.js r160 modules and local decoders used by the game
 
-All downloaded archives, SDK packages, Gradle dependencies and build caches are kept under `.portable\\` in the project folder. The setup script accepts Android SDK licenses and installs the required SDK packages. An internet connection is required for the initial setup and for downloading Three.js modules.
+Toolchain archives, SDK packages, Gradle dependencies and build caches are kept under `.portable\\` in the project folder. Three.js runtime modules are stored in `app\\src\\main\\assets\\lib\\` because they are packaged into the APK; this directory is also inside the same project folder. The setup script accepts Android SDK licenses and installs the required SDK packages. An internet connection is required for the initial setup and for downloading Three.js modules.
 
 The debug APK is written to:
 

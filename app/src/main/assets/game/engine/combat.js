@@ -22,10 +22,10 @@ export class CombatSystem {
   spawn(position,type="stalker"){
     if(this.disposed)return null;
     const mutant=type==="mutant",group=new THREE.Group(),bodyMat=new THREE.MeshStandardMaterial({color:mutant?0x514b43:0x343b34,roughness:1}),headMat=new THREE.MeshStandardMaterial({color:mutant?0x6a5548:0x596052,roughness:1});
-    const body=new THREE.Mesh(new THREE.CapsuleGeometry(mutant?.38:.25,mutant?.72:.58,4,7),bodyMat);body.position.y=mutant?.72:.62;body.castShadow=true;body.userData.enemyRoot=group;group.add(body);
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(mutant?.38:.25,mutant?.31:.22,mutant?.95:.82,8),bodyMat);body.position.y=mutant?.72:.62;body.castShadow=true;body.userData.enemyRoot=group;group.add(body);
     const head=new THREE.Mesh(new THREE.SphereGeometry(mutant?.25:.19,8,6),headMat);head.position.set(0,mutant?1.42:1.35,0);head.castShadow=true;head.userData.enemyRoot=group;group.add(head);
     group.position.copy(position);this.scene.add(group);
-    const enemy={group,body,head,hp:mutant?150:100,maxHp:mutant?150:100,speed:mutant?1.65:1.15,damage:mutant?12:7,range:mutant?1.45:9,attackCd:1.2,attackTimer:Math.random()*.6,alert:false,dead:false,type};
+    const enemy={group,body,head,hp:mutant?150:100,maxHp:mutant?150:100,speed:mutant?1.65:1.15,damage:mutant?12:7,range:1.45,attackCd:1.2,attackTimer:Math.random()*.6,alert:false,dead:false,type};
     this.enemies.push(enemy);return enemy;
   }
   spawnPatrol(center,count=3,radius=12){

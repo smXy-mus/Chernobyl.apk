@@ -794,11 +794,14 @@ export class World {
     road("yaniv-cargo-port-access-road",285,285,9,150);
     const cargoCrossing=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);
     cargoCrossing.position.set(285,.025,260);cargoCrossing.name="yaniv-cargo-rail-crossing-deck";this.scene.add(cargoCrossing);
-    const cargoCrossingPosts=[];
-    for(const x of [279.5,290.5])cargoCrossingPosts.push({x,y:1.35,z:255.8});
+    const cargoCrossingNorth=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);
+    cargoCrossingNorth.position.set(285,.025,225);cargoCrossingNorth.name="yaniv-cargo-rail-crossing-deck-north";this.scene.add(cargoCrossingNorth);
+    const cargoCrossingPosts=[],cargoCrossingArms=[];
+    for(const z of [220.8,255.8])for(const x of [279.5,290.5]){
+      cargoCrossingPosts.push({x,y:1.35,z});
+      cargoCrossingArms.push({x,y:2.55,z,ry:x<285?-.55:.55});
+    }
     instanceBatch("yaniv-cargo-crossing-gate-posts",new THREE.BoxGeometry(.18,2.7,.18),rust,cargoCrossingPosts);
-    const cargoCrossingArms=[];
-    for(const x of [279.5,290.5])cargoCrossingArms.push({x,y:2.55,z:255.8,ry:x<285?-.55:.55});
     instanceBatch("yaniv-cargo-crossing-gate-arms",new THREE.BoxGeometry(5.2,.12,.16),makeMaterial(0xb2a58a),cargoCrossingArms);
     const cargoRailBed=new THREE.Mesh(new THREE.BoxGeometry(3.2,.06,72),asphalt);
     cargoRailBed.position.set(326,.035,296);cargoRailBed.name="yaniv-cargo-rail-spur-bed";this.scene.add(cargoRailBed);
@@ -846,6 +849,13 @@ export class World {
     const containerCorners=[];
     for(const p of [...cargoContainerPositions,...cargoContainerUpper])for(const sx of [-1,1])for(const sz of [-1,1])containerCorners.push({x:p.x+sx*5.82,y:p.y,z:p.z+sz*1.31});
     instanceBatch("yaniv-cargo-container-corner-castings",new THREE.BoxGeometry(.22,2.72,.22),rust,containerCorners);
+    const containerEndDoors=[],containerLockBars=[];
+    for(const p of [...cargoContainerPositions,...cargoContainerUpper])for(const side of [-1,1]){
+      containerEndDoors.push({x:p.x+side*6.06,y:p.y,z:p.z,ry:Math.PI/2});
+      for(const offset of [-.42,.42])containerLockBars.push({x:p.x+side*6.13,y:p.y,z:p.z+offset,ry:Math.PI/2});
+    }
+    instanceBatch("yaniv-cargo-container-end-doors",new THREE.BoxGeometry(.08,2.25,1.15),containerBlue,containerEndDoors);
+    instanceBatch("yaniv-cargo-container-lock-bars",new THREE.BoxGeometry(.09,2.35,.09),rust,containerLockBars);
 
     // Quay edge, shallow basin and bollards complete the waterfront silhouette.
     const cargoWater=new THREE.Mesh(new THREE.PlaneGeometry(176,48),new THREE.MeshStandardMaterial({color:0x354744,roughness:.3,metalness:.16}));

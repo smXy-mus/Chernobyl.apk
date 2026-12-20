@@ -7,12 +7,13 @@ const _offset=new THREE.Vector3();
 export class EnvironmentalInteractions {
   constructor({scene,world=null,notify=()=>{}}){
     this.scene=scene;this.world=world;this.notify=notify;this.shards=[];this.shardMaterial=null;this.disposed=false;
-    this.glassBroken=false;this.signToppled=false;this.doorOpen=false;this.cabinetOpen=false;
+    this.glassBroken=false;this.signToppled=false;this.doorOpen=false;this.cabinetOpen=false;this.alleyLightOn=false;this.alleyLightLevel=0;
     this.root=new THREE.Group();this.root.name="environmental-interactions";scene.add(this.root);
     this._buildGlass();
     this._buildRoadSign();
     this._buildDoor();
     this._buildCabinet();
+    this._buildAlleySwitch();
   }
   _buildGlass(){
     const frameMat=new THREE.MeshStandardMaterial({color:0x555b56,metalness:.45,roughness:.72});
@@ -58,10 +59,22 @@ export class EnvironmentalInteractions {
     this.cabinetPivot.userData.environmentAction="open-cabinet";this.cabinetAngle=0;
     this.cabinetCollider=this.world?.addCollider({type:"aabb",id:"interactive-electrical-cabinet",min:[6.02,0,-8.78],max:[6.98,1.42,-8.22]})||null;
   }
+  _buildAlleySwitch(){
+    const metal=new THREE.MeshStandardMaterial({color:0x50564e,metalness:.48,roughness:.78});
+    const casing=new THREE.MeshStandardMaterial({color:0x77776a,metalness:.18,roughness:.9});
+    this.switchPivot=new THREE.Group();this.switchPivot.position.set(9,0,-12);this.switchPivot.name="interactive-alley-light-switch";this.root.add(this.switchPivot);
+    const post=new THREE.Mesh(new THREE.BoxGeometry(.2,1.35,.2),metal);post.position.y=.675;this.switchPivot.add(post);
+    const box=new THREE.Mesh(new THREE.BoxGeometry(.48,.58,.2),casing);box.position.set(0,1.12,.08);this.switchPivot.add(box);
+    this.switchLever=new THREE.Mesh(new THREE.BoxGeometry(.07,.28,.08),metal);this.switchLever.position.set(0,1.1,.205);this.switchLever.rotation.x=-.25;this.switchPivot.add(this.switchLever);
+    this.switchPivot.userData.environmentAction="toggle-alley-light";
+    this.alleyBulb=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),new THREE.MeshStandardMaterial({color:0xd9c69a,emissive:0xffc878,emissiveIntensity:.04,roughness:.4}));
+    this.alleyBulb.position.set(9,3.15,-12);this.root.add(this.alleyBulb);
+    this.alleyLight=new THREE.PointLight(0xffc987,0,10,2);this.alleyLight.position.copy(this.alleyBulb.position);this.root.add(this.alleyLight);
+  }
   interact(player){
     if(this.disposed||!player)return false;
     let target=null,dist=2.7;
-    const candidates=[this.glass,this.signPivot,this.doorPivot,this.cabinetPivot];
+    const candidates=[this.glass,this.signPivot,this.doorPivot,this.cabinetPivot,this.switchPivot];
     for(let i=0;i<candidates.length;i++){
       const obj=candidates[i];if((obj===this.glass&&this.glassBroken)||(obj===this.signPivot&&this.signToppled)||(obj===this.doorPivot&&this.doorOpen)||(obj===this.cabinetPivot&&this.cabinetOpen))continue;
       obj.getWorldPosition(_worldPos);_offset.copy(_worldPos).sub(player.position);_offset.y=0;
@@ -77,8 +90,10 @@ export class EnvironmentalInteractions {
       this.signToppled=true;this.signVelocity=1.9;this.notify("Дорожный знак расшатан и падает.");
     }else if(target===this.doorPivot){
       this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.notify("Дверь открыта.");
-    }else{
+    }else if(target===this.cabinetPivot){
       this.cabinetOpen=true;if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;this.notify("Электрощиток открыт.");
+    }else{
+      this.alleyLightOn=!this.alleyLightOn;this.switchLever.rotation.x=this.alleyLightOn?0.35:-0.25;this.notify(this.alleyLightOn?"Освещение переулка включено.":"Освещение переулка выключено.");
     }
     return true;
   }
@@ -94,6 +109,9 @@ export class EnvironmentalInteractions {
   update(dt){
     if(this.disposed)return;
     const step=Math.min(.05,Math.max(0,dt));
+    this.alleyLightLevel+=( (this.alleyLightOn?1.15:0)-this.alleyLightLevel )*Math.min(1,step*4);
+    this.alleyLight.intensity=this.alleyLightLevel;
+    this.alleyBulb.material.emissiveIntensity=.04+this.alleyLightLevel*1.1;
     if(this.cabinetOpen&&this.cabinetAngle<1.35){this.cabinetAngle=Math.min(1.35,this.cabinetAngle+2.4*step);this.cabinetPivot.rotation.y=this.cabinetAngle;}
     if(this.doorOpen&&this.doorAngle<1.22){this.doorAngle=Math.min(1.22,this.doorAngle+2.6*step);this.doorPivot.rotation.y=-this.doorAngle;}
     if(this.signToppled&&!this.signSettled){
@@ -107,13 +125,14 @@ export class EnvironmentalInteractions {
     }
     if(this.shards.length===0&&this.shardMaterial){this.shardMaterial.dispose();this.shardMaterial=null;}
   }
-  serialize(){return {glassBroken:this.glassBroken,signToppled:this.signToppled,doorOpen:this.doorOpen,cabinetOpen:this.cabinetOpen};}
+  serialize(){return {glassBroken:this.glassBroken,signToppled:this.signToppled,doorOpen:this.doorOpen,cabinetOpen:this.cabinetOpen,alleyLightOn:this.alleyLightOn};}
   deserialize(data){
     if(!data)return;
     if(data.glassBroken){this.glassBroken=true;this.glass.visible=false;}
     if(data.signToppled){this.signToppled=true;this.signSettled=true;this.signPivot.rotation.z=1.48;}
     if(data.doorOpen){this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.doorAngle=1.22;this.doorPivot.rotation.y=-1.22;}
     if(data.cabinetOpen){this.cabinetOpen=true;if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;this.cabinetAngle=1.35;this.cabinetPivot.rotation.y=1.35;}
+    if(data.alleyLightOn===true){this.alleyLightOn=true;this.alleyLightLevel=1.15;this.alleyLight.intensity=1.15;this.alleyBulb.material.emissiveIntensity=1.305;this.switchLever.rotation.x=.35;}
   }
   dispose(){
     if(this.disposed)return;this.disposed=true;

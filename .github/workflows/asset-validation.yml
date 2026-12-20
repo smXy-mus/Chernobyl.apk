@@ -25,6 +25,7 @@ jobs:
           python -m json.tool assets/manifest/asset-sources.json >/dev/null
           python -m json.tool assets/manifest/runtime-assets.json >/dev/null
           python scripts/build-asset-manifest.py
+          python scripts/check-texture-targets.py
           git diff --exit-code -- assets/manifest.js app/src/main/assets/manifest.js
       - name: Fetch pinned Three.js runtime and validate local addons
         run: |

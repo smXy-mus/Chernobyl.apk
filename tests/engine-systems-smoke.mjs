@@ -147,7 +147,7 @@ assert.ok(restoredCabinet.cabinetPivot.rotation.y>1.2,"restored electrical cabin
 restoredCabinet.dispose();
 for(let i=0;i<50;i++)environment.update(1/30);
 assert.equal(environment.shards.length,0,"expired glass shards were not cleaned up");
-const switchCollider=environment.switchCollider;environment.dispose();assert.equal(switchCollider,null,"switch collider reference was not cleared on dispose");assert.equal(world.colliders.some(collider=>collider.id==="interactive-alley-light-switch"),false,"switch collider remained in world after dispose");restoredEnvironment.dispose();
+environment.dispose();assert.equal(environment.switchCollider,null,"switch collider reference was not cleared on dispose");assert.equal(world.colliders.some(collider=>collider.id==="interactive-alley-light-switch"),false,"switch collider remained in world after dispose");restoredEnvironment.dispose();
 assert.equal(envScene.children.length,0,"environment interaction objects leaked after dispose");
 assert.ok(camera.children.includes(player.weapon),"weapon was not attached to first-person camera");
 const staminaPlayer=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});

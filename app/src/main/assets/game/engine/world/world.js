@@ -790,7 +790,7 @@ export class World {
     // District G — Yanivsky Zaton cargo quay: a separate freight waterfront,
     // connected to the railway by a controlled level crossing. The four-crane
     // landmark is positioned over a hard-surfaced cargo apron, not empty terrain.
-    pad("yaniv-cargo-quay-apron",300,330,190,104,0x484d46);
+    pad("yaniv-cargo-quay-apron",300,330,194,104,0x484d46);
     road("yaniv-cargo-port-access-road",285,285,9,150);
     const cargoCrossing=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);
     cargoCrossing.position.set(285,.025,260);cargoCrossing.name="yaniv-cargo-rail-crossing-deck";this.scene.add(cargoCrossing);

@@ -32,6 +32,8 @@ test -s scripts/download-selected-textures.sh
 test -s scripts/check-texture-targets.py
 grep -q 'loadKTX2(selectedId' app/src/main/assets/game/engine/world/world.js
 grep -q 'getObjectByName(entry.target)' app/src/main/assets/game/engine/world/world.js
+grep -q 'material.clone()' app/src/main/assets/game/engine/world/world.js
+grep -q 'materialOverrides' app/src/main/assets/game/engine/world/world.js
 grep -q 'getPackagedBytes: packagedBytes' app/src/main/assets/game/asset-manager.js
 grep -Fq 'MAX_RUNTIME_BYTES = 1024 * 1024 * 1024' scripts/build-asset-manifest.py
 grep -Fq 'TEX="$ROOT/assets/source-textures"' scripts/download-assets.sh

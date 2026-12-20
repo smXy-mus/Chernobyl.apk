@@ -278,6 +278,54 @@ def main():
         not_bundled = set(zone.get("assets", [])) - {item["id"] for item in bundled}
         if not_bundled:
             raise SystemExit(f"Zone {zone['id']} references non-bundled/disabled assets: {sorted(not_bundled)}")
+    # Zone streaming may keep several nearby districts resident at once. Keep the
+    # unique bundled payload for any spatially overlapping set below a conservative
+    # budget, leaving headroom under AssetRuntime's 160 MiB decoded-resource ceiling.
+    STREAMING_BUNDLE_BUDGET = 112 * 1024 * 1024
+    bundled_by_id = {item["id"]: item for item in bundled}
+    zone_defs = [zone for zone in manifest.get("zones", [])
+                 if isinstance(zone, dict) and isinstance(zone.get("center"), list)
+                 and len(zone["center"]) == 3]
+    global_ids = set()
+    for zone in manifest.get("zones", []):
+        if isinstance(zone, dict) and zone.get("id") == "global":
+            global_ids.update(zone.get("assets", []))
+    if zone_defs:
+        min_x = min(float(z["center"][0]) - max(40.0, float(z.get("radius") or 185.0)) for z in zone_defs)
+        max_x = max(float(z["center"][0]) + max(40.0, float(z.get("radius") or 185.0)) for z in zone_defs)
+        min_z = min(float(z["center"][2]) - max(40.0, float(z.get("radius") or 185.0)) for z in zone_defs)
+        max_z = max(float(z["center"][2]) + max(40.0, float(z.get("radius") or 185.0)) for z in zone_defs)
+        worst_bytes, worst_point, worst_zones = 0, None, []
+        step = 5.0
+        x = min_x
+        while x <= max_x:
+            z_value = min_z
+            while z_value <= max_z:
+                active = []
+                active_ids = set(global_ids)
+                for zone in zone_defs:
+                    radius = max(40.0, float(zone.get("radius") or 185.0))
+                    dx = x - float(zone["center"][0])
+                    dz = z_value - float(zone["center"][2])
+                    if dx * dx + dz * dz <= radius * radius:
+                        active.append(zone["id"])
+                        active_ids.update(zone.get("assets", []))
+                resident_bytes = sum(int(bundled_by_id[item].get("size", 0))
+                                     for item in active_ids if item in bundled_by_id)
+                if resident_bytes > worst_bytes:
+                    worst_bytes, worst_point, worst_zones = resident_bytes, (x, z_value), active
+                z_value += step
+            x += step
+        if worst_bytes > STREAMING_BUNDLE_BUDGET:
+            raise SystemExit(
+                f"Overlapping streaming zones need {worst_bytes / 1048576:.1f} MiB "
+                f"at {worst_point} ({', '.join(worst_zones)}), above the "
+                f"{STREAMING_BUNDLE_BUDGET / 1048576:.0f} MiB resident bundle budget"
+            )
+        print(f"Peak overlapping-zone bundle: {worst_bytes / 1048576:.2f} MiB "
+              f"at {worst_point} ({', '.join(worst_zones)}); "
+              f"budget {STREAMING_BUNDLE_BUDGET / 1048576:.0f} MiB")
+
     for path in manifests:
         print(f"Validated {path.relative_to(ROOT)}: {len(bundled)} bundled files, {total / 1048576:.3f} MiB / 1024 MiB")
     print("Offline runtime manifest, asset integrity, budget and embedded glTF validation: PASS")

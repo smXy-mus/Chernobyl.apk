@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+
+globalThis.window={THREE:{Vector3:function Vector3(){}},Combat:undefined};
+const {createCombatBridge}=await import("../app/src/main/assets/game/engine/combat-bridge.js");
+const {inspectCombatModule}=await import("../app/src/main/assets/game/engine/combat-loader.js");
+
+const position={x:1,y:2,z:3};
+const gameState={health:73};
+const descriptor={id:"wall-a",type:"aabb",min:[0,0,0],max:[2,3,2]};
+const candidates=[descriptor];
+const world={colliders:[descriptor],getCollisionCandidates(){return candidates;},collides(){return true;}};
+const status={textContent:"",dataset:{}};
+const bridge=createCombatBridge({player:{position,flashlightOn:true},gameState,audio:{},world,ui:{combatStatus:status}});
+
+assert.equal(bridge.threeAvailable,true);
+assert.equal(bridge.moduleAvailable,false);
+assert.equal(bridge.player.pos,position);
+assert.equal(bridge.player.hp,73);
+assert.equal(bridge.player.dead,false);
+assert.equal(bridge.player.flashlightOn,true);
+bridge.player.hp=120;
+assert.equal(gameState.health,100);
+bridge.player.hp=0;
+assert.equal(bridge.player.dead,true);
+assert.match(status.textContent,/модуль не подключён/);
+assert.equal(status.dataset.available,"false");
+assert.equal(bridge.audio.play("pistol"),false);
+assert.deepEqual(bridge.audio.missing(),["pistol","rifle","rifleshot_far","dryfire","reload","hitmark","death","playerhit","playerdeath","mutantattack"]);
+assert.equal(bridge.ui.hitMarker(false),false);
+assert.equal(bridge.ui.hurt(),false);
+assert.equal(bridge.ui.playerDied(),false);
+assert.equal(bridge.ui.weaponChanged({}),false);
+assert.equal(bridge.ui.setAmmoStatus({}),false);
+const copied=bridge.world.colliders;
+assert.notEqual(copied,world.colliders);
+assert.notEqual(copied[0],descriptor);
+copied[0].min[0]=99;
+assert.equal(descriptor.min[0],0);
+assert.equal(bridge.world.getCollisionCandidates(0,0).length,1);
+assert.equal(bridge.world.collides(position,.3,1.7),true);
+assert.equal(bridge.world.raycastSupported,false);
+assert.equal(bridge.serialize(),null);
+assert.equal(bridge.deserialize(undefined),false);
+
+let initCalls=0;
+window.Combat={init(){initCalls++;}};
+assert.equal(inspectCombatModule().combatAvailable,true);
+assert.equal(initCalls,0);
+window.THREE=undefined;
+assert.equal(inspectCombatModule().threeAvailable,false);
+assert.equal(initCalls,0);
+console.log("Combat passive bridge compatibility: PASS");

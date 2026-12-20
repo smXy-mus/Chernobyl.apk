@@ -127,7 +127,7 @@ const restoredSignCollider=restoredSign.signCollider;
 restoredSign.dispose();
 assert.equal(world.colliders.includes(restoredSignCollider),false,"restored sign collider leaked after disposal");
 assert.ok(world.colliders.includes(environment.signCollider),"disposing restored sign removed the active world sign collider");
-const switchPlayer={position:new THREE.Vector3(9,0,-10),forward:new THREE.Vector3(0,0,-1)};
+const switchPlayer={position:new THREE.Vector3(9,0,-18.2),forward:new THREE.Vector3(0,0,-1)};
 assert.ok(environment.switchCollider&&world.colliders.includes(environment.switchCollider),"alley light switch collision was not registered");
 assert.equal(environment.interact(switchPlayer),true,"nearby alley light switch interaction was not detected");
 assert.equal(environment.alleyLightOn,true,"alley light switch did not turn on");

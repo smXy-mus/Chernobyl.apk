@@ -31,7 +31,7 @@ window.THREE=THREE;
     simulateOffline.addEventListener("change",()=>{AssetManager.setSimulateOffline(simulateOffline.checked);assetDetail.textContent=simulateOffline.checked?"Офлайн-режим включён. Новые сетевые загрузки запрещены.":"Симуляция офлайна выключена.";});
     retryAssets.addEventListener("click",()=>{retryAssets.classList.add("hidden");runAssetInit();});
     clearAssetCache.addEventListener("click",()=>{clearAssetCache.disabled=true;AssetManager.clearCache().then(()=>{assetStatus.textContent="КЭШ ОЧИЩЕН";return runAssetInit();}).catch(e=>{assetDetail.textContent=e.message||"Не удалось очистить кэш.";}).finally(()=>clearAssetCache.disabled=false);});
-    startGame.addEventListener("click",()=>{if(engine)return;mainMenu.classList.add("hidden");try{makeEngine().catch(e=>fail("Ошибка запуска мира: "+(e.message||e)));}catch(e){fail("Ошибка запуска 3D: "+(e.message||e));}});
+    startGame.addEventListener("click",()=>{if(engine)return;mainMenu.classList.add("hidden");try{makeEngine().catch(e=>{const failed=engine;engine=null;if(failed){try{failed.dispose();}catch(cleanupError){console.error("[Engine] startup cleanup failed",cleanupError);}}fail("Ошибка запуска мира: "+(e.message||e));});}catch(e){const failed=engine;engine=null;if(failed){try{failed.dispose();}catch(cleanupError){console.error("[Engine] startup cleanup failed",cleanupError);}}fail("Ошибка запуска 3D: "+(e.message||e));}});
     runAssetInit();
   }
   document.addEventListener("visibilitychange",()=>{if(!engine)return;if(document.hidden)engine.pause();else engine.resume();});

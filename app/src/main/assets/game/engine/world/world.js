@@ -503,18 +503,22 @@ export class World {
     // Reproduce its unmistakable ribbed silhouette without expensive shadows.
     const ribMat=new THREE.MeshStandardMaterial({color:0x9aa39d,metalness:.62,roughness:.48,fog:false});
     const ribRadius=outer+.45;
+    const ribGeometry=new THREE.TorusGeometry(ribRadius,.48,5,64,Math.PI);
+    const ribs=new THREE.InstancedMesh(ribGeometry,ribMat,13),ribDummy=new THREE.Object3D();
     for(let i=0;i<13;i++){
       const z=-archLength/2+i*(archLength/12);
-      const rib=new THREE.Mesh(new THREE.TorusGeometry(ribRadius,.48,5,64,Math.PI),ribMat);
-      rib.name="chernobyl-nsc-transverse-arch-"+i;
-      rib.position.set(0,0,z);rib.castShadow=false;rib.receiveShadow=false;group.add(rib);
+      ribDummy.position.set(0,0,z);ribDummy.updateMatrix();ribs.setMatrixAt(i,ribDummy.matrix);
     }
+    ribs.instanceMatrix.needsUpdate=true;ribs.name="chernobyl-nsc-transverse-arches";
+    ribs.castShadow=false;ribs.receiveShadow=false;group.add(ribs);
+    const railGeometry=new THREE.BoxGeometry(.72,.72,archLength);
+    const rails=new THREE.InstancedMesh(railGeometry,ribMat,11),railDummy=new THREE.Object3D();
     for(let i=-5;i<=5;i++){
-      const x=i*10.5;
-      const y=Math.sqrt(Math.max(0,ribRadius*ribRadius-x*x));
-      const rail=add("chernobyl-nsc-longitudinal-rail-"+(i+5),
-        new THREE.BoxGeometry(.72,.72,archLength),ribMat,x,y,0);
+      const x=i*10.5,y=Math.sqrt(Math.max(0,ribRadius*ribRadius-x*x));
+      railDummy.position.set(x,y,0);railDummy.updateMatrix();rails.setMatrixAt(i+5,railDummy.matrix);
     }
+    rails.instanceMatrix.needsUpdate=true;rails.name="chernobyl-nsc-longitudinal-rails";
+    rails.castShadow=false;rails.receiveShadow=false;group.add(rails);
 
     // The older reactor/turbine buildings remain visible beneath and beside the arch.
     add("chernobyl-reactor-4-building",new THREE.BoxGeometry(34,15,58),concreteMat,0,7.5,-1);

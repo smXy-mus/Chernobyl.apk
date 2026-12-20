@@ -65,7 +65,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/src/main/assets/textures/surfaces assets/manifest/runtime-assets.json assets/manifest/asset-sources.json assets/manifest/source-checksums.sha256 assets/manifest.js app/src/main/assets/manifest.js
+          git add app/src/main/assets/textures/surfaces assets/manifest/runtime-assets.json assets/manifest/asset-sources.json assets/manifest.js app/src/main/assets/manifest.js
+          git add -f assets/manifest/source-checksums.sha256
           if ! git diff --cached --quiet; then
             git commit -m "Add verified KTX2 surface textures [skip ci]"
             git push

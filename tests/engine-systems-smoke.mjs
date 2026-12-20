@@ -169,7 +169,7 @@ assert.equal(environment.cabinetDoorCollider,null,"opened electrical cabinet doo
 assert.ok(environment.cabinetBodyCollider&&world.colliders.includes(environment.cabinetBodyCollider),"opening cabinet door incorrectly removed the cabinet body collider");
 assert.equal(world.collides(new THREE.Vector3(6.5,0,-8.5),.2,1.3),true,"opened cabinet body stopped blocking player movement");
 const cabinetSave=environment.serialize();
-const restoredCabinet=new EnvironmentalInteractions({scene:new THREE.Scene()});
+const restoredCabinet=new EnvironmentalInteractions({scene:new THREE.Scene(),world});
 restoredCabinet.deserialize(cabinetSave);
 assert.equal(restoredCabinet.cabinetOpen,true,"open electrical cabinet state did not restore from save data");
 assert.ok(restoredCabinet.cabinetPivot.rotation.y>1.2,"restored electrical cabinet door angle was not applied");

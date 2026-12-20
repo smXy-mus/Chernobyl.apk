@@ -108,6 +108,12 @@ assert.equal(environment.alleyLightOn,false,"alley light switch did not turn off
 for(let i=0;i<30;i++)environment.update(1/60);
 assert.ok(environment.alleyLight.intensity<.2,"alley light did not fade down after switching off");
 assert.equal(environment.interact(switchPlayer),true,"alley light switch could not be toggled on again");
+const switchSave=environment.serialize();
+const restoredSwitch=new EnvironmentalInteractions({scene:new THREE.Scene()});
+restoredSwitch.deserialize(switchSave);
+assert.equal(restoredSwitch.alleyLightOn,true,"alley light switch state did not restore from save data");
+assert.ok(restoredSwitch.alleyLight.intensity>1,"restored alley light did not apply its saved intensity");
+restoredSwitch.dispose();
 
 const doorPlayer={position:new THREE.Vector3(-5.35,0,-2.0),forward:new THREE.Vector3(0,0,-1)};
 assert.ok(environment.doorCollider&&world.colliders.includes(environment.doorCollider),"closed service door collider was not registered");

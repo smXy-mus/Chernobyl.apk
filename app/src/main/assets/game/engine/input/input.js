@@ -45,7 +45,9 @@ export class Input {
     this._on(window,"blur",()=>{this.keys.clear();this.pointerMap.clear();this.touchMoveX=this.touchMoveY=0;this.crouch=this.sprint=this.aim=this.fire=false;if(this.stick)this.stick.style.transform="translate(0,0)";});
   }
   _bindLook(){
-    this._on(this.canvas,"contextmenu",e=>e.preventDefault());\n    this._on(this.canvas,"mousedown",e=>{if(e.button===0)this.fire=true;});\n    this._on(window,"mouseup",e=>{if(e.button===0)this.fire=false;});
+    this._on(this.canvas,"contextmenu",e=>e.preventDefault());
+    this._on(this.canvas,"mousedown",e=>{if(e.button===0)this.fire=true;});
+    this._on(window,"mouseup",e=>{if(e.button===0)this.fire=false;});
     this._on(this.canvas,"mousedown",e=>{if(e.button===2)this.pointerMap.set("aim","mouse");});
     this._on(window,"mouseup",e=>{if(e.button===2)this.pointerMap.delete("aim");});
     this._on(this.canvas,"click",()=>{if(!("ontouchstart" in window)&&document.pointerLockElement!==this.canvas)this.canvas.requestPointerLock?.();});

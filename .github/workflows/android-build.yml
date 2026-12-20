@@ -76,17 +76,21 @@ jobs:
           required=(
             app/src/main/assets/textures/surfaces/surface-asphalt001-color.ktx2
             app/src/main/assets/textures/surfaces/surface-bricks100-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-bricks097-color.ktx2
             app/src/main/assets/textures/surfaces/surface-concrete043b-color.ktx2
             app/src/main/assets/textures/surfaces/surface-ground111-color.ktx2
             app/src/main/assets/textures/surfaces/surface-metal001-color.ktx2
             app/src/main/assets/textures/surfaces/surface-metal010-color.ktx2
             app/src/main/assets/textures/surfaces/surface-plaster001-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-plaster007-color.ktx2
             app/src/main/assets/textures/surfaces/surface-rust001-color.ktx2
             app/src/main/assets/textures/surfaces/surface-wood001-color.ktx2
             app/src/main/assets/textures/surfaces/surface-asphalt001-normal.ktx2
             app/src/main/assets/textures/surfaces/surface-asphalt001-roughness.ktx2
             app/src/main/assets/textures/surfaces/surface-bricks100-normal.ktx2
             app/src/main/assets/textures/surfaces/surface-bricks100-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-bricks097-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-bricks097-roughness.ktx2
             app/src/main/assets/textures/surfaces/surface-concrete043b-normal.ktx2
             app/src/main/assets/textures/surfaces/surface-concrete043b-roughness.ktx2
             app/src/main/assets/textures/surfaces/surface-ground111-normal.ktx2
@@ -97,6 +101,8 @@ jobs:
             app/src/main/assets/textures/surfaces/surface-metal010-roughness.ktx2
             app/src/main/assets/textures/surfaces/surface-plaster001-normal.ktx2
             app/src/main/assets/textures/surfaces/surface-plaster001-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-plaster007-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-plaster007-roughness.ktx2
             app/src/main/assets/textures/surfaces/surface-rust001-normal.ktx2
             app/src/main/assets/textures/surfaces/surface-rust001-roughness.ktx2
             app/src/main/assets/textures/surfaces/surface-wood001-normal.ktx2

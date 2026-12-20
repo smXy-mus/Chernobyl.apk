@@ -94,7 +94,8 @@ export class World {
     const addColliderBox=(id,x,z,w,d,h)=>this.addCollider({type:"aabb",id,min:[x-w/2,0,z-d/2],max:[x+w/2,h,z+d/2]});
     const apartment=(name,x,z,w,d,floors,mat,opts={})=>{
       const h=floors*2.72,group=new THREE.Group();group.name=name;group.position.set(x,0,z);
-      addBox(group,name+"-shell",[w,h,d],[0,h/2,0],mat);
+      const shell=addBox(group,name+"-shell",[w,h,d],[0,h/2,0],mat);
+      if(name==="jupiter-factory-distant-block")shell.name="jupiter-factory-distant-block-shell";
       addBox(group,name+"-roof",[w+.35,.28,d+.35],[0,h+.14,0],roofMat);
       const winGeo=new THREE.BoxGeometry(Math.max(.58,w/Math.max(4,Math.round(w/3.2))*.42),1.02,.075);
       const windows=new THREE.InstancedMesh(winGeo,windowMat,Math.max(1,Math.floor(w/3.1))*floors*2);
@@ -154,7 +155,8 @@ export class World {
     };
     const lowBuilding=(name,x,z,w,d,h,mat,style="civic")=>{
       const group=new THREE.Group();group.name=name;group.position.set(x,0,z);
-      addBox(group,name+"-body",[w,h,d],[0,h/2,0],mat);
+      const body=addBox(group,name+"-body",[w,h,d],[0,h/2,0],mat);
+      if(name==="pripyat-hospital-126")body.name="pripyat-hospital-126-body";
       addBox(group,name+"-flat-roof",[w+.45,.32,d+.45],[0,h+.16,0],roofMat);
       const cols=Math.max(3,Math.floor(w/2.5)),winGeo=new THREE.BoxGeometry(.95,Math.min(2.15,h*.48),.08);
       const wins=new THREE.InstancedMesh(winGeo,darkGlass,cols*2);const dummy=new THREE.Object3D();let n=0;

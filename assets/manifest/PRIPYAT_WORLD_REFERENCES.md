@@ -46,6 +46,12 @@ These images are visual references only; do not copy them into the game as unlic
 | Hospital No. 126 | Eastern district landmark | Larger institutional block and courtyard scale |
 | Residential microdistricts | Urban enclosure and skyline | Long Soviet slab blocks, 5/9/16-storey height variation, balconies, flat roofs |
 
+## Weathered civic and industrial surfaces
+
+- [ambientCG Bricks097](https://ambientcg.com/view?id=Bricks097) is applied to the Jupiter factory block's shell mesh for its aged, damaged red-brick surface. Keep it subdued at distance rather than using a saturated clean brick color.
+- [ambientCG Plaster007](https://ambientcg.com/view?id=Plaster007) is applied to the Hospital No. 126 main body mesh for a broken, old white-painted wall finish. It should read as weathered institutional plaster, not fresh modern paint.
+- Both materials are CC0 1.0; the selected 1K-JPG source archives are converted to local KTX2 color, normal and roughness maps for offline use.
+
 ## Woodland groundcover asset references
 
 The woodland zone should use irregular, sparse ground-level deadwood and fallen branches rather than a uniform decorative tree grid. The following Poly Haven CC0 models were selected because their source meshes remain within the project's 120,000-triangle mobile scenery cap:

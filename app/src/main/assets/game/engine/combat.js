@@ -120,6 +120,7 @@ export class CombatSystem {
     if(input.fire)this.fire();if(input.reloadPressed)this.reload();if(input.swapPressed)this.switchWeapon();
     if(this.reloadLeft>0){this.reloadLeft=Math.max(0,this.reloadLeft-step);if(this.reloadLeft===0){const a=this.weapons[this.weaponId];a.mag+=this._reloadPending;a.reserve-=this._reloadPending;this._reloadPending=0;this._updateHud();}}
     this.weaponKick=Math.max(0,(this.weaponKick||0)-step*.8);if(this.player.weapon){this.player.weapon.position.z=-.55+this.weaponKick*.7;this.player.weapon.rotation.x=-this.weaponKick*.55;}
+    if(this.gameState.health<=0)return;
     this._collectPickups(step);
     this.spawnTimer-=step;if(this.spawnTimer<=0){if(this.enemyCount<8&&this.gameState.health>0)this.spawnRandom();this.spawnTimer=rand(10,17);}
     this.pickupTimer-=step;if(this.pickupTimer<=0){if(this.pickups.length<3)this._spawnPickup();this.pickupTimer=rand(24,38);}

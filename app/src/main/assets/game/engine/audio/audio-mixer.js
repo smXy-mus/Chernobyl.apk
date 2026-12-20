@@ -41,8 +41,8 @@ export class AudioMixer {
       const previous=this.ambienceNodes.slice();
       for(const node of previous){
         if(node.gain&&typeof node.gain.setTargetAtTime==="function")node.gain.setTargetAtTime(0,now,.08);
-        if(typeof node.stop==="function")window.setTimeout(()=>{try{node.stop();node.disconnect();}catch(_){}},600);
       }
+      if(previous.length)window.setTimeout(()=>{for(const node of previous){try{if(typeof node.stop==="function")node.stop();}catch(_){}try{node.disconnect();}catch(_){}}},600);
       this.ambienceNodes=[source,gain];this.ambienceSource="bundled";return true;
     }catch(error){this.error=error&&error.message?error.message:String(error);console.warn("[Audio] bundled ambience unavailable; procedural fallback remains active.",error);return false;}
   }

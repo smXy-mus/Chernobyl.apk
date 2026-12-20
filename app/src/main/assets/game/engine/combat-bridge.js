@@ -1,6 +1,8 @@
 import { inspectCombatModule } from "./combat-loader.js";
 
-// Compatibility adapters only. No Combat methods are invoked from this module.
+// Compatibility adapters only. No Combat methods are invoked or exposed from this module.
+function copyCollider(c){return {...c,min:Array.isArray(c.min)?c.min.slice():c.min,max:Array.isArray(c.max)?c.max.slice():c.max,center:Array.isArray(c.center)?c.center.slice():c.center};}
+
 export function createCombatBridge({player,gameState,audio,world,ui={}}){
   const moduleState=inspectCombatModule();
   const playerView={
@@ -29,8 +31,8 @@ export function createCombatBridge({player,gameState,audio,world,ui={}}){
   };
   const worldView={
     // World.colliders contains plain AABB/sphere descriptors, never THREE.Mesh instances.
-    get colliders(){return Array.isArray(world?.colliders)?world.colliders.map(c=>({...c,min:Array.isArray(c.min)?c.min.slice():c.min,max:Array.isArray(c.max)?c.max.slice():c.max,center:Array.isArray(c.center)?c.center.slice():c.center})):[];},
-    getCollisionCandidates(x,z){return typeof world?.getCollisionCandidates==="function"?world.getCollisionCandidates(x,z).slice():[];},
+    get colliders(){return Array.isArray(world?.colliders)?world.colliders.map(copyCollider):[];},
+    getCollisionCandidates(x,z){return typeof world?.getCollisionCandidates==="function"?world.getCollisionCandidates(x,z).map(copyCollider):[];},
     collides(position,radius,height){return typeof world?.collides==="function"?world.collides(position,radius,height):false;},
     get colliderRepresentation(){return "plain collision descriptors: aabb(min/max) or sphere(center/radius)";},
     get raycastSupported(){return false;}
@@ -42,7 +44,6 @@ export function createCombatBridge({player,gameState,audio,world,ui={}}){
     audio:audioView,
     ui:uiView,
     world:worldView,
-    module:moduleState.combat,
     get moduleAvailable(){return moduleState.combatAvailable;},
     get threeAvailable(){return moduleState.threeAvailable;},
     serialize(){return null;},

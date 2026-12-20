@@ -1199,12 +1199,13 @@ export class World {
     const existing=this.zones.get(zoneId);
     if(existing&&existing.loaded){this.activeZone=zoneId;return existing;}
     const zoneDef=(this.manifest.zones||[]).find(z=>z.id===zoneId)||{id:zoneId,assets:[]};
-    const zone={id:zoneId,objects:[],colliders:[],textures:[],textureIds:[],materialOverrides:[],loaded:false,hdri:null};
+    const zone={id:zoneId,objects:[],colliders:[],textures:[],textureIds:[],materialOverrides:[],warnings:[],loaded:false,hdri:null};
     this.zones.set(zoneId,zone);
     try{
       if(window.AssetManager)await window.AssetManager.preloadZone(zoneId);
       for(const id of zoneDef.assets||[]){
         const asset=(this.manifest.assets||[]).find(a=>a.id===id);if(!asset)continue;
+        try{
         const selectedId=asset.variants&&asset.variants[this.quality.id]?asset.variants[this.quality.id]:id;
         if(asset.type==="model"&&this.runtime){
           const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});
@@ -1245,6 +1246,12 @@ export class World {
             const pmrem=new THREE.PMREMGenerator(this.renderer),env=pmrem.fromEquirectangular(hdr).texture;
             this.scene.environment=env;hdr.dispose();pmrem.dispose();zone.hdri=env;
           }catch(e){console.warn("[World] optional HDRI unavailable; generated sky remains active.",e);}
+        }
+        }catch(assetError){
+          const detail="Ресурс "+asset.id+" ("+asset.url+"): "+(assetError&&assetError.message||String(assetError));
+          if(asset.required===true)throw new Error("Обязательный ресурс не загружен. "+detail);
+          zone.warnings.push({id:asset.id,message:detail});
+          console.warn("[World] optional asset skipped:",detail);
         }
       }
       for(let ti=0;ti<zone.textures.length;ti++){

@@ -35,7 +35,7 @@ export class ViewModel {
     return this._mesh(parent,new THREE.CylinderGeometry(rTop,rBottom,height,segments,1),mat,pos,rot);
   }
   _setWeapon(id){
-    if(this.weaponParts)this.pivot.remove(this.weaponParts.group);
+    if(this.weaponParts){this.pivot.remove(this.weaponParts.group);for(const g of this.geometries)g.dispose();for(const m of this.materials)m.dispose();this.geometries.length=0;this.materials.length=0;}
     this.weaponId=WEAPON_STYLE[id]?id:"pistol";
     const style=WEAPON_STYLE[this.weaponId],low=this.quality==="low",seg=low?6:10;
     const metal=this._material(this.weaponId==="shotgun"?0x454239:0x343b37,.48,.48);
@@ -127,26 +127,26 @@ export class ViewModel {
     const speed=sprinting?15:9;
     const phase=this.time*speed;
     const walk=motion&&moving?1:0;
-    const bobX=Math.sin(phase*.5)*(.012+(sprinting?.009:0))*walk;
+    const bobX=Math.sin(phase*.5)*(.012+(sprinting ? .009 : 0))*walk;
     const bobY=Math.abs(Math.cos(phase))*(sprinting?.026:.014)*walk;
     const aim=this.player.aiming?1:0;
     const reloadT=this.reloadDuration?clamp(this.reloadClock/this.reloadDuration,0,1):0;
     const reloadWave=this.reloadActive?Math.sin(reloadT*Math.PI):Math.sin(reloadT*Math.PI)*.45;
-    const baseX=aim?.075:.275,baseY=aim?-.205:-.285,baseZ=aim?-.43:-.52;
+    const baseX=aim ? .075 : .275,baseY=aim ? -.205 : -.285,baseZ=aim ? -.43 : -.52;
     const targetX=baseX+bobX+(this.reloadActive?-.035*reloadWave:0);
-    const targetY=baseY-bobY-(this.kick*.28)-(this.reloadActive?.12*reloadWave:0);
+    const targetY=baseY-bobY-(this.kick*.28)-(this.reloadActive ? .12*reloadWave : 0);
     const targetZ=baseZ+this.kick*.62;
+    const equipT=clamp(this.equip+step*4.5,0,1);this.equip=equipT;
+    const equipEase=equipT*equipT*(3-2*equipT);
+    const targetYWithEquip=targetY-(1-equipEase)*.34;
     const ease=1-Math.exp(-step*12);
     this.root.position.x+=(targetX-this.root.position.x)*ease;
-    this.root.position.y+=(targetY-this.root.position.y)*ease;
+    this.root.position.y+=(targetYWithEquip-this.root.position.y)*ease;
     this.root.position.z+=(targetZ-this.root.position.z)*ease;
     this.root.rotation.set(0,0,0);
     this.pivot.rotation.x=(motion?Math.sin(phase)*.012*walk:0)+this.kick*.32+(this.reloadActive?-.42*reloadWave:0);
-    this.pivot.rotation.y=(motion?Math.sin(phase*.5)*.018*walk:0)+(this.reloadActive?.08*reloadWave:0);
+    this.pivot.rotation.y=(motion?Math.sin(phase*.5)*.018*walk:0)+(this.reloadActive ? .08*reloadWave : 0);
     this.pivot.rotation.z=(motion?Math.cos(phase*.5)*.018*walk:0)+(sprinting?-.035*walk:0);
-    const equipT=clamp(this.equip+step*4.5,0,1);this.equip=equipT;
-    const equipEase=equipT*equipT*(3-2*equipT);
-    this.root.position.y-=((1-equipEase)*.34);
     if(this.weaponParts){
       const magT=this.reloadActive?reloadWave:0;
       this.weaponParts.magazine.position.y=-this.weaponParts.style.height*.78-.2*magT;

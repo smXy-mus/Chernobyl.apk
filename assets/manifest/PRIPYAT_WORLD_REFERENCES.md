@@ -21,6 +21,11 @@ The first level is the central district of Pripyat, not the entire 30 km exclusi
 
 The Chernobyl Nuclear Power Plant is south-east of Pripyat. It is a distant skyline landmark, not a structure placed inside the city streets. Photographs taken from Pripyat rooftops show Unit 4 and its shelter on the horizon; the view is partly screened by residential blocks and tree cover at street level. The game therefore places a restrained, low-detail Unit 4 / New Safe Confinement silhouette beyond the south-eastern playable footprint. It is visible from open streets and elevated viewpoints when looking south-east, rather than being unnaturally prominent in every direction.
 
+Engineering dimensions and shape references:
+- [VINCI Construction Grands Projets — New Safe Confinement](https://www.vinci-construction-projets.com/en/realisations/chernobyl-new-safe-confinement/) documents the completed arch at 257 m span, 108 m height and 162 m length.
+- [Technical drawing and description of the New Safe Confinement](https://www.sortirdunucleaire.org/IMG/pdf/maltinif-2016-07-08-chernobyl_decommissioning.pdf#page=35) describes the semicircular arch, 13 transverse arches and 12 structural bays.
+- The distant game silhouette uses a deliberate 1:2 visual scale (about 128.5 m span, 54 m height and 81 m length), a pale cladding shell, visible transverse ribs and longitudinal rails. It is a low-poly skyline approximation, not an engineering model.
+
 Reference photographs:
 - [View of Chernobyl taken from Pripyat — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:View_of_Chernobyl_taken_from_Pripyat.JPG).
 - [Pripyat panorama 2009 — Unit 4 visible on the far-right horizon](https://commons.wikimedia.org/wiki/File:Pripyat_panorama_2009-001.jpg).

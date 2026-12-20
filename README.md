@@ -186,30 +186,31 @@ Install:
 
     adb install -r app/build/outputs/apk/release/CHERNOBYL-release.apk
 
-## PC build (Windows)
+## Portable PC build (Windows)
 
-Install Git, Python 3.11, a 64-bit JDK 17, Android SDK Platform 34, Build-Tools 34.0.0, and Gradle 8.9. The Windows steps below use native PowerShell; no Git Bash is required. If `py -3 --version` reports that no Python runtime is installed, install Python 3.11 and enable the Python Launcher during setup.
+The portable build keeps the complete toolchain and its caches inside the project folder. Nothing is installed system-wide. Download the repository as a ZIP from GitHub and extract it to a folder such as `CHERNOBYL_BUILD`, then open PowerShell in that folder:
 
-Open PowerShell (replace the JDK path if necessary):
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\portable-windows-build.ps1
+```
 
-    $env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
-    $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-    $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
-    $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:Path"
-    java -version
-    py -3 --version
-    gradle --version
-    sdkmanager --licenses
-    sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-    git clone https://github.com/smXy-mus/Chernobyl.apk.git
-    cd Chernobyl.apk
-    Set-ExecutionPolicy -Scope Process Bypass
-    .\scripts\download-three-addons.ps1
-    py -3 scripts/build-asset-manifest.py
-    py -3 scripts/check-runtime-manifest.py
-    gradle :app:assembleDebug
+On the first run, the script downloads and prepares:
+- Temurin JDK 17
+- Python 3.11.9 (embeddable distribution)
+- Gradle 8.9
+- Android command-line tools, platform-tools, Android 34 and Build-Tools 34.0.0
+- Three.js r160 modules and local decoders used by the game
 
-APK: app\build\outputs\apk\debug\app-debug.apk.
+All downloaded archives, SDK packages, Gradle dependencies and build caches are kept under `.portable\\` in the project folder. The setup script accepts Android SDK licenses and installs the required SDK packages. An internet connection is required for the initial setup and for downloading Three.js modules.
+
+The debug APK is written to:
+
+`app\\build\\outputs\\apk\\debug\\app-debug.apk`
+
+To remove the entire development environment, close PowerShell and delete the one `CHERNOBYL_BUILD` folder. This also deletes the source checkout, toolchain, SDK, caches and build outputs. Keep a separate copy of any APK or release signing key you want to preserve.
+
+The portable build scripts do not install Git, Android Studio, Node.js or the Android emulator. Downloading the repository ZIP avoids requiring Git. This setup builds the APK; it does not emulate an Android device.
 
 ## Troubleshooting
 

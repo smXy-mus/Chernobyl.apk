@@ -506,7 +506,7 @@ export class World {
     road("outer-estate-boulevard",0,-365,10,150);
     road("outer-estate-east-street",95,-365,7,130);
     road("outer-estate-west-street",-95,-365,7,130);
-    for(let i=0;i<6;i++)block("outer-estate-slab-"+i,-92+(i%3)*92,-322+Math.floor(i/3)*86,48,13,i%3===0?8.2:14.5,i%2?facadeA:facadeB,i%2);
+    for(let i=0;i<6;i++)block("outer-estate-slab-"+i,-92+(i%3)*92,-322+Math.floor(i/3)*86,48,13,i%3===0?8.2:14.5,i%2?brick:pale,i%2);
     block("outer-estate-school",0,-410,42,22,5.5,pale,0);
     for(let i=0;i<8;i++){const carpark=new THREE.Mesh(new THREE.BoxGeometry(8,.04,3),asphalt);carpark.position.set(-105+i*30,.03,-430);carpark.name="outer-estate-parking-bay-"+i;this.scene.add(carpark);}
     trees("outer-estate-green-belt",0,-365,46,116,61);

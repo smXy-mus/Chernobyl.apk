@@ -2,6 +2,20 @@
 
 ## Texture conversion
 
+### Reproducible ambientCG staging
+
+The selected source ZIPs are downloaded outside the APK tree, then only six maps are converted into the start zone. From the repository root:
+
+```sh
+bash scripts/download-assets.sh
+# Install Basis Universal separately; basisu must be available on PATH.
+python3 scripts/convert-ambientcg-textures.py
+python3 scripts/build-asset-manifest.py
+python3 scripts/check-runtime-manifest.py
+```
+
+The converter validates each KTX2 output, records its exact size and SHA-256, assigns a scene target, and writes the runtime entries. The source archives stay in `assets/source-textures/`; they are not packaged. Basis Universal is Apache-2.0 licensed; see [the official project and CLI documentation](https://github.com/BinomialLLC/basis_universal).
+
 The downloaded ambientCG ZIPs are **source material only**. Extract them into a temporary directory, inspect exact filenames, then convert the base color map to sRGB KTX2 and normal/roughness/AO maps to linear KTX2. Do not copy JPG or PNG maps into the runtime tree.
 
 Preferred target:

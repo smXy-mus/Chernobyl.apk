@@ -949,11 +949,20 @@ export class World {
         const selectedId=asset.variants&&asset.variants[this.quality.id]?asset.variants[this.quality.id]:id;
         if(asset.type==="model"&&this.runtime){
           const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});
-          // Prop GLTFs are authored in their intended world coordinates.
-          // Applying another placement offset here displaced every bundled prop twice.
+          // Original modular props are authored around a local origin; apply the
+          // explicit, versioned manifest transform so models do not stack at (0,0,0).
           const assetPath=String(asset.url).replace(/^\.\.\/app\/src\/main\/assets\//,"");
-          gltf.scene.position.set(0,0,0);
-          gltf.scene.rotation.set(0,0,0);
+          const position=Array.isArray(asset.position)&&asset.position.length===3?asset.position:[0,0,0];
+          const rotation=Array.isArray(asset.rotation)&&asset.rotation.length===3?asset.rotation:[0,0,0];
+          const scale=Array.isArray(asset.scale)&&asset.scale.length===3?asset.scale:
+            (Number.isFinite(Number(asset.scale))?[Number(asset.scale),Number(asset.scale),Number(asset.scale)]:[1,1,1]);
+          gltf.scene.position.set(Number(position[0])||0,Number(position[1])||0,Number(position[2])||0);
+          gltf.scene.rotation.set(Number(rotation[0])||0,Number(rotation[1])||0,Number(rotation[2])||0);
+          gltf.scene.scale.set(
+            Math.max(.001,Math.abs(Number(scale[0])||1)),
+            Math.max(.001,Math.abs(Number(scale[1])||1)),
+            Math.max(.001,Math.abs(Number(scale[2])||1))
+          );
           gltf.scene.name="bundled-model:"+assetPath;gltf.scene.userData.runtimeAssetUrl=assetPath;this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
           gltf.scene.updateMatrixWorld(true);
           gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;const transformed=transformCollider(node,c);if(transformed)zone.colliders.push(this.addCollider(transformed));});

@@ -696,8 +696,12 @@ ASSETS = {
             part("hut-door-lintel", "concrete", [-2.6, 2.42, 4.69], [1.42, .14, .16]),
             *[part(f"hut-window-{side}", "glass-dull", [x, 1.82, 4.62], [1.65, 1.12, .10])
               for side,x in enumerate((-4.55, 1.45))],
-            *[part(f"hut-window-reveal-{side}", "dirty-concrete", [x, 1.82, 4.68], [1.88, 1.34, .16])
+            *[part(f"hut-window-reveal-top-{side}", "dirty-concrete", [x, 2.48, 4.55], [1.92, .12, .14])
               for side,x in enumerate((-4.55, 1.45))],
+            *[part(f"hut-window-reveal-bottom-{side}", "dirty-concrete", [x, 1.16, 4.55], [1.92, .12, .14])
+              for side,x in enumerate((-4.55, 1.45))],
+            *[part(f"hut-window-reveal-side-{side}-{edge}", "dirty-concrete", [x+offset, 1.82, 4.55], [.12, 1.2, .14])
+              for side,x in enumerate((-4.55, 1.45)) for edge,offset in enumerate((-.94,.94))],
             *[part(f"hut-window-mullion-{side}", "oxidized-steel", [x, 1.82, 4.76], [.08, 1.1, .08])
               for side,x in enumerate((-4.55, 1.45))],
             part("hut-fascia-front", "dirty-concrete", [0, 3.02, 4.58], [11.8, .24, .38]),

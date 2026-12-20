@@ -31,7 +31,12 @@ export class Player {
     const speed=input.sprint?this.sprintSpeed:this.speed;
     NEXT.copy(this.position).addScaledVector(MOVE,speed*dt);
     NEXT.copy(this.position);NEXT.x=this.position.x+MOVE.x*speed*dt;if(!world.collides(NEXT,this.radius,this.height))this.position.x=NEXT.x;NEXT.copy(this.position);NEXT.z=this.position.z+MOVE.z*speed*dt;if(!world.collides(NEXT,this.radius,this.height))this.position.z=NEXT.z;
+    this.grounded=false;
     this.velocity.y-=this.gravity*dt;this.position.y+=this.velocity.y*dt;
+    if(this.velocity.y<0&&typeof world.getLandingHeight==="function"){
+      const landing=world.getLandingHeight(this.position,this.previousPosition.y,this.radius);
+      if(Number.isFinite(landing)){this.position.y=landing;this.velocity.y=0;this.grounded=true;}
+    }
     if(this.velocity.y>0&&world.collides(this.position,this.radius,this.height)){
       this.position.y=this.previousPosition.y;
       this.velocity.y=0;

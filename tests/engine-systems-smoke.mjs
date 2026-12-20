@@ -53,6 +53,15 @@ player.update(1/60,{moveX:0,moveY:0,jumpPressed:true,crouch:false,sprint:false,a
 assert.ok(player.position.y>0,"jump impulse failed");
 player.update(1/60,{moveX:0,moveY:0,crouch:true,sprint:false,aim:false},world);
 assert.equal(player.height,1.12,"crouch camera height failed");
+world.addCollider({id:"smoke-platform",type:"aabb",min:[59,1,59],max:[61,2,61]});
+const platformPlayer=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});
+platformPlayer.position.set(60,3,60);platformPlayer.previousPosition.copy(platformPlayer.position);platformPlayer.grounded=false;
+for(let i=0;i<90;i++)platformPlayer.update(1/60,{moveX:0,moveY:0,crouch:false,sprint:false,aim:false},world);
+assert.ok(Math.abs(platformPlayer.position.y-2)<1e-5&&platformPlayer.grounded,"falling player did not land on the top of an AABB platform");
+platformPlayer.position.x=63;platformPlayer.previousPosition.copy(platformPlayer.position);
+platformPlayer.update(1/60,{moveX:0,moveY:0,crouch:false,sprint:false,aim:false},world);
+assert.equal(platformPlayer.grounded,false,"walking off a platform incorrectly retained grounded state");
+platformPlayer.dispose();
 const ceilingPlayer=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});
 const ceilingWorld={getGroundHeight:()=>0,collides:(p,r,h)=>p.y+h>2.05&&p.y<2.25};
 let ceilingMaxY=0;

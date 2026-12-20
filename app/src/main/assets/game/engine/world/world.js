@@ -464,6 +464,20 @@ export class World {
       else if(position.x+radius>c.min[0]&&position.x-radius<c.max[0]&&position.z+radius>c.min[2]&&position.z-radius<c.max[2]&&position.y+height>c.min[1]&&position.y<c.max[1])return true;}
     return false;
   }
+  getLandingHeight(position,previousY,radius){
+    const candidates=this.getCollisionCandidates(position.x,position.z);
+    let landing=null;
+    for(let i=0;i<candidates.length;i++){
+      const c=candidates[i];
+      if(c.type!=="aabb")continue;
+      const overlapsX=position.x+radius>c.min[0]&&position.x-radius<c.max[0];
+      const overlapsZ=position.z+radius>c.min[2]&&position.z-radius<c.max[2];
+      if(!overlapsX||!overlapsZ)continue;
+      const top=c.max[1];
+      if(previousY>=top-1e-4&&position.y<=top&&(landing===null||top>landing))landing=top;
+    }
+    return landing;
+  }
   updateLOD(cameraPosition,farDistance=68){
     const midEnter=18,midExit=12,farEnter=Math.max(40,farDistance),farExit=Math.max(37,farEnter-6);
     for(let i=0;i<this.lodObjects.length;i++){const obj=this.lodObjects[i],d=obj.position.distanceTo(cameraPosition),old=obj.userData.level;let next=old;

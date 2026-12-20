@@ -72,7 +72,17 @@ grep -q 'function readBundled(asset)' app/src/main/assets/game/asset-manager.js
 grep -q 'a.required === true' app/src/main/assets/game/asset-manager.js
 grep -q 'optional asset skipped' app/src/main/assets/game/engine/world/world.js
 grep -q 'warnings:\[\]' app/src/main/assets/game/engine/world/world.js
-! grep -Eq '"type": "texture",[^}]*"required": true' assets/manifest/runtime-assets.json
+python3 - <<'PY'
+import json
+from pathlib import Path
+data = json.loads(Path("assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
+textures = [item for item in data.get("assets", []) if item.get("type") == "texture" and item.get("enabled") is not False]
+assert textures, "No runtime PBR textures are configured"
+assert all(item.get("required") is False for item in textures), "PBR textures must remain optional so GPU/transcoder issues cannot block the procedural start zone"
+zones = {item.get("id"): item for item in data.get("zones", [])}
+assert "zone-start" in zones, "Mandatory central Pripyat start zone is missing"
+print(f"Startup fallback contract: {len(textures)} optional PBR maps; zone-start present")
+PY
 test -s scripts/convert-ambientcg-textures.py
 test -s scripts/download-selected-textures.sh
 test -s scripts/check-texture-targets.py

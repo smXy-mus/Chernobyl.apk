@@ -406,5 +406,18 @@ assert.equal(textureTargetB.material,originalTextureMaterialB,"zone unload did n
 assert.equal(originalTextureMaterial.map,null,"zone texture leaked into original shared material");
 assert.equal(originalTextureMaterialB.map,null,"zone texture leaked into second original material");
 testTexture.dispose();
+// Decorative models and PBR maps are not allowed to prevent the procedural start zone from launching.
+world.runtime={loadGLB:async()=>{throw new Error("simulated optional model failure");},loadKTX2:async()=>{throw new Error("simulated optional KTX2 failure");},releaseZone:()=>{}};
+world.manifest={assets:[
+  {id:"optional-model",type:"model",url:"models/optional.gltf",required:false},
+  {id:"optional-texture",type:"texture",url:"textures/optional.ktx2",required:false}
+],zones:[{id:"optional-fail-zone",assets:["optional-model","optional-texture"]}]};
+const optionalFailZone=await world.loadZone("optional-fail-zone");
+assert.equal(optionalFailZone.loaded,true,"optional asset failure must not block zone startup");
+assert.deepEqual(optionalFailZone.warnings.map(item=>item.id),["optional-model","optional-texture"],"optional failures must be recorded with asset IDs");
+world.releaseZone("optional-fail-zone");
+world.runtime={loadGLB:async()=>{throw new Error("simulated mandatory model failure");},releaseZone:()=>{}};
+world.manifest={assets:[{id:"mandatory-model",type:"model",url:"models/mandatory.gltf",required:true}],zones:[{id:"mandatory-fail-zone",assets:["mandatory-model"]}]};
+await assert.rejects(world.loadZone("mandatory-fail-zone"),/mandatory-model.*simulated mandatory model failure/,"mandatory asset failure must remain fatal and identify the file");
 player.dispose();world.dispose();
-console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle and isolated KTX2 material overrides: PASS");
+console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, KTX2 material overrides and optional-asset startup fallback: PASS");

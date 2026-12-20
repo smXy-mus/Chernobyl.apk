@@ -26,6 +26,8 @@ MAX_DOWNLOAD = 64 * 1024 * 1024
 
 # Verified Poly Haven model slugs (case-sensitive where the catalogue uses capitals).
 # Only compact environment, vegetation and ordinary furnishing models are included.
+REQUIRED_ASSET_IDS = {"dead_tree_trunk", "dry_branches_medium_01", "dead_quiver_branch_01"}
+
 ASSETS = [
     {"id": "SchoolChair_01", "zone": "zone-estate", "position": [-4, 0, -370], "target": "school-classroom-furniture", "size": 0.85},
     {"id": "SchoolDesk_01", "zone": "zone-estate", "position": [0, 0, -370], "target": "school-classroom-furniture", "size": 1.2},
@@ -34,6 +36,9 @@ ASSETS = [
     {"id": "shrub_02", "zone": "zone-woodland", "position": [-235, 0, -240], "target": "woodland-shrubs", "size": 1.2},
     {"id": "tree_stump_01", "zone": "zone-woodland", "position": [-264, 0, -235], "target": "woodland-stumps", "size": 1.6},
     {"id": "tree_stump_02", "zone": "zone-woodland", "position": [-248, 0, -255], "target": "woodland-stumps", "size": 1.5},
+    {"id": "dead_tree_trunk", "zone": "zone-woodland", "position": [-258, 0, -248], "target": "woodland-deadfall-log", "size": 2.4},
+    {"id": "dry_branches_medium_01", "zone": "zone-woodland", "position": [-240, 0, -257], "target": "woodland-dry-branches", "size": 1.3},
+    {"id": "dead_quiver_branch_01", "zone": "zone-woodland", "position": [-270, 0, -246], "target": "woodland-dead-branch", "size": 0.65},
     {"id": "old_tyre", "zone": "zone-industrial", "position": [270, 0, -252], "target": "industrial-yard-debris", "size": 0.85},
     {"id": "metal_trash_can", "zone": "zone-start", "position": [14, 0, -18], "target": "pripyat-park-furniture", "size": 0.9},
     {"id": "modular_street_seating", "zone": "zone-start", "position": [18, 0, -24], "target": "pripyat-park-furniture", "size": 1.8},
@@ -100,6 +105,7 @@ def main():
     runtime = json.loads(RUNTIME_FILE.read_text(encoding="utf-8"))
     local = runtime.setdefault("localAssets", {})
     added = 0
+    added_ids = set()
     skipped = []
     with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-") as temp_dir:
         temp = Path(temp_dir)
@@ -192,6 +198,7 @@ def main():
                     "source": f"Poly Haven CC0 model: https://polyhaven.com/a/{asset_id}",
                 }
                 added += 1
+                added_ids.add(asset_id)
                 print(f"ADDED {relative}: {output.stat().st_size} bytes; author={author}; scale={scale:.6f}; source MD5 verified")
             except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
                 if output.exists():
@@ -203,6 +210,9 @@ def main():
     print(f"Poly Haven CC0 models added: {added}/{len(ASSETS)}")
     for item in skipped:
         print("SKIPPED " + item)
+    missing_required = sorted(REQUIRED_ASSET_IDS - added_ids)
+    if missing_required:
+        raise SystemExit("Required woodland groundcover models were not imported: " + ", ".join(missing_required))
     if added < 3:
         raise SystemExit("Fewer than three Poly Haven scenery models were verified; refusing to count this asset batch as complete.")
 

@@ -502,8 +502,8 @@ export class World {
     const lanePaint=makeMaterial(0x9b9b80);
     instanceBatch("district-road-center-dashes-z",new THREE.BoxGeometry(.12,.018,2.6),lanePaint,zRoadDashes);
     instanceBatch("district-road-center-dashes-x",new THREE.BoxGeometry(2.6,.018,.12),lanePaint,xRoadDashes);
-    instanceBatch("district-road-edge-lines-z",new THREE.BoxGeometry(.08,.014,1),lanePaint,zRoadEdges.map(p=>({x:p.x,y:p.y,z:p.z,sz:1})));
-    instanceBatch("district-road-edge-lines-x",new THREE.BoxGeometry(1,.014,.08),lanePaint,xRoadEdges.map(p=>({x:p.x,y:p.y,z:p.z,sx:1})));
+    instanceBatch("district-road-edge-lines-z",new THREE.BoxGeometry(.08,.014,1),lanePaint,zRoadEdges);
+    instanceBatch("district-road-edge-lines-x",new THREE.BoxGeometry(1,.014,.08),lanePaint,xRoadEdges);
 
     // District A — overgrown woodland edge: broken service tracks, irregular tree belts,
     // a small ranger/utility hut and a clearing; no regular urban street grid.

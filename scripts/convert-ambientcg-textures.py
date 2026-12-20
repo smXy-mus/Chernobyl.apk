@@ -20,7 +20,7 @@ RUNTIME_FILE = ROOT / "assets/manifest/runtime-assets.json"
 # Keep the initial level's decoded texture set deliberately small.
 SELECTION = {
     "Concrete043B": ("pripyat-ground", "surface-concrete043b-color", (16, 16)),
-    "Asphalt001": ("avenue-road-surface", "surface-asphalt001-color", (8, 8)),
+    "Asphalt001": ("lenin-avenue", "surface-asphalt001-color", (8, 8)),
     "Plaster001": ("hotel-polissya-shell", "surface-plaster001-color", (2, 2)),
     "Rust001": ("cabinet-body", "surface-rust001-color", (1, 1)),
     "Wood001": ("bench-seat", "surface-wood001-color", (1, 1)),

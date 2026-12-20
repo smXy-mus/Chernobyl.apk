@@ -51,11 +51,31 @@ jobs:
 
       - name: Build selected ambientCG KTX2 textures
         run: |
-          npm install --no-save basisu@1.16.3
-          npx --no-install basisu -help >/dev/null
-          bash scripts/download-selected-textures.sh
-          python3 scripts/convert-ambientcg-textures.py
-          rm -rf assets/source-textures
+          set -euo pipefail
+          required=(
+            app/src/main/assets/textures/surfaces/surface-asphalt001-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-bricks100-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete043b-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-ground111-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-metal001-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-metal010-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-plaster001-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-rust001-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-wood001-color.ktx2
+          )
+          missing=0
+          for file in "${required[@]}"; do
+            if [[ ! -s "$file" ]]; then missing=1; break; fi
+          done
+          if [[ "$missing" -eq 1 ]]; then
+            npm install --no-save basisu@1.16.3
+            npx --no-install basisu -help >/dev/null
+            bash scripts/download-selected-textures.sh
+            python3 scripts/convert-ambientcg-textures.py
+            rm -rf assets/source-textures
+          else
+            echo "All nine KTX2 runtime textures are already present; skipping source download and conversion."
+          fi
           python3 scripts/build-asset-manifest.py
           python3 scripts/check-runtime-manifest.py
           python3 scripts/check-texture-targets.py

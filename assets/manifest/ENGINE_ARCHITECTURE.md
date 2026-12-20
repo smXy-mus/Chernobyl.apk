@@ -8,8 +8,8 @@ The engine is a browser/WebView Three.js r160 module graph. The Android shell lo
 - `game/engine/core/quality.js`: three quality presets and framebuffer pixel budget.
 - `game/engine/core/loop.js`: fixed 60 Hz simulation with interpolated rendering and a bounded catch-up count.
 - `game/engine/core/performance.js`: opt-in FPS/frame-time, draw-call, triangle, geometry/texture count, framebuffer size and JS-heap diagnostics.
-- `game/engine/world/world.js`: reference-based Pripyat central-district blockout (Lenin Avenue, central square, Hotel Polissya, Energetik, Prometheus, fairground/Ferris wheel, Avangard stadium and Hospital No. 126), Soviet residential slabs with facade bands, balcony railings, rainwater pipes and roof vents; landmark-specific civic facades; courtyards, playground, benches, fenced park, parked-car silhouettes and instanced street lamps/fences/vehicles; LOD vegetation, dust, broadphase collision grid, lazy GLB/KTX2/HDRI zone loading and disposal; KTX2 material overrides clone shared materials per target and restore originals on zone unload.
-- `game/engine/player/player.js`: first-person camera, view weapon proxy, movement, jump, crouch, gravity, collision response, camera sway and interaction look.
+- `game/engine/world/world.js`: reference-based Pripyat central-district blockout (Lenin Avenue, central square, Hotel Polissya, Energetik, Prometheus, fairground/Ferris wheel, Avangard stadium and Hospital No. 126), Soviet residential slabs with facade bands, balcony railings, rainwater pipes and roof vents; landmark-specific civic facades; courtyards, playground, benches, fenced park, parked-car silhouettes and instanced street lamps/fences/vehicles; LOD vegetation, dust, broadphase collision grid, AABB top-surface landing queries, lazy GLB/KTX2/HDRI zone loading and disposal; KTX2 material overrides clone shared materials per target and restore originals on zone unload.
+- `game/engine/player/player.js`: first-person camera, movement, jump, crouch, gravity, axis-separated horizontal collision, vertical landing on AABB surfaces, grounded-state transitions, camera sway and interaction look.
 - `game/engine/input/input.js`: pointer-captured touch joystick/buttons, touch look, WASD, pointer lock, keyboard actions and listener cleanup.
 - `game/engine/save/save.js`: three manual slots, auto slot, localStorage snapshots, autosave timer, quick save and confirmed deletion.
 - `game/engine/quest/quest-manager.js`: three linked exploration chapters, ordered interaction/reach gates, completion tracking and migration from older save states.
@@ -25,7 +25,7 @@ The current GitHub Actions workflow:
 1. Downloads pinned Three.js r160 modules and local KTX2/GLTF/Draco/Meshopt decoders before any engine tests.
 2. Runs Node-side quest, engine-module and engine-system tests against those downloaded modules.
 3. Runs the asset-manager scenario matrix and Chromium WebGL2/SwiftShader integration smoke test, including both bundled GLTF props and collider metadata.
-4. Regenerates the runtime manifest, verifies every packaged file's exact size and SHA-256, and enforces the 1 GiB ceiling.
+4. Reuses the already committed KTX2 set when all nine runtime maps exist; otherwise downloads and converts the selected source packs. It then regenerates the runtime manifest, verifies every packaged file's exact size and SHA-256, and enforces the 1 GiB ceiling.
 5. Runs Android/game source contract checks.
 6. Builds debug and unsigned release APKs and uploads both artifacts.
 
@@ -35,8 +35,8 @@ A successful Android Gradle build is not an Android device benchmark. SwiftShade
 
 ## Current content limitations — do not mistake the engine for a finished game
 
-- The first playable area is a procedural Pripyat central-district blockout. It uses real landmark relationships and photo references, but it is not a surveyed 1:1 reconstruction. Five original low-poly GLTF props (field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet; collider extras on solid props) are bundled; most architecture and props remain procedural primitives, with deterministic procedural surface-noise textures.
-- `assets/manifest/runtime-assets.json` currently assigns five checksum-verified low-poly models to `zone-start`; the full GLB/KTX2 environment set is still pending.
+- The first playable area is a procedural Pripyat central-district blockout. It uses real landmark relationships and photo references, but it is not a surveyed 1:1 reconstruction. Nine ambientCG CC0 KTX2 color maps, five original low-poly GLTF props (field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet; collider extras on solid props), and one original OGG wind loop are bundled; most architecture and props remain procedural primitives.
+- `assets/manifest/runtime-assets.json` assigns nine checksum-verified KTX2 surfaces, five low-poly models and one OGG ambience loop to `zone-start`; a larger authored GLB/KTX2 environment set is still pending.
 - Texture resolution variants are selected by manifest `variants.low/medium/high`; no automatic resampling of a single KTX2 file occurs at runtime.
 - Original procedural wind/drone ambience, footsteps, radio static, distant metal creaks and UI/quest cues are integrated. Licensed field recordings and composed music are not yet integrated.
 - The weapon and hand are temporary geometric first-person placeholders, not final authored models or a combat system.
@@ -50,7 +50,7 @@ A successful Android Gradle build is not an Android device benchmark. SwiftShade
 - Fixed simulation: 60 Hz; at most six catch-up updates per rendered frame.
 - One shadow-casting directional light; static/local lights are not configured to cast shadows.
 - Dust and billboard instance buffers are allocated once and updated in place.
-- Player collision uses axis-separated movement and a coarse spatial grid, not a rigid-body physics engine.
+- Player collision uses axis-separated horizontal movement, a coarse spatial grid and vertical AABB top-surface landing resolution; this is not a rigid-body physics engine.
 
 ## Completion gate
 

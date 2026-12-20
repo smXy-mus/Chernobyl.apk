@@ -9,7 +9,7 @@ PACKS=(Concrete043B Asphalt001 Plaster001 Rust001 Wood001 Metal001 Bricks100 Gro
 for id in "${PACKS[@]}"; do
   file="${id}_1K-JPG.zip"
   echo "==> Downloading ${file}"
-  curl -fL --retry 3 --retry-delay 2 "https://ambientcg.com/get?file=${file}" -o "$TEX/$file"
+  curl -fL --connect-timeout 15 --max-time 120 --retry 3 --retry-delay 2 --retry-max-time 360 --retry-all-errors "https://ambientcg.com/get?file=${file}" -o "$TEX/$file"
   test -s "$TEX/$file"
   unzip -t "$TEX/$file" >/dev/null
 done

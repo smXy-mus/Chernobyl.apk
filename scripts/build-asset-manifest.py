@@ -45,10 +45,15 @@ def main() -> None:
         filename = item["url"].split("file=")[-1]
         local_file = source_dir / filename
         if local_file.is_file():
+            actual_hash = digest(local_file)
+            recorded_hash = source_hashes.get(filename)
+            if recorded_hash and recorded_hash.lower() != actual_hash:
+                raise SystemExit(f"Source archive SHA-256 mismatch: {filename}")
             item["size"] = local_file.stat().st_size
-            item["checksum"] = source_hashes.get(filename) or digest(local_file)
+            item["checksum"] = actual_hash
             item["sourceDownloaded"] = True
             item["sizeEstimated"] = False
+            item.pop("sizeNote", None)
     runtime_data = json.loads(RUNTIME_LIST.read_text(encoding="utf-8")) if RUNTIME_LIST.exists() else {"assets": []}
     local_asset_metadata = runtime_data.get("localAssets", {})
     seen = {item["id"] for item in assets}

@@ -291,7 +291,7 @@ The current source shortlist and optimization rules are tracked in the repositor
 - `assets/manifest/ASSET_MANIFEST.md` — 60-slot asset catalog, verified CC0 texture packs, Poly Haven source candidates, and audio/music acceptance criteria.
 - `assets/manifest/CREDITS.md` — ready-to-use credits text and attribution policy.
 - `assets/manifest/ASSET_PIPELINE.md` — KTX2/Basis, glTF/LOD, OGG, and size-budget workflow.
-- `scripts/download-assets.sh` — downloads the 37 selected 1K ambientCG source archives into `app/src/main/assets/textures/source/`.
+- `scripts/download-assets.sh` — downloads the 37 selected 1K ambientCG source archives into `assets/source-textures/` (outside the APK assets tree).
 
 Run from the repository root:
 

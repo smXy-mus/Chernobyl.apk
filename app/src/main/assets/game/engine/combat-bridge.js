@@ -1,10 +1,10 @@
 import { CombatSystem } from "./combat.js";
 
 export function createCombatBridge({scene,camera,player,gameState,audio,world,ui={}}){
-  const system=new CombatSystem({scene,camera,player,gameState,audio,world,ui});
+  const system=new CombatSystem({scene,camera,player,gameState,audio,ui,world});
   return {
     system,
-    init(){const center=player.position.clone();system.spawnPatrol(center,3,13);return system;},
+    init(){return system;},
     update(dt,input){system.update(dt,input);},
     fire(){return system.fire();},
     reload(){return system.reload();},

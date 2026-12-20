@@ -13,7 +13,7 @@ def require(condition, message):
 
 
 markers = (
-    'pad("yaniv-cargo-quay-apron",300,330,194,104',
+    'pad("yaniv-cargo-quay-apron",300,330,194,74',
     'road("yaniv-cargo-port-access-road",335,242.5,9,85)',
     'road("yaniv-cargo-yard-entry-road",310,285,50,9)',
     'block("yaniv-cargo-warehouse-west",220,307,28,20,8.2',

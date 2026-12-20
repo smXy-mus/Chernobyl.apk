@@ -2,7 +2,7 @@
 
 ## Assets
 
-**CHERNOBYL_FP project** — original low-poly field radio model (`models/props/field-radio.gltf`), bus-stop prop kit (`models/props/bus-stop-prop-kit.gltf`), park bench (`models/props/pripyat-bench.gltf`), street lamp (`models/props/pripyat-street-lamp.gltf`), electrical cabinet (`models/props/pripyat-electrical-cabinet.gltf`), deterministic procedural surface textures, and procedural environmental sound synthesis. Project-created assets are dedicated to CC0 1.0 Universal.
+**CHERNOBYL_FP project** — original low-poly field radio model (`models/props/field-radio.gltf`), bus-stop prop kit (`models/props/bus-stop-prop-kit.gltf`), park bench (`models/props/pripyat-bench.gltf`), street lamp (`models/props/pripyat-street-lamp.gltf`), electrical cabinet (`models/props/pripyat-electrical-cabinet.gltf`), and the synthesized ambient wind loop (`audio/ambience/pripyat-wind.ogg`). Project-created assets are dedicated to CC0 1.0 Universal.
 
 **ambientCG** — PBR material library. Selected material packs are released under CC0 1.0 Universal. Attribution is not required; credit is provided as a courtesy.  
 https://ambientcg.com/  
@@ -14,7 +14,7 @@ License: https://polyhaven.com/license
 
 ## Audio and music
 
-Audio recordings and music will be credited here only after the exact file, creator, source page, and license have been verified. No CC-BY-NC material is accepted. Original procedural ambience and sound effects are created in the CHERNOBYL_FP project and dedicated to CC0 1.0 Universal. No third-party recordings or music are currently integrated into the runtime build.
+Third-party audio recordings and music will be credited here only after the exact file, creator, source page, and license have been verified. No CC-BY-NC material is accepted. The bundled ambient wind loop is original synthesized audio created in the CHERNOBYL_FP project and dedicated to CC0 1.0 Universal. No third-party recordings or music are currently integrated into the runtime build.
 
 ## In-game short credits
 

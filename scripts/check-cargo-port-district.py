@@ -14,11 +14,13 @@ def require(condition, message):
 
 markers = (
     'pad("yaniv-cargo-quay-apron",300,330,194,104',
-    'road("yaniv-cargo-port-access-road",285,285,9,150)',
+    'road("yaniv-cargo-port-access-road",335,242.5,9,85)',
+    'road("yaniv-cargo-yard-entry-road",310,285,50,9)',
     'block("yaniv-cargo-warehouse-west",218,307,28,20,8.2',
     'block("yaniv-cargo-warehouse-east",382,307,28,20,8.2',
     'yaniv-cargo-rail-spur-rails',
     'yaniv-cargo-rail-crossing-deck-north',
+    'yaniv-cargo-rail-spur-crossing-deck',
     'yaniv-cargo-container-end-doors',
     'yaniv-cargo-container-lock-bars',
     'yaniv-cargo-containers-rust',

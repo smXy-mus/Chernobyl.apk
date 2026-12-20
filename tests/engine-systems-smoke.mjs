@@ -70,12 +70,10 @@ const doorPlayer={position:new THREE.Vector3(-5.35,0,-2.0),forward:new THREE.Vec
 assert.equal(environment.interact(doorPlayer),true,"nearby service door interaction was not detected");
 assert.equal(environment.doorOpen,true,"service door state was not marked open");
 assert.equal(world.colliders.includes(environment.doorCollider),true,"closed service door collider was not registered");
-assert.equal(world.removeCollider(environment.doorCollider),true,"world failed to remove a dynamic collider");
-const restoredDoorCollider=world.addCollider({type:"aabb",id:"service-door-test",min:[-5.42,0,-4.58],max:[-4.18,2.12,-4.42]});
-environment.doorCollider=restoredDoorCollider;
 for(let i=0;i<30;i++)environment.update(1/60);
 assert.ok(environment.doorPivot.rotation.y<-.9,"service door did not animate open");
-assert.equal(world.colliders.includes(environment.doorCollider),true,"door collider test fixture unexpectedly disappeared");
+assert.equal(environment.doorCollider,null,"opened service door retained its collision blocker");
+assert.equal(world.colliders.some(collider=>collider.id==="interactive-service-door"),false,"opened service door collider remained in the world grid");
 const doorSave=environment.serialize();
 const restoredDoor=new EnvironmentalInteractions({scene:new THREE.Scene()});
 restoredDoor.deserialize(doorSave);

@@ -624,6 +624,38 @@
       "author": "ambientCG",
       "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
       "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading."
+    },
+    {
+      "type": "texture",
+      "format": "zip",
+      "checksum": null,
+      "required": false,
+      "enabled": false,
+      "license": "CC0",
+      "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading.",
+      "id": "source-bricks097",
+      "url": "https://ambientcg.com/get?file=Bricks097_1K-JPG.zip",
+      "size": 5000000
+    },
+    {
+      "type": "texture",
+      "format": "zip",
+      "checksum": null,
+      "required": false,
+      "enabled": false,
+      "license": "CC0",
+      "note": "Source archive only; not a runtime asset. Generate a SHA-256 after downloading and converting selected maps.",
+      "sizeEstimated": true,
+      "author": "ambientCG",
+      "attribution": "ambientCG — CC0 1.0 Universal; attribution is not required (credit appreciated).",
+      "sizeNote": "Estimated archive size; replace with the measured byte size and SHA-256 after downloading.",
+      "id": "source-plaster007",
+      "url": "https://ambientcg.com/get?file=Plaster007_1K-JPG.zip",
+      "size": 8000000
     }
   ]
 }

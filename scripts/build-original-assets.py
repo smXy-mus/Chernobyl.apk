@@ -1233,8 +1233,8 @@ def main():
         position = PLACEMENTS[asset_id]["position"]
         (cx, cz), radius = ZONE_LAYOUT[zone]
         distance = math.hypot(float(position[0]) - cx, float(position[2]) - cz)
-        if distance > radius + 35.0:
-            misplaced.append(f"{asset_id}: position is {distance:.1f}m from {zone} streaming centre (limit {radius + 35.0:.1f}m)")
+        if distance > radius:
+            misplaced.append(f"{asset_id}: position is {distance:.1f}m from {zone} streaming centre (limit {radius:.1f}m)")
     if misplaced:
         raise SystemExit("Environment assets are outside their streaming zones:\n" + "\n".join(misplaced))
     changed = False

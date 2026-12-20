@@ -204,6 +204,8 @@ saves.save("slot1","Pripyat");
 assert.equal(saves.list().filter(x=>x.exists).length,1,"manual save slot write failed");
 assert.equal(saves.load("slot1").location,"Pripyat","save slot read failed");
 assert.equal(restored.health,76,"health state was not restored");
+localStorage.setItem("chernobyl-save-v1:slot2",JSON.stringify({version:1,gameTime:125,player:{position:[0,0,0]}}));
+assert.equal(saves.load("slot2").gameTimeSeconds,125,"legacy save game time must remain in seconds when restored");
 saves.save("auto","Pripyat");assert.ok(saves.list().find(x=>x.slot==="auto").exists,"auto slot missing");
 assert.ok(saves.delete("slot1"),"confirmed slot deletion failed");
 saves.quickSave("Pause checkpoint");assert.equal(saves.load("auto").location,"Pause checkpoint","quick-save checkpoint round-trip failed");

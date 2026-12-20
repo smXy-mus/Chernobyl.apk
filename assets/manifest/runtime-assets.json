@@ -1,5 +1,5 @@
 {
-  "version": 20,
+  "version": 22,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -1977,43 +1977,43 @@
       "position": [
         1.5,
         0.72,
-        -4
+        -4.0
       ]
     },
     "models/props/bus-stop-prop-kit.gltf": {
       "required": true,
       "zone": "zone-start",
       "position": [
-        24,
-        0,
-        -28
+        24.0,
+        0.0,
+        -28.0
       ]
     },
     "models/props/pripyat-bench.gltf": {
       "required": true,
       "zone": "zone-start",
       "position": [
-        18,
-        0,
-        -8
+        18.0,
+        0.0,
+        -8.0
       ]
     },
     "models/props/pripyat-street-lamp.gltf": {
       "required": true,
       "zone": "zone-start",
       "position": [
-        11,
-        0,
-        -18
+        11.0,
+        0.0,
+        -18.0
       ]
     },
     "models/props/pripyat-electrical-cabinet.gltf": {
       "required": true,
       "zone": "zone-start",
       "position": [
-        -12,
-        0,
-        -16
+        -12.0,
+        0.0,
+        -16.0
       ]
     },
     "audio/ambience/pripyat-wind.ogg": {
@@ -2028,9 +2028,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        268,
-        0,
-        234
+        268.0,
+        0.0,
+        234.0
       ]
     },
     "models/environment/railway-platform-shelter.gltf": {
@@ -2041,9 +2041,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        246,
-        0,
-        250
+        246.0,
+        0.0,
+        250.0
       ]
     },
     "models/environment/concrete-road-barrier.gltf": {
@@ -2054,9 +2054,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        4,
-        0,
-        -24
+        4.0,
+        0.0,
+        -24.0
       ]
     },
     "models/environment/soviet-road-sign.gltf": {
@@ -2067,9 +2067,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -8,
-        0,
-        -28
+        -8.0,
+        0.0,
+        -28.0
       ]
     },
     "models/environment/industrial-pipe-rack.gltf": {
@@ -2080,9 +2080,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        263,
-        0,
-        -249
+        263.0,
+        0.0,
+        -249.0
       ]
     },
     "models/environment/water-pump-unit.gltf": {
@@ -2093,9 +2093,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -256,
-        0,
-        -246
+        -256.0,
+        0.0,
+        -246.0
       ]
     },
     "models/environment/electrical-transformer.gltf": {
@@ -2106,9 +2106,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -238,
-        0,
-        -256
+        -238.0,
+        0.0,
+        -256.0
       ]
     },
     "models/environment/drainage-grate.gltf": {
@@ -2119,9 +2119,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        0,
-        0,
-        332
+        0.0,
+        0.0,
+        332.0
       ]
     },
     "models/environment/wooden-pallet.gltf": {
@@ -2132,9 +2132,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        255,
-        0,
-        -264
+        255.0,
+        0.0,
+        -264.0
       ]
     },
     "models/environment/park-trash-bin.gltf": {
@@ -2145,9 +2145,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        15,
-        0,
-        -9
+        15.0,
+        0.0,
+        -9.0
       ]
     },
     "models/environment/school-desk.gltf": {
@@ -2158,9 +2158,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        8,
-        0,
-        -362
+        8.0,
+        0.0,
+        -362.0
       ]
     },
     "models/environment/apartment-radiator.gltf": {
@@ -2171,9 +2171,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        4,
-        0,
-        -11
+        4.0,
+        0.0,
+        -11.0
       ]
     },
     "models/environment/utility-pole.gltf": {
@@ -2184,9 +2184,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -270,
-        0,
-        -230
+        -270.0,
+        0.0,
+        -230.0
       ]
     },
     "models/environment/broken-fence-panel.gltf": {
@@ -2197,9 +2197,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        240,
-        0,
-        -268
+        240.0,
+        0.0,
+        -268.0
       ]
     },
     "models/environment/stair-handrail.gltf": {
@@ -2210,9 +2210,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        15,
-        0,
-        -360
+        15.0,
+        0.0,
+        -360.0
       ]
     },
     "models/environment/apartment-door-frame.gltf": {
@@ -2223,9 +2223,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -5,
-        0,
-        -12
+        -5.0,
+        0.0,
+        -12.0
       ]
     },
     "audio/ambience/wind-gust-loop.ogg": {
@@ -2264,9 +2264,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -15,
-        0,
-        -12
+        -15.0,
+        0.0,
+        -12.0
       ]
     },
     "models/environment/concrete-planter.gltf": {
@@ -2277,9 +2277,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        14,
-        0,
-        -4
+        14.0,
+        0.0,
+        -4.0
       ]
     },
     "models/environment/stairwell-window-frame.gltf": {
@@ -2290,9 +2290,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -12,
-        0,
-        -362
+        -12.0,
+        0.0,
+        -362.0
       ]
     },
     "models/environment/industrial-cable-reel.gltf": {
@@ -2303,9 +2303,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        264,
-        0,
-        -260
+        264.0,
+        0.0,
+        -260.0
       ]
     },
     "models/environment/railway-platform-bench.gltf": {
@@ -2316,9 +2316,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        252,
-        0,
-        248
+        252.0,
+        0.0,
+        248.0
       ]
     },
     "models/environment/school-locker.gltf": {
@@ -2329,9 +2329,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        14,
-        0,
-        -368
+        14.0,
+        0.0,
+        -368.0
       ]
     },
     "models/environment/classroom-chair.gltf": {
@@ -2342,9 +2342,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        17,
-        0,
-        -365
+        17.0,
+        0.0,
+        -365.0
       ]
     },
     "models/environment/street-bollard.gltf": {
@@ -2355,9 +2355,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -15,
-        0,
-        -20
+        -15.0,
+        0.0,
+        -20.0
       ]
     },
     "models/environment/drainage-ladder.gltf": {
@@ -2368,9 +2368,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        18,
-        0,
-        337
+        18.0,
+        0.0,
+        337.0
       ]
     },
     "models/environment/bus-stop-shelter.gltf": {
@@ -2381,9 +2381,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        22,
-        0,
-        -28
+        22.0,
+        0.0,
+        -28.0
       ]
     },
     "models/environment/playground-slide.gltf": {
@@ -2394,9 +2394,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -22,
-        0,
-        -18
+        -22.0,
+        0.0,
+        -18.0
       ]
     },
     "models/environment/playground-swing-frame.gltf": {
@@ -2407,9 +2407,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -28,
-        0,
-        -14
+        -28.0,
+        0.0,
+        -14.0
       ]
     },
     "models/environment/park-fountain.gltf": {
@@ -2420,9 +2420,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        0,
-        0,
-        -42
+        0.0,
+        0.0,
+        -42.0
       ]
     },
     "models/environment/village-well.gltf": {
@@ -2433,9 +2433,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -252,
-        0,
-        242
+        -252.0,
+        0.0,
+        242.0
       ]
     },
     "models/environment/village-yard-gate.gltf": {
@@ -2446,9 +2446,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -238,
-        0,
-        228
+        -238.0,
+        0.0,
+        228.0
       ]
     },
     "models/environment/industrial-drum-stack.gltf": {
@@ -2459,9 +2459,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        274,
-        0,
-        -258
+        274.0,
+        0.0,
+        -258.0
       ]
     },
     "models/environment/industrial-valve-assembly.gltf": {
@@ -2472,9 +2472,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        242,
-        0,
-        -238
+        242.0,
+        0.0,
+        -238.0
       ]
     },
     "models/environment/railway-crossing-barrier.gltf": {
@@ -2485,9 +2485,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        232,
-        0,
-        264
+        232.0,
+        0.0,
+        264.0
       ]
     },
     "models/environment/school-blackboard.gltf": {
@@ -2498,9 +2498,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -8,
-        0,
-        -370
+        -8.0,
+        0.0,
+        -370.0
       ]
     },
     "models/environment/school-corridor-door.gltf": {
@@ -2511,9 +2511,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        5,
-        0,
-        -372
+        5.0,
+        0.0,
+        -372.0
       ]
     },
     "models/environment/apartment-balcony-railing.gltf": {
@@ -2524,9 +2524,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        22,
-        0,
-        -382
+        22.0,
+        0.0,
+        -382.0
       ]
     },
     "models/environment/drainage-concrete-steps.gltf": {
@@ -2537,9 +2537,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -24,
-        0,
-        344
+        -24.0,
+        0.0,
+        344.0
       ]
     },
     "models/environment/village-fence-gate.gltf": {
@@ -2550,9 +2550,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -244,
-        0,
-        236
+        -244.0,
+        0.0,
+        236.0
       ]
     },
     "models/environment/village-woodpile.gltf": {
@@ -2563,9 +2563,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -258,
-        0,
-        246
+        -258.0,
+        0.0,
+        246.0
       ]
     },
     "models/environment/village-wash-tub.gltf": {
@@ -2576,9 +2576,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -250,
-        0,
-        230
+        -250.0,
+        0.0,
+        230.0
       ]
     },
     "models/environment/woodland-stump-cluster.gltf": {
@@ -2589,9 +2589,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -272,
-        0,
-        -250
+        -272.0,
+        0.0,
+        -250.0
       ]
     },
     "models/environment/woodland-dead-shrub.gltf": {
@@ -2602,9 +2602,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -232,
-        0,
-        -258
+        -232.0,
+        0.0,
+        -258.0
       ]
     },
     "models/environment/woodland-concrete-culvert.gltf": {
@@ -2615,9 +2615,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -244,
-        0,
-        -224
+        -244.0,
+        0.0,
+        -224.0
       ]
     },
     "models/environment/industrial-damaged-cabinet.gltf": {
@@ -2628,9 +2628,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        248,
-        0,
-        -254
+        248.0,
+        0.0,
+        -254.0
       ]
     },
     "models/environment/industrial-concrete-pipe.gltf": {
@@ -2641,9 +2641,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        278,
-        0,
-        -246
+        278.0,
+        0.0,
+        -246.0
       ]
     },
     "models/environment/industrial-steel-drum.gltf": {
@@ -2654,9 +2654,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        260,
-        0,
-        -270
+        260.0,
+        0.0,
+        -270.0
       ]
     },
     "models/environment/railway-trackside-cabinet.gltf": {
@@ -2667,9 +2667,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        258,
-        0,
-        242
+        258.0,
+        0.0,
+        242.0
       ]
     },
     "models/environment/railway-platform-clock.gltf": {
@@ -2680,9 +2680,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        250,
-        0,
-        252
+        250.0,
+        0.0,
+        252.0
       ]
     },
     "models/environment/school-wall-radiator.gltf": {
@@ -2693,9 +2693,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -2,
-        0,
-        -366
+        -2.0,
+        0.0,
+        -366.0
       ]
     },
     "models/environment/school-coat-hooks.gltf": {
@@ -2706,9 +2706,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        10,
-        0,
-        -374
+        10.0,
+        0.0,
+        -374.0
       ]
     },
     "models/environment/apartment-stairwell-mail-slot.gltf": {
@@ -2719,9 +2719,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -16,
-        0,
-        -364
+        -16.0,
+        0.0,
+        -364.0
       ]
     },
     "models/environment/apartment-stairwell-bench.gltf": {
@@ -2732,9 +2732,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -20,
-        0,
-        -366
+        -20.0,
+        0.0,
+        -366.0
       ]
     },
     "models/environment/playground-climbing-frame.gltf": {
@@ -2745,9 +2745,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -34,
-        0,
-        -20
+        -34.0,
+        0.0,
+        -20.0
       ]
     },
     "models/environment/park-bench-broken.gltf": {
@@ -2758,9 +2758,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        5,
-        0,
-        -32
+        5.0,
+        0.0,
+        -32.0
       ]
     },
     "models/environment/street-drain-cover.gltf": {
@@ -2771,9 +2771,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -5,
-        0,
-        -22
+        -5.0,
+        0.0,
+        -22.0
       ]
     },
     "models/environment/street-utility-hatch.gltf": {
@@ -2784,9 +2784,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        8,
-        0,
-        -26
+        8.0,
+        0.0,
+        -26.0
       ]
     },
     "models/environment/drainage-bank-ladder.gltf": {
@@ -2797,9 +2797,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        24,
-        0,
-        342
+        24.0,
+        0.0,
+        342.0
       ]
     },
     "models/polyhaven/SchoolChair_01.glb": {
@@ -3026,8 +3026,8 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        55,
-        0,
+        55.0,
+        0.0,
         -17.85
       ]
     },
@@ -3039,8 +3039,8 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        26,
-        0,
+        26.0,
+        0.0,
         -21.42
       ]
     },
@@ -3052,8 +3052,8 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        75,
-        0,
+        75.0,
+        0.0,
         -36.5
       ]
     },
@@ -3065,8 +3065,8 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        74,
-        0,
+        74.0,
+        0.0,
         -51.9
       ]
     },
@@ -3078,9 +3078,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        95,
-        0,
-        -26
+        95.0,
+        0.0,
+        -26.0
       ]
     },
     "models/environment/school-entrance-facade-kit.gltf": {
@@ -3091,9 +3091,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        0,
-        0,
-        -399
+        0.0,
+        0.0,
+        -399.0
       ]
     },
     "models/environment/hotel-polissya-rooftop-sign-frame.gltf": {
@@ -3104,7 +3104,7 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        55,
+        55.0,
         12.2,
         -21.82
       ]
@@ -3117,8 +3117,8 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        55,
-        0,
+        55.0,
+        0.0,
         -18.9
       ]
     },
@@ -3130,8 +3130,8 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        26,
-        0,
+        26.0,
+        0.0,
         -21.5
       ]
     },
@@ -3143,8 +3143,8 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        75,
-        0,
+        75.0,
+        0.0,
         -36.5
       ]
     },
@@ -3156,9 +3156,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        74,
-        0,
-        -52
+        74.0,
+        0.0,
+        -52.0
       ]
     },
     "models/environment/residential-nine-storey-balcony-grid.gltf": {
@@ -3169,9 +3169,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        28,
-        0,
-        -55
+        28.0,
+        0.0,
+        -55.0
       ]
     },
     "models/environment/school-long-window-bays.gltf": {
@@ -3182,9 +3182,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        11,
-        0,
-        -399
+        11.0,
+        0.0,
+        -399.0
       ]
     },
     "models/environment/avangard-stadium-terrace.gltf": {
@@ -3195,9 +3195,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        57,
-        0,
-        -137
+        57.0,
+        0.0,
+        -137.0
       ]
     },
     "models/environment/sixteen-storey-tower-facade-grid.gltf": {
@@ -3205,8 +3205,8 @@
       "zone": "zone-start",
       "target": "sixteen-storey-tower",
       "position": [
-        -58,
-        0,
+        -58.0,
+        0.0,
         -72.95
       ],
       "license": "CC0-1.0",
@@ -3218,8 +3218,8 @@
       "zone": "zone-start",
       "target": "palace-of-culture-energetik",
       "position": [
-        26,
-        0,
+        26.0,
+        0.0,
         -21.32
       ],
       "license": "CC0-1.0",
@@ -3231,9 +3231,9 @@
       "zone": "zone-start",
       "target": "pripyat-city-administration",
       "position": [
-        55,
-        0,
-        -1
+        55.0,
+        0.0,
+        -1.0
       ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
@@ -3244,8 +3244,8 @@
       "zone": "zone-start",
       "target": "pripyat-shopping-centre",
       "position": [
-        -25,
-        0,
+        -25.0,
+        0.0,
         -23.5
       ],
       "license": "CC0-1.0",
@@ -3257,9 +3257,9 @@
       "zone": "zone-start",
       "target": "pripyat-music-school",
       "position": [
-        42,
-        0,
-        -43
+        42.0,
+        0.0,
+        -43.0
       ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",

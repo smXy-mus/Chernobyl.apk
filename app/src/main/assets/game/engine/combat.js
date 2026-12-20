@@ -31,7 +31,7 @@ export class CombatSystem {
   _updateHud(){const a=this.getAmmo();this.ui.setAmmoStatus?.(a);if(this.ui.ammo)this.ui.ammo.textContent=a.mag+" / "+a.reserve+" · "+a.name+(a.reloading?" · ПЕРЕЗАРЯДКА":"");}
   _setWeaponVisual(){
     const rig=this.player?.weapon;if(!rig)return;
-    while(rig.children.length){const child=rig.children.pop();if(child.parent)child.parent.remove(child);}
+    while(rig.children.length){const child=rig.children[0];rig.remove(child);if(child.geometry)child.geometry.dispose();if(child.material){const list=Array.isArray(child.material)?child.material:[child.material];list.forEach(m=>m.dispose());}}
     const d=WEAPONS[this.weaponId],metal=new THREE.MeshStandardMaterial({color:d.color,roughness:.58,metalness:.38}),dark=new THREE.MeshStandardMaterial({color:0x202521,roughness:.82}),wood=new THREE.MeshStandardMaterial({color:this.weaponId==="shotgun"?0x604b36:0x343a34,roughness:.9});
     const add=(geo,mat,pos,rot)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(rot)m.rotation.set(...rot);m.castShadow=true;rig.add(m);return m;};
     const long=this.weaponId==="shotgun"||this.weaponId==="marksman"?.78:.52;
@@ -53,7 +53,7 @@ export class CombatSystem {
     for(let side of [-1,1])for(let row=0;row<2;row++){const pivot=new THREE.Group();pivot.position.set(side*.16*s,row===0?.95*s:.42*s,0);const limb=new THREE.Mesh(limbGeo,limbMat);limb.position.y=-.2*s;limb.castShadow=true;limb.userData.enemyRoot=group;pivot.add(limb);group.add(pivot);limbs.push({pivot,side,row});}
     if(type==="brute"){const shoulderGeo=new THREE.SphereGeometry(.24*s,7,5);for(let side of [-1,1]){const shoulder=new THREE.Mesh(shoulderGeo,bodyMat);shoulder.position.set(side*.34*s,1.05*s,0);group.add(shoulder);}}
     group.position.copy(position);this.scene.add(group);
-    const enemy={group,body,head,limbs,hp:cfg.hp,maxHp:cfg.hp,speed:cfg.speed,damage:cfg.damage,range:cfg.range,attackCd:cfg.attack,attackTimer:rand(.3,1.1),alert:false,dead:false,type,phase:rand(0,Math.PI*2),stun:0,attackWindup:0,walkBlend:0};
+    const enemy={group,body,head,limbs,hp:cfg.hp,maxHp:cfg.hp,speed:cfg.speed,damage:cfg.damage,range:cfg.range,attackCd:cfg.attack,attackTimer:rand(.3,1.1),alert:false,dead:false,type,phase:rand(0,Math.PI*2),stun:0,attackWindup:0,walkBlend:0,corpseTimer:0};
     this.enemies.push(enemy);return enemy;
   }
   _validSpawn(x,z,minDistance=18,maxDistance=46){
@@ -112,7 +112,7 @@ export class CombatSystem {
     e.body.rotation.z=Math.sin(e.phase*.5)*.035*e.walkBlend;e.head.rotation.y=Math.sin(e.phase*.35)*.12;
     if(e.stun>0){e.stun=Math.max(0,e.stun-dt);e.body.rotation.x=-.22;}
     else e.body.rotation.x=Math.sin(e.phase*.7)*.035;
-    if(e.hp<=0){e.group.rotation.z+=(e.type==="crawler"?-.9:.65)*dt*3;e.group.position.y=Math.max(-.55,e.group.position.y-dt*.8);}
+    if(e.hp<=0){e.corpseTimer+=dt;e.group.rotation.z+=(e.type==="crawler"?-.9:.65)*dt*3;e.group.position.y=Math.max(-.55,e.group.position.y-dt*.8);}
   }
   update(dt,input={}){
     if(this.disposed)return;const step=Math.max(0,Math.min(.05,dt));this.elapsed+=step;
@@ -129,7 +129,7 @@ export class CombatSystem {
       this.tmp.subVectors(p,e.group.position);this.tmp.y=0;
       if(dist>54)continue;
       if(dist<e.range){e.attackTimer-=step;if(e.attackTimer<=0){this.gameState.health=Math.max(0,this.gameState.health-e.damage);e.attackTimer=e.attackCd;this.ui.hurt?.();if(this.gameState.health===0)this.ui.playerDied?.();}}
-      else if(dist>.85){this.tmp.normalize();const speed=e.speed*(dist>16?1.12:1);e.group.position.addScaledVector(this.tmp,speed*step);}
+      else if(dist>.85){this.tmp.normalize();const speed=e.speed*(dist>16?1.12:1),nx=e.group.position.x+this.tmp.x*speed*step,nz=e.group.position.z+this.tmp.z*speed*step;if(!this.world?.collides?.({x:nx,y:0,z:nz},.38*ENEMY_TYPES[e.type].scale,1.7*ENEMY_TYPES[e.type].scale))e.group.position.set(nx,e.group.position.y,nz);}
       e.group.lookAt(p.x,e.group.position.y,p.z);
     }
   }

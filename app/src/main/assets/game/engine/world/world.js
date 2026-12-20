@@ -571,10 +571,17 @@ export class World {
       this.addCollider({type:"aabb",id:"drainage-concrete-bank-collider-"+i,min:[-105,0,z-2],max:[105,.55,z+2]});
     }
     instanceBatch("drainage-concrete-banks",new THREE.BoxGeometry(210,.55,4),concrete,bankItems);
-    const bridgeItems=[];
+    const bridgeItems=[],bridgeRampItems=[];
+    const rampAngle=Math.atan(.54/4);
     for(let i=0;i<3;i++){
-      const x=[-62,0,62][i];bridgeItems.push({x,y:.35,z:335});
-      this.addCollider({type:"aabb",id:"drainage-maintenance-bridge-collider-"+i,min:[x-6,.08,314],max:[x+6,.62,356]});
+      const x=[-62,0,62][i];bridgeItems.push({x,y:.29,z:335});
+      this.addCollider({type:"aabb",id:"drainage-maintenance-bridge-collider-"+i,min:[x-6,.04,314],max:[x+6,.54,356]});
+      const northRamp=new THREE.Mesh(new THREE.BoxGeometry(12,.08,4),concrete);
+      northRamp.position.set(x,.27,312);northRamp.rotation.x=-rampAngle;northRamp.name="drainage-bridge-north-ramp-"+i;this.scene.add(northRamp);
+      const southRamp=new THREE.Mesh(new THREE.BoxGeometry(12,.08,4),concrete);
+      southRamp.position.set(x,.27,358);southRamp.rotation.x=rampAngle;southRamp.name="drainage-bridge-south-ramp-"+i;this.scene.add(southRamp);
+      this.addRamp({minX:x-6,maxX:x+6,minZ:310,maxZ:314,startY:0,endY:.54,axis:"z"});
+      this.addRamp({minX:x-6,maxX:x+6,minZ:356,maxZ:360,startY:.54,endY:0,axis:"z"});
     }
     instanceBatch("drainage-maintenance-bridges",new THREE.BoxGeometry(12,.5,42),concrete,bridgeItems);
     trees("drainage-reeds-and-willows",0,335,56,105,48);

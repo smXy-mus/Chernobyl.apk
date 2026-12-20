@@ -6,7 +6,7 @@ on:
 
 concurrency:
   group: asset-validation-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   validate:
@@ -21,7 +21,7 @@ jobs:
           node-version: "22"
       - name: Validate manifest sources and generator
         run: |
-          python -m py_compile scripts/build-asset-manifest.py scripts/build-original-assets.py scripts/build-asset-catalog.py
+          python -m py_compile scripts/build-asset-manifest.py scripts/build-original-assets.py scripts/build-asset-catalog.py scripts/download-polyhaven-models.py
           python -m json.tool assets/manifest/asset-sources.json >/dev/null
           python -m json.tool assets/manifest/runtime-assets.json >/dev/null
           python scripts/build-asset-manifest.py
@@ -52,7 +52,7 @@ jobs:
         run: |
           bash -n scripts/download-assets.sh
           bash -n scripts/download-selected-textures.sh
-          python -m py_compile scripts/convert-ambientcg-textures.py scripts/check-texture-targets.py
+          python -m py_compile scripts/convert-ambientcg-textures.py scripts/check-texture-targets.py scripts/download-polyhaven-models.py
           bash -n scripts/download-three-addons.sh
       - name: Run browser integration tests
         run: |

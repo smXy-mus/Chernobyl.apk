@@ -25,7 +25,7 @@ export class GameEngine {
     this.gameState={health:100,radiation:0,inventory:[],questFlags:{},story:{},gameTimeSeconds:0,completion:0};this._createQuestManager();
     this.saves=new SaveManager({getState:()=>this._snapshot(),loadState:data=>this._restore(data),onSlotsChanged:()=>this._renderSlots()});
     this.audio=new AudioMixer(this.settings.audio||{});
-    this.combatBridge=createCombatBridge({player:this.player,gameState:this.gameState,audio:this.audio,world:this.world});
+    this.combatBridge=createCombatBridge({scene:this.scene,camera:this.camera,player:this.player,gameState:this.gameState,audio:this.audio,world:this.world,ui:{ammo:this.ui.ammo,hitMarker:()=>this._notify("ПОПАДАНИЕ"),killMarker:()=>this._notify("ЦЕЛЬ УСТРАНЕНА"),hurt:()=>this._notify("ВЫ ПОЛУЧИЛИ УРОН"),playerDied:()=>this._notify("СОСТОЯНИЕ КРИТИЧЕСКОЕ"),weaponChanged:()=>this._notify("ОРУЖИЕ ПЕРЕКЛЮЧЕНО")}});
     this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audio.getState()});
     this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now)});
     this.started=false;this.lastInteraction=0;this.stepTimer=0;this.creakTimer=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this._renderInventory();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
@@ -79,13 +79,13 @@ export class GameEngine {
     this.saves.startAutosave(()=>this.location);
     this._notify("СЦЕНА АКТИВНА · "+this.location+" · "+this.quests.getObjective());
   }
-  _update(dt){const input=this.input.sample();this.player.update(dt,input,this.world);if(this.ui.staminaFill){this.ui.staminaFill.style.width=(this.player.stamina/this.player.maxStamina*100).toFixed(1)+"%";this.ui.staminaFill.classList.toggle("low",this.player.stamina<25);this.ui.staminaFill.parentElement?.classList.toggle("active",this.player.sprinting||this.player.stamina<this.player.maxStamina);}this.world.update(dt,this.player);if(this.quests.update(this.player.position,this.world.landmarks||[])){}this.gameState.gameTimeSeconds+=dt;const moving=Math.hypot(input.moveX,input.moveY)>.18;if(this.player.grounded&&moving){this.stepTimer+=dt;const interval=input.sprint ? .36 : .52;if(this.stepTimer>=interval){this.stepTimer-=interval;this.audio.playFootstep();}}else this.stepTimer=0;this.creakTimer+=dt;if(this.creakTimer>31){this.creakTimer=0;this.audio.playDistantCreak();}
+  _update(dt){const input=this.input.sample();this.player.update(dt,input,this.world);this.combatBridge.update(dt,input);if(this.ui.staminaFill){this.ui.staminaFill.style.width=(this.player.stamina/this.player.maxStamina*100).toFixed(1)+"%";this.ui.staminaFill.classList.toggle("low",this.player.stamina<25);this.ui.staminaFill.parentElement?.classList.toggle("active",this.player.sprinting||this.player.stamina<this.player.maxStamina);}this.world.update(dt,this.player);if(this.quests.update(this.player.position,this.world.landmarks||[])){}this.gameState.gameTimeSeconds+=dt;const moving=Math.hypot(input.moveX,input.moveY)>.18;if(this.player.grounded&&moving){this.stepTimer+=dt;const interval=input.sprint ? .36 : .52;if(this.stepTimer>=interval){this.stepTimer-=interval;this.audio.playFootstep();}}else this.stepTimer=0;this.creakTimer+=dt;if(this.creakTimer>31){this.creakTimer=0;this.audio.playDistantCreak();}
     if(input.flashlightPressed)this._notify(this.player.flashlightOn?"Фонарь включён":"Фонарь выключен");
     if(input.weaponPressed)this._notify("Снаряжение готово");
     if(input.interactPressed)this._interact();
   }
   _interact(){const now=performance.now();if(now-this.lastInteraction<300)return;this.lastInteraction=now;let nearest=null,dist=2.8;const worldPosition=new THREE.Vector3();const items=this.world.interactables||[];for(let i=0;i<items.length;i++){const item=items[i];item.getWorldPosition(worldPosition);const offset=worldPosition.clone().sub(this.player.position);offset.y=0;const d=offset.length();if(d<dist&&d>.001&&this.player.forward.dot(offset.normalize())>.35){dist=d;nearest=item;}}if(nearest){nearest.getWorldPosition(worldPosition);this.player.lookAt(worldPosition);const target=nearest.userData.questTarget||nearest.name;this.gameState.questFlags[nearest.userData.flag||target]=true;if(target==="field-note"&&!this.gameState.inventory.includes("Записка"))this.gameState.inventory.push("Записка");if(target==="radio-log"){if(!this.gameState.inventory.includes("Диктофонная запись"))this.gameState.inventory.push("Диктофонная запись");this.audio.playRadioStatic();}if(target==="hospital-register"&&!this.gameState.inventory.includes("Страница журнала"))this.gameState.inventory.push("Страница журнала");this._renderInventory();const advanced=this.quests.onInteract(target);if(!advanced){this.audio.playInteraction(false);this._notify(nearest.userData.message||"Вы осмотрели объект.");}}else this._notify("Посмотрите на объект поблизости и подойдите ближе.");}
-  _render(alpha,now){this.player.interpolate(alpha);this.renderContext.render(this.scene,this.camera,now);this.performanceMonitor.frame(now);}
+  _render(alpha,now){this.player.interpolate(alpha);this.combatBridge.applyCameraShake(this.camera,1/60);this.renderContext.render(this.scene,this.camera,now);this.performanceMonitor.frame(now);}
   pause(){
     this.loop.stop();
     this.saves.stopAutosave();
@@ -100,5 +100,5 @@ export class GameEngine {
   getAssetMemoryStats(){return window.AssetRuntime?.getStats()||null;}
   getAssetProgress(){return window.AssetManager?.getProgress()||null;}
   getPerformanceStats(){return this.performanceMonitor.getStats();}
-  dispose(){this.pause();this.tests.dispose();this.input.dispose();this.player.dispose();this.world.dispose();this.audio.dispose();this.renderContext.dispose();window.removeEventListener("resize",this._onResize);}
+  dispose(){this.pause();this.tests.dispose();this.input.dispose();this.combatBridge.dispose();this.player.dispose();this.world.dispose();this.audio.dispose();this.renderContext.dispose();window.removeEventListener("resize",this._onResize);}
 }

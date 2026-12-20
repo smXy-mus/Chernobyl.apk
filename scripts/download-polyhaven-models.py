@@ -145,10 +145,10 @@ def main():
                     source_model = source_dir / f"{asset_id}.gltf"
                     source_model.write_bytes(payload)
                     for dependency_name, dependency in (record.get("include") or {}).items():
-                        relative = Path(dependency_name)
-                        if relative.is_absolute() or ".." in relative.parts:
+                        dependency_relative = Path(dependency_name)
+                        if dependency_relative.is_absolute() or ".." in dependency_relative.parts:
                             raise RuntimeError(f"{asset_id}: unsafe dependency path")
-                        dependency_path = source_dir / relative
+                        dependency_path = source_dir / dependency_relative
                         dependency_path.parent.mkdir(parents=True, exist_ok=True)
                         dependency_payload = request_bytes(dependency["url"])
                         if len(dependency_payload) != int(dependency["size"]):

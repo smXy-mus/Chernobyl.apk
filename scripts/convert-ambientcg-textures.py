@@ -88,6 +88,7 @@ def main():
                 "author": "ambientCG",
                 "source": f"https://ambientcg.com/view?id={pack}",
             }
+            print(f"{output.name}: {output.stat().st_size} bytes; SHA-256 {sha256(output)}")
             converted += 1
 
     data["assets"] = sorted(runtime_assets.values(), key=lambda item: item["id"])

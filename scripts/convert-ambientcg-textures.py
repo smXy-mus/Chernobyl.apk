@@ -28,6 +28,10 @@ SELECTION = {
     "Bricks100": ("hotel-roof-penthouse", "surface-bricks100-color", (2, 2)),
     "Ground111": ("fairground-path", "surface-ground111-color", (3, 3)),
     "Metal010": ("energetik-main-sign-panel", "surface-metal010-color", (1, 1)),
+    "Ground012": ("woodland-clearing", "surface-ground012-color", (5, 5)),
+    "PaintedMetal001": ("industrial-workshop-loading-doors", "surface-paintedmetal001-color", (2, 2)),
+    "Concrete041B": ("drainage-concrete-banks", "surface-concrete041b-color", (4, 2)),
+    "Wood078": ("outer-estate-bus-shelter-bench", "surface-wood078-color", (2, 2)),
 }
 
 

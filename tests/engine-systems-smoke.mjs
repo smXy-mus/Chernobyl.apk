@@ -99,6 +99,7 @@ assert.ok(environment.signPivot.rotation.z>0.1,"road sign did not animate its fa
 assert.equal(environment.interact(signPlayer),false,"toppled road sign remained interactive");
 assert.ok(envMessages.some(message=>message.includes("знак")),"road sign interaction did not notify the UI");
 const switchPlayer={position:new THREE.Vector3(9,0,-10),forward:new THREE.Vector3(0,0,-1)};
+assert.ok(environment.switchCollider&&world.colliders.includes(environment.switchCollider),"alley light switch collision was not registered");
 assert.equal(environment.interact(switchPlayer),true,"nearby alley light switch interaction was not detected");
 assert.equal(environment.alleyLightOn,true,"alley light switch did not turn on");
 for(let i=0;i<30;i++)environment.update(1/60);
@@ -146,7 +147,7 @@ assert.ok(restoredCabinet.cabinetPivot.rotation.y>1.2,"restored electrical cabin
 restoredCabinet.dispose();
 for(let i=0;i<50;i++)environment.update(1/30);
 assert.equal(environment.shards.length,0,"expired glass shards were not cleaned up");
-environment.dispose();restoredEnvironment.dispose();
+const switchCollider=environment.switchCollider;environment.dispose();assert.equal(switchCollider,null,"switch collider reference was not cleared on dispose");assert.equal(world.colliders.some(collider=>collider.id==="interactive-alley-light-switch"),false,"switch collider remained in world after dispose");restoredEnvironment.dispose();
 assert.equal(envScene.children.length,0,"environment interaction objects leaked after dispose");
 assert.ok(camera.children.includes(player.weapon),"weapon was not attached to first-person camera");
 const staminaPlayer=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});

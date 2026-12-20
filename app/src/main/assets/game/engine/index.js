@@ -26,7 +26,7 @@ export class GameEngine {
     this.gameState={health:100,radiation:0,inventory:[],questFlags:{},story:{},gameTimeSeconds:0,completion:0};this._createQuestManager();
     this.saves=new SaveManager({getState:()=>this._snapshot(),loadState:data=>this._restore(data),onSlotsChanged:()=>this._renderSlots()});
     this.audio=new AudioMixer(this.settings.audio||{});
-    this.environment=new EnvironmentalInteractions({scene:this.scene,notify:message=>this._notify(message)});
+    this.environment=new EnvironmentalInteractions({scene:this.scene,world:this.world,notify:message=>this._notify(message)});
     this.combatBridge=createCombatBridge({scene:this.scene,camera:this.camera,player:this.player,gameState:this.gameState,audio:this.audio,world:this.world,ui:{ammo:this.ui.ammo,hitMarker:()=>this._notify("ПОПАДАНИЕ"),killMarker:()=>this._notify("ЦЕЛЬ УСТРАНЕНА"),hurt:()=>this._notify("ВЫ ПОЛУЧИЛИ УРОН"),playerDied:()=>this._notify("СОСТОЯНИЕ КРИТИЧЕСКОЕ"),weaponChanged:()=>this._notify("ОРУЖИЕ ПЕРЕКЛЮЧЕНО"),weaponFound:name=>this._notify("НАЙДЕНО ОРУЖИЕ: "+name)}});
     this.combatBridge.init();
     this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audio.getState()});

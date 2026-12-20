@@ -115,6 +115,15 @@ assert.equal(world.collides(new THREE.Vector3(250,0,358),.3,1.7),true,"cargo yar
 assert.equal(world.collides(new THREE.Vector3(300,0,280),.3,1.7),false,"cargo yard north service gate must remain passable");
 assert.equal(world.collides(new THREE.Vector3(250,0,280),.3,1.7),true,"cargo yard north fence must block outside the service gate");
 assert.equal(world.collides(new THREE.Vector3(244,0,296),.3,1.7),true,"cargo container must block player traversal");
+assert.equal(world.collides(new THREE.Vector3(31.5,0,-417),.3,1.7),true,"School No.1 court north fence must block traversal");
+assert.equal(world.collides(new THREE.Vector3(22.6,0,-410),.3,1.7),true,"School No.1 court west fence must block traversal");
+assert.equal(world.collides(new THREE.Vector3(40.4,0,-410),.3,1.7),true,"School No.1 court east fence must block traversal");
+assert.equal(world.collides(new THREE.Vector3(25.0,0,-403),.3,1.7),true,"School No.1 court south fence must block outside the gate");
+assert.equal(world.collides(new THREE.Vector3(31.5,0,-403),.3,1.7),false,"School No.1 court entrance gap must remain passable");
+assert.equal(world.collides(new THREE.Vector3(31.5,0,-410),.3,1.7),false,"School No.1 court interior must remain traversable");
+assert.equal(world.collides(new THREE.Vector3(31.5,0,-404.8),.3,1.7),true,"School No.1 basketball pole must block traversal");
+assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),true,"village garden shed must block player traversal");
+assert.equal(world.collides(new THREE.Vector3(-306,0,195),.3,1.7),false,"village garden path beside the shed must remain passable");
 assert.ok(Math.abs(world.getGroundHeight(0,312)-.27)<.02,"north drainage bridge ramp height is incorrect");
 assert.ok(Math.abs(world.getGroundHeight(0,358)-.27)<.02,"south drainage bridge ramp height is incorrect");
 assert.ok(Math.abs(world.getGroundHeight(191.5,-211.8)-.275)<.02,"industrial loading ramp height is incorrect");

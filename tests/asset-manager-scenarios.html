@@ -60,7 +60,7 @@
       size: 1024 * 1024 * 1024, checksum: checksum, required: false, enabled: true, bundled: true
     }] } : { version: 1, assets: [{
       id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
-      size: bytes.length, checksum: checksum, required: true, enabled: true, zone: "scenario"
+      size: bytes.length, checksum: checksum, required: true, enabled: true, zone: "zone-start"
     }] };
     window.fetch = function (url, options) {
       calls++;
@@ -188,7 +188,7 @@
       return;
     }
     await AssetManager.preloadZone("zone-start");
-    AssetManager.releaseZone("scenario");
+    AssetManager.releaseZone("zone-start");
     AssetManager.setSimulateOffline(true);
     if (mode === "memory" || mode === "quota") {
       var failed = false;

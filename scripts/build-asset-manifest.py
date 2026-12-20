@@ -117,6 +117,9 @@ def main() -> None:
                 "enabled": True,
                 "zone": metadata.get("zone", "global"),
                 "bundled": True,
+                "license": metadata.get("license", "CC0-1.0"),
+                "author": metadata.get("author", "CHERNOBYL_FP project"),
+                "source": metadata.get("source", "Original project-authored asset"),
                 **{key: metadata[key] for key in ("target", "slot", "variants") if key in metadata},
             })
             seen.add(asset_id)

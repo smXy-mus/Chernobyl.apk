@@ -1419,7 +1419,7 @@ PLACEMENTS = {
 "cafe-pripyat-riverside-canopy": {"position": [120.0, 0.0, 300.0]},
 "riverport-pier-mooring-kit": {"position": [102.0, 0.0, 337.0]},
 "meteor-hydrofoil-static-display": {"position": [82.0, 0.0, 343.0]},
-"yanivsky-zaton-four-cargo-cranes": {"position": [300.0, 0.0, 335.0]},
+"yanivsky-zaton-four-cargo-cranes": {"position": [300.0, 0.0, 350.0]},
 "riverside-reed-cluster": {"position": [118.0, 0.0, 317.0]},
 "sixteen-storey-rooftop-star-frame": {"position": [-58.0, 46.0, -80.0]},
 

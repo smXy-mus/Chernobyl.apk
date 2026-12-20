@@ -167,7 +167,7 @@ restoredDoor.deserialize(doorSave);
 assert.equal(restoredDoor.doorOpen,true,"open service door state did not restore from save data");
 assert.ok(restoredDoor.doorPivot.rotation.y<-.9,"restored service door angle was not applied");
 restoredDoor.dispose();
-const cabinetPlayer={position:new THREE.Vector3(6.5,0,-16.5),forward:new THREE.Vector3(0,0,-1)};
+const cabinetPlayer={position:new THREE.Vector3(6.5,0,-18.2),forward:new THREE.Vector3(0,0,-1)};
 assert.ok(environment.cabinetBodyCollider&&world.colliders.includes(environment.cabinetBodyCollider),"electrical cabinet body collider was not registered");
 assert.ok(environment.cabinetDoorCollider&&world.colliders.includes(environment.cabinetDoorCollider),"closed electrical cabinet door collider was not registered");
 assert.equal(world.collides(new THREE.Vector3(6.5,0,-19.2),.2,1.3),true,"closed electrical cabinet did not block player movement");

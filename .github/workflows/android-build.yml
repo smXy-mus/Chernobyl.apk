@@ -224,5 +224,6 @@ jobs:
         shell: pwsh
         run: |
           .\scripts\download-three-addons.ps1
+          python scripts/build-original-assets.py --models-only
           python scripts/build-asset-manifest.py
           python scripts/check-runtime-manifest.py

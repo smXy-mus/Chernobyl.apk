@@ -124,8 +124,8 @@ export class CombatSystem {
     this.spawnTimer-=step;if(this.spawnTimer<=0){if(this.enemyCount<8&&this.gameState.health>0)this.spawnRandom();this.spawnTimer=rand(10,17);}
     this.pickupTimer-=step;if(this.pickupTimer<=0){if(this.pickups.length<3)this._spawnPickup();this.pickupTimer=rand(24,38);}
     const p=this.player.position;
-    for(const e of this.enemies){
-      const dist=e.group.position.distanceTo(p);this._animateEnemy(e,step,dist);if(e.hp<=0)continue;
+    for(let i=this.enemies.length-1;i>=0;i--){const e=this.enemies[i];
+      const dist=e.group.position.distanceTo(p);this._animateEnemy(e,step,dist);if(e.hp<=0){if(e.corpseTimer>12){this.scene.remove(e.group);e.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});this.enemies.splice(i,1);}continue;}
       this.tmp.subVectors(p,e.group.position);this.tmp.y=0;
       if(dist>54)continue;
       if(dist<e.range){e.attackTimer-=step;if(e.attackTimer<=0){this.gameState.health=Math.max(0,this.gameState.health-e.damage);e.attackTimer=e.attackCd;this.ui.hurt?.();if(this.gameState.health===0)this.ui.playerDied?.();}}

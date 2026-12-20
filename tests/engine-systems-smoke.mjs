@@ -96,6 +96,7 @@ assert.ok(scene.getObjectByName("yaniv-cargo-quay-water")&&scene.getObjectByName
 assert.ok(world.landmarks.some(item=>item.id==="yanivsky-zaton-cargo-port"),"cargo port discovery landmark missing");
 assert.equal(world.collides(new THREE.Vector3(300,0,385.5),.3,1.7),true,"cargo quay retaining wall must block entry into water");
 assert.equal(world.collides(new THREE.Vector3(300,0,378),.3,1.7),false,"cargo yard south gate must remain passable");
+assert.equal(world.collides(new THREE.Vector3(244,0,296),.3,1.7),true,"cargo container must block player traversal");
 assert.ok(Math.abs(world.getGroundHeight(0,312)-.27)<.02,"north drainage bridge ramp height is incorrect");
 assert.ok(Math.abs(world.getGroundHeight(0,358)-.27)<.02,"south drainage bridge ramp height is incorrect");
 assert.ok(Math.abs(world.getGroundHeight(191.5,-211.8)-.275)<.02,"industrial loading ramp height is incorrect");

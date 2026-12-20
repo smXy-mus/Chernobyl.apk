@@ -15,7 +15,7 @@ export class ViewModel {
     this.pivot=new THREE.Group();this.pivot.name="CHERNOBYL_VIEWMODEL_PIVOT";this.root.add(this.pivot);
     this.camera.add(this.root);this.materials=[];this.geometries=[];this.weaponId="";this.weaponParts=null;
     this.time=0;this.kick=0;this.equip=1;this.reloadActive=false;this.reloadClock=0;this.reloadDuration=1.5;this.lastMag=null;this.disposed=false;
-    this._makeLighting();this.root.visible=this.enabled&&player.weaponVisible!==false;this._setWeapon("pistol");
+    this._makeLighting();this.root.position.set(.2,.24,-.52);this.root.scale.setScalar(this.scale);this.root.visible=this.enabled&&player.weaponVisible!==false;this._setWeapon("pistol");if(this.player.weapon)this.player.weapon.visible=false;
   }
   _material(color,roughness=.72,metalness=.12){
     const m=new THREE.MeshStandardMaterial({color,roughness,metalness});this.materials.push(m);return m;

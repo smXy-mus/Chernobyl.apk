@@ -154,7 +154,7 @@
           offset += 8;
           if (length > view.byteLength - offset) return false;
           if (type === 0x4e4f534a) {
-            jsonText = new TextDecoder().decode(new Uint8Array(data, offset, length)).replace(/\\0+$/g, "").trim();
+            jsonText = new TextDecoder().decode(new Uint8Array(data, offset, length)).replace(/\u0000+$/g, "").trim();
             break;
           }
           offset += length;

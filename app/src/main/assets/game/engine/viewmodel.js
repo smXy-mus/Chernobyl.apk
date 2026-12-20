@@ -10,7 +10,7 @@ const WEAPON_STYLE={
 };
 export class ViewModel {
   constructor({camera,player,quality="low",enabled=true,scale=1}){
-    this.camera=camera;this.player=player;this.quality=quality;this.enabled=enabled;this.scale=clamp(Number(scale)||1,.75,1.2);
+    this.camera=camera;this.player=player;this.quality=quality;this.enabled=enabled;this.scale=clamp(Number(scale)||.9,.75,1.2);
     this.root=new THREE.Group();this.root.name="CHERNOBYL_VIEWMODEL_ROOT";this.root.renderOrder=10;this.root.frustumCulled=false;
     this.pivot=new THREE.Group();this.pivot.name="CHERNOBYL_VIEWMODEL_PIVOT";this.root.add(this.pivot);
     this.camera.add(this.root);this.materials=[];this.geometries=[];this.weaponId="";this.weaponParts=null;
@@ -133,7 +133,7 @@ export class ViewModel {
     const reloadT=this.reloadDuration?clamp(this.reloadClock/this.reloadDuration,0,1):0;
     const reloadWave=this.reloadActive?Math.sin(reloadT*Math.PI):Math.sin(reloadT*Math.PI)*.45;
     const aspect=Math.max(.35,this.camera.aspect||1),depth=aim ? -.43 : -.52,halfWidth=Math.abs(depth)*Math.tan((this.camera.fov||80)*Math.PI/360)*aspect;
-    const baseX=clamp(halfWidth*.56,.08,.34),baseY=aim ? .08 : .16,baseZ=depth;
+    const baseX=aim?halfWidth*.18:clamp(halfWidth*.56,.08,.34),baseY=aim ? .16 : .24,baseZ=depth;
     const targetX=baseX+bobX+(this.reloadActive?-.035*reloadWave:0);
     const idle=motion&&!moving?Math.sin(this.time*1.7)*.004:0;
     const targetY=baseY-bobY+idle-(this.kick*.28)-(this.reloadActive ? .12*reloadWave : 0);
@@ -146,9 +146,9 @@ export class ViewModel {
     this.root.position.y+=(targetYWithEquip-this.root.position.y)*ease;
     this.root.position.z+=(targetZ-this.root.position.z)*ease;
     this.root.rotation.set(0,0,0);
-    this.pivot.rotation.x=(motion?Math.sin(phase)*.012*walk:Math.sin(this.time*1.7)*.004)+this.kick*.32+(this.reloadActive?-.42*reloadWave:0);
+    this.pivot.rotation.x=(motion?(moving?Math.sin(phase)*.012:Math.sin(this.time*1.7)*.004):0)+this.kick*.32+(this.reloadActive?-.42*reloadWave:0);
     this.pivot.rotation.y=(motion?Math.sin(phase*.5)*.018*walk:0)+(this.reloadActive ? .08*reloadWave : 0);
-    this.pivot.rotation.z=(motion?Math.cos(phase*.5)*.018*walk:Math.sin(this.time*1.1)*.003)+(sprinting?-.035*walk:0);
+    this.pivot.rotation.z=(motion?(moving?Math.cos(phase*.5)*.018:Math.sin(this.time*1.1)*.003):0)+(sprinting?-.035*walk:0);
     if(this.weaponParts){
       const magT=this.reloadActive?reloadWave:0;
       this.weaponParts.magazine.position.y=-this.weaponParts.style.height*.78-.2*magT;

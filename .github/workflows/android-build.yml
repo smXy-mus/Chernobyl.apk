@@ -100,6 +100,12 @@ jobs:
             app/src/main/assets/textures/surfaces/surface-wood078-color.ktx2
             app/src/main/assets/textures/surfaces/surface-wood078-normal.ktx2
             app/src/main/assets/textures/surfaces/surface-wood078-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete038-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete038-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete038-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete049-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete049-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete049-roughness.ktx2
           )
           missing=0
           for file in "${required[@]}"; do

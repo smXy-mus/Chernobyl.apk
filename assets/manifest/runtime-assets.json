@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -1448,6 +1448,162 @@
     "audio/ambience/pripyat-wind.ogg": {
       "required": true,
       "zone": "zone-start"
+    },
+    "models/environment/railway-signal.gltf": {
+      "required": false,
+      "zone": "zone-railway",
+      "target": "railway-signals",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/railway-platform-shelter.gltf": {
+      "required": false,
+      "zone": "zone-railway",
+      "target": "railway-platform-shelter",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/concrete-road-barrier.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "roadside-concrete-barriers",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/soviet-road-sign.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "pripyat-road-signage",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/industrial-pipe-rack.gltf": {
+      "required": false,
+      "zone": "zone-industrial",
+      "target": "industrial-pipe-racks",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/water-pump-unit.gltf": {
+      "required": false,
+      "zone": "zone-woodland",
+      "target": "woodland-pump-house-interior",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/electrical-transformer.gltf": {
+      "required": false,
+      "zone": "zone-woodland",
+      "target": "woodland-utility-transformer",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/drainage-grate.gltf": {
+      "required": false,
+      "zone": "zone-drainage",
+      "target": "drainage-channel-grates",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/wooden-pallet.gltf": {
+      "required": false,
+      "zone": "zone-industrial",
+      "target": "industrial-yard-pallets",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/park-trash-bin.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "pripyat-park-furniture",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/school-desk.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "school-classroom-furniture",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/apartment-radiator.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "apartment-interior-radiators",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/utility-pole.gltf": {
+      "required": false,
+      "zone": "zone-woodland",
+      "target": "woodland-utility-poles",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/broken-fence-panel.gltf": {
+      "required": false,
+      "zone": "zone-industrial",
+      "target": "industrial-yard-fence",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/stair-handrail.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "apartment-stairwell-handrails",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/apartment-door-frame.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "apartment-interior-doors",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "audio/ambience/wind-gust-loop.ogg": {
+      "required": false,
+      "zone": "zone-start",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-synthesized environmental audio"
+    },
+    "audio/ambience/transformer-hum-loop.ogg": {
+      "required": false,
+      "zone": "zone-industrial",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-synthesized environmental audio"
+    },
+    "audio/ambience/water-drips-loop.ogg": {
+      "required": false,
+      "zone": "zone-drainage",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-synthesized environmental audio"
+    },
+    "audio/ambience/metal-creak-loop.ogg": {
+      "required": false,
+      "zone": "zone-industrial",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-synthesized environmental audio"
     }
   },
   "zones": [

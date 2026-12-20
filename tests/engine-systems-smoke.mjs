@@ -89,6 +89,8 @@ assert.ok(world.lodGroups.some(group=>group.name==="woodland-dense-birch"),"wood
 assert.ok(world.lodGroups.some(group=>group.name==="drainage-reeds-and-willows"),"drainage willow canopy group missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-quay-apron"),"Yaniv cargo quay ground apron missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-warehouse-west")&&scene.getObjectByName("yaniv-cargo-warehouse-east"),"cargo loading sheds missing");
+assert.equal(world.collides(new THREE.Vector3(220,0,307),.3,1.7),true,"cargo warehouse west shell must block traversal");
+assert.equal(world.collides(new THREE.Vector3(380,0,307),.3,1.7),true,"cargo warehouse east shell must block traversal");
 assert.ok(scene.getObjectByName("yaniv-cargo-dock-hazard-stripes")&&scene.getObjectByName("yaniv-cargo-dock-bumpers")&&scene.getObjectByName("yaniv-cargo-warehouse-drain-grates"),"cargo dock safety markings and drainage details missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-containers-rust")&&scene.getObjectByName("yaniv-cargo-containers-blue")&&scene.getObjectByName("yaniv-cargo-containers-green"),"cargo container colour batches missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-container-corrugation"),"freight containers lack corrugated side detail");

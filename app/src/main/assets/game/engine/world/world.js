@@ -786,7 +786,7 @@ export class World {
           gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;const transformed=transformCollider(node,c);if(transformed)zone.colliders.push(this.addCollider(transformed));});
         }
         if(asset.type==="texture"&&this.runtime){
-          const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId);
+          const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId,this.quality.textureMaxDimension||2048);
           if(asset.colorSpace==="srgb")texture.colorSpace=THREE.SRGBColorSpace;
           if(Array.isArray(asset.repeat)&&asset.repeat.length===2){
             texture.wrapS=texture.wrapT=THREE.RepeatWrapping;

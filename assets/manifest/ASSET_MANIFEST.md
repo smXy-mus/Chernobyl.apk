@@ -63,6 +63,10 @@ The Android build downloaded and validated thirteen selected 1K-JPG source archi
 | Bricks100 | `textures/surfaces/surface-bricks100-color.ktx2` | 659,351 B | `16fdf083c982542c1dfdf1b40867762aa2569da9c65b5d6bdb6207453ea871c1` | `hotel-roof-penthouse` |
 | Concrete043B | `textures/surfaces/surface-concrete043b-color.ktx2` | 968,516 B | `ff59af18bb151dbbf51d0d4a4214eaef4e5c62fc94800705c4398416cf80aaf7` | `pripyat-ground` |
 | Ground111 | `textures/surfaces/surface-ground111-color.ktx2` | 1,391,994 B | `7fccbada7dac961108ce47da984763a055913db856c4811f198144e591d16620` | `fairground-path` |
+| Ground012 | `textures/surfaces/surface-ground012-color.ktx2` | 1,261,295 B | `b347f03d47eb294a2f50e3daf71ef7767825f194b2388d95d2040dca2ff7fe84` | `woodland-clearing` |
+| PaintedMetal001 | `textures/surfaces/surface-paintedmetal001-color.ktx2` | 1,282,238 B | `8fb27ec20de7ee6223af5e7fe5a95be44e808f80fa1f0aa79b2cf6bf7263f0f5` | `industrial-workshop-loading-doors` |
+| Concrete041B | `textures/surfaces/surface-concrete041b-color.ktx2` | 806,766 B | `dfebd722238ec6161a6ffe2e8bbf40ca307cb123fee912551c197b9e981c670c` | `drainage-concrete-banks` |
+| Wood078 | `textures/surfaces/surface-wood078-color.ktx2` | 1,181,981 B | `5388ea7da4ef6f868088ff494be2ff979b8890dc890543c6bd1c2189a5a453ee` | `outer-estate-bus-shelter-bench` |
 | Metal001 | `textures/surfaces/surface-metal001-color.ktx2` | 1,077,002 B | `7c83c5c7f59ddbbc4e8ebae2da3cb890a5cf8c226eed979a2e01f0ffd9715a41` | `lamp-post` |
 | Metal010 | `textures/surfaces/surface-metal010-color.ktx2` | 752,936 B | `7ff9a86ba5641ee34fec712652f619c2de7019b2d1308e8b6a98741bcb0b2294` | `energetik-main-sign-panel` |
 | Plaster001 | `textures/surfaces/surface-plaster001-color.ktx2` | 896,265 B | `43acb034fd067e00f8a55c91c06824b4f114b1bfad70fe3f92066ec4b39ef502` | `hotel-central-facade` |

@@ -878,7 +878,6 @@ export class World {
       for(let i=0;i<positions.length;i++){
         const p=positions[i],x=p[0],z=p[2],seed=i*1.731;
         dummy.position.set(x,1.72,z);dummy.rotation.y=(i*1.17)%Math.PI;dummy.scale.set(1,1,1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
-        const tall=shape==="birch"||shape==="poplar";
         const configs=shape==="poplar"
           ?[[0,5.65,0,.68,2.75,.72],[Math.sin(seed)*.32,5.0,Math.cos(seed)*.24,.72,1.45,.76],[Math.cos(seed*1.3)*.28,6.25,Math.sin(seed)*.2,.62,1.25,.68]]
           :shape==="birch"

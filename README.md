@@ -4,7 +4,7 @@ Offline Android first-person 3D game foundation. Native shell: Java + Android We
 
 ## Hardware target and renderer budget
 
-Target class: MediaTek Helio G88 / Mali-G52 MP2, 8 GB device RAM.
+Target device: Redmi 12 4G, MediaTek Helio G88 / Mali-G52 MP2, 4 GB physical RAM. Keep the whole-game process target at 350–450 MB; this is a design budget, not a measured result.
 
 - Internal framebuffer is calculated from the real WebView window size, never upscaled by devicePixelRatio above 1: Low max 640×360, Medium max 720×405, High max 960×540; CSS stretches it to the display.
 - Frame pacing target: 20–30 FPS in ordinary scenes and 15–25 FPS in heavier scenes; these are design targets, not measured results. Actual performance depends on thermal state, WebView and GPU drivers.

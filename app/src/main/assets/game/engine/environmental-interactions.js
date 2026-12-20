@@ -7,7 +7,21 @@ const _eye=new THREE.Vector3();
 const _targetCenter=new THREE.Vector3();
 const _rayDirection=new THREE.Vector3();
 const _targetBounds=new THREE.Box3();
-const _interactionRay=new THREE.Raycaster();
+function segmentIntersectsAabb(origin,direction,distance,min,max){
+  let near=0,far=distance-.08;
+  const values=[origin.x,origin.y,origin.z],directions=[direction.x,direction.y,direction.z];
+  for(let axis=0;axis<3;axis++){
+    const d=directions[axis],o=values[axis];
+    if(Math.abs(d)<1e-8){if(o<min[axis]||o>max[axis])return false;continue;}
+    let a=(min[axis]-o)/d,b=(max[axis]-o)/d;
+    if(a>b){const swap=a;a=b;b=swap;}
+    near=Math.max(near,a);far=Math.min(far,b);
+    if(near>far)return false;
+  }
+  return far>=0&&near<distance-.08;
+}
+
+
 
 export class EnvironmentalInteractions {
   constructor({scene,world=null,notify=()=>{}}){
@@ -109,15 +123,26 @@ export class EnvironmentalInteractions {
     const distance=_rayDirection.length();
     if(distance<=.001)return false;
     _rayDirection.multiplyScalar(1/distance);
-    _interactionRay.set(_eye,_rayDirection);
-    _interactionRay.near=0;
-    _interactionRay.far=distance+.08;
-    const blockers=this.scene.children.filter(child=>child!==player.camera);
-    const hits=_interactionRay.intersectObjects(blockers,true);
-    if(!hits.length)return false;
-    let hit=hits[0].object;
-    while(hit&&hit!==target)hit=hit.parent;
-    return hit===target;
+    const targetCollider=target===this.glass?this.glassCollider:
+      target===this.signPivot?this.signCollider:
+      target===this.doorPivot?this.doorCollider:
+      target===this.cabinetPivot?this.cabinetDoorCollider:this.switchCollider;
+    const colliders=this.world?.colliders||[];
+    for(let i=0;i<colliders.length;i++){
+      const collider=colliders[i];
+      if(collider===targetCollider||(target===this.cabinetPivot&&collider===this.cabinetBodyCollider))continue;
+      if(collider.type==="aabb"&&segmentIntersectsAabb(_eye,_rayDirection,distance,collider.min,collider.max))return false;
+      if(collider.type==="sphere"){
+        _offset.set(collider.center[0]-_eye.x,collider.center[1]-_eye.y,collider.center[2]-_eye.z);
+        const along=_offset.dot(_rayDirection);
+        if(along>=0&&along<distance-.08){
+          const closest=_eye.clone().addScaledVector(_rayDirection,along);
+          const radius=collider.radius;
+          if(closest.distanceToSquared(new THREE.Vector3(...collider.center))<radius*radius)return false;
+        }
+      }
+    }
+    return true;
   }
   getPrompt(player){
     const target=this._findTarget(player);

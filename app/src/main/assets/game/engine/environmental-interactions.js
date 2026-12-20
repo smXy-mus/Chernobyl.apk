@@ -5,8 +5,8 @@ const _worldPos=new THREE.Vector3();
 const _offset=new THREE.Vector3();
 
 export class EnvironmentalInteractions {
-  constructor({scene,notify=()=>{}}){
-    this.scene=scene;this.notify=notify;this.shards=[];this.disposed=false;
+  constructor({scene,world=null,notify=()=>{}}){
+    this.scene=scene;this.world=world;this.notify=notify;this.shards=[];this.disposed=false;
     this.glassBroken=false;this.signToppled=false;this.doorOpen=false;
     this.root=new THREE.Group();this.root.name="environmental-interactions";scene.add(this.root);
     this._buildGlass();
@@ -44,6 +44,7 @@ export class EnvironmentalInteractions {
     const panel=new THREE.Mesh(new THREE.BoxGeometry(1.12,2.12,.09),doorMat);panel.position.set(.56,1.06,0);this.doorPivot.add(panel);
     const handle=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),frameMat);handle.position.set(1.0,1.02,.08);this.doorPivot.add(handle);
     this.doorPivot.userData.environmentAction="open-door";this.doorAngle=0;
+    this.doorCollider=this.world?.addCollider({type:"aabb",id:"interactive-service-door",min:[-5.42,0,-4.58],max:[-4.18,2.12,-4.42]})||null;
   }
   interact(player){
     if(this.disposed||!player)return false;
@@ -63,7 +64,7 @@ export class EnvironmentalInteractions {
     }else if(target===this.signPivot){
       this.signToppled=true;this.signVelocity=1.9;this.notify("Дорожный знак расшатан и падает.");
     }else{
-      this.doorOpen=true;this.notify("Дверь открыта.");
+      this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.notify("Дверь открыта.");
     }
     return true;
   }
@@ -95,10 +96,11 @@ export class EnvironmentalInteractions {
     if(!data)return;
     if(data.glassBroken){this.glassBroken=true;this.glass.visible=false;}
     if(data.signToppled){this.signToppled=true;this.signSettled=true;this.signPivot.rotation.z=1.48;}
-    if(data.doorOpen){this.doorOpen=true;this.doorAngle=1.22;this.doorPivot.rotation.y=-1.22;}
+    if(data.doorOpen){this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.doorAngle=1.22;this.doorPivot.rotation.y=-1.22;}
   }
   dispose(){
     if(this.disposed)return;this.disposed=true;
+    if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;
     this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});
     if(this.root.parent)this.root.parent.remove(this.root);this.shards.length=0;
   }

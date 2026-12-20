@@ -61,42 +61,59 @@ def main():
             with zipfile.ZipFile(archive) as zipped:
                 candidates = [name for name in zipped.namelist()
                               if name.lower().endswith((".jpg", ".jpeg"))]
-                color_maps = [name for name in candidates
-                              if "_color." in name.lower() or name.lower().endswith("color.jpg")]
-                if not color_maps:
-                    raise SystemExit(f"No Color JPG map found in {archive.name}")
-                extracted = temp_dir / Path(color_maps[0]).name
-                extracted.write_bytes(zipped.read(color_maps[0]))
-            output = OUTPUT_DIR / f"{asset_id}.ktx2"
-            command = [basisu, "-ktx2", "-uastc", "-uastc_rdo_l", "1.0",
-                       "-mipmap", "-validate_output", "-output_file", str(output),
-                       "-file", str(extracted)]
-            subprocess.run(command, check=True)
-            if not output.is_file() or output.stat().st_size == 0:
-                raise SystemExit(f"Basis Universal did not create {output}")
-            subprocess.run([basisu, "-validate", "-file", str(output)], check=True,
-                           stdout=subprocess.DEVNULL)
-            runtime_assets[asset_id] = {
-                "id": asset_id,
-                "url": output.relative_to(ROOT / "app/src/main/assets").as_posix(),
-                "type": "texture",
-                "format": "ktx2",
-                "size": output.stat().st_size,
-                "checksum": sha256(output),
-                "required": True,
-                "enabled": True,
-                "bundled": True,
-                "zone": "zone-start",
-                "target": target,
-                "slot": "map",
-                "colorSpace": "srgb",
-                "repeat": list(repeat),
-                "license": "CC0",
-                "author": "ambientCG",
-                "source": f"https://ambientcg.com/view?id={pack}",
-            }
-            print(f"{output.name}: {output.stat().st_size} bytes; SHA-256 {sha256(output)}")
-            converted += 1
+                existing_color = runtime_assets.get(asset_id, {})
+                shared_targets = existing_color.get("targets", [])
+                map_specs = (
+                    ("color", "Color", "map", "srgb"),
+                    ("normal", "NormalGL", "normalMap", "linear"),
+                    ("roughness", "Roughness", "roughnessMap", "linear"),
+                )
+                for map_kind, map_suffix, slot, color_space in map_specs:
+                    suffix = "_" + map_suffix.lower() + "."
+                    matches = [name for name in candidates
+                               if suffix in name.lower()
+                               or name.lower().endswith("_" + map_suffix.lower() + ".jpg")]
+                    if not matches:
+                        raise SystemExit(
+                            f"No {map_suffix} JPG map found in {archive.name}; "
+                            "refusing to silently ship an incomplete PBR material."
+                        )
+                    extracted = temp_dir / f"{pack}_{map_kind}.jpg"
+                    extracted.write_bytes(zipped.read(matches[0]))
+                    output_id = asset_id if map_kind == "color" else asset_id.rsplit("-", 1)[0] + "-" + map_kind
+                    output = OUTPUT_DIR / f"{output_id}.ktx2"
+                    command = [basisu, "-ktx2", "-uastc", "-uastc_rdo_l", "1.0",
+                               "-mipmap", "-validate_output", "-output_file", str(output)]
+                    if map_kind == "normal":
+                        command.append("-normal_map")
+                    command.extend(["-file", str(extracted)])
+                    subprocess.run(command, check=True)
+                    if not output.is_file() or output.stat().st_size == 0:
+                        raise SystemExit(f"Basis Universal did not create {output}")
+                    subprocess.run([basisu, "-validate", "-file", str(output)], check=True,
+                                   stdout=subprocess.DEVNULL)
+                    runtime_assets[output_id] = {
+                        "id": output_id,
+                        "url": output.relative_to(ROOT / "app/src/main/assets").as_posix(),
+                        "type": "texture",
+                        "format": "ktx2",
+                        "size": output.stat().st_size,
+                        "checksum": sha256(output),
+                        "required": True,
+                        "enabled": True,
+                        "bundled": True,
+                        "zone": "zone-start",
+                        "target": target,
+                        "targets": shared_targets,
+                        "slot": slot,
+                        "colorSpace": color_space,
+                        "repeat": list(repeat),
+                        "license": "CC0",
+                        "author": "ambientCG",
+                        "source": f"https://ambientcg.com/view?id={pack}",
+                    }
+                    print(f"{output.name}: {output.stat().st_size} bytes; SHA-256 {sha256(output)}")
+                    converted += 1
 
     data["assets"] = sorted(runtime_assets.values(), key=lambda item: item["id"])
     data["version"] = int(data.get("version", 1)) + 1

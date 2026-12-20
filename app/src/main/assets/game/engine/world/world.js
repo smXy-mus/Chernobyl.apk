@@ -459,6 +459,9 @@ export class World {
     const trees=(name,cx,cz,count,rx,rz)=>{
       const positions=[];for(let i=0;i<count;i++){const a=i*2.399963,r=.35+((i*37)%100)/100;positions.push([cx+Math.cos(a)*rx*r,2.7,cz+Math.sin(a)*rz*r]);}
       this._addInstancedLOD(name,new THREE.ConeGeometry(1.45,5.6,7),new THREE.ConeGeometry(1.2,4.8,5),new THREE.PlaneGeometry(2.2,4.5),forest,positions);
+      const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.14,.24,2.9,5),makeMaterial(0x51483a),positions.length),dummy=new THREE.Object3D();
+      for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],1.38,positions[i][2]);dummy.rotation.y=(i*1.17)%Math.PI;dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);}
+      trunks.instanceMatrix.needsUpdate=true;trunks.name=name+"-tree-trunks";trunks.castShadow=false;trunks.receiveShadow=false;this.scene.add(trunks);this.instanced.push(trunks);
     };
     // Six radial connectors: the player can walk from the central district into each region.
     road("north-west-connector",-125,-185,9,180);

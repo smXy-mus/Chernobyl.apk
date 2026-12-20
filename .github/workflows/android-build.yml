@@ -168,7 +168,19 @@ jobs:
           git add -f assets/manifest/source-checksums.sha256
           if ! git diff --cached --quiet; then
             git commit -m "Add verified runtime environment assets [skip ci]"
-            git push
+            # Another workflow or a maintainer may update main after checkout.
+            # Rebase the generated-asset commit onto the latest main before pushing.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "main advanced during asset push; retrying after rebase (attempt $attempt/3)"
+              sleep $((attempt * 2))
+            done
+            echo "Could not publish generated assets after three rebase attempts."
+            exit 1
           fi
 
       - name: Set up JDK 17

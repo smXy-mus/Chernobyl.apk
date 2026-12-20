@@ -210,7 +210,7 @@ def main():
             center = zone.get("center")
             if not isinstance(center, list) or len(center) != 3:
                 raise SystemExit(f"Streaming zone has no valid center: {zone_id}")
-            radius = max(40.0, float(zone.get("radius") or 185.0)) + 35.0
+            radius = max(40.0, float(zone.get("radius") or 185.0))
             distance = math.hypot(float(position[0]) - float(center[0]),
                                   float(position[2]) - float(center[2]))
             if distance > radius:

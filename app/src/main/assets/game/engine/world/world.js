@@ -495,6 +495,17 @@ export class World {
         const selectedId=asset.variants&&asset.variants[this.quality.id]?asset.variants[this.quality.id]:id;
         if(asset.type==="model"&&this.runtime){
           const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});
+          // Place bundled props in the playable greybox instead of leaving every
+          // decoded model stacked at the world origin. Coordinates are approximate.
+          const placements={
+            "models/props/field-radio.gltf":{x:8,z:-18,ry:0},
+            "models/props/bus-stop-prop-kit.gltf":{x:-18,z:8,ry:Math.PI/2},
+            "models/props/pripyat-bench.gltf":{x:12,z:18,ry:Math.PI/2},
+            "models/props/pripyat-street-lamp.gltf":{x:-8,z:14,ry:0},
+            "models/props/pripyat-electrical-cabinet.gltf":{x:22,z:7,ry:Math.PI/2}
+          };
+          const placement=placements[asset.url];
+          if(placement){gltf.scene.position.set(placement.x,0,placement.z);gltf.scene.rotation.y=placement.ry;}
           this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
           gltf.scene.updateMatrixWorld(true);
           gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;const transformed=transformCollider(node,c);if(transformed)zone.colliders.push(this.addCollider(transformed));});

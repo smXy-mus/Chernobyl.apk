@@ -791,18 +791,21 @@ export class World {
     // connected to the railway by a controlled level crossing. The four-crane
     // landmark is positioned over a hard-surfaced cargo apron, not empty terrain.
     pad("yaniv-cargo-quay-apron",300,330,194,104,0x484d46);
-    road("yaniv-cargo-port-access-road",285,285,9,150);
+    road("yaniv-cargo-port-access-road",335,242.5,9,85);
+    road("yaniv-cargo-yard-entry-road",310,285,50,9);
     const cargoCrossing=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);
-    cargoCrossing.position.set(285,.025,260);cargoCrossing.name="yaniv-cargo-rail-crossing-deck";this.scene.add(cargoCrossing);
+    cargoCrossing.position.set(335,.025,260);cargoCrossing.name="yaniv-cargo-rail-crossing-deck";this.scene.add(cargoCrossing);
     const cargoCrossingNorth=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);
-    cargoCrossingNorth.position.set(285,.025,225);cargoCrossingNorth.name="yaniv-cargo-rail-crossing-deck-north";this.scene.add(cargoCrossingNorth);
+    cargoCrossingNorth.position.set(335,.025,225);cargoCrossingNorth.name="yaniv-cargo-rail-crossing-deck-north";this.scene.add(cargoCrossingNorth);
     const cargoCrossingPosts=[],cargoCrossingArms=[];
-    for(const z of [220.8,255.8])for(const x of [279.5,290.5]){
-      cargoCrossingPosts.push({x,y:1.35,z});
-      cargoCrossingArms.push({x,y:2.55,z,ry:x<285?-.55:.55});
+    for(const z of [220.2,229.8,255.2,264.8]){
+      cargoCrossingPosts.push({x:335,y:1.35,z});
+      cargoCrossingArms.push({x:335,y:2.55,z});
     }
     instanceBatch("yaniv-cargo-crossing-gate-posts",new THREE.BoxGeometry(.18,2.7,.18),rust,cargoCrossingPosts);
-    instanceBatch("yaniv-cargo-crossing-gate-arms",new THREE.BoxGeometry(5.2,.12,.16),makeMaterial(0xb2a58a),cargoCrossingArms);
+    instanceBatch("yaniv-cargo-crossing-gate-arms",new THREE.BoxGeometry(9,.12,.16),makeMaterial(0xb2a58a),cargoCrossingArms);
+    const cargoSpurCrossing=new THREE.Mesh(new THREE.BoxGeometry(8,.08,3.8),concrete);
+    cargoSpurCrossing.position.set(326,.025,285);cargoSpurCrossing.name="yaniv-cargo-rail-spur-crossing-deck";this.scene.add(cargoSpurCrossing);
     const cargoRailBed=new THREE.Mesh(new THREE.BoxGeometry(3.2,.06,72),asphalt);
     cargoRailBed.position.set(326,.035,296);cargoRailBed.name="yaniv-cargo-rail-spur-bed";this.scene.add(cargoRailBed);
     const cargoSleepers=[],cargoRails=[];

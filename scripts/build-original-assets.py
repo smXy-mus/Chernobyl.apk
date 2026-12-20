@@ -1275,8 +1275,8 @@ ASSETS = {
             part("gatehouse-canopy", "dirty-concrete", [0, 2.72, 3.12], [4.1, .20, 1.15]),
             *[part(f"gatehouse-canopy-post-{side}", "oxidized-steel", [x, 1.35, 3.58], [.12, 2.7, .12])
               for side,x in enumerate((-1.72,1.72))],
-            part("gatehouse-sign-panel", "faded-green-paint", [.05, 2.88, 2.62], [1.45, .42, .12]),
-            *pixel_text("КПП", "faded-cream", [.05, 2.88, 2.70], cell=.075, depth=.05),
+            part("gatehouse-sign-panel", "faded-green-paint", [.05, 3.12, 2.62], [1.45, .52, .12]),
+            *pixel_text("КПП", "faded-cream", [.05, 3.12, 2.70], cell=.075, depth=.05),
             part("gatehouse-entry-lamp", "signal-amber", [-1.25, 2.62, 2.75], [.28, .18, .10]),
             part("gatehouse-roof-vent", "oxidized-steel", [1.8, 3.48, -.35], [.72, .48, .72]),
             part("gatehouse-downpipe", "oxidized-steel", [2.78, 1.55, 2.38], [.09, 3.1, .09]),

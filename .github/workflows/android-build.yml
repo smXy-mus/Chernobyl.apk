@@ -57,6 +57,11 @@ jobs:
           python3 -m py_compile scripts/build-original-assets.py
           python3 scripts/build-original-assets.py
 
+      - name: Download verified Poly Haven CC0 environment models
+        run: |
+          python3 -m py_compile scripts/download-polyhaven-models.py
+          python3 scripts/download-polyhaven-models.py
+
       - name: Build selected ambientCG KTX2 textures
         run: |
           set -euo pipefail

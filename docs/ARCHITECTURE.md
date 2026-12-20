@@ -24,7 +24,9 @@ Android Activity (Java)
 
 ## 2. Android shell
 
-The Java Activity owns lifecycle and WebView. It locks landscape orientation, enables hardware acceleration, loads only bundled local HTML, and pauses/resumes WebView timers with the Activity. No JavaScript bridge is exposed in the foundation. The game has no network permission, so downloaded assets must be added to the project before building the APK.
+The Java Activity owns the Android lifecycle and a hardware-accelerated WebView. It locks landscape orientation, loads `file:///android_asset/index.html`, enables JavaScript and DOM storage, and blocks network loads both in WebSettings and in the request interceptor. The manifest intentionally has no INTERNET or ACCESS_NETWORK_STATE permission. File-to-file access is enabled only so trusted, APK-bundled modules and GLTF resources can load; universal file access, mixed content, pop-up windows and geolocation are disabled.
+
+A small JavaScript bridge exposes only platform identity, API level, debug-build state and an explicit exit request. It is retained for WebView compatibility and protected by R8 keep rules. The Activity forwards pause/resume and Android Back events to the game, restores WebView navigation state when Android recreates the Activity, reapplies immersive fullscreen when window focus returns, and shows a native recovery screen if the main document fails or the WebView renderer process exits. Remote WebView inspection and JavaScript console logging are enabled only in debug builds. These mechanisms do not replace the game's own local save system or on-device testing.
 
 ## 3. Game modules (planned boundaries)
 
@@ -40,7 +42,7 @@ The Java Activity owns lifecycle and WebView. It locks landscape orientation, en
 - **Save** — versioned local save data with migration.
 - **Quality** — internal render resolution, fog distance, shadow policy and effect toggles.
 
-These are planned module boundaries; the initial implementation deliberately keeps only the boot and renderer proof-of-life in one small script until the first scene is established.
+These boundaries are implemented across the game modules under `app/src/main/assets/game/engine/`; the Android Activity remains a thin host and does not contain game logic.
 
 ## 4. Rendering budget for Helio G88 / Mali-G52 MP2
 
@@ -61,7 +63,7 @@ Fragment shading and draw calls are treated as the primary performance risks. As
 
 ## 5. Asset pipeline
 
-Source assets may come from ambientCG, Poly Haven, Kenney and Freesound, subject to each asset's license. Assets are downloaded into the repository, converted/resized offline where needed, and referenced by relative local paths. The APK must not depend on remote URLs. The Three.js runtime library is stored locally under `app/src/main/assets/game/vendor/`.
+Source assets may come from ambientCG, Poly Haven, Kenney and Freesound, subject to each asset's license. Assets are downloaded into the repository, converted/resized offline where needed, and referenced by relative local paths. The APK must not depend on remote URLs. The Three.js runtime library and addons are stored locally under `app/src/main/assets/lib/` and are copied into the APK at build preparation time.
 
 For offline reliability the initial implementation uses APK-bundled assets and WebView's local resource loading. A separate runtime cache is unnecessary for bundled assets; if downloadable optional content is added later, it needs an explicit download manager, integrity checks, storage quota handling and offline fallback.
 
@@ -72,14 +74,16 @@ Story content is data-driven: scene definitions, subtitle lines, objective flags
 ## 7. Build and verification
 
 - JDK 17.
-- Android SDK platform 35 and build-tools 35.0.0.
+- Android SDK platform 34 and build-tools 34.0.0.
 - Android Gradle Plugin 8.7.3; compatible Gradle 8.9.
 - Build with `gradle :app:assembleDebug`.
-- Test on the physical Helio G88 device for WebGL2 availability, thermal throttling, memory, frame time, touch latency, pause/resume and screen rotation behavior.
+- GitHub Actions validates source contracts, browser integration, game modules and debug/release APK compilation. This is not a physical-device test.
+- Test on the physical Helio G88 device for WebGL2 availability, thermal throttling, memory, frame time, touch latency, pause/resume, renderer recovery and fullscreen behavior.
 
 ## 8. Known risks
 
 - WebGL2 support and stability depend on Android System WebView version and GPU driver.
 - WebView memory is part of app memory and can exceed the game's own JavaScript heap.
 - Android Gradle Plugin may require a newer SDK/JDK combination than an old Termux environment provides.
-- This foundation does not yet include player movement, collision, story content, save/load, soundscape, asset packs or final level art.
+- WebView renderer recovery is implemented, but real renderer-process loss and low-memory behavior still require physical-device validation.
+- APK compilation and browser smoke tests do not prove stable WebGL2 operation on every Android System WebView/GPU combination.

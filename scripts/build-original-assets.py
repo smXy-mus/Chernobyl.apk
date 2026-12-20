@@ -4,6 +4,7 @@
 All geometry is embedded in glTF 2.0 buffers. The generated assets use only
 Python's standard library plus ffmpeg for OGG Vorbis encoding.
 """
+import argparse
 import base64
 import hashlib
 import json
@@ -1264,6 +1265,9 @@ def build_audio():
             print(f"{out.relative_to(ROOT)}: {out.stat().st_size} bytes SHA-256 {hashlib.sha256(out.read_bytes()).hexdigest()} — {description}")
 
 def main():
+    parser = argparse.ArgumentParser(description="Build original CHERNOBYL_FP environment assets.")
+    parser.add_argument("--models-only", action="store_true", help="Refresh GLTF models and placement metadata without requiring ffmpeg or regenerating audio.")
+    args = parser.parse_args()
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     runtime = json.loads(RUNTIME_FILE.read_text(encoding="utf-8"))
@@ -1320,22 +1324,25 @@ def main():
             local[relative] = metadata
             break
 
-    audio_specs = [
-        ("wind-gust-loop", "zone-start", "Soft outdoor wind bed with slow gust variation."),
-        ("transformer-hum-loop", "zone-industrial", "Quiet distant electrical transformer hum."),
-        ("water-drips-loop", "zone-drainage", "Sparse soft water drips for drainage and interiors."),
-        ("metal-creak-loop", "zone-industrial", "Subtle resonant metal structure creaks."),
-    ]
-    build_audio()
-    for asset_id, zone, description in audio_specs:
-        relative = f"audio/ambience/{asset_id}.ogg"
-        if relative not in local:
-            local[relative] = {"required": False, "zone": zone, "license": "CC0-1.0",
-                               "author": "CHERNOBYL_FP project",
-                               "source": "Original project-synthesized environmental audio"}
-            changed = True
-        audio_file = ROOT / "app/src/main/assets" / relative
-        print(f"{relative}: {audio_file.stat().st_size} bytes; {zone}; {description}")
+    if not args.models_only:
+        audio_specs = [
+            ("wind-gust-loop", "zone-start", "Soft outdoor wind bed with slow gust variation."),
+            ("transformer-hum-loop", "zone-industrial", "Quiet distant electrical transformer hum."),
+            ("water-drips-loop", "zone-drainage", "Sparse soft water drips for drainage and interiors."),
+            ("metal-creak-loop", "zone-industrial", "Subtle resonant metal structure creaks."),
+        ]
+        build_audio()
+        for asset_id, zone, description in audio_specs:
+            relative = f"audio/ambience/{asset_id}.ogg"
+            if relative not in local:
+                local[relative] = {"required": False, "zone": zone, "license": "CC0-1.0",
+                                   "author": "CHERNOBYL_FP project",
+                                   "source": "Original project-synthesized environmental audio"}
+                changed = True
+            audio_file = ROOT / "app/src/main/assets" / relative
+            print(f"{relative}: {audio_file.stat().st_size} bytes; {zone}; {description}")
+    else:
+        print("Models-only mode: retained the existing bundled OGG ambience files.")
     if changed:
         runtime["version"] = int(runtime.get("version", 1)) + 1
         RUNTIME_FILE.write_text(json.dumps(runtime, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

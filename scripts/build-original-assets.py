@@ -696,6 +696,73 @@ ASSETS = {
         ],
     },
 
+
+    "hotel-polissya-window-bay": {
+        "zone": "zone-estate", "target": "hotel-central-facade",
+        "description": "Original low-poly architectural detail kit for the Hotel Polissya facade: repeated dark window recesses, concrete lintels and weathered sill bands. Sized as a facade overlay, not a standalone building.",
+        "parts": [
+            *[part(f"window-{row}-{col}", "glass-dull", [-5.6+col*2.8, 2.0+row*2.05, 0], [1.18, 1.42, .10]) for row in range(4) for col in range(5)],
+            *[part(f"lintel-{row}-{col}", "dirty-concrete", [-5.6+col*2.8, 2.78+row*2.05, .06], [1.42, .12, .18]) for row in range(4) for col in range(5)],
+            *[part(f"vertical-pier-{col}", "faded-cream", [-7.0+col*2.8, 4.0, .04], [.14, 8.4, .16]) for col in range(6)],
+            part("lower-spandrel", "dirty-concrete", [0, .72, .08], [14.2, .22, .22]),
+        ],
+    },
+    "energetik-glazing-bay-kit": {
+        "zone": "zone-estate", "target": "energetik-window-bays",
+        "description": "Low-poly vertical glazing and concrete mullion kit matching the long public facade of Palace of Culture Energetik.",
+        "parts": [
+            *[part(f"glazing-{i}", "glass-dull", [-10.5+i*3.5, 3.15, 0], [1.82, 5.7, .12]) for i in range(7)],
+            *[part(f"mullion-{i}", "dirty-concrete", [-12.25+i*3.5, 3.15, .08], [.16, 6.25, .20]) for i in range(8)],
+            part("upper-beam", "concrete", [0, 6.35, .08], [25.2, .28, .26]),
+            part("lower-sill", "dirty-concrete", [0, .16, .08], [25.2, .32, .26]),
+        ],
+    },
+    "prometheus-mosaic-panel": {
+        "zone": "zone-estate", "target": "cinema-prometheus",
+        "description": "Original tiled public-art facade panel for the Prometheus cinema, with a restrained Soviet-era geometric mosaic palette.",
+        "parts": [
+            part("mosaic-backing", "dirty-concrete", [0, 2.0, 0], [5.8, 4.2, .18]),
+            *[part(f"mosaic-tile-{row}-{col}", ("faded-cream" if (row+col)%3==0 else "faded-green-paint"), [-2.35+col*.78, .65+row*.68, .12], [.68, .58, .08]) for row in range(5) for col in range(6)],
+            part("mosaic-border-top", "oxidized-steel", [0, 4.18, .16], [6.0, .12, .10]),
+            part("mosaic-border-bottom", "oxidized-steel", [0, -.18, .16], [6.0, .12, .10]),
+        ],
+    },
+    "hospital-126-entrance-kit": {
+        "zone": "zone-estate", "target": "pripyat-hospital-126",
+        "description": "Hospital No. 126 entrance detail kit with weathered canopy, structural posts, recessed glazing and restrained wayfinding panel.",
+        "parts": [
+            part("canopy", "dirty-concrete", [0, 3.5, 1.0], [9.0, .30, 2.8]),
+            *[part(f"canopy-post-{i}", "concrete", [-3.6+i*2.4, 1.72, 2.05], [.22, 3.35, .22]) for i in range(4)],
+            part("entrance-glass-left", "glass-dull", [-1.0, 1.55, .08], [1.55, 2.7, .12]),
+            part("entrance-glass-right", "glass-dull", [1.0, 1.55, .08], [1.55, 2.7, .12]),
+            part("wayfinding-panel", "faded-cream", [0, 5.0, .14], [5.8, .72, .16]),
+            part("roof-edge", "oxidized-steel", [0, 3.72, 2.32], [9.2, .10, .12]),
+        ],
+    },
+    "residential-balcony-stack-kit": {
+        "zone": "zone-estate", "target": "residential-slab-east",
+        "description": "Repeated Soviet residential slab balcony stack with concrete floor plates, simple metal rails and dark window openings.",
+        "parts": [
+            *[part(f"balcony-floor-{row}", "dirty-concrete", [0, .75+row*2.65, .78], [7.6, .16, 1.55]) for row in range(4)],
+            *[part(f"balcony-rail-{row}", "oxidized-steel", [0, 1.12+row*2.65, 1.48], [7.45, .68, .08]) for row in range(4)],
+            *[part(f"balcony-divider-{row}-{col}", "oxidized-steel", [-3.65+col*1.82, 1.12+row*2.65, 1.48], [.07, .72, .10]) for row in range(4) for col in range(5)],
+            *[part(f"window-{row}-{col}", "glass-dull", [-2.7+col*2.7, 1.85+row*2.65, 0], [1.42, 1.5, .10]) for row in range(4) for col in range(3)],
+        ],
+    },
+    "school-entrance-facade-kit": {
+        "zone": "zone-estate", "target": "school-corridor-doors",
+        "description": "School entrance facade detail kit with broad concrete canopy, divided glazing and worn entrance doors.",
+        "parts": [
+            part("entrance-canopy", "dirty-concrete", [0, 3.25, 1.05], [8.4, .28, 2.5]),
+            *[part(f"canopy-support-{i}", "concrete", [-3.2+i*2.13, 1.6, 1.95], [.18, 3.1, .18]) for i in range(4)],
+            part("door-left", "faded-green-paint", [-.62, 1.18, .10], [1.12, 2.35, .14]),
+            part("door-right", "faded-green-paint", [.62, 1.18, .10], [1.12, 2.35, .14]),
+            part("transom", "glass-dull", [0, 2.62, .10], [2.55, .48, .12]),
+            part("facade-sign", "faded-cream", [0, 4.1, .12], [5.8, .58, .16]),
+            *[part(f"side-window-{i}", "glass-dull", [-3.8+i*7.6, 2.0, 0], [1.55, 1.8, .10]) for i in range(2)],
+        ],
+    },
+
 }
 
 PLACEMENTS = {
@@ -763,6 +830,12 @@ PLACEMENTS = {
 "street-drain-cover": {"position": [-5.0, 0.0, -22.0]},
 "street-utility-hatch": {"position": [8.0, 0.0, -26.0]},
 "drainage-bank-ladder": {"position": [24.0, 0.0, 342.0]},
+"hotel-polissya-window-bay": {"position": [55.0, 0.0, -17.85]},
+"energetik-glazing-bay-kit": {"position": [26.0, 0.0, -19.15]},
+"prometheus-mosaic-panel": {"position": [75.0, 0.0, -35.6]},
+"hospital-126-entrance-kit": {"position": [74.0, 0.0, -50.8]},
+"residential-balcony-stack-kit": {"position": [95.0, 0.0, -25.6]},
+"school-entrance-facade-kit": {"position": [8.0, 0.0, -350.0]},
 }
 
 def cube_geometry():

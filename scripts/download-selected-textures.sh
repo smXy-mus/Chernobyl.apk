@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Download only the nine ambientCG source packs selected for the first playable zone.
+# Download only the thirteen ambientCG source packs selected for the first playable zone.
 # Source ZIPs stay outside app/src/main/assets and are deleted after conversion.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TEX="$ROOT/assets/source-textures"
 mkdir -p "$TEX"
-PACKS=(Concrete043B Asphalt001 Plaster001 Rust001 Wood001 Metal001 Bricks100 Ground111 Metal010)
+PACKS=(Concrete043B Asphalt001 Plaster001 Rust001 Wood001 Metal001 Bricks100 Ground111 Metal010 Ground012 PaintedMetal001 Concrete041B Wood078)
 for id in "${PACKS[@]}"; do
   file="${id}_1K-JPG.zip"
   echo "==> Downloading ${file}"
@@ -16,4 +16,4 @@ done
 CHECKSUMS="$ROOT/assets/manifest/source-checksums.sha256"
 : > "$CHECKSUMS"
 for id in "${PACKS[@]}"; do sha256sum "$TEX/${id}_1K-JPG.zip" >> "$CHECKSUMS"; done
-echo "Nine source archives downloaded, ZIP-validated and checksummed."
+echo "Thirteen source archives downloaded, ZIP-validated and checksummed."

@@ -27,6 +27,8 @@ markers = (
     'yaniv-cargo-dock-bumpers',
     'yaniv-cargo-warehouse-drain-grates',
     'yaniv-cargo-rail-crossing-deck-north',
+    'cargoCrossing.position.set(335,.025,260)',
+    'cargoCrossingNorth.position.set(335,.025,225)',
     'yaniv-cargo-crossing-signal-posts',
     'yaniv-cargo-crossing-signal-heads',
     'yaniv-cargo-crossing-red-lenses',

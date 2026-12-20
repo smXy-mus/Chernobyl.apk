@@ -15,7 +15,7 @@ export function createCombatBridge({player,gameState,audio,world,ui={}}){
   const audioView={
     soundMap,
     has(name){return Object.prototype.hasOwnProperty.call(soundMap,name)&&typeof soundMap[name]==="function";},
-    play(name){return this.has(name)?false:false;},
+    play(name){return false;},
     missing(){return soundNames.slice();}
   };
   const uiView={
@@ -29,8 +29,8 @@ export function createCombatBridge({player,gameState,audio,world,ui={}}){
   };
   const worldView={
     // World.colliders contains plain AABB/sphere descriptors, never THREE.Mesh instances.
-    get colliders(){return Array.isArray(world?.colliders)?world.colliders:[];},
-    getCollisionCandidates(x,z){return typeof world?.getCollisionCandidates==="function"?world.getCollisionCandidates(x,z):[];},
+    get colliders(){return Array.isArray(world?.colliders)?world.colliders.map(c=>({...c,min:Array.isArray(c.min)?c.min.slice():c.min,max:Array.isArray(c.max)?c.max.slice():c.max,center:Array.isArray(c.center)?c.center.slice():c.center})):[];},
+    getCollisionCandidates(x,z){return typeof world?.getCollisionCandidates==="function"?world.getCollisionCandidates(x,z).slice():[];},
     collides(position,radius,height){return typeof world?.collides==="function"?world.collides(position,radius,height):false;},
     get colliderRepresentation(){return "plain collision descriptors: aabb(min/max) or sphere(center/radius)";},
     get raycastSupported(){return false;}

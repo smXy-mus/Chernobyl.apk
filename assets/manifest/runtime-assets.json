@@ -3121,6 +3121,71 @@
         0,
         -137
       ]
+    },
+    "models/environment/sixteen-storey-tower-facade-grid.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "sixteen-storey-tower",
+      "position": [
+        -58,
+        0,
+        -72.95
+      ],
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/energetik-rooftop-sign-letters.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "palace-of-culture-energetik",
+      "position": [
+        26,
+        0,
+        -21.32
+      ],
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/city-administration-entrance-grid.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "pripyat-city-administration",
+      "position": [
+        55,
+        0,
+        -1
+      ],
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/shopping-centre-storefront-bays.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "pripyat-shopping-centre",
+      "position": [
+        -25,
+        0,
+        -23.5
+      ],
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
+    },
+    "models/environment/music-school-window-bands.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "pripyat-music-school",
+      "position": [
+        42,
+        0,
+        -43
+      ],
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset"
     }
   },
   "zones": [

@@ -1,0 +1,25 @@
+import { ViewModel } from "./viewmodel.js";
+
+export function createViewModelBridge({camera,player,combatBridge,settings={}}){
+  const viewModel=new ViewModel({camera,player,quality:settings.quality||"low",enabled:settings.viewModelEnabled!==false,scale:settings.viewModelScale||1});
+  return {
+    update(dt,input){viewModel.update(dt,input,combatBridge);},
+    setEnabled(value){viewModel.setEnabled(value);},
+    setScale(value){viewModel.setScale(value);},
+    getDiagnostics(){return viewModel.getDiagnostics();},
+    selfTest(){
+      const before=camera.children.length;
+      const probe=new ViewModel({camera,player,quality:"low",enabled:false,scale:1});
+      let animationOk=false,meshOk=false,cleanupOk=false,elapsed=0;
+      try{
+        const initial=probe.getDiagnostics();meshOk=initial.meshes>=12&&initial.meshes<=32&&initial.triangles<1800;
+        for(let i=0;i<60;i++){probe.update(1/60,{moveX:.2,moveY:-.8,sprint:i>30},{getWeapon:()=>"rifle",ammoState:()=>({mag:29,reloading:false})});elapsed+=1/60;}
+        const after=probe.getDiagnostics();animationOk=Number.isFinite(probe.root.position.x)&&Number.isFinite(probe.pivot.rotation.x)&&after.weapon==="rifle";
+      }finally{probe.dispose();}
+      cleanupOk=camera.children.length===before;
+      return {ok:meshOk&&animationOk&&cleanupOk,meshOk,animationOk,cleanupOk,elapsed,active:viewModel.getDiagnostics()};
+    },
+    dispose(){viewModel.dispose();},
+    getDiagnostics(){return viewModel.getDiagnostics();}
+  };
+}

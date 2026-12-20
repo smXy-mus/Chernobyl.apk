@@ -25,6 +25,9 @@ SELECTION = {
     "Rust001": ("cabinet-body", "surface-rust001-color", (1, 1)),
     "Wood001": ("bench-seat", "surface-wood001-color", (1, 1)),
     "Metal001": ("lamp-post", "surface-metal001-color", (1, 1)),
+    "Bricks100": ("pripyat-music-school-body", "surface-bricks100-color", (2, 2)),
+    "Ground111": ("fairground-path", "surface-ground111-color", (3, 3)),
+    "Metal010": ("energetik-main-sign-panel", "surface-metal010-color", (1, 1)),
 }
 
 

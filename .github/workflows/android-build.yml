@@ -81,6 +81,18 @@ jobs:
             app/src/main/assets/textures/surfaces/surface-rust001-roughness.ktx2
             app/src/main/assets/textures/surfaces/surface-wood001-normal.ktx2
             app/src/main/assets/textures/surfaces/surface-wood001-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-ground012-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-ground012-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-ground012-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-paintedmetal001-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-paintedmetal001-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-paintedmetal001-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete041b-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete041b-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete041b-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-wood078-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-wood078-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-wood078-roughness.ktx2
           )
           missing=0
           for file in "${required[@]}"; do
@@ -93,7 +105,7 @@ jobs:
             python3 scripts/convert-ambientcg-textures.py
             rm -rf assets/source-textures
           else
-            echo "All 27 KTX2 PBR maps are already present; skipping source download and conversion."
+            echo "All 39 KTX2 PBR maps are already present; skipping source download and conversion."
           fi
           python3 scripts/build-asset-manifest.py
           python3 scripts/check-runtime-manifest.py

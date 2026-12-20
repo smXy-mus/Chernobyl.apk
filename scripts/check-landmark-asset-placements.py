@@ -116,6 +116,12 @@ require(sum(name.endswith("-lattice-jib") for name in crane_names) == 4,
 wheel_id = "pripyat-ferris-wheel-landmark-kit"
 require_position(wheel_id, (21.0, 0.0, -48.0))
 require_zone(wheel_id, "zone-start")
+# Runtime metadata drives the streamed GLTF transform; generator placement alone is not enough.
+runtime_data_for_wheel = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
+wheel_runtime = runtime_data_for_wheel.get("localAssets", {}).get("models/environment/pripyat-ferris-wheel-landmark-kit.gltf", {})
+require(wheel_runtime.get("zone") == "zone-start", "Ferris wheel GLTF is not assigned to the central zone")
+require(wheel_runtime.get("position") == [21, 0, -48], "Ferris wheel GLTF runtime position does not match the fairground anchor")
+require(wheel_runtime.get("target") == "pripyat-amusement-park", "Ferris wheel GLTF target metadata is missing")
 wheel_parts = ASSETS[wheel_id]["parts"]
 wheel_names = [part["name"] for part in wheel_parts]
 wheel_materials = {part["material"] for part in wheel_parts}

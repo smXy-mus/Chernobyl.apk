@@ -22,32 +22,23 @@ ROOT = Path(__file__).resolve().parents[1]
 APP_ASSETS = ROOT / "app/src/main/assets"
 RUNTIME_FILE = ROOT / "assets/manifest/runtime-assets.json"
 USER_AGENT = "CHERNOBYL_FP/1.0 (https://github.com/smXy-mus/Chernobyl.apk; offline Android environment assets)"
-MAX_DOWNLOAD = 32 * 1024 * 1024
+MAX_DOWNLOAD = 64 * 1024 * 1024
 
-# Desired largest dimension in metres; the API dimensions are centimetres for
-# most Poly Haven models, so the scale is derived rather than guessed.
+# Verified Poly Haven model slugs (case-sensitive where the catalogue uses capitals).
+# Only compact environment, vegetation and ordinary furnishing models are included.
 ASSETS = [
-    {"id": "concrete_road_barrier", "zone": "zone-start", "position": [31, 0, -20], "target": "roadside-concrete-barriers", "size": 2.4},
-    {"id": "old_tyre", "zone": "zone-industrial", "position": [270, 0, -252], "target": "industrial-yard-debris", "size": 0.85},
-    {"id": "barrel_03", "zone": "zone-industrial", "position": [248, 0, -244], "target": "industrial-yard-drums", "size": 0.9},
-    {"id": "caged_hanging_light", "zone": "zone-woodland", "position": [-254, 2.3, -246], "target": "pump-house-lighting", "size": 0.65},
-    {"id": "power_box_01", "zone": "zone-woodland", "position": [-238, 0, -252], "target": "woodland-utility-transformer", "size": 1.3},
-    {"id": "school_chair_01", "zone": "zone-estate", "position": [-4, 0, -370], "target": "school-classroom-furniture", "size": 0.85},
-    {"id": "school_desk_01", "zone": "zone-estate", "position": [0, 0, -370], "target": "school-classroom-furniture", "size": 1.2},
-    {"id": "wooden_ladder", "zone": "zone-drainage", "position": [21, 0, 338], "target": "drainage-maintenance-equipment", "size": 2.8},
-    {"id": "industrial_pipe_valve_01", "zone": "zone-industrial", "position": [260, 0, -240], "target": "industrial-pipe-valves", "size": 1.6},
-    {"id": "concrete_debris", "zone": "zone-start", "position": [-18, 0, -30], "target": "pripyat-street-rubble", "size": 1.2},
-    {"id": "dead_tree_trunk_02", "zone": "zone-woodland", "position": [-258, 0, -262], "target": "woodland-fallen-trees", "size": 4.1},
-    {"id": "dead_tree_trunk", "zone": "zone-woodland", "position": [-244, 0, -235], "target": "woodland-fallen-trees", "size": 3.1},
+    {"id": "SchoolChair_01", "zone": "zone-estate", "position": [-4, 0, -370], "target": "school-classroom-furniture", "size": 0.85},
+    {"id": "SchoolDesk_01", "zone": "zone-estate", "position": [0, 0, -370], "target": "school-classroom-furniture", "size": 1.2},
+    {"id": "WoodenChair_01", "zone": "zone-estate", "position": [3, 0, -370], "target": "school-classroom-furniture", "size": 0.9},
+    {"id": "plastic_monobloc_chair_01", "zone": "zone-village", "position": [-252, 0, 238], "target": "village-yard-furniture", "size": 0.9},
+    {"id": "shrub_02", "zone": "zone-woodland", "position": [-235, 0, -240], "target": "woodland-shrubs", "size": 1.2},
     {"id": "tree_stump_01", "zone": "zone-woodland", "position": [-264, 0, -235], "target": "woodland-stumps", "size": 1.6},
     {"id": "tree_stump_02", "zone": "zone-woodland", "position": [-248, 0, -255], "target": "woodland-stumps", "size": 1.5},
-    {"id": "fir_sapling_medium", "zone": "zone-woodland", "position": [-285, 0, -248], "target": "woodland-conifers", "size": 6.5},
-    {"id": "pine_sapling_small", "zone": "zone-woodland", "position": [-230, 0, -274], "target": "woodland-conifers", "size": 7.0},
-    {"id": "grass_medium_02", "zone": "zone-woodland", "position": [-248, 0, -226], "target": "woodland-ground-cover", "size": 0.7},
-    {"id": "grass_bermuda_01", "zone": "zone-woodland", "position": [-260, 0, -250], "target": "woodland-ground-cover", "size": 0.7},
-    {"id": "shrub_02", "zone": "zone-woodland", "position": [-235, 0, -240], "target": "woodland-shrubs", "size": 1.2},
-    {"id": "bark_debris_01", "zone": "zone-woodland", "position": [-251, 0, -252], "target": "woodland-forest-floor", "size": 1.4},
-    {"id": "modular_urban_apartments_facade", "zone": "zone-estate", "position": [0, 0, -395], "target": "outer-estate-apartment-facades", "size": 8.0},
+    {"id": "old_tyre", "zone": "zone-industrial", "position": [270, 0, -252], "target": "industrial-yard-debris", "size": 0.85},
+    {"id": "metal_trash_can", "zone": "zone-start", "position": [14, 0, -18], "target": "pripyat-park-furniture", "size": 0.9},
+    {"id": "modular_street_seating", "zone": "zone-start", "position": [18, 0, -24], "target": "pripyat-park-furniture", "size": 1.8},
+    {"id": "mounted_fluorescent_lights", "zone": "zone-estate", "position": [0, 2.8, -372], "target": "school-corridor-lighting", "size": 1.2},
+    {"id": "plastic_crate_01", "zone": "zone-village", "position": [-246, 0, 242], "target": "village-yard-storage", "size": 0.6},
 ]
 
 def request_bytes(url):

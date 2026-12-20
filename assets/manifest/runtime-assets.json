@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -21,7 +21,27 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Asphalt001"
+      "source": "https://ambientcg.com/view?id=Asphalt001",
+      "targets": [
+        "lenin-avenue",
+        "industrial-yard-main-road",
+        "woodland-service-track",
+        "village-main-lane",
+        "village-cross-lane",
+        "north-west-connector",
+        "north-east-connector",
+        "south-west-connector",
+        "south-east-connector",
+        "far-north-avenue",
+        "far-south-avenue",
+        "west-cross-avenue",
+        "east-cross-avenue",
+        "outer-estate-boulevard",
+        "outer-estate-east-street",
+        "outer-estate-west-street",
+        "railway-track-beds",
+        "industrial-yard-apron"
+      ]
     },
     {
       "id": "surface-bricks100-color",
@@ -43,7 +63,27 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks100"
+      "source": "https://ambientcg.com/view?id=Bricks100",
+      "targets": [
+        "hotel-roof-penthouse",
+        "village-house-0-shell",
+        "village-house-1-shell",
+        "village-house-2-shell",
+        "village-house-3-shell",
+        "village-house-4-shell",
+        "village-house-5-shell",
+        "village-house-6-shell",
+        "village-house-7-shell",
+        "village-house-8-shell",
+        "village-house-9-shell",
+        "village-house-10-shell",
+        "village-house-11-shell",
+        "industrial-long-workshop-0-shell",
+        "industrial-long-workshop-1-shell",
+        "industrial-long-workshop-2-shell",
+        "industrial-long-workshop-3-shell",
+        "railway-depot-shell"
+      ]
     },
     {
       "id": "surface-concrete043b-color",
@@ -65,7 +105,19 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete043B"
+      "source": "https://ambientcg.com/view?id=Concrete043B",
+      "targets": [
+        "pripyat-ground",
+        "railway-platform",
+        "drainage-concrete-banks",
+        "drainage-maintenance-bridges",
+        "industrial-workshop-loading-docks",
+        "industrial-workshop-loading-ramps",
+        "outer-estate-school-shell",
+        "outer-estate-bus-shelter-bench",
+        "outer-estate-playground-slide",
+        "village-house-porches"
+      ]
     },
     {
       "id": "surface-ground111-color",
@@ -87,7 +139,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground111"
+      "source": "https://ambientcg.com/view?id=Ground111",
+      "targets": [
+        "fairground-path",
+        "woodland-clearing",
+        "village-fringe-ground",
+        "outer-estate-ground",
+        "village-garden-plots",
+        "drainage-reserve-ground",
+        "outer-estate-playground-surface"
+      ]
     },
     {
       "id": "surface-metal001-color",
@@ -109,7 +170,13 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal001"
+      "source": "https://ambientcg.com/view?id=Metal001",
+      "targets": [
+        "lamp-post",
+        "railway-rails",
+        "woodland-utility-poles",
+        "woodland-power-crossarms"
+      ]
     },
     {
       "id": "surface-metal010-color",
@@ -131,7 +198,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal010"
+      "source": "https://ambientcg.com/view?id=Metal010",
+      "targets": [
+        "energetik-main-sign-panel",
+        "railway-platform-sign",
+        "railway-signals"
+      ]
     },
     {
       "id": "surface-plaster001-color",
@@ -153,7 +225,20 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster001"
+      "source": "https://ambientcg.com/view?id=Plaster001",
+      "targets": [
+        "hotel-central-facade",
+        "woodland-utility-hut-shell",
+        "woodland-pump-house-shell",
+        "railway-platform-shelter-shell",
+        "outer-estate-school-shell",
+        "outer-estate-slab-0-shell",
+        "outer-estate-slab-1-shell",
+        "outer-estate-slab-2-shell",
+        "outer-estate-slab-3-shell",
+        "outer-estate-slab-4-shell",
+        "outer-estate-slab-5-shell"
+      ]
     },
     {
       "id": "surface-rust001-color",
@@ -175,7 +260,19 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Rust001"
+      "source": "https://ambientcg.com/view?id=Rust001",
+      "targets": [
+        "cabinet-body",
+        "industrial-yard-fence-posts",
+        "industrial-yard-fence-long-rails",
+        "industrial-yard-fence-cross-rails",
+        "industrial-storage-tank-caps",
+        "industrial-workshop-roof-vents",
+        "railway-platform-sign-posts",
+        "outer-estate-swing-posts",
+        "outer-estate-swing-top-bar",
+        "outer-estate-swing-seats"
+      ]
     },
     {
       "id": "surface-wood001-color",
@@ -197,7 +294,11 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood001"
+      "source": "https://ambientcg.com/view?id=Wood001",
+      "targets": [
+        "bench-seat",
+        "railway-platform-benches"
+      ]
     }
   ],
   "localAssets": {

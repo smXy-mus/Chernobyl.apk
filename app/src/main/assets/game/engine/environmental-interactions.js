@@ -7,11 +7,12 @@ const _offset=new THREE.Vector3();
 export class EnvironmentalInteractions {
   constructor({scene,world=null,notify=()=>{}}){
     this.scene=scene;this.world=world;this.notify=notify;this.shards=[];this.disposed=false;
-    this.glassBroken=false;this.signToppled=false;this.doorOpen=false;
+    this.glassBroken=false;this.signToppled=false;this.doorOpen=false;this.cabinetOpen=false;
     this.root=new THREE.Group();this.root.name="environmental-interactions";scene.add(this.root);
     this._buildGlass();
     this._buildRoadSign();
     this._buildDoor();
+    this._buildCabinet();
   }
   _buildGlass(){
     const frameMat=new THREE.MeshStandardMaterial({color:0x555b56,metalness:.45,roughness:.72});
@@ -46,12 +47,23 @@ export class EnvironmentalInteractions {
     this.doorPivot.userData.environmentAction="open-door";this.doorAngle=0;
     this.doorCollider=this.world?.addCollider({type:"aabb",id:"interactive-service-door",min:[-5.42,0,-4.58],max:[-4.18,2.12,-4.42]})||null;
   }
+  _buildCabinet(){
+    const bodyMat=new THREE.MeshStandardMaterial({color:0x55594f,metalness:.28,roughness:.82});
+    const doorMat=new THREE.MeshStandardMaterial({color:0x77796b,metalness:.42,roughness:.68});
+    const root=new THREE.Group();root.position.set(6.5,0,-8.5);root.name="interactive-electrical-cabinet";this.root.add(root);
+    const body=new THREE.Mesh(new THREE.BoxGeometry(.92,1.42,.48),bodyMat);body.position.y=.71;root.add(body);
+    this.cabinetPivot=new THREE.Group();this.cabinetPivot.position.set(-.45,0,.255);this.cabinetPivot.name="interactive-electrical-cabinet-door";root.add(this.cabinetPivot);
+    const panel=new THREE.Mesh(new THREE.BoxGeometry(.84,1.34,.055),doorMat);panel.position.set(.42,.71,0);this.cabinetPivot.add(panel);
+    const handle=new THREE.Mesh(new THREE.BoxGeometry(.045,.2,.07),bodyMat);handle.position.set(.76,.7,.045);this.cabinetPivot.add(handle);
+    this.cabinetPivot.userData.environmentAction="open-cabinet";this.cabinetAngle=0;
+    this.cabinetCollider=this.world?.addCollider({type:"aabb",id:"interactive-electrical-cabinet",min:[6.02,0,-8.78],max:[6.98,1.42,-8.22]})||null;
+  }
   interact(player){
     if(this.disposed||!player)return false;
     let target=null,dist=2.7;
-    const candidates=[this.glass,this.signPivot,this.doorPivot];
+    const candidates=[this.glass,this.signPivot,this.doorPivot,this.cabinetPivot];
     for(let i=0;i<candidates.length;i++){
-      const obj=candidates[i];if((obj===this.glass&&this.glassBroken)||(obj===this.signPivot&&this.signToppled)||(obj===this.doorPivot&&this.doorOpen))continue;
+      const obj=candidates[i];if((obj===this.glass&&this.glassBroken)||(obj===this.signPivot&&this.signToppled)||(obj===this.doorPivot&&this.doorOpen)||(obj===this.cabinetPivot&&this.cabinetOpen))continue;
       obj.getWorldPosition(_worldPos);_offset.copy(_worldPos).sub(player.position);_offset.y=0;
       const d=_offset.length();
       if(d<dist&&d>.001&&player.forward.dot(_offset.normalize())>.25){target=obj;dist=d;}
@@ -63,8 +75,10 @@ export class EnvironmentalInteractions {
       this.notify("Стекло разбито.");
     }else if(target===this.signPivot){
       this.signToppled=true;this.signVelocity=1.9;this.notify("Дорожный знак расшатан и падает.");
-    }else{
+    }else if(target===this.doorPivot){
       this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.notify("Дверь открыта.");
+    }else{
+      this.cabinetOpen=true;if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;this.notify("Электрощиток открыт.");
     }
     return true;
   }
@@ -80,6 +94,7 @@ export class EnvironmentalInteractions {
   update(dt){
     if(this.disposed)return;
     const step=Math.min(.05,Math.max(0,dt));
+    if(this.cabinetOpen&&this.cabinetAngle<1.35){this.cabinetAngle=Math.min(1.35,this.cabinetAngle+2.4*step);this.cabinetPivot.rotation.y=this.cabinetAngle;}
     if(this.doorOpen&&this.doorAngle<1.22){this.doorAngle=Math.min(1.22,this.doorAngle+2.6*step);this.doorPivot.rotation.y=-this.doorAngle;}
     if(this.signToppled&&!this.signSettled){
       this.signPivot.rotation.z=Math.min(1.48,this.signPivot.rotation.z+2.8*step);
@@ -91,16 +106,18 @@ export class EnvironmentalInteractions {
       if(s.life<=0){this.root.remove(s.mesh);s.mesh.geometry.dispose();this.shards.splice(i,1);}
     }
   }
-  serialize(){return {glassBroken:this.glassBroken,signToppled:this.signToppled,doorOpen:this.doorOpen};}
+  serialize(){return {glassBroken:this.glassBroken,signToppled:this.signToppled,doorOpen:this.doorOpen,cabinetOpen:this.cabinetOpen};}
   deserialize(data){
     if(!data)return;
     if(data.glassBroken){this.glassBroken=true;this.glass.visible=false;}
     if(data.signToppled){this.signToppled=true;this.signSettled=true;this.signPivot.rotation.z=1.48;}
     if(data.doorOpen){this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.doorAngle=1.22;this.doorPivot.rotation.y=-1.22;}
+    if(data.cabinetOpen){this.cabinetOpen=true;if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;this.cabinetAngle=1.35;this.cabinetPivot.rotation.y=1.35;}
   }
   dispose(){
     if(this.disposed)return;this.disposed=true;
     if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;
+    if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;
     this.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>m.dispose());}});
     if(this.root.parent)this.root.parent.remove(this.root);this.shards.length=0;
   }

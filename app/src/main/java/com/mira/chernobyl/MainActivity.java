@@ -84,7 +84,8 @@ public final class MainActivity extends Activity {
         }
 
         view.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
-        view.setWebViewClient(new GameWebViewClient());
+        view.setWebViewClient(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Api26GameWebViewClient() : new GameWebViewClient());
         if (BuildConfig.DEBUG) {
             view.setWebChromeClient(new WebChromeClient() {
                 @Override public boolean onConsoleMessage(ConsoleMessage message) {
@@ -234,12 +235,29 @@ public final class MainActivity extends Activity {
         old.destroy();
     }
 
+    private boolean isAllowedLocalUrl(android.net.Uri uri) {
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        if ("about".equalsIgnoreCase(scheme)) return "blank".equalsIgnoreCase(uri.getSchemeSpecificPart());
+        if ("file".equalsIgnoreCase(scheme)) {
+            String path = uri.getPath();
+            return path != null && path.startsWith("/android_asset/");
+        }
+        return false;
+    }
+
     private final class GameWebViewClient extends WebViewClient {
+        @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            return !isAllowedLocalUrl(request.getUrl());
+        }
+
         @Override public android.webkit.WebResourceResponse shouldInterceptRequest(
                 WebView view, WebResourceRequest request) {
-            String scheme = request.getUrl().getScheme();
-            if ("file".equalsIgnoreCase(scheme) || "data".equalsIgnoreCase(scheme)
-                    || "blob".equalsIgnoreCase(scheme) || "about".equalsIgnoreCase(scheme)) {
+            android.net.Uri uri = request.getUrl();
+            String scheme = uri.getScheme();
+            if (("file".equalsIgnoreCase(scheme) && isAllowedLocalUrl(uri))
+                    || "data".equalsIgnoreCase(scheme) || "blob".equalsIgnoreCase(scheme)
+                    || ("about".equalsIgnoreCase(scheme) && isAllowedLocalUrl(uri))) {
                 return super.shouldInterceptRequest(view, request);
             }
             android.util.Log.w("CHERNOBYL_WEB", "Blocked non-local request: " + request.getUrl());
@@ -265,6 +283,11 @@ public final class MainActivity extends Activity {
             }
         }
 
+    }
+
+    // Isolated so Android 7.0–7.1 never has to resolve API 26 renderer classes.
+    @android.annotation.TargetApi(Build.VERSION_CODES.O)
+    private final class Api26GameWebViewClient extends GameWebViewClient {
         @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
             String reason = detail.didCrash()
                     ? "Графический процесс WebView аварийно завершился."

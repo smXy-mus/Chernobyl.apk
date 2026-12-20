@@ -12,11 +12,19 @@ The first level is the central district of Pripyat, not the entire 30 km exclusi
 2. [IAEA/EMRAS urban Pripyat report — schematic town map and building distribution](https://www-ns.iaea.org/downloads/rw/projects/emras/2nd-combined-meeting/scenario-urban-wg-ukr.pdf) — useful for the overall urban footprint, road/building density, and mix of 5-, 9- and 16-storey residential buildings.
 3. [Chernobyl X — Pripyat photographic guide (PDF)](https://chernobylx.com/wp-content/uploads/2021/02/CHX-itinerariy-2-day-tour.pdf) — visual references for the fairground/Ferris wheel, Hotel Polissya, Prometheus cinema, Hospital No. 126, Energetik Palace of Culture, and residential/industrial architecture.
 4. [Aerial view of central Pripyat, Pedro Moura Pinheiro](https://www.flickr.com/photos/pedromourapinheiro/2274369997/) — a central-city panorama used as a broad skyline and vegetation reference.
-5. [Satellite imagery notes and landmark identification](https://chernobylx.com/chernobyl-satellite-imaginery/) — identifies the fairground, Palace of Culture, stadium and nearby lake as visible landmarks in the central area.\n6. [Prometheus Cinema coordinates and nearby-place relationships](https://mapcarta.com/W84141486) — places the cinema at 51.40794° N, 30.06145° E, east of Energetik; City Park is about 230 m west of the cinema, and Hotel Polissya about 240 m southwest.\n7. [Energetik coordinates](https://en.wikipedia.org/wiki/Palace_of_Culture_Energetik) — 51.406750° N, 30.056667° E.\n8. [Pripyat landmark map and Ferris Wheel coordinates](https://maps.me/maps/country-ukrayina/city-prip-yat-127835001/) — Ferris wheel at approximately 51.408394° N, 30.055918° E; Hotel Polissya at approximately 51.406563° N, 30.058289° E.
+5. [Satellite imagery notes and landmark identification](https://chernobylx.com/chernobyl-satellite-imaginery/) — identifies the fairground, Palace of Culture, stadium and nearby lake as visible landmarks in the central area.
+6. [Prometheus Cinema coordinates and nearby-place relationships](https://mapcarta.com/W84141486) — places the cinema at 51.40794° N, 30.06145° E, east of Energetik; City Park is about 230 m west of the cinema, and Hotel Polissya about 240 m southwest.
+7. [Energetik coordinates](https://en.wikipedia.org/wiki/Palace_of_Culture_Energetik) — 51.406750° N, 30.056667° E.
+8. [Pripyat landmark map and Ferris Wheel coordinates](https://maps.me/maps/country-ukrayina/city-prip-yat-127835001/) — Ferris wheel at approximately 51.408394° N, 30.055918° E; Hotel Polissya at approximately 51.406563° N, 30.058289° E.
 
 ## Chernobyl Nuclear Power Plant skyline reference
 
 The Chernobyl Nuclear Power Plant is south-east of Pripyat. It is a distant skyline landmark, not a structure placed inside the city streets. Photographs taken from Pripyat rooftops show Unit 4 and its shelter on the horizon; the view is partly screened by residential blocks and tree cover at street level. The game therefore places a restrained, low-detail Unit 4 / New Safe Confinement silhouette beyond the south-eastern playable footprint. It is visible from open streets and elevated viewpoints when looking south-east, rather than being unnaturally prominent in every direction.
+
+Engineering dimensions and shape references:
+- [VINCI Construction Grands Projets — New Safe Confinement](https://www.vinci-construction-projets.com/en/realisations/chernobyl-new-safe-confinement/) documents the completed arch at 257 m span, 108 m height and 162 m length.
+- [Technical drawing and description of the New Safe Confinement](https://www.sortirdunucleaire.org/IMG/pdf/maltinif-2016-07-08-chernobyl_decommissioning.pdf#page=35) describes the semicircular arch, 13 transverse arches and 12 structural bays.
+- The distant game silhouette uses a deliberate 1:2 visual scale (about 128.5 m span, 54 m height and 81 m length), a pale cladding shell, visible transverse ribs and longitudinal rails. It is a low-poly skyline approximation, not an engineering model.
 
 Reference photographs:
 - [View of Chernobyl taken from Pripyat — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:View_of_Chernobyl_taken_from_Pripyat.JPG).

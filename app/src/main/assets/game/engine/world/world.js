@@ -485,17 +485,41 @@ export class World {
       mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=false;mesh.receiveShadow=false;
       group.add(mesh);return mesh;
     };
-    // New Safe Confinement: a long, pale arched enclosure over Unit 4.
-    const outer=24,inner=21;
+    // New Safe Confinement: scaled 1:2 from the real 257 m span,
+    // 108 m height and 162 m length (VINCI / EBRD project dimensions).
+    // Keep its wide arch and long axis readable from Pripyat's open streets.
+    const outer=64.25,inner=60.5,archLength=81;
     const profile=new THREE.Shape();
     profile.moveTo(-outer,0);profile.lineTo(outer,0);
     profile.absarc(0,0,outer,0,Math.PI,false);profile.closePath();
     const opening=new THREE.Path();
     opening.moveTo(-inner,0);opening.absarc(0,0,inner,Math.PI,0,true);opening.lineTo(-inner,0);
     profile.holes.push(opening);
-    const shellGeometry=new THREE.ExtrudeGeometry(profile,{depth:88,steps:1,bevelEnabled:false,curveSegments:28});
-    shellGeometry.translate(0,0,-44);
+    const shellGeometry=new THREE.ExtrudeGeometry(profile,{depth:archLength,steps:1,bevelEnabled:false,curveSegments:48});
+    shellGeometry.translate(0,0,-archLength/2);
     add("chernobyl-reactor-4-new-safe-confinement",shellGeometry,shellMat,0,0,0);
+
+    // The real NSC is a 13-arch steel frame with longitudinal members.
+    // Reproduce its unmistakable ribbed silhouette without expensive shadows.
+    const ribMat=new THREE.MeshStandardMaterial({color:0x9aa39d,metalness:.62,roughness:.48,fog:false});
+    const ribRadius=outer+.45;
+    const ribGeometry=new THREE.TorusGeometry(ribRadius,.48,5,64,Math.PI);
+    const ribs=new THREE.InstancedMesh(ribGeometry,ribMat,13),ribDummy=new THREE.Object3D();
+    for(let i=0;i<13;i++){
+      const z=-archLength/2+i*(archLength/12);
+      ribDummy.position.set(0,0,z);ribDummy.updateMatrix();ribs.setMatrixAt(i,ribDummy.matrix);
+    }
+    ribs.instanceMatrix.needsUpdate=true;ribs.name="chernobyl-nsc-transverse-arches";
+    ribs.castShadow=false;ribs.receiveShadow=false;group.add(ribs);
+    const railGeometry=new THREE.BoxGeometry(.72,.72,archLength);
+    const rails=new THREE.InstancedMesh(railGeometry,ribMat,11),railDummy=new THREE.Object3D();
+    for(let i=-5;i<=5;i++){
+      const x=i*10.5,y=Math.sqrt(Math.max(0,ribRadius*ribRadius-x*x));
+      railDummy.position.set(x,y,0);railDummy.updateMatrix();rails.setMatrixAt(i+5,railDummy.matrix);
+    }
+    rails.instanceMatrix.needsUpdate=true;rails.name="chernobyl-nsc-longitudinal-rails";
+    rails.castShadow=false;rails.receiveShadow=false;group.add(rails);
+
     // The older reactor/turbine buildings remain visible beneath and beside the arch.
     add("chernobyl-reactor-4-building",new THREE.BoxGeometry(34,15,58),concreteMat,0,7.5,-1);
     add("chernobyl-reactor-4-roof",new THREE.BoxGeometry(31,1.1,55),roofMat,0,15.2,-1);
@@ -504,10 +528,10 @@ export class World {
     add("chernobyl-adjacent-unit",new THREE.BoxGeometry(30,18,42),concreteMat,43,9,-15);
     add("chernobyl-adjacent-unit-roof",new THREE.BoxGeometry(28,1,40),roofMat,43,18.5,-15);
     // The distinctive ventilation stack is deliberately narrow; no oversized cooling towers.
-    const stackX=31,stackZ=24,stackHeight=52;
+    const stackX=31,stackZ=24,stackHeight=38;
     add("chernobyl-ventilation-stack",new THREE.CylinderGeometry(2.2,3.1,stackHeight,10),stackPale,stackX,stackHeight/2,stackZ);
     for(let i=0;i<4;i++){
-      const y=8+i*12;
+      const y=6+i*8;
       add("chernobyl-ventilation-stack-band-"+i,new THREE.CylinderGeometry(2.23,2.23,1.35,10),i%2===0?stackRed:stackPale,stackX,y,stackZ);
     }
     // A restrained gantry silhouette helps the plant read as an industrial complex.

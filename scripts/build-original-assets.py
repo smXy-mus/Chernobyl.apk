@@ -4,6 +4,7 @@
 All geometry is embedded in glTF 2.0 buffers. The generated assets use only
 Python's standard library plus ffmpeg for OGG Vorbis encoding.
 """
+import argparse
 import base64
 import hashlib
 import json
@@ -38,6 +39,46 @@ MATS = {
 
 def part(name, material, xyz, scale):
     return {"name": name, "material": material, "translation": xyz, "scale": scale}
+
+
+PIXEL_FONT = {
+    "П": ("11111", "10001", "10001", "10001", "10001", "10001", "10001"),
+    "О": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "Л": ("00111", "01001", "10001", "10001", "10001", "10001", "10001"),
+    "І": ("00100", "00100", "00100", "00100", "00100", "00100", "00100"),
+    "С": ("01111", "10000", "10000", "10000", "10000", "10000", "01111"),
+    "Я": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
+    "Э": ("01111", "10000", "10000", "11110", "10000", "10000", "01111"),
+    "Н": ("10001", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "Е": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
+    "Р": ("11110", "10001", "10001", "11110", "10000", "10000", "10000"),
+    "Г": ("11111", "10000", "10000", "10000", "10000", "10000", "10000"),
+    "И": ("10001", "11001", "10101", "10101", "10011", "10001", "10001"),
+    "К": ("10001", "10010", "10100", "11000", "10100", "10010", "10001"),
+    "Т": ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
+}
+
+
+def pixel_text(value, material, origin, cell=0.10, depth=0.05, spacing=1):
+    """Create small, merged block lettering for unmistakable civic landmarks."""
+    total_cells = len(value) * 5 + max(0, len(value) - 1) * spacing
+    left = float(origin[0]) - total_cells * cell / 2.0
+    result = []
+    for letter_index, character in enumerate(value):
+        pattern = PIXEL_FONT.get(character)
+        if not pattern:
+            continue
+        for row, line in enumerate(pattern):
+            for column, bit in enumerate(line):
+                if bit != "1":
+                    continue
+                x = left + (letter_index * (5 + spacing) + column + 0.5) * cell
+                y = float(origin[1]) + (3 - row) * cell
+                result.append(part(
+                    f"letter-{letter_index}-{row}-{column}", material,
+                    [x, y, float(origin[2])], [cell * .86, cell * .86, depth]
+                ))
+    return result
 
 ASSETS = {
     "railway-signal": {
@@ -466,7 +507,7 @@ ASSETS = {
         ],
     },
     "school-corridor-door": {
-        "zone": "zone-estate", "target": "school-corridor-doors",
+        "zone": "zone-estate", "target": "outer-estate-school",
         "description": "Worn painted school corridor door with inset panel and handle.",
         "parts": [
             part("door-leaf", "faded-green-paint", [0, 1.05, 0], [1.0, 2.1, .12]),
@@ -698,7 +739,7 @@ ASSETS = {
 
 
     "hotel-polissya-window-bay": {
-        "zone": "zone-estate", "target": "hotel-central-facade",
+        "zone": "zone-start", "target": "hotel-central-facade",
         "description": "Original low-poly architectural detail kit for the Hotel Polissya facade: repeated dark window recesses, concrete lintels and weathered sill bands. Sized as a facade overlay, not a standalone building.",
         "parts": [
             *[part(f"window-{row}-{col}", "glass-dull", [-5.6+col*2.8, 2.0+row*2.05, 0], [1.18, 1.42, .10]) for row in range(4) for col in range(5)],
@@ -708,7 +749,7 @@ ASSETS = {
         ],
     },
     "energetik-glazing-bay-kit": {
-        "zone": "zone-estate", "target": "energetik-window-bays",
+        "zone": "zone-start", "target": "energetik-window-bays",
         "description": "Low-poly vertical glazing and concrete mullion kit matching the long public facade of Palace of Culture Energetik.",
         "parts": [
             *[part(f"glazing-{i}", "glass-dull", [-10.5+i*3.5, 3.15, 0], [1.82, 5.7, .12]) for i in range(7)],
@@ -718,7 +759,7 @@ ASSETS = {
         ],
     },
     "prometheus-mosaic-panel": {
-        "zone": "zone-estate", "target": "cinema-prometheus",
+        "zone": "zone-start", "target": "cinema-prometheus",
         "description": "Original tiled public-art facade panel for the Prometheus cinema, with a restrained Soviet-era geometric mosaic palette.",
         "parts": [
             part("mosaic-backing", "dirty-concrete", [0, 2.0, 0], [5.8, 4.2, .18]),
@@ -728,7 +769,7 @@ ASSETS = {
         ],
     },
     "hospital-126-entrance-kit": {
-        "zone": "zone-estate", "target": "pripyat-hospital-126",
+        "zone": "zone-start", "target": "pripyat-hospital-126",
         "description": "Hospital No. 126 entrance detail kit with weathered canopy, structural posts, recessed glazing and restrained wayfinding panel.",
         "parts": [
             part("canopy", "dirty-concrete", [0, 3.5, 1.0], [9.0, .30, 2.8]),
@@ -740,17 +781,17 @@ ASSETS = {
         ],
     },
     "residential-balcony-stack-kit": {
-        "zone": "zone-estate", "target": "residential-slab-east",
+        "zone": "zone-start", "target": "residential-slab-east",
         "description": "Repeated Soviet residential slab balcony stack with concrete floor plates, simple metal rails and dark window openings.",
         "parts": [
-            *[part(f"balcony-floor-{row}", "dirty-concrete", [0, .75+row*2.65, .78], [7.6, .16, 1.55]) for row in range(4)],
-            *[part(f"balcony-rail-{row}", "oxidized-steel", [0, 1.12+row*2.65, 1.48], [7.45, .68, .08]) for row in range(4)],
-            *[part(f"balcony-divider-{row}-{col}", "oxidized-steel", [-3.65+col*1.82, 1.12+row*2.65, 1.48], [.07, .72, .10]) for row in range(4) for col in range(5)],
-            *[part(f"window-{row}-{col}", "glass-dull", [-2.7+col*2.7, 1.85+row*2.65, 0], [1.42, 1.5, .10]) for row in range(4) for col in range(3)],
+            *[part(f"balcony-floor-{row}", "dirty-concrete", [0, .75+row*2.72, .78], [7.6, .16, 1.55]) for row in range(5)],
+            *[part(f"balcony-rail-{row}", "oxidized-steel", [0, 1.12+row*2.72, 1.48], [7.45, .68, .08]) for row in range(5)],
+            *[part(f"balcony-divider-{row}-{col}", "oxidized-steel", [-3.65+col*1.82, 1.12+row*2.72, 1.48], [.07, .72, .10]) for row in range(5) for col in range(5)],
+            *[part(f"window-{row}-{col}", "glass-dull", [-2.7+col*2.7, 1.85+row*2.72, 0], [1.42, 1.5, .10]) for row in range(5) for col in range(3)],
         ],
     },
     "school-entrance-facade-kit": {
-        "zone": "zone-estate", "target": "school-corridor-doors",
+        "zone": "zone-estate", "target": "outer-estate-school",
         "description": "School entrance facade detail kit with broad concrete canopy, divided glazing and worn entrance doors.",
         "parts": [
             part("entrance-canopy", "dirty-concrete", [0, 3.25, 1.05], [8.4, .28, 2.5]),
@@ -764,28 +805,29 @@ ASSETS = {
     },
 
     "hotel-polissya-rooftop-sign-frame": {
-        "zone": "zone-estate", "target": "hotel-polissya-rooftop-sign",
+        "zone": "zone-start", "target": "hotel-roof-sign-panel",
         "description": "Original low-poly rooftop sign support and raised parapet frame for the Hotel Polissya skyline silhouette; blank geometry with no copied lettering.",
         "parts": [
             part("sign-backplate", "dirty-concrete", [0, .9, 0], [15.8, 1.8, .34]),
             *[part(f"sign-upright-{i}", "oxidized-steel", [-6.6+i*3.3, 2.0, .24], [.16, 2.4, .16]) for i in range(5)],
             *[part(f"sign-crossbar-{i}", "oxidized-steel", [0, 3.15+i*.55, .24], [14.2, .12, .14]) for i in range(2)],
             part("roof-parapet", "concrete", [0, .18, -.35], [17.0, .36, 1.2]),
+            *pixel_text("ПОЛІССЯ", "faded-cream", [0, 3.18, .28], cell=.10, depth=.055),
         ],
     },
     "hotel-polissya-entry-canopy": {
-        "zone": "zone-estate", "target": "hotel-polissya-main-entrance",
+        "zone": "zone-start", "target": "hotel-entrance-marquee",
         "description": "Weathered Hotel Polissya entrance canopy with broad concrete slab, recessed supports and glazed lobby side panels.",
         "parts": [
-            part("canopy-slab", "dirty-concrete", [0, 3.1, 1.4], [11.0, .34, 3.4]),
-            *[part(f"canopy-pillar-{i}", "concrete", [-4.2+i*2.8, 1.52, 2.65], [.34, 3.0, .34]) for i in range(4)],
-            part("lobby-glass-left", "glass-dull", [-2.2, 1.35, .08], [2.2, 2.5, .12]),
-            part("lobby-glass-right", "glass-dull", [2.2, 1.35, .08], [2.2, 2.5, .12]),
-            part("canopy-edge", "oxidized-steel", [0, 3.0, 3.1], [11.2, .12, .12]),
+            part("canopy-slab", "dirty-concrete", [0, 3.05, 1.4], [7.6, .24, 1.5]),
+            *[part(f"canopy-pillar-{i}", "concrete", [-3.1+i*1.55, 1.35, 1.62], [.22, 2.65, .22]) for i in range(5)],
+            part("lobby-glass-left", "glass-dull", [-2.2, 1.35, .98], [2.2, 2.5, .12]),
+            part("lobby-glass-right", "glass-dull", [2.2, 1.35, .98], [2.2, 2.5, .12]),
+            part("canopy-edge", "oxidized-steel", [0, 3.0, 2.075], [7.8, .12, .12]),
         ],
     },
     "energetik-colonnade-kit": {
-        "zone": "zone-estate", "target": "energetik-main-facade",
+        "zone": "zone-start", "target": "palace-of-culture-energetik",
         "description": "Long Palace of Culture Energetik public facade rhythm with repeated concrete piers, upper fascia and deep entrance recesses.",
         "parts": [
             *[part(f"facade-pier-{i}", "dirty-concrete", [-12.0+i*4.0, 3.1, 0], [.28, 6.2, .38]) for i in range(7)],
@@ -795,7 +837,7 @@ ASSETS = {
         ],
     },
     "prometheus-circular-mosaic": {
-        "zone": "zone-estate", "target": "cinema-prometheus-circular-mosaic",
+        "zone": "zone-start", "target": "cinema-prometheus",
         "description": "Original circular Soviet-era geometric mosaic feature for the Prometheus cinema facade, built from muted weathered tile blocks.",
         "parts": [
             part("mosaic-backing", "dirty-concrete", [0, 3.0, 0], [7.6, 7.6, .18]),
@@ -804,36 +846,87 @@ ASSETS = {
         ],
     },
     "hospital-ward-window-grid": {
-        "zone": "zone-estate", "target": "hospital-126-ward-facade",
+        "zone": "zone-start", "target": "pripyat-hospital-126",
         "description": "Repeated institutional window grid and concrete floor bands for the long Hospital No. 126 ward facade.",
         "parts": [
-            *[part(f"ward-window-{row}-{col}", "glass-dull", [-9.0+col*3.0, 1.8+row*3.0, 0], [1.72, 1.95, .12]) for row in range(4) for col in range(7)],
-            *[part(f"floor-band-{row}", "dirty-concrete", [0, .55+row*3.0, .10], [22.0, .20, .30]) for row in range(5)],
-            *[part(f"vertical-pier-{col}", "concrete", [-10.5+col*3.0, 5.9, .08], [.18, 11.8, .24]) for col in range(8)],
+            *[part(f"ward-window-{row}-{col}", "glass-dull", [-9.0+col*3.0, 1.55+row*2.25, 0], [1.72, 1.55, .12]) for row in range(4) for col in range(7)],
+            *[part(f"floor-band-{row}", "dirty-concrete", [0, .45+row*2.25, .10], [22.0, .16, .30]) for row in range(5)],
+            *[part(f"vertical-pier-{col}", "concrete", [-10.5+col*3.0, 5.0, .08], [.18, 10.0, .24]) for col in range(8)],
         ],
     },
     "residential-nine-storey-balcony-grid": {
-        "zone": "zone-estate", "target": "residential-nine-storey-facade",
+        "zone": "zone-start", "target": "microdistrict-2-nine-storey-east",
         "description": "Nine-storey Soviet residential facade section with stacked balconies, slab edges, vertical drainage risers and dark window bays.",
         "parts": [
-            *[part(f"balcony-slab-{row}", "dirty-concrete", [0, .65+row*2.85, .82], [8.6, .16, 1.55]) for row in range(9)],
-            *[part(f"balcony-rail-{row}", "oxidized-steel", [0, 1.02+row*2.85, 1.58], [8.35, .68, .10]) for row in range(9)],
-            *[part(f"balcony-divider-{row}-{col}", "oxidized-steel", [-4.0+col*2.0, 1.02+row*2.85, 1.58], [.07, .72, .10]) for row in range(9) for col in range(5)],
-            *[part(f"window-{row}-{col}", "glass-dull", [-3.0+col*3.0, 1.95+row*2.85, 0], [1.55, 1.65, .10]) for row in range(9) for col in range(3)],
+            *[part(f"balcony-slab-{row}", "dirty-concrete", [0, .65+row*2.72, .82], [8.6, .16, 1.55]) for row in range(9)],
+            *[part(f"balcony-rail-{row}", "oxidized-steel", [0, 1.02+row*2.72, 1.58], [8.35, .68, .10]) for row in range(9)],
+            *[part(f"balcony-divider-{row}-{col}", "oxidized-steel", [-4.0+col*2.0, 1.02+row*2.72, 1.58], [.07, .72, .10]) for row in range(9) for col in range(5)],
+            *[part(f"window-{row}-{col}", "glass-dull", [-3.0+col*3.0, 1.85+row*2.72, 0], [1.55, 1.65, .10]) for row in range(9) for col in range(3)],
             *[part(f"rainwater-pipe-{col}", "oxidized-steel", [-4.35+col*8.7, 12.0, .12], [.12, 24.0, .12]) for col in range(2)],
         ],
     },
     "school-long-window-bays": {
-        "zone": "zone-estate", "target": "school-main-facade-windows",
+        "zone": "zone-estate", "target": "outer-estate-school",
         "description": "School facade module with long classroom window bands, concrete mullions and weathered sill courses.",
         "parts": [
-            *[part(f"classroom-window-{row}-{col}", "glass-dull", [-9.0+col*3.0, 2.1+row*2.9, 0], [2.05, 1.85, .12]) for row in range(2) for col in range(7)],
-            *[part(f"window-mullion-{row}-{col}", "dirty-concrete", [-10.4+col*3.0, 2.1+row*2.9, .08], [.14, 2.15, .20]) for row in range(2) for col in range(8)],
-            *[part(f"floor-course-{row}", "concrete", [0, .85+row*2.9, .10], [22.0, .18, .28]) for row in range(3)],
+            *[part(f"classroom-window-{row}-{col}", "glass-dull", [-9.0+col*3.0, 1.7+row*2.45, 0], [2.05, 1.5, .12]) for row in range(2) for col in range(7)],
+            *[part(f"window-mullion-{row}-{col}", "dirty-concrete", [-10.4+col*3.0, 1.7+row*2.45, .08], [.14, 1.75, .20]) for row in range(2) for col in range(8)],
+            *[part(f"floor-course-{row}", "concrete", [0, .35+row*2.45, .10], [22.0, .14, .28]) for row in range(3)],
+        ],
+    },
+
+    "sixteen-storey-tower-facade-grid": {
+        "zone": "zone-start", "target": "sixteen-storey-tower",
+        "description": "Sixteen-storey Soviet tower facade module with repeated dark window openings, concrete floor bands, narrow piers and roof parapet; sized to the existing tower shell.",
+        "parts": [
+            *[part(f"tower-window-{row}-{col}", "glass-dull", [-6.0+col*4.0, 1.35+row*2.72, 0], [2.05, 1.65, .12]) for row in range(16) for col in range(4)],
+            *[part(f"tower-floor-band-{row}", "dirty-concrete", [0, .45+row*2.72, .12], [17.6, .18, .28]) for row in range(16)],
+            *[part(f"tower-vertical-pier-{col}", "concrete", [-8.7+col*5.8, 21.7, .08], [.20, 43.4, .24]) for col in range(4)],
+            part("tower-roof-parapet", "dirty-concrete", [0, 43.7, 0], [18.2, .45, 14.2]),
+        ],
+    },
+    "energetik-rooftop-sign-letters": {
+        "zone": "zone-start", "target": "palace-of-culture-energetik",
+        "description": "Original low-poly Cyrillic rooftop lettering spelling ЭНЕРГЕТИК, sized to the existing Palace of Culture sign panel.",
+        "parts": pixel_text("ЭНЕРГЕТИК", "faded-cream", [0, 7.15, .18], cell=.10, depth=.055),
+    },
+    "city-administration-entrance-grid": {
+        "zone": "zone-start", "target": "pripyat-city-administration",
+        "description": "Civic administration frontage with a recessed central entrance, broad concrete lintel and evenly spaced dull-glass windows.",
+        "parts": [
+            *[part(f"admin-window-{row}-{col}", "glass-dull", [-6.5+col*3.25, 1.9+row*2.0, 0], [1.85, 1.45, .12]) for row in range(2) for col in range(4)],
+            *[part(f"admin-mullion-{col}", "dirty-concrete", [-8.0+col*3.25, 2.5, .08], [.16, 5.0, .22]) for col in range(6)],
+            part("admin-entry-recess", "faded-green-paint", [0, 1.25, .08], [2.8, 2.5, .18]),
+            part("admin-entry-canopy", "concrete", [0, 3.05, 1.0], [5.4, .24, 2.1]),
+            *[part(f"admin-canopy-pier-{side}", "dirty-concrete", [-2.25+side*4.5, 1.5, 1.75], [.20, 3.0, .20]) for side in range(2)],
+            part("admin-sign-panel", "faded-cream", [0, 4.65, .16], [6.8, .48, .16]),
+        ],
+    },
+    "shopping-centre-storefront-bays": {
+        "zone": "zone-start", "target": "pripyat-shopping-centre",
+        "description": "Pripyat shopping-centre frontage kit with broad shop glazing, concrete piers, weathered fascia and recessed double doors.",
+        "parts": [
+            *[part(f"shopfront-glass-{i}", "glass-dull", [-5.6+i*5.6, 1.75, 0], [4.1, 2.6, .12]) for i in range(3)],
+            *[part(f"shopfront-pier-{i}", "concrete", [-8.4+i*5.6, 2.25, .10], [.28, 4.5, .28]) for i in range(4)],
+            part("shopfront-fascia", "dirty-concrete", [0, 4.45, .08], [17.8, .48, .28]),
+            part("shopfront-door-left", "faded-green-paint", [-.72, 1.22, .10], [.92, 2.35, .16]),
+            part("shopfront-door-right", "faded-green-paint", [.72, 1.22, .10], [.92, 2.35, .16]),
+            part("shopfront-step", "concrete", [0, .12, .8], [4.2, .24, 1.6]),
+        ],
+    },
+    "music-school-window-bands": {
+        "zone": "zone-start", "target": "pripyat-music-school",
+        "description": "Small public music-school facade module with two rows of tall classroom windows, concrete mullions and a shallow entrance canopy.",
+        "parts": [
+            *[part(f"music-window-{row}-{col}", "glass-dull", [-5.0+col*3.3, 1.65+row*1.75, 0], [2.05, 1.25, .12]) for row in range(2) for col in range(4)],
+            *[part(f"music-mullion-{col}", "dirty-concrete", [-6.65+col*3.3, 2.2, .08], [.16, 4.0, .22]) for col in range(5)],
+            part("music-entry-canopy", "concrete", [0, 3.15, 1.0], [3.8, .22, 1.8]),
+            part("music-entry-door", "faded-green-paint", [0, 1.15, .12], [1.55, 2.3, .16]),
+            part("music-facade-sill", "dirty-concrete", [0, .18, .10], [14.0, .22, .24]),
         ],
     },
     "avangard-stadium-terrace": {
-        "zone": "zone-estate", "target": "avangard-stadium-terraces",
+        "zone": "zone-start", "target": "stadium-grandstand",
         "description": "Low-poly concrete stadium terrace segment with repeated stepped seating tiers and a weathered access aisle.",
         "parts": [
             *[part(f"terrace-tier-{i}", "dirty-concrete", [0, .22+i*.28, -i*.62], [16.0, .42, 1.45]) for i in range(8)],
@@ -842,6 +935,16 @@ ASSETS = {
             part("side-retaining-wall-right", "concrete", [8.0, 1.5, -2.0], [.35, 3.0, 10.0]),
         ],
     },
+}
+
+ZONE_LAYOUT = {
+    "zone-start": ((0.0, 0.0), 230.0),
+    "zone-woodland": ((-250.0, -245.0), 185.0),
+    "zone-industrial": ((250.0, -245.0), 185.0),
+    "zone-village": ((-250.0, 235.0), 185.0),
+    "zone-railway": ((250.0, 235.0), 185.0),
+    "zone-drainage": ((0.0, 335.0), 185.0),
+    "zone-estate": ((0.0, -365.0), 185.0),
 }
 
 PLACEMENTS = {
@@ -910,18 +1013,24 @@ PLACEMENTS = {
 "street-utility-hatch": {"position": [8.0, 0.0, -26.0]},
 "drainage-bank-ladder": {"position": [24.0, 0.0, 342.0]},
 "hotel-polissya-window-bay": {"position": [55.0, 0.0, -17.85]},
-"energetik-glazing-bay-kit": {"position": [26.0, 0.0, -19.15]},
-"prometheus-mosaic-panel": {"position": [75.0, 0.0, -35.6]},
-"hospital-126-entrance-kit": {"position": [74.0, 0.0, -50.8]},
-"residential-balcony-stack-kit": {"position": [95.0, 0.0, -25.6]},
-"hotel-polissya-rooftop-sign-frame": {"position": [55.0, 8.8, -17.85]},
-"hotel-polissya-entry-canopy": {"position": [55.0, 0.0, -17.85]},
-"energetik-colonnade-kit": {"position": [26.0, 0.0, -19.15]},
-"prometheus-circular-mosaic": {"position": [75.0, 0.0, -35.6]},
-"hospital-ward-window-grid": {"position": [74.0, 0.0, -50.8]},
-"residential-nine-storey-balcony-grid": {"position": [95.0, 0.0, -25.6]},
-"school-long-window-bays": {"position": [8.0, 0.0, -350.0]},
-"avangard-stadium-terrace": {"position": [168.0, 0.0, -82.0]},
+"energetik-glazing-bay-kit": {"position": [26.0, 0.0, -21.42]},
+"prometheus-mosaic-panel": {"position": [75.0, 0.0, -36.5]},
+"hospital-126-entrance-kit": {"position": [74.0, 0.0, -51.9]},
+"residential-balcony-stack-kit": {"position": [95.0, 0.0, -26.0]},
+"hotel-polissya-rooftop-sign-frame": {"position": [55.0, 12.2, -21.82]},
+"hotel-polissya-entry-canopy": {"position": [55.0, 0.0, -18.9]},
+"energetik-colonnade-kit": {"position": [26.0, 0.0, -21.5]},
+"prometheus-circular-mosaic": {"position": [75.0, 0.0, -36.5]},
+"hospital-ward-window-grid": {"position": [74.0, 0.0, -52.0]},
+"residential-nine-storey-balcony-grid": {"position": [28.0, 0.0, -55.0]},
+"school-long-window-bays": {"position": [11.0, 0.0, -399.0]},
+"school-entrance-facade-kit": {"position": [0.0, 0.0, -399.0]},
+"sixteen-storey-tower-facade-grid": {"position": [-58.0, 0.0, -72.95]},
+"energetik-rooftop-sign-letters": {"position": [26.0, 0.0, -21.32]},
+"city-administration-entrance-grid": {"position": [55.0, 0.0, -1.0]},
+"shopping-centre-storefront-bays": {"position": [-25.0, 0.0, -23.5]},
+"music-school-window-bands": {"position": [42.0, 0.0, -43.0]},
+"avangard-stadium-terrace": {"position": [57.0, 0.0, -137.0]},
 }
 
 def cube_geometry():
@@ -943,36 +1052,82 @@ def cube_geometry():
     return positions, normals, indices
 
 def write_gltf(asset_id, spec):
+    """Write one draw-call per material by baking each part into a merged mesh."""
     parts = spec["parts"]
     materials = sorted({p["material"] for p in parts})
     material_index = {name: i for i, name in enumerate(materials)}
-    positions, normals, indices = cube_geometry()
-    raw = struct.pack("<" + "f"*len(positions), *positions)
-    normal_offset = len(raw)
-    raw += struct.pack("<" + "f"*len(normals), *normals)
-    while len(raw) % 4:
-        raw += b"\0"
-    index_offset = len(raw)
-    raw += struct.pack("<" + "H"*len(indices), *indices)
-    blob = base64.b64encode(raw).decode("ascii")
-    nodes = []
-    for p in parts:
-        nodes.append({
-            "name": p["name"],
-            "mesh": material_index[p["material"]],
-            "translation": p["translation"],
-            "scale": p["scale"],
-        })
+    cube_positions, cube_normals, cube_indices = cube_geometry()
+    raw = bytearray()
+    buffer_views = []
+    accessors = []
     meshes = []
-    for name in materials:
+    nodes = []
+
+    def add_view(payload, target):
+        while len(raw) % 4:
+            raw.append(0)
+        offset = len(raw)
+        raw.extend(payload)
+        view_index = len(buffer_views)
+        buffer_views.append({
+            "buffer": 0, "byteOffset": offset, "byteLength": len(payload), "target": target
+        })
+        return view_index
+
+    for material in materials:
+        positions = []
+        normals = []
+        indices = []
+        for item in parts:
+            if item["material"] != material:
+                continue
+            tx, ty, tz = item["translation"]
+            sx, sy, sz = item["scale"]
+            base = len(positions) // 3
+            for index in range(0, len(cube_positions), 3):
+                positions.extend((
+                    cube_positions[index] * sx + tx,
+                    cube_positions[index + 1] * sy + ty,
+                    cube_positions[index + 2] * sz + tz,
+                ))
+                normals.extend(cube_normals[index:index + 3])
+            indices.extend(base + value for value in cube_indices)
+
+        position_bytes = struct.pack("<" + "f" * len(positions), *positions)
+        normal_bytes = struct.pack("<" + "f" * len(normals), *normals)
+        index_bytes = struct.pack("<" + "I" * len(indices), *indices)
+        position_view = add_view(position_bytes, 34962)
+        normal_view = add_view(normal_bytes, 34962)
+        index_view = add_view(index_bytes, 34963)
+
+        position_accessor = len(accessors)
+        accessors.append({
+            "bufferView": position_view, "componentType": 5126,
+            "count": len(positions) // 3, "type": "VEC3",
+            "min": [min(positions[i::3]) for i in range(3)],
+            "max": [max(positions[i::3]) for i in range(3)],
+        })
+        normal_accessor = len(accessors)
+        accessors.append({
+            "bufferView": normal_view, "componentType": 5126,
+            "count": len(normals) // 3, "type": "VEC3",
+        })
+        index_accessor = len(accessors)
+        accessors.append({
+            "bufferView": index_view, "componentType": 5125,
+            "count": len(indices), "type": "SCALAR",
+            "min": [min(indices)], "max": [max(indices)],
+        })
         meshes.append({
-            "name": name,
+            "name": material,
             "primitives": [{
-                "attributes": {"POSITION": 0, "NORMAL": 1},
-                "indices": 2,
-                "material": material_index[name],
+                "attributes": {"POSITION": position_accessor, "NORMAL": normal_accessor},
+                "indices": index_accessor,
+                "material": material_index[material],
             }],
         })
+        nodes.append({"name": material, "mesh": len(meshes) - 1})
+
     mats = []
     for name in materials:
         color, metallic, roughness = MATS[name]
@@ -984,33 +1139,37 @@ def write_gltf(asset_id, spec):
                 "roughnessFactor": roughness,
             },
         })
+
     document = {
-        "asset": {"version": "2.0", "generator": "CHERNOBYL_FP original environment asset generator; CC0 1.0"},
+        "asset": {"version": "2.0", "generator": "CHERNOBYL_FP merged environment asset generator; CC0 1.0"},
         "scene": 0,
         "scenes": [{"nodes": list(range(len(nodes)))}],
         "nodes": nodes,
         "meshes": meshes,
         "materials": mats,
-        "buffers": [{"byteLength": len(raw), "uri": "data:application/octet-stream;base64," + blob}],
-        "bufferViews": [
-            {"buffer": 0, "byteOffset": 0, "byteLength": normal_offset, "target": 34962},
-            {"buffer": 0, "byteOffset": normal_offset, "byteLength": index_offset-normal_offset, "target": 34962},
-            {"buffer": 0, "byteOffset": index_offset, "byteLength": len(raw)-index_offset, "target": 34963},
-        ],
-        "accessors": [
-            {"bufferView": 0, "componentType": 5126, "count": 24, "type": "VEC3",
-             "min": [-.5,-.5,-.5], "max": [.5,.5,.5]},
-            {"bufferView": 1, "componentType": 5126, "count": 24, "type": "VEC3"},
-            {"bufferView": 2, "componentType": 5123, "count": 36, "type": "SCALAR",
-             "min": [0], "max": [23]},
-        ],
-        "extras": {"description": spec["description"], "license": "CC0-1.0",
-                   "project": "CHERNOBYL_FP", "zone": spec["zone"], "target": spec["target"]},
+        "buffers": [{
+            "byteLength": len(raw),
+            "uri": "data:application/octet-stream;base64," + base64.b64encode(raw).decode("ascii"),
+        }],
+        "bufferViews": buffer_views,
+        "accessors": accessors,
+        "extras": {
+            "description": spec["description"],
+            "license": "CC0-1.0",
+            "project": "CHERNOBYL_FP",
+            "zone": spec["zone"],
+            "target": spec["target"],
+            "partCount": len(parts),
+            "mergedMaterialMeshCount": len(materials),
+        },
     }
     out = MODEL_DIR / f"{asset_id}.gltf"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
-    return out
+    content = json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n"
+    changed = not out.is_file() or out.read_text(encoding="utf-8") != content
+    if changed:
+        out.write_text(content, encoding="utf-8")
+    return out, changed
 
 def synthesize_wav(path, seconds, sample_rate, kind):
     rng = random.Random("chernobyl-fp-" + kind)
@@ -1106,17 +1265,36 @@ def build_audio():
             print(f"{out.relative_to(ROOT)}: {out.stat().st_size} bytes SHA-256 {hashlib.sha256(out.read_bytes()).hexdigest()} — {description}")
 
 def main():
+    parser = argparse.ArgumentParser(description="Build original CHERNOBYL_FP environment assets.")
+    parser.add_argument("--models-only", action="store_true", help="Refresh GLTF models and placement metadata without requiring ffmpeg or regenerating audio.")
+    args = parser.parse_args()
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     runtime = json.loads(RUNTIME_FILE.read_text(encoding="utf-8"))
     local = runtime.setdefault("localAssets", {})
+    missing_placements = sorted(set(ASSETS) - set(PLACEMENTS))
+    if missing_placements:
+        raise SystemExit("Original environment assets missing explicit placements: " + ", ".join(missing_placements))
+    misplaced = []
+    for asset_id, spec in ASSETS.items():
+        zone = spec["zone"]
+        if zone not in ZONE_LAYOUT:
+            misplaced.append(f"{asset_id}: unknown streaming zone {zone}")
+            continue
+        position = PLACEMENTS[asset_id]["position"]
+        (cx, cz), radius = ZONE_LAYOUT[zone]
+        distance = math.hypot(float(position[0]) - cx, float(position[2]) - cz)
+        if distance > radius:
+            misplaced.append(f"{asset_id}: position is {distance:.1f}m from {zone} streaming centre (limit {radius:.1f}m)")
+    if misplaced:
+        raise SystemExit("Environment assets are outside their streaming zones:\n" + "\n".join(misplaced))
     changed = False
     generated = 0
     for asset_id, spec in ASSETS.items():
         out = MODEL_DIR / f"{asset_id}.gltf"
         relative = out.relative_to(ROOT / "app/src/main/assets").as_posix()
-        if not out.is_file():
-            out = write_gltf(asset_id, spec)
+        out, model_changed = write_gltf(asset_id, spec)
+        if model_changed:
             generated += 1
             changed = True
         metadata = dict(local.get(relative, {}))
@@ -1146,26 +1324,29 @@ def main():
             local[relative] = metadata
             break
 
-    audio_specs = [
-        ("wind-gust-loop", "zone-start", "Soft outdoor wind bed with slow gust variation."),
-        ("transformer-hum-loop", "zone-industrial", "Quiet distant electrical transformer hum."),
-        ("water-drips-loop", "zone-drainage", "Sparse soft water drips for drainage and interiors."),
-        ("metal-creak-loop", "zone-industrial", "Subtle resonant metal structure creaks."),
-    ]
-    build_audio()
-    for asset_id, zone, description in audio_specs:
-        relative = f"audio/ambience/{asset_id}.ogg"
-        if relative not in local:
-            local[relative] = {"required": False, "zone": zone, "license": "CC0-1.0",
-                               "author": "CHERNOBYL_FP project",
-                               "source": "Original project-synthesized environmental audio"}
-            changed = True
-        audio_file = ROOT / "app/src/main/assets" / relative
-        print(f"{relative}: {audio_file.stat().st_size} bytes; {zone}; {description}")
+    if not args.models_only:
+        audio_specs = [
+            ("wind-gust-loop", "zone-start", "Soft outdoor wind bed with slow gust variation."),
+            ("transformer-hum-loop", "zone-industrial", "Quiet distant electrical transformer hum."),
+            ("water-drips-loop", "zone-drainage", "Sparse soft water drips for drainage and interiors."),
+            ("metal-creak-loop", "zone-industrial", "Subtle resonant metal structure creaks."),
+        ]
+        build_audio()
+        for asset_id, zone, description in audio_specs:
+            relative = f"audio/ambience/{asset_id}.ogg"
+            if relative not in local:
+                local[relative] = {"required": False, "zone": zone, "license": "CC0-1.0",
+                                   "author": "CHERNOBYL_FP project",
+                                   "source": "Original project-synthesized environmental audio"}
+                changed = True
+            audio_file = ROOT / "app/src/main/assets" / relative
+            print(f"{relative}: {audio_file.stat().st_size} bytes; {zone}; {description}")
+    else:
+        print("Models-only mode: retained the existing bundled OGG ambience files.")
     if changed:
         runtime["version"] = int(runtime.get("version", 1)) + 1
         RUNTIME_FILE.write_text(json.dumps(runtime, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated {generated} new embedded-glTF environment props; {len(ASSETS)} environment prop definitions and 4 original OGG ambience loops are managed by this script.")
+    print(f"Generated or refreshed {generated} embedded-glTF environment props; {len(ASSETS)} environment prop definitions and 4 original OGG ambience loops are managed by this script.")
 
 if __name__ == "__main__":
     main()

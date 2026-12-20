@@ -24,10 +24,11 @@ jobs:
           python -m py_compile scripts/build-asset-manifest.py scripts/build-original-assets.py scripts/build-asset-catalog.py scripts/download-polyhaven-models.py
           python -m json.tool assets/manifest/asset-sources.json >/dev/null
           python -m json.tool assets/manifest/runtime-assets.json >/dev/null
+          python scripts/build-original-assets.py --models-only
           python scripts/build-asset-manifest.py
+          python scripts/check-runtime-manifest.py
           python scripts/build-asset-catalog.py
           python scripts/check-texture-targets.py
-          git diff --exit-code -- assets/manifest.js app/src/main/assets/manifest.js
       - name: Fetch pinned Three.js runtime and validate local addons
         run: |
           bash scripts/download-three-addons.sh

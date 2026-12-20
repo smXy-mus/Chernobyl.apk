@@ -858,32 +858,44 @@ export class World {
     mesh.instanceMatrix.needsUpdate=true;mesh.name=name;mesh.castShadow=name!=="grass";mesh.receiveShadow=true;this.scene.add(mesh);this.instanced.push(mesh);return mesh;
   }
   _addTreeCanopies(name,positions,shape="broadleaf"){
-    // Four low-poly canopy clusters plus one trunk batch replace the old single-cone
-    // trees. Birch/poplar crowns are taller and narrower; park/woodland crowns spread
-    // wider. Instancing keeps the extra silhouette detail cheap on Helio G88-class GPUs.
+    // Each vegetation belt has three real LOD groups. The close tier keeps three
+    // overlapping faceted crown clusters; mid/far tiers reduce cluster count while
+    // preserving the tree silhouette and a small instanced trunk batch.
     const sphere=this.getGeometry("vegetation-canopy-sphere",()=>new THREE.SphereGeometry(1,7,5));
     const bark=this.getGeometry("vegetation-trunk-cylinder",()=>new THREE.CylinderGeometry(.12,.22,3.4,5));
     const trunkMat=new THREE.MeshStandardMaterial({color:0x51483a,roughness:1});
     const leafMats=shape==="birch"
       ?[new THREE.MeshStandardMaterial({color:0x465640,roughness:1}),new THREE.MeshStandardMaterial({color:0x3d4d39,roughness:1}),new THREE.MeshStandardMaterial({color:0x526047,roughness:1})]
       :[new THREE.MeshStandardMaterial({color:0x40513b,roughness:1}),new THREE.MeshStandardMaterial({color:0x4b5a40,roughness:1}),new THREE.MeshStandardMaterial({color:0x354735,roughness:1})];
-    const trunks=new THREE.InstancedMesh(bark,trunkMat,positions.length),dummy=new THREE.Object3D();
-    const clusters=[0,1,2].map((layer)=>new THREE.InstancedMesh(sphere,leafMats[layer],positions.length));
-    for(let i=0;i<positions.length;i++){
-      const p=positions[i],x=p[0],z=p[2],seed=i*1.731;
-      dummy.position.set(x,1.72,z);dummy.rotation.y=(i*1.17)%Math.PI;dummy.scale.set(1,1,1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
-      const tall=shape==="birch";
-      const configs=tall
-        ?[[0,5.35,0,.78,2.0,.82],[Math.sin(seed)*.48,4.65,Math.cos(seed)*.28,.88,1.18,.86],[Math.cos(seed*1.3)*.42,6.0,Math.sin(seed)*.3,.68,1.05,.72]]
-        :[[0,4.45,0,1.52,1.35,1.42],[Math.sin(seed)*.82,4.8,Math.cos(seed)*.48,.98,.98,1.02],[Math.cos(seed*1.3)*.76,4.25,Math.sin(seed)*.72,1.0,.92,.94]];
-      for(let layer=0;layer<3;layer++){
-        const q=configs[layer];dummy.position.set(x+q[0],q[1],z+q[2]);dummy.rotation.set(Math.sin(seed+layer)*.08,(seed+layer*1.4)%6.28,Math.cos(seed+layer)*.06);dummy.scale.set(q[3],q[4],q[5]);dummy.updateMatrix();clusters[layer].setMatrixAt(i,dummy.matrix);
-        clusters[layer].setColorAt(i,new THREE.Color().setHSL(.25+(i%5)*.008,.16,.25+(layer*.018)+(i%3)*.008));
+    const levels=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
+    const center=new THREE.Vector3();
+    for(let i=0;i<positions.length;i++)center.add(new THREE.Vector3(positions[i][0],0,positions[i][2]));
+    center.multiplyScalar(1/Math.max(1,positions.length));
+    const dummy=new THREE.Object3D();
+    for(let lod=0;lod<3;lod++){
+      const level=levels[lod];level.name=name+"-lod-"+lod;
+      const trunks=new THREE.InstancedMesh(bark,trunkMat,positions.length);
+      const clusterCount=lod===0?3:(lod===1?2:1);
+      const clusters=Array.from({length:clusterCount},(_,layer)=>new THREE.InstancedMesh(sphere,leafMats[layer],positions.length));
+      for(let i=0;i<positions.length;i++){
+        const p=positions[i],x=p[0],z=p[2],seed=i*1.731;
+        dummy.position.set(x,1.72,z);dummy.rotation.y=(i*1.17)%Math.PI;dummy.scale.set(1,1,1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+        const tall=shape==="birch";
+        const configs=tall
+          ?[[0,5.35,0,.78,2.0,.82],[Math.sin(seed)*.48,4.65,Math.cos(seed)*.28,.88,1.18,.86],[Math.cos(seed*1.3)*.42,6.0,Math.sin(seed)*.3,.68,1.05,.72]]
+          :[[0,4.45,0,1.52,1.35,1.42],[Math.sin(seed)*.82,4.8,Math.cos(seed)*.48,.98,.98,1.02],[Math.cos(seed*1.3)*.76,4.25,Math.sin(seed)*.72,1.0,.92,.94]];
+        for(let layer=0;layer<clusterCount;layer++){
+          const q=configs[layer];dummy.position.set(x+q[0],q[1],z+q[2]);dummy.rotation.set(Math.sin(seed+layer)*.08,(seed+layer*1.4)%6.28,Math.cos(seed+layer)*.06);
+          const simplification=lod===2?1.18:1;dummy.scale.set(q[3]*simplification,q[4]*simplification,q[5]*simplification);dummy.updateMatrix();clusters[layer].setMatrixAt(i,dummy.matrix);
+          clusters[layer].setColorAt(i,new THREE.Color().setHSL(.25+(i%5)*.008,.16,.25+(layer*.018)+(i%3)*.008));
+        }
       }
+      trunks.instanceMatrix.needsUpdate=true;trunks.castShadow=false;trunks.receiveShadow=false;level.add(trunks);this.instanced.push(trunks);
+      for(let layer=0;layer<clusters.length;layer++){const mesh=clusters[layer];mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.castShadow=false;mesh.receiveShadow=false;level.add(mesh);this.instanced.push(mesh);}
+      level.visible=lod===0;this.scene.add(level);
     }
-    trunks.instanceMatrix.needsUpdate=true;trunks.name=name+"-tree-trunks";trunks.castShadow=false;trunks.receiveShadow=false;this.scene.add(trunks);this.instanced.push(trunks);
-    for(let layer=0;layer<clusters.length;layer++){const mesh=clusters[layer];mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.name=name+"-canopy-cluster-"+layer;mesh.castShadow=false;mesh.receiveShadow=false;this.scene.add(mesh);this.instanced.push(mesh);}
-    return clusters;
+    this.lodGroups.push({name,center,levels,current:0});
+    return levels;
   }
   _addInstancedLOD(name,highGeometry,midGeometry,farGeometry,material,positions){
     const levels=[highGeometry,midGeometry,farGeometry].map((geometry,index)=>{const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%Math.PI;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}mesh.instanceMatrix.needsUpdate=true;mesh.name=name+"-lod-"+index;mesh.castShadow=false;mesh.receiveShadow=false;mesh.visible=index===0;this.scene.add(mesh);this.instanced.push(mesh);return mesh;});

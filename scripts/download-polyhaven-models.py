@@ -26,6 +26,8 @@ MAX_DOWNLOAD = 64 * 1024 * 1024
 
 # Verified Poly Haven model slugs (case-sensitive where the catalogue uses capitals).
 # Only compact environment, vegetation and ordinary furnishing models are included.
+REQUIRED_ASSET_IDS = {"dead_tree_trunk", "dry_branches_medium_01", "dead_quiver_branch_01"}
+
 ASSETS = [
     {"id": "SchoolChair_01", "zone": "zone-estate", "position": [-4, 0, -370], "target": "school-classroom-furniture", "size": 0.85},
     {"id": "SchoolDesk_01", "zone": "zone-estate", "position": [0, 0, -370], "target": "school-classroom-furniture", "size": 1.2},
@@ -103,6 +105,7 @@ def main():
     runtime = json.loads(RUNTIME_FILE.read_text(encoding="utf-8"))
     local = runtime.setdefault("localAssets", {})
     added = 0
+    added_ids = set()
     skipped = []
     with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-") as temp_dir:
         temp = Path(temp_dir)
@@ -195,6 +198,7 @@ def main():
                     "source": f"Poly Haven CC0 model: https://polyhaven.com/a/{asset_id}",
                 }
                 added += 1
+                added_ids.add(asset_id)
                 print(f"ADDED {relative}: {output.stat().st_size} bytes; author={author}; scale={scale:.6f}; source MD5 verified")
             except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
                 if output.exists():
@@ -206,6 +210,9 @@ def main():
     print(f"Poly Haven CC0 models added: {added}/{len(ASSETS)}")
     for item in skipped:
         print("SKIPPED " + item)
+    missing_required = sorted(REQUIRED_ASSET_IDS - added_ids)
+    if missing_required:
+        raise SystemExit("Required woodland groundcover models were not imported: " + ", ".join(missing_required))
     if added < 3:
         raise SystemExit("Fewer than three Poly Haven scenery models were verified; refusing to count this asset batch as complete.")
 

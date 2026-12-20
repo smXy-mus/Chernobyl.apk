@@ -34,6 +34,10 @@ SELECTION = {
     "Wood078": ("outer-estate-bus-shelter-bench", "surface-wood078-color", (2, 2)),
     "Concrete038": ("hotel-central-facade", "surface-concrete038-color", (3, 3)),
     "Concrete049": ("lenin-avenue", "surface-concrete049-color", (4, 4)),
+    "Grass001": ("woodland-clearing", "surface-grass001-color", (6, 6)),
+    "Moss002": ("hotel-central-facade", "surface-moss002-color", (2, 2)),
+    "RoofingTiles001": ("hotel-roof-penthouse", "surface-roofingtiles001-color", (2, 2)),
+    "Tiles001": ("drainage-concrete-banks", "surface-tiles001-color", (3, 3)),
 }
 
 

@@ -38,8 +38,19 @@ try{
   if(!engine.scene.getObjectByName("bench-seat"))throw new Error("Bundled park bench GLTF was not loaded");
   if(!engine.scene.getObjectByName("lamp-post"))throw new Error("Bundled street lamp GLTF was not loaded");
   if(!engine.scene.getObjectByName("cabinet-body"))throw new Error("Bundled electrical cabinet GLTF was not loaded");
-  const expectedPropPositions={"field-radio-body":[8,-18],"bus-stop-crate-a":[-18,8],"bench-seat":[12,18],"lamp-post":[-8,14],"cabinet-body":[22,7]};
-  const expectedModelUrls={"field-radio-body":"models/props/field-radio.gltf","bus-stop-crate-a":"models/props/bus-stop-prop-kit.gltf","bench-seat":"models/props/pripyat-bench.gltf","lamp-post":"models/props/pripyat-street-lamp.gltf","cabinet-body":"models/props/pripyat-electrical-cabinet.gltf"};for(const [nodeName,expected] of Object.entries(expectedPropPositions)){const node=engine.scene.getObjectByName(nodeName);let root=node;while(root&&root.userData.runtimeAssetUrl!==expectedModelUrls[nodeName])root=root.parent;while(root&&root!==engine.scene&&(Math.abs(root.position.x-expected[0])>.001||Math.abs(root.position.z-expected[1])>.001))root=root.parent;if(!node||!root||root===engine.scene)throw new Error("Missing placed GLTF root for "+nodeName);if(Math.abs(root.position.x-expected[0])>.001||Math.abs(root.position.z-expected[1])>.001)throw new Error("Prop placement incorrect: "+nodeName);}
+  const expectedPropWorldPositions={"field-radio-body":[-10,.82,-8.15],"bus-stop-crate-a":[-12.8,.36,-7.8],"bench-seat":[14,.48,-22],"lamp-post":[-8,2.4,-18],"cabinet-body":[9,.85,-9]};
+  const expectedModelUrls={"field-radio-body":"models/props/field-radio.gltf","bus-stop-crate-a":"models/props/bus-stop-prop-kit.gltf","bench-seat":"models/props/pripyat-bench.gltf","lamp-post":"models/props/pripyat-street-lamp.gltf","cabinet-body":"models/props/pripyat-electrical-cabinet.gltf"};
+  for(const [nodeName,expected] of Object.entries(expectedPropWorldPositions)){
+    const node=engine.scene.getObjectByName(nodeName);
+    let root=node;
+    while(root&&root.userData.runtimeAssetUrl!==expectedModelUrls[nodeName])root=root.parent;
+    if(!node||!root||root===engine.scene)throw new Error("Missing bundled GLTF root for "+nodeName);
+    root.updateWorldMatrix(true,false);
+    const actual=node.getWorldPosition(new THREE.Vector3());
+    const target=new THREE.Vector3(expected[0],expected[1],expected[2]);
+    if(actual.distanceTo(target)>.02)throw new Error("GLTF authored world position changed for "+nodeName+": "+actual.toArray().join(","));
+    if(root.position.lengthSq()>.000001||Math.abs(root.rotation.x)+Math.abs(root.rotation.y)+Math.abs(root.rotation.z)>.0001)throw new Error("Bundled GLTF received an extra root transform: "+nodeName);
+  }
   if(engine.world.colliders.length<=collidersBeforeAssets)throw new Error("GLTF collider extras were not registered in the world");
   const envPlayer=engine.player;
   envPlayer.position.set(-2.2,0,-.5);envPlayer.yaw=0;envPlayer.pitch=0;envPlayer.forward.set(0,0,-1);envPlayer.camera.position.set(-2.2,1.7,-.5);

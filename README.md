@@ -281,9 +281,9 @@ Never lose the release JKS keystore.
 
 The Activity loads file:///android_asset/index.html. Keep paths relative and case-correct. The APK manifest deliberately contains no INTERNET or ACCESS_NETWORK_STATE permission. The WebView also blocks network loads; all runtime assets must be bundled locally and verified before APK assembly.
 
-## Status
+## Android platform status
 
-The source now contains the Android shell, resource set, WebView lifecycle hooks, WebGL2 startup check, touch joystick, and low-resolution placeholder scene. Compilation and real-device performance have not yet been verified in this environment. A successful build and on-device profiling are still required before describing this scaffold as production-verified.
+The native Java/WebView shell, local-only loading policy, lifecycle recovery, WebGL2 startup fallback, API 24+ compatibility handling, Debug/Release configuration and build contracts are tracked in [ANDROID_PLATFORM.md](ANDROID_PLATFORM.md). GitHub Actions has successfully compiled and uploaded both Debug and unsigned Release APK artifacts. Final Redmi 12 installation, GPU, touch, thermal and memory acceptance tests are intentionally deferred until the end of the project; a CI build is not represented as a real-device test.
 
 ## Asset pipeline (Part 2)
 

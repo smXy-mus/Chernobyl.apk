@@ -283,7 +283,8 @@ export class World {
     const treePositions=[];
     for(let i=0;i<105;i++){const side=i%2?1:-1,z=18-Math.floor(i/2)*3.15,x=side*(11+(i%7)*1.6);if(Math.abs(x)<20&&z>-5)continue;treePositions.push([x,3.1,z]);}
     for(let i=0;i<46;i++){const a=i*2.399,r=55+(i%8)*5;treePositions.push([Math.cos(a)*r,3.2,-57+Math.sin(a)*r]);}
-    this._addTreeCanopies("pripyat-birch-and-poplar",treePositions,"birch");
+    this._addTreeCanopies("pripyat-birch-and-poplar",treePositions.filter((_,i)=>i%3!==0),"birch");
+    this._addTreeCanopies("pripyat-poplar",treePositions.filter((_,i)=>i%3===0),"poplar");
 
     // Street furniture, courtyards and everyday traces make the district read as a lived-in city.
     const benchInstances=[];
@@ -567,9 +568,9 @@ export class World {
       win.count=n;win.instanceMatrix.needsUpdate=true;g.add(win);this.scene.add(g);
       this.addCollider({type:"aabb",id:name,min:[x-w/2,0,z-d/2],max:[x+w/2,h,z+d/2]});return g;
     };
-    const trees=(name,cx,cz,count,rx,rz)=>{
+    const trees=(name,cx,cz,count,rx,rz,shape="broadleaf")=>{
       const positions=[];for(let i=0;i<count;i++){const a=i*2.399963,r=.35+((i*37)%100)/100;positions.push([cx+Math.cos(a)*rx*r,2.7,cz+Math.sin(a)*rz*r]);}
-      this._addTreeCanopies(name,positions,"broadleaf");
+      this._addTreeCanopies(name,positions,shape);
     };
     // Six radial connectors: the player can walk from the central district into each region.
     road("north-west-connector",-125,-185,9,180);
@@ -608,7 +609,7 @@ export class World {
     road("woodland-service-track",-250,-245,5,128,.22);
     block("woodland-utility-hut",-278,-232,12,9,3.2,brick,0);
     block("woodland-pump-house",-222,-268,16,12,4.1,pale,2);
-    trees("woodland-dense-birch",-250,-245,92,67,61);
+    trees("woodland-dense-birch",-250,-245,92,67,61,"birch");
     const stumpItems=[];for(let i=0;i<8;i++){const x=-310+(i%4)*38,z=-294+Math.floor(i/4)*82;stumpItems.push({x,y:.28,z});}
     instanceBatch("woodland-stumps",new THREE.CylinderGeometry(.28,.38,.55,6),rust,stumpItems);
     const powerPoleItems=[],powerCrossarms=[],powerWireItems=[];
@@ -784,7 +785,7 @@ export class World {
       this.addRamp({minX:x-6,maxX:x+6,minZ:356,maxZ:360,startY:.54,endY:0,axis:"z"});
     }
     instanceBatch("drainage-maintenance-bridges",new THREE.BoxGeometry(12,.5,42),concrete,bridgeItems);
-    trees("drainage-reeds-and-willows",0,335,56,105,48);
+    trees("drainage-reeds-and-willows",0,335,56,105,48,"willow");
 
     // District F — outer residential estate: larger slab blocks, parking courts,
     // open green strips and a school-like low civic building.
@@ -830,7 +831,7 @@ export class World {
     const slide=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,5.5),makeMaterial(0x73796f));
     slide.position.set(78,.83,-408.6);slide.rotation.x=-.3;slide.name="outer-estate-playground-slide";this.scene.add(slide);
     this.addCollider({type:"aabb",id:"outer-estate-slide-platform-collider",min:[76.9,1.5,-406],max:[79.1,1.8,-404]});
-    trees("outer-estate-green-belt",0,-365,46,116,61);
+    trees("outer-estate-green-belt",0,-365,46,116,61,"poplar");
 
     // Update navigation bounds and expose the new sectors as discoverable map regions.
     this.landmarks.push(
@@ -856,9 +857,14 @@ export class World {
     const sphere=this.getGeometry("vegetation-canopy-sphere",()=>new THREE.SphereGeometry(1,7,5));
     const bark=this.getGeometry("vegetation-trunk-cylinder",()=>new THREE.CylinderGeometry(.12,.22,3.4,5));
     const trunkMat=new THREE.MeshStandardMaterial({color:0x51483a,roughness:1});
-    const leafMats=shape==="birch"
-      ?[new THREE.MeshStandardMaterial({color:0x465640,roughness:1}),new THREE.MeshStandardMaterial({color:0x3d4d39,roughness:1}),new THREE.MeshStandardMaterial({color:0x526047,roughness:1})]
-      :[new THREE.MeshStandardMaterial({color:0x40513b,roughness:1}),new THREE.MeshStandardMaterial({color:0x4b5a40,roughness:1}),new THREE.MeshStandardMaterial({color:0x354735,roughness:1})];
+    const leafPalette=shape==="birch"
+      ?[0x465640,0x3d4d39,0x526047]
+      :shape==="poplar"
+        ?[0x596348,0x4c5a40,0x68704d]
+        :shape==="willow"
+          ?[0x4a5942,0x566149,0x3d4d3a]
+          :[0x40513b,0x4b5a40,0x354735];
+    const leafMats=leafPalette.map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
     const levels=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
     const center=new THREE.Vector3();
     for(let i=0;i<positions.length;i++)center.add(new THREE.Vector3(positions[i][0],0,positions[i][2]));
@@ -872,10 +878,14 @@ export class World {
       for(let i=0;i<positions.length;i++){
         const p=positions[i],x=p[0],z=p[2],seed=i*1.731;
         dummy.position.set(x,1.72,z);dummy.rotation.y=(i*1.17)%Math.PI;dummy.scale.set(1,1,1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
-        const tall=shape==="birch";
-        const configs=tall
-          ?[[0,5.35,0,.78,2.0,.82],[Math.sin(seed)*.48,4.65,Math.cos(seed)*.28,.88,1.18,.86],[Math.cos(seed*1.3)*.42,6.0,Math.sin(seed)*.3,.68,1.05,.72]]
-          :[[0,4.45,0,1.52,1.35,1.42],[Math.sin(seed)*.82,4.8,Math.cos(seed)*.48,.98,.98,1.02],[Math.cos(seed*1.3)*.76,4.25,Math.sin(seed)*.72,1.0,.92,.94]];
+        const tall=shape==="birch"||shape==="poplar";
+        const configs=shape==="poplar"
+          ?[[0,5.65,0,.68,2.75,.72],[Math.sin(seed)*.32,5.0,Math.cos(seed)*.24,.72,1.45,.76],[Math.cos(seed*1.3)*.28,6.25,Math.sin(seed)*.2,.62,1.25,.68]]
+          :shape==="birch"
+            ?[[0,5.35,0,.78,2.0,.82],[Math.sin(seed)*.48,4.65,Math.cos(seed)*.28,.88,1.18,.86],[Math.cos(seed*1.3)*.42,6.0,Math.sin(seed)*.3,.68,1.05,.72]]
+            :shape==="willow"
+              ?[[0,4.05,0,1.85,1.25,1.72],[Math.sin(seed)*.9,3.85,Math.cos(seed)*.62,1.25,1.0,1.18],[Math.cos(seed*1.3)*.78,4.25,Math.sin(seed)*.82,1.2,.92,1.22]]
+              :[[0,4.45,0,1.52,1.35,1.42],[Math.sin(seed)*.82,4.8,Math.cos(seed)*.48,.98,.98,1.02],[Math.cos(seed*1.3)*.76,4.25,Math.sin(seed)*.72,1.0,.92,.94]];
         for(let layer=0;layer<clusterCount;layer++){
           const q=configs[layer];dummy.position.set(x+q[0],q[1],z+q[2]);dummy.rotation.set(Math.sin(seed+layer)*.08,(seed+layer*1.4)%6.28,Math.cos(seed+layer)*.06);
           const simplification=lod===2?1.18:1;dummy.scale.set(q[3]*simplification,q[4]*simplification,q[5]*simplification);dummy.updateMatrix();clusters[layer].setMatrixAt(i,dummy.matrix);

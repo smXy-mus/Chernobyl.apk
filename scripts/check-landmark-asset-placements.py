@@ -182,7 +182,8 @@ require("ticket-kiosk-window" in gate_names and "turnstile-post" in gate_names,
 gate_placement = MODULE.PLACEMENTS[stadium_gate]["position"]
 require(gate_placement == [57.0, 0.0, -145.0],
         "Avangard gate placement no longer matches the stadium entrance")
-require(MODULE.PLACEMENTS[stadium_gate].get("zone", "zone-start") == "zone-start",
-        "Avangard gate must stream with the central district")
+require_zone(stadium_gate, "zone-start")
+require(ASSETS[stadium_gate].get("target") == "avangard-stadium",
+        "Avangard gate target metadata is incorrect")
 
 print("Landmark asset anchors, roofline details, Avangard gate, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")

@@ -504,9 +504,10 @@ export class World {
             "models/props/pripyat-street-lamp.gltf":{x:-8,z:14,ry:0},
             "models/props/pripyat-electrical-cabinet.gltf":{x:22,z:7,ry:Math.PI/2}
           };
-          const placement=placements[asset.url];
+          const assetPath=String(asset.url).replace(/^\.\.\/app\/src\/main\/assets\//,"");
+          const placement=placements[assetPath];
           if(placement){gltf.scene.position.set(placement.x,0,placement.z);gltf.scene.rotation.y=placement.ry;}
-          gltf.scene.name="bundled-model:"+asset.url;gltf.scene.userData.runtimeAssetUrl=asset.url;this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
+          gltf.scene.name="bundled-model:"+assetPath;gltf.scene.userData.runtimeAssetUrl=assetPath;this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
           gltf.scene.updateMatrixWorld(true);
           gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;const transformed=transformCollider(node,c);if(transformed)zone.colliders.push(this.addCollider(transformed));});
         }

@@ -763,6 +763,85 @@ ASSETS = {
         ],
     },
 
+    "hotel-polissya-rooftop-sign-frame": {
+        "zone": "zone-estate", "target": "hotel-polissya-rooftop-sign",
+        "description": "Original low-poly rooftop sign support and raised parapet frame for the Hotel Polissya skyline silhouette; blank geometry with no copied lettering.",
+        "parts": [
+            part("sign-backplate", "dirty-concrete", [0, .9, 0], [15.8, 1.8, .34]),
+            *[part(f"sign-upright-{i}", "oxidized-steel", [-6.6+i*3.3, 2.0, .24], [.16, 2.4, .16]) for i in range(5)],
+            *[part(f"sign-crossbar-{i}", "oxidized-steel", [0, 3.15+i*.55, .24], [14.2, .12, .14]) for i in range(2)],
+            part("roof-parapet", "concrete", [0, .18, -.35], [17.0, .36, 1.2]),
+        ],
+    },
+    "hotel-polissya-entry-canopy": {
+        "zone": "zone-estate", "target": "hotel-polissya-main-entrance",
+        "description": "Weathered Hotel Polissya entrance canopy with broad concrete slab, recessed supports and glazed lobby side panels.",
+        "parts": [
+            part("canopy-slab", "dirty-concrete", [0, 3.1, 1.4], [11.0, .34, 3.4]),
+            *[part(f"canopy-pillar-{i}", "concrete", [-4.2+i*2.8, 1.52, 2.65], [.34, 3.0, .34]) for i in range(4)],
+            part("lobby-glass-left", "glass-dull", [-2.2, 1.35, .08], [2.2, 2.5, .12]),
+            part("lobby-glass-right", "glass-dull", [2.2, 1.35, .08], [2.2, 2.5, .12]),
+            part("canopy-edge", "oxidized-steel", [0, 3.0, 3.1], [11.2, .12, .12]),
+        ],
+    },
+    "energetik-colonnade-kit": {
+        "zone": "zone-estate", "target": "energetik-main-facade",
+        "description": "Long Palace of Culture Energetik public facade rhythm with repeated concrete piers, upper fascia and deep entrance recesses.",
+        "parts": [
+            *[part(f"facade-pier-{i}", "dirty-concrete", [-12.0+i*4.0, 3.1, 0], [.28, 6.2, .38]) for i in range(7)],
+            *[part(f"lower-glazing-{i}", "glass-dull", [-10.0+i*4.0, 2.15, .12], [2.9, 3.8, .12]) for i in range(6)],
+            part("continuous-fascia", "concrete", [0, 6.35, .06], [26.0, .34, .55]),
+            part("entry-recess", "dirty-concrete", [0, 1.55, .30], [5.0, 2.9, .18]),
+        ],
+    },
+    "prometheus-circular-mosaic": {
+        "zone": "zone-estate", "target": "cinema-prometheus-circular-mosaic",
+        "description": "Original circular Soviet-era geometric mosaic feature for the Prometheus cinema facade, built from muted weathered tile blocks.",
+        "parts": [
+            part("mosaic-backing", "dirty-concrete", [0, 3.0, 0], [7.6, 7.6, .18]),
+            *[part(f"mosaic-ring-{ring}-tile-{i}", ("faded-cream" if (i+ring)%3==0 else "faded-green-paint"), [math.cos(2*math.pi*i/16)*(1.0+ring*.82), 3.0+math.sin(2*math.pi*i/16)*(1.0+ring*.82), .14], [.62, .62, .10]) for ring in range(3) for i in range(16)],
+            part("mosaic-center", "signal-amber", [0, 3.0, .22], [1.05, 1.05, .12]),
+        ],
+    },
+    "hospital-ward-window-grid": {
+        "zone": "zone-estate", "target": "hospital-126-ward-facade",
+        "description": "Repeated institutional window grid and concrete floor bands for the long Hospital No. 126 ward facade.",
+        "parts": [
+            *[part(f"ward-window-{row}-{col}", "glass-dull", [-9.0+col*3.0, 1.8+row*3.0, 0], [1.72, 1.95, .12]) for row in range(4) for col in range(7)],
+            *[part(f"floor-band-{row}", "dirty-concrete", [0, .55+row*3.0, .10], [22.0, .20, .30]) for row in range(5)],
+            *[part(f"vertical-pier-{col}", "concrete", [-10.5+col*3.0, 5.9, .08], [.18, 11.8, .24]) for col in range(8)],
+        ],
+    },
+    "residential-nine-storey-balcony-grid": {
+        "zone": "zone-estate", "target": "residential-nine-storey-facade",
+        "description": "Nine-storey Soviet residential facade section with stacked balconies, slab edges, vertical drainage risers and dark window bays.",
+        "parts": [
+            *[part(f"balcony-slab-{row}", "dirty-concrete", [0, .65+row*2.85, .82], [8.6, .16, 1.55]) for row in range(9)],
+            *[part(f"balcony-rail-{row}", "oxidized-steel", [0, 1.02+row*2.85, 1.58], [8.35, .68, .10]) for row in range(9)],
+            *[part(f"balcony-divider-{row}-{col}", "oxidized-steel", [-4.0+col*2.0, 1.02+row*2.85, 1.58], [.07, .72, .10]) for row in range(9) for col in range(5)],
+            *[part(f"window-{row}-{col}", "glass-dull", [-3.0+col*3.0, 1.95+row*2.85, 0], [1.55, 1.65, .10]) for row in range(9) for col in range(3)],
+            *[part(f"rainwater-pipe-{col}", "oxidized-steel", [-4.35+col*8.7, 12.0, .12], [.12, 24.0, .12]) for col in range(2)],
+        ],
+    },
+    "school-long-window-bays": {
+        "zone": "zone-estate", "target": "school-main-facade-windows",
+        "description": "School facade module with long classroom window bands, concrete mullions and weathered sill courses.",
+        "parts": [
+            *[part(f"classroom-window-{row}-{col}", "glass-dull", [-9.0+col*3.0, 2.1+row*2.9, 0], [2.05, 1.85, .12]) for row in range(2) for col in range(7)],
+            *[part(f"window-mullion-{row}-{col}", "dirty-concrete", [-10.4+col*3.0, 2.1+row*2.9, .08], [.14, 2.15, .20]) for row in range(2) for col in range(8)],
+            *[part(f"floor-course-{row}", "concrete", [0, .85+row*2.9, .10], [22.0, .18, .28]) for row in range(3)],
+        ],
+    },
+    "avangard-stadium-terrace": {
+        "zone": "zone-estate", "target": "avangard-stadium-terraces",
+        "description": "Low-poly concrete stadium terrace segment with repeated stepped seating tiers and a weathered access aisle.",
+        "parts": [
+            *[part(f"terrace-tier-{i}", "dirty-concrete", [0, .22+i*.28, -i*.62], [16.0, .42, 1.45]) for i in range(8)],
+            *[part(f"seat-edge-{i}", "concrete", [0, .45+i*.28, -.62-i*.62], [16.0, .10, .12]) for i in range(8)],
+            part("side-retaining-wall-left", "concrete", [-8.0, 1.5, -2.0], [.35, 3.0, 10.0]),
+            part("side-retaining-wall-right", "concrete", [8.0, 1.5, -2.0], [.35, 3.0, 10.0]),
+        ],
+    },
 }
 
 PLACEMENTS = {
@@ -835,7 +914,14 @@ PLACEMENTS = {
 "prometheus-mosaic-panel": {"position": [75.0, 0.0, -35.6]},
 "hospital-126-entrance-kit": {"position": [74.0, 0.0, -50.8]},
 "residential-balcony-stack-kit": {"position": [95.0, 0.0, -25.6]},
-"school-entrance-facade-kit": {"position": [8.0, 0.0, -350.0]},
+"hotel-polissya-rooftop-sign-frame": {"position": [55.0, 8.8, -17.85]},
+"hotel-polissya-entry-canopy": {"position": [55.0, 0.0, -17.85]},
+"energetik-colonnade-kit": {"position": [26.0, 0.0, -19.15]},
+"prometheus-circular-mosaic": {"position": [75.0, 0.0, -35.6]},
+"hospital-ward-window-grid": {"position": [74.0, 0.0, -50.8]},
+"residential-nine-storey-balcony-grid": {"position": [95.0, 0.0, -25.6]},
+"school-long-window-bays": {"position": [8.0, 0.0, -350.0]},
+"avangard-stadium-terrace": {"position": [168.0, 0.0, -82.0]},
 }
 
 def cube_geometry():

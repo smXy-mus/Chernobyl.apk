@@ -152,4 +152,37 @@ for zone_id, (center, radius) in MODULE.ZONE_LAYOUT.items():
     require(near(float(definition.get("radius", 0)), float(radius), 1e-4),
             f"{zone_id}: generator/runtime streaming radii disagree")
 
-# Roofline details must sit on their actual target shells, not cut across upper floors.\n# Values below are part centers; half-height is checked against the shell roof elevation.\ndef require_roof_part(asset_id, part_name, expected_bottom, tolerance=0.08):\n    parts = {part["name"]: part for part in ASSETS[asset_id]["parts"]}\n    require(part_name in parts, f"{asset_id}: missing {part_name}")\n    part_data = parts[part_name]\n    actual_bottom = float(part_data["translation"][1]) - float(part_data["scale"][1]) / 2.0\n    require(near(actual_bottom, expected_bottom, tolerance),\n            f"{asset_id}/{part_name}: expected bottom at roof y={expected_bottom}, got {actual_bottom}")\n\nrequire_roof_part("hotel-polissya-facade-detail-pack", "roof-parapet", 16.6)\nrequire_roof_part("energetik-long-facade-extension", "roof-coping", 8.3)\nrequire_roof_part("jupiter-factory-window-and-stairwell-pack", "roof-parapet", 11.16)\nrequire_roof_part("residential-nine-storey-corner-balcony-pack", "roof-parapet", 24.8)\n\nprint("Landmark asset anchors, Cafe Pripyat geometry, Ferris wheel, riverfront kit and streaming zones: PASS")
+# Roofline details must sit on their actual target shells, not cut across upper floors.
+# Values below are part centers; half-height is checked against the shell roof elevation.
+def require_roof_part(asset_id, part_name, expected_bottom, tolerance=0.08):
+    parts = {part["name"]: part for part in ASSETS[asset_id]["parts"]}
+    require(part_name in parts, f"{asset_id}: missing {part_name}")
+    part_data = parts[part_name]
+    actual_bottom = float(part_data["translation"][1]) - float(part_data["scale"][1]) / 2.0
+    require(near(actual_bottom, expected_bottom, tolerance),
+            f"{asset_id}/{part_name}: expected bottom at roof y={expected_bottom}, got {actual_bottom}")
+
+require_roof_part("hotel-polissya-facade-detail-pack", "roof-parapet", 16.6)
+require_roof_part("energetik-long-facade-extension", "roof-coping", 8.3)
+require_roof_part("jupiter-factory-window-and-stairwell-pack", "roof-parapet", 11.16)
+require_roof_part("residential-nine-storey-corner-balcony-pack", "roof-parapet", 24.8)
+
+# Avangard's entry kit is a separate, static exterior assembly placed beyond the
+# southern edge of the oval; it must not overlap the field or the existing terrace.
+stadium_gate = "avangard-stadium-entry-gate-kit"
+require(stadium_gate in ASSETS, "Avangard stadium entrance gate asset is missing")
+gate_parts = ASSETS[stadium_gate]["parts"]
+gate_names = [part["name"] for part in gate_parts]
+require("gate-pier-left" in gate_names and "gate-pier-right" in gate_names,
+        "Avangard gate is missing its concrete piers")
+require(sum(name.startswith("gate-bar-") for name in gate_names) == 17,
+        "Avangard gate grille is incomplete")
+require("ticket-kiosk-window" in gate_names and "turnstile-post" in gate_names,
+        "Avangard entrance kiosk or turnstile is missing")
+gate_placement = MODULE.PLACEMENTS[stadium_gate]["position"]
+require(gate_placement == [57.0, 0.0, -145.0],
+        "Avangard gate placement no longer matches the stadium entrance")
+require(MODULE.PLACEMENTS[stadium_gate].get("zone", "zone-start") == "zone-start",
+        "Avangard gate must stream with the central district")
+
+print("Landmark asset anchors, roofline details, Avangard gate, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")

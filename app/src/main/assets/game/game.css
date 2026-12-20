@@ -96,3 +96,18 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 
 #interaction-prompt { position:absolute; z-index:3; left:50%; bottom:calc(50% - 54px); transform:translateX(-50%); max-width:80vw; padding:7px 11px; border:1px solid rgba(184,192,170,.28); background:rgba(8,12,9,.78); color:#d0d5c7; font-size:10px; letter-spacing:.12em; opacity:0; pointer-events:none; transition:opacity .12s; white-space:nowrap; }
 #interaction-prompt.visible { opacity:1; }
+
+
+/* In-game build diagnostics */
+#debug-panel { z-index: 30; }
+#debug-panel.visible { display:flex; }
+.debug-inner { width:min(620px,94vw); max-height:86vh; }
+.debug-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.debug-heading h2 { margin:4px 0 16px; }
+.debug-heading .eyebrow { margin:0; color:#7f8978; font-size:9px; letter-spacing:.18em; }
+#debug-close { min-width:38px; min-height:38px; font-size:20px; }
+#debug-stats { margin:8px 0 16px; padding:12px; border:1px solid rgba(180,188,166,.18); background:rgba(0,0,0,.24); color:#c2cbb8; white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.65 monospace; }
+.debug-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.debug-actions button { min-height:42px; border:1px solid #596052; background:#202820; color:#c2c7b9; font-size:10px; letter-spacing:.08em; }
+#debug-open { border-color:rgba(151,160,132,.48)!important; }
+@media (max-width:520px) { .debug-actions { grid-template-columns:1fr; } }

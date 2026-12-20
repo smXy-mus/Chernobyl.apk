@@ -790,7 +790,7 @@ export class World {
     // District G — Yanivsky Zaton cargo quay: a separate freight waterfront,
     // connected to the railway by a controlled level crossing. The four-crane
     // landmark is positioned over a hard-surfaced cargo apron, not empty terrain.
-    pad("yaniv-cargo-quay-apron",300,330,194,104,0x484d46);
+    pad("yaniv-cargo-quay-apron",300,330,194,74,0x484d46);
     road("yaniv-cargo-port-access-road",335,242.5,9,85);
     road("yaniv-cargo-yard-entry-road",310,285,50,9);
     const cargoCrossing=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);
@@ -833,9 +833,9 @@ export class World {
     // corner castings and a small number of double-stacked units.
     const cargoContainerPositions=[
       {x:244,y:1.35,z:296},{x:258,y:1.35,z:296},{x:342,y:1.35,z:296},{x:356,y:1.35,z:296},
-      {x:244,y:1.35,z:360},{x:258,y:1.35,z:360},{x:342,y:1.35,z:360},{x:356,y:1.35,z:360}
+      {x:244,y:1.35,z:330},{x:258,y:1.35,z:330},{x:342,y:1.35,z:330},{x:356,y:1.35,z:330}
     ];
-    const cargoContainerUpper=[{x:244,y:4.05,z:296},{x:356,y:4.05,z:360}];
+    const cargoContainerUpper=[{x:244,y:4.05,z:296},{x:356,y:4.05,z:330}];
     const containerRust=makeMaterial(0x675044),containerBlue=makeMaterial(0x4c5a5a),containerGreen=makeMaterial(0x59604b);
     instanceBatch("yaniv-cargo-containers-rust",new THREE.BoxGeometry(12,2.6,2.6),containerRust,cargoContainerPositions.filter((_,i)=>i%3===0));
     instanceBatch("yaniv-cargo-containers-blue",new THREE.BoxGeometry(12,2.6,2.6),containerBlue,cargoContainerPositions.filter((_,i)=>i%3===1));
@@ -862,20 +862,20 @@ export class World {
 
     // Quay edge, shallow basin and bollards complete the waterfront silhouette.
     const cargoWater=new THREE.Mesh(new THREE.PlaneGeometry(176,48),new THREE.MeshStandardMaterial({color:0x354744,roughness:.3,metalness:.16}));
-    cargoWater.rotation.x=-Math.PI/2;cargoWater.position.set(300,.025,411);cargoWater.name="yaniv-cargo-quay-water";this.scene.add(cargoWater);
+    cargoWater.rotation.x=-Math.PI/2;cargoWater.position.set(300,.025,394);cargoWater.name="yaniv-cargo-quay-water";this.scene.add(cargoWater);
     const quayWall=new THREE.Mesh(new THREE.BoxGeometry(180,1.6,1.2),concrete);
-    quayWall.position.set(300,.8,385.6);quayWall.name="yaniv-cargo-quay-retaining-wall";this.scene.add(quayWall);
-    this.addCollider({type:"aabb",id:"yaniv-cargo-quay-edge-collider",min:[210,0,385],max:[390,1.6,386.2]});
+    quayWall.position.set(300,.8,368.6);quayWall.name="yaniv-cargo-quay-retaining-wall";this.scene.add(quayWall);
+    this.addCollider({type:"aabb",id:"yaniv-cargo-quay-edge-collider",min:[210,0,368],max:[390,1.6,369.2]});
     for(const [id,min,max] of [
-      ["yaniv-cargo-water-west-wall",[210,0,387],[211.2,1.6,435]],
-      ["yaniv-cargo-water-east-wall",[388.8,0,387],[390,1.6,435]],
-      ["yaniv-cargo-water-south-wall",[210,0,434],[390,1.6,435.2]]
+      ["yaniv-cargo-water-west-wall",[210,0,370],[211.2,1.6,418]],
+      ["yaniv-cargo-water-east-wall",[388.8,0,370],[390,1.6,418]],
+      ["yaniv-cargo-water-south-wall",[210,0,417],[390,1.6,418.2]]
     ])this.addCollider({type:"aabb",id,min,max});
     const quayBollards=[],quayLights=[];
     for(let i=0;i<15;i++){
       const x=216+i*12;
-      quayBollards.push({x,y:.58,z:384.45});
-      if(i%3===0)quayLights.push({x,y:4.2,z:379});
+      if(x<280||x>320)quayBollards.push({x,y:.58,z:367.45});
+      if(i%3===0&&(x<280||x>320))quayLights.push({x,y:4.2,z:361});
     }
     instanceBatch("yaniv-cargo-quay-bollards",new THREE.CylinderGeometry(.22,.28,1.16,8),rust,quayBollards);
     instanceBatch("yaniv-cargo-quay-light-poles",new THREE.CylinderGeometry(.11,.15,8.4,6),rust,quayLights);
@@ -884,22 +884,22 @@ export class World {
 
     // Perimeter fencing leaves the railway access and quay service lane open.
     const cargoFencePosts=[],cargoFenceSideRails=[],cargoFenceCrossRails=[];
-    for(const x of [205,395])for(let z=280;z<=376;z+=8)cargoFencePosts.push({x,y:1.15,z});
-    for(const z of [280,376]){
-      for(let x=205;x<=395;x+=8)if(!((z===280&&x>=277&&x<=343)||(z===376&&x>=280&&x<=320)))cargoFencePosts.push({x,y:1.15,z});
+    for(const x of [205,395])for(let z=280;z<=358;z+=8)cargoFencePosts.push({x,y:1.15,z});
+    for(const z of [280,358]){
+      for(let x=205;x<=395;x+=8)if(!((z===280&&x>=277&&x<=343)||(z===358&&x>=280&&x<=320)))cargoFencePosts.push({x,y:1.15,z});
     }
-    for(const x of [205,395])for(let z=284;z<=372;z+=8)for(const y of [.65,1.75])cargoFenceSideRails.push({x,y,z});
+    for(const x of [205,395])for(let z=284;z<=354;z+=8)for(const y of [.65,1.75])cargoFenceSideRails.push({x,y,z});
     for(const z of [280,376])for(let x=209;x<=391;x+=8)if(!((z===280&&x>=277&&x<=343)||(z===376&&x>=280&&x<=320)))for(const y of [.65,1.75])cargoFenceCrossRails.push({x,y,z});
     instanceBatch("yaniv-cargo-yard-fence-posts",new THREE.BoxGeometry(.16,2.3,.16),rust,cargoFencePosts);
     instanceBatch("yaniv-cargo-yard-fence-side-rails",new THREE.BoxGeometry(.12,.12,8),rust,cargoFenceSideRails);
     instanceBatch("yaniv-cargo-yard-fence-cross-rails",new THREE.BoxGeometry(8,.12,.12),rust,cargoFenceCrossRails);
-    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-west-fence",min:[204.9,0,280],max:[205.1,2.3,376]});
-    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-east-fence",min:[394.9,0,280],max:[395.1,2.3,376]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-west-fence",min:[204.9,0,280],max:[205.1,2.3,358]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-east-fence",min:[394.9,0,280],max:[395.1,2.3,358]});
     this.addCollider({type:"aabb",id:"yaniv-cargo-yard-north-fence-west",min:[205,0,279.9],max:[277,2.3,280.1]});
     this.addCollider({type:"aabb",id:"yaniv-cargo-yard-north-fence-east",min:[343,0,279.9],max:[395,2.3,280.1]});
-    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence-west",min:[205,0,375.9],max:[280,2.3,376.1]});
-    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence-east",min:[320,0,375.9],max:[395,2.3,376.1]});
-    this.landmarks.push({id:"yanivsky-zaton-cargo-port",name:"Грузовой порт Янивского затона",position:[300,0,335]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence-west",min:[205,0,357.9],max:[280,2.3,358.1]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence-east",min:[320,0,357.9],max:[395,2.3,358.1]});
+    this.landmarks.push({id:"yanivsky-zaton-cargo-port",name:"Грузовой порт Янивского затона",position:[300,0,350]});
 
     // District F — outer residential estate: larger slab blocks, parking courts,
     // open green strips and a school-like low civic building.

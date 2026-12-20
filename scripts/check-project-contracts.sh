@@ -37,6 +37,29 @@ grep -q 'rendererPriorityAtExit' "$ACTIVITY"
 grep -q 'ПЕРЕЗАПУСТИТЬ ИГРУ' "$ACTIVITY"
 grep -q 'onNativePause' "$ACTIVITY"
 grep -q 'onNativeResume' "$ACTIVITY"
+# Native Android lifecycle, local-only WebView, and release-safety contracts.
+grep -q 'onSaveInstanceState' "$ACTIVITY"
+grep -q 'saveState(webState)' "$ACTIVITY"
+grep -q 'restoreState(savedState)' "$ACTIVITY"
+grep -q 'view.onPause()' "$ACTIVITY"
+grep -q 'view.onResume()' "$ACTIVITY"
+grep -q 'setDomStorageEnabled(true)' "$ACTIVITY"
+grep -q 'setJavaScriptEnabled(true)' "$ACTIVITY"
+grep -q 'setAllowContentAccess(false)' "$ACTIVITY"
+grep -q 'setAllowUniversalAccessFromFileURLs(false)' "$ACTIVITY"
+grep -q 'setSafeBrowsingEnabled(true)' "$ACTIVITY"
+grep -q 'android:allowBackup="false"' "$MANIFEST"
+grep -q 'android:hardwareAccelerated="true"' "$MANIFEST"
+! grep -Eq 'uses-permission[^>]+(INTERNET|ACCESS_NETWORK_STATE)' "$MANIFEST"
+grep -q 'debuggable false' "$BUILD"
+grep -q 'minifyEnabled true' "$BUILD"
+grep -q 'JavascriptInterface' app/proguard-rules.pro
+grep -q 'onNativePause(){engine&&engine.pause();}' app/src/main/assets/game/game.js
+grep -q 'onNativeResume(){engine&&engine.resume();}' app/src/main/assets/game/game.js
+grep -q 'function webgl2Available()' app/src/main/assets/game/game.js
+grep -q 'if(!webgl2Available())' app/src/main/assets/game/game.js
+grep -q '.release-build #debug-open' app/src/main/assets/game/game.css
+grep -q '.release-build #debug-panel' app/src/main/assets/game/game.css
 grep -q 'shadows:false' "$QUALITY"
 grep -q 'postEffects:false' "$QUALITY"
 grep -q 'shadowMap:2048' "$QUALITY"

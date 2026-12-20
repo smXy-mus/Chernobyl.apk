@@ -51,7 +51,7 @@ try{
   if(!closedDoorCollider||!engine.world.colliders.includes(closedDoorCollider))throw new Error("Closed service door collision was not registered");
   if(!engine.environment.interact(envPlayer)||!engine.environment.doorOpen)throw new Error("Engine service door interaction failed");
   if(engine.environment.doorCollider!==null||engine.world.colliders.includes(closedDoorCollider))throw new Error("Opening the service door did not release its collision blocker");
-  envPlayer.position.set(6.5,0,-5.8);envPlayer.forward.set(0,0,-1);
+  envPlayer.position.set(6.5,0,-5.9);envPlayer.forward.set(0,0,-1);
   const closedCabinetCollider=engine.environment.cabinetCollider;
   if(!closedCabinetCollider||!engine.world.colliders.includes(closedCabinetCollider))throw new Error("Closed electrical cabinet collision was not registered");
   if(!engine.environment.interact(envPlayer)||!engine.environment.cabinetOpen)throw new Error("Engine electrical cabinet interaction failed");

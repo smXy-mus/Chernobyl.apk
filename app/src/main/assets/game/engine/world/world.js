@@ -514,6 +514,17 @@ export class World {
     trees("woodland-dense-birch",-250,-245,92,67,61);
     const stumpItems=[];for(let i=0;i<8;i++){const x=-310+(i%4)*38,z=-294+Math.floor(i/4)*82;stumpItems.push({x,y:.28,z});}
     instanceBatch("woodland-stumps",new THREE.CylinderGeometry(.28,.38,.55,6),rust,stumpItems);
+    const powerPoleItems=[],powerCrossarms=[],powerWireItems=[];
+    for(let i=0;i<6;i++){
+      const z=-300+i*25,x=-318;
+      powerPoleItems.push({x,y:2.9,z});
+      powerCrossarms.push({x,y:5.25,z});
+      this.addCollider({type:"aabb",id:"woodland-power-pole-collider-"+i,min:[x-.16,0,z-.16],max:[x+.16,5.8,z+.16]});
+      if(i<5)for(const offset of [-.65,.65])powerWireItems.push({x:x+offset,y:4.85,z:z+12.5});
+    }
+    instanceBatch("woodland-utility-poles",new THREE.CylinderGeometry(.12,.2,5.8,5),rust,powerPoleItems);
+    instanceBatch("woodland-power-crossarms",new THREE.BoxGeometry(2.4,.16,.18),rust,powerCrossarms);
+    instanceBatch("woodland-overhead-wires",new THREE.BoxGeometry(.035,.035,25),makeMaterial(0x282d29),powerWireItems);
 
     // District B — industrial service yard: long sheds, loading apron, pipe racks,
     // storage tanks and a rail spur; deliberately orthogonal and hard-surfaced.

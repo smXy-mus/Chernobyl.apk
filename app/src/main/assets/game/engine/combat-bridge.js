@@ -1,34 +1,23 @@
-// Compatibility foundation for a future, separately reviewed gameplay module.
-// This file deliberately does not load or execute combat mechanics.
-export function createCombatBridge({player,gameState,audio,world}){
-  const playerView={
-    get pos(){return player.position;},
-    get hp(){return gameState.health;},
-    set hp(value){if(Number.isFinite(value))gameState.health=Math.max(0,Math.min(100,value));},
-    get dead(){return gameState.health<=0;},
-    get flashlightOn(){return !!player.flashlightOn;}
-  };
-  const audioView={
-    play(name){
-      // Existing mixer currently exposes ambience/interaction methods, not named combat clips.
-      // Do not substitute unrelated sounds for missing effects.
-      return false;
-    }
-  };
-  const uiView={
-    hitMarker(){},
-    hurt(){},
-    playerDied(){},
-    weaponChanged(){},
-    setAmmoStatus(){ }
-  };
+import { CombatSystem } from "./combat.js";
+
+export function createCombatBridge({scene,camera,player,gameState,audio,world,ui={}}){
+  const system=new CombatSystem({scene,camera,player,gameState,audio,world,ui});
   return {
-    player:playerView,
-    audio:audioView,
-    ui:uiView,
-    world:{colliders:[],raycastBlockers(){return false;}},
-    serialize(){return null;},
-    deserialize(){return false;},
-    get available(){return !!(player&&gameState&&audio&&world);}
+    system,
+    init(){const center=player.position.clone();system.spawnPatrol(center,3,13);return system;},
+    update(dt,input){system.update(dt,input);},
+    fire(){return system.fire();},
+    reload(){return system.reload();},
+    switchWeapon(){return system.switchWeapon();},
+    getWeapon(){return system.getWeapon();},
+    ammoState(){return system.ammoState();},
+    addAmmo(amount,weapon){return system.addAmmo(amount,weapon);},
+    applyCameraShake(camera,dt){system.applyCameraShake(camera,dt);},
+    serialize(){return system.serialize();},
+    deserialize(data){return system.deserialize(data);},
+    clear(){system.clear();},
+    dispose(){system.dispose();},
+    get enemyCount(){return system.enemyCount;},
+    get available(){return true;}
   };
 }

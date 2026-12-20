@@ -1,5 +1,5 @@
 {
-  "version": 27,
+  "version": 29,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3512,6 +3512,167 @@
         -64.0,
         0.0,
         -24.95
+      ]
+    },
+    "models/environment/jupiter-factory-external-stair-kit.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "jupiter-factory-distant-block-shell",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -94.0,
+        0.0,
+        -114.6
+      ]
+    },
+    "models/environment/riverport-terminal-facade-kit.gltf": {
+      "required": false,
+      "zone": "zone-drainage",
+      "target": "pripyat-riverport-terminal",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        128.0,
+        0.0,
+        298.0
+      ]
+    },
+    "models/environment/cafe-pripyat-riverside-canopy.gltf": {
+      "required": false,
+      "zone": "zone-drainage",
+      "target": "cafe-pripyat-riverfront",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        116.0,
+        0.0,
+        306.0
+      ]
+    },
+    "models/environment/hotel-polissya-facade-detail-pack.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "hotel-polissya",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        55.0,
+        0.0,
+        -17.85
+      ]
+    },
+    "models/environment/energetik-long-facade-extension.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "palace-of-culture-energetik",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        26.0,
+        0.0,
+        -21.5
+      ]
+    },
+    "models/environment/prometheus-entrance-and-plaza-pack.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "cinema-prometheus",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        75.0,
+        0.0,
+        -36.5
+      ]
+    },
+    "models/environment/hospital-126-courtyard-wing-pack.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "pripyat-hospital-126",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        74.0,
+        0.0,
+        -52.0
+      ]
+    },
+    "models/environment/jupiter-factory-window-and-stairwell-pack.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "jupiter-factory-distant-block-shell",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -78.0,
+        0.0,
+        -116.1
+      ]
+    },
+    "models/environment/school-number-one-courtyard-facade-pack.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "outer-estate-school",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        0.0,
+        0.0,
+        -399.0
+      ]
+    },
+    "models/environment/residential-nine-storey-corner-balcony-pack.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "microdistrict-2-nine-storey-east",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        49.1,
+        0.0,
+        -61.0
+      ],
+      "rotation": [
+        0.0,
+        1.5707963267948966,
+        0.0
+      ]
+    },
+    "models/environment/pripyat-central-square-street-furniture-pack.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "cinema-prometheus",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        75.0,
+        0.0,
+        -31.0
+      ]
+    },
+    "models/environment/sixteen-storey-rooftop-star-frame.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "sixteen-storey-tower",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -58.0,
+        46.0,
+        -80.0
       ]
     }
   },

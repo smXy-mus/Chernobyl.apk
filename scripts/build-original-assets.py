@@ -498,6 +498,204 @@ ASSETS = {
             part("side-right", "concrete", [.88,.52,-.85], [.16,1.05,2.4]),
         ],
     },
+
+    "village-fence-gate": {
+        "zone": "zone-village", "target": "village-yard-fencing",
+        "description": "Weathered rural timber gate with uneven boards and simple hinges.",
+        "parts": [
+            part("post-left", "weathered-wood", [-1.25, .95, 0], [.16, 1.9, .18]),
+            part("post-right", "weathered-wood", [1.25, .95, 0], [.16, 1.9, .18]),
+            *[part(f"board-{i}", "weathered-wood", [-.9+i*.3, .88, 0], [.25, 1.55, .12]) for i in range(7)],
+            part("cross-brace", "oxidized-steel", [0, .95, .09], [2.0, .10, .08]),
+        ],
+    },
+    "village-woodpile": {
+        "zone": "zone-village", "target": "village-yard-storage",
+        "description": "Stack of rough cut firewood logs beside an abandoned rural house.",
+        "parts": [
+            *[part(f"log-{i}", "weathered-wood", [-.65+(i%3)*.65, .18+(i//3)*.28, 0], [1.15, .22, .22]) for i in range(9)],
+            part("support-left", "oxidized-steel", [-.8, .28, 0], [.10, .56, .28]),
+            part("support-right", "oxidized-steel", [.8, .28, 0], [.10, .56, .28]),
+        ],
+    },
+    "village-wash-tub": {
+        "zone": "zone-village", "target": "village-yard-furniture",
+        "description": "Old galvanized wash tub with rolled rim and short legs.",
+        "parts": [
+            part("basin", "oxidized-steel", [0, .48, 0], [.95, .62, .72]),
+            part("rim", "faded-cream", [0, .82, 0], [1.02, .10, .78]),
+            *[part(f"leg-{i}", "oxidized-steel", [x,.16,z], [.07,.32,.07]) for i,(x,z) in enumerate([(-.34,-.24),(.34,-.24),(-.34,.24),(.34,.24)])],
+        ],
+    },
+    "woodland-stump-cluster": {
+        "zone": "zone-woodland", "target": "woodland-stumps",
+        "description": "Cluster of cut weathered tree stumps and low broken branches.",
+        "parts": [
+            part("stump-a", "weathered-wood", [-.48,.38,0], [.72,.76,.72]),
+            part("stump-b", "weathered-wood", [.48,.27,.25], [.55,.54,.55]),
+            part("branch-a", "weathered-wood", [0,.16,-.58], [1.15,.16,.18]),
+            part("branch-b", "weathered-wood", [.72,.12,-.45], [.72,.14,.16]),
+        ],
+    },
+    "woodland-dead-shrub": {
+        "zone": "zone-woodland", "target": "woodland-shrubs",
+        "description": "Sparse leafless shrub with branching dry stems.",
+        "parts": [
+            part("stem-main", "weathered-wood", [0,.85,0], [.12,1.7,.12]),
+            *[part(f"branch-{i}", "weathered-wood", [x,y,z], [.07,.85,.07]) for i,(x,y,z) in enumerate([(-.32,1.05,0),(.30,1.18,.05),(-.18,1.38,.12),(.22,.78,-.12),(-.4,.72,.08)])],
+        ],
+    },
+    "woodland-concrete-culvert": {
+        "zone": "zone-woodland", "target": "woodland-drainage-culverts",
+        "description": "Short concrete drainage culvert mouth with dark recessed opening.",
+        "parts": [
+            part("outer-ring", "concrete", [0,.72,0], [2.1,1.45,.42]),
+            part("opening", "dark-rubber", [0,.66,.23], [1.25,1.05,.05]),
+            part("top-lip", "dirty-concrete", [0,1.48,.05], [2.25,.18,.55]),
+            part("base", "dirty-concrete", [0,.12,.08], [2.25,.24,.62]),
+        ],
+    },
+    "industrial-damaged-cabinet": {
+        "zone": "zone-industrial", "target": "industrial-yard-electrical-cabinets",
+        "description": "Abandoned industrial electrical cabinet with ajar-looking panel geometry.",
+        "parts": [
+            part("cabinet-body", "faded-green-paint", [0,.95,0], [1.1,1.9,.72]),
+            part("front-panel", "oxidized-steel", [0,.95,.38], [.88,1.58,.06]),
+            part("side-panel", "oxidized-steel", [.58,.95,0], [.06,1.72,.62]),
+            part("base", "concrete", [0,.12,0], [1.25,.24,.86]),
+            part("warning-plate", "faded-cream", [0,1.38,.42], [.36,.22,.025]),
+        ],
+    },
+    "industrial-concrete-pipe": {
+        "zone": "zone-industrial", "target": "industrial-yard-pipes",
+        "description": "Large weathered concrete pipe section stored in an industrial yard.",
+        "parts": [
+            part("pipe-shell", "concrete", [0,.62,0], [2.4,1.1,1.1]),
+            part("inner-dark", "dark-rubber", [0,.62,.56], [1.75,.76,.04]),
+            part("rim", "dirty-concrete", [0,.62,.60], [2.45,1.14,.10]),
+        ],
+    },
+    "industrial-steel-drum": {
+        "zone": "zone-industrial", "target": "industrial-yard-storage",
+        "description": "Weathered closed industrial storage drum with rolled top and base rings.",
+        "parts": [
+            part("barrel", "oxidized-steel", [0,.62,0], [.72,1.24,.72]),
+            part("top", "faded-green-paint", [0,1.27,0], [.74,.10,.74]),
+            part("bottom-ring", "oxidized-steel", [0,.08,0], [.76,.12,.76]),
+            part("top-rim", "oxidized-steel", [0,1.22,0], [.78,.08,.78]),
+        ],
+    },
+    "railway-trackside-cabinet": {
+        "zone": "zone-railway", "target": "railway-trackside-infrastructure",
+        "description": "Small trackside signal control cabinet on a concrete plinth.",
+        "parts": [
+            part("plinth", "concrete", [0,.16,0], [.95,.32,.72]),
+            part("cabinet", "faded-green-paint", [0,.92,0], [.78,1.25,.58]),
+            part("door", "oxidized-steel", [0,.92,.30], [.58,1.0,.04]),
+            part("handle", "oxidized-steel", [.22,.92,.34], [.05,.16,.04]),
+            part("hood", "oxidized-steel", [0,1.58,0], [.88,.12,.68]),
+        ],
+    },
+    "railway-platform-clock": {
+        "zone": "zone-railway", "target": "railway-platform-details",
+        "description": "Simple round station platform clock housing on a metal post.",
+        "parts": [
+            part("post", "oxidized-steel", [0,1.35,0], [.10,2.7,.10]),
+            part("clock-case", "faded-green-paint", [0,2.85,0], [.72,.72,.22]),
+            part("clock-face", "faded-cream", [0,2.85,.13], [.58,.58,.035]),
+            part("base", "concrete", [0,.12,0], [.42,.24,.42]),
+        ],
+    },
+    "school-wall-radiator": {
+        "zone": "zone-estate", "target": "school-classroom-interiors",
+        "description": "Long old school corridor radiator with repeated cast-iron fins.",
+        "parts": [
+            part("upper-pipe", "oxidized-steel", [0,.72,0], [2.1,.10,.14]),
+            part("lower-pipe", "oxidized-steel", [0,.18,0], [2.1,.10,.14]),
+            *[part(f"fin-{i}", "faded-cream", [-.84+i*.24,.45,0], [.16,.52,.28]) for i in range(8)],
+            part("valve-left", "oxidized-steel", [-1.12,.52,0], [.18,.18,.18]),
+        ],
+    },
+    "school-coat-hooks": {
+        "zone": "zone-estate", "target": "school-corridor-details",
+        "description": "Weathered wooden wall-mounted coat rack with metal hooks.",
+        "parts": [
+            part("backboard", "weathered-wood", [0,1.35,0], [1.8,.24,.10]),
+            *[part(f"hook-{i}", "oxidized-steel", [-.68+i*.34,1.13,.12], [.07,.38,.07]) for i in range(5)],
+            *[part(f"tip-{i}", "oxidized-steel", [-.68+i*.34,1.30,.18], [.18,.07,.07]) for i in range(5)],
+        ],
+    },
+    "apartment-stairwell-mail-slot": {
+        "zone": "zone-estate", "target": "apartment-stairwell-details",
+        "description": "Old apartment stairwell wall mail-slot panel with worn metal doors.",
+        "parts": [
+            part("panel", "faded-green-paint", [0,1.1,0], [1.0,1.9,.10]),
+            *[part(f"slot-{i}", "oxidized-steel", [0,.42+i*.38,.08], [.66,.24,.04]) for i in range(4)],
+            *[part(f"label-{i}", "faded-cream", [0,.50+i*.38,.11], [.28,.04,.02]) for i in range(4)],
+        ],
+    },
+    "apartment-stairwell-bench": {
+        "zone": "zone-estate", "target": "apartment-stairwell-details",
+        "description": "Narrow worn wooden bench for an apartment entrance landing.",
+        "parts": [
+            part("seat", "weathered-wood", [0,.48,0], [1.4,.12,.42]),
+            part("support-left", "oxidized-steel", [-.52,.23,0], [.10,.46,.32]),
+            part("support-right", "oxidized-steel", [.52,.23,0], [.10,.46,.32]),
+            part("back", "weathered-wood", [0,.82,-.16], [1.4,.52,.10]),
+        ],
+    },
+    "playground-climbing-frame": {
+        "zone": "zone-start", "target": "pripyat-park-playground",
+        "description": "Simple weathered tubular climbing frame for a deserted public playground.",
+        "parts": [
+            *[part(f"upright-{i}", "oxidized-steel", [x,1.0,z], [.08,2.0,.08]) for i,(x,z) in enumerate([(-1,-1),(1,-1),(-1,1),(1,1)])],
+            *[part(f"top-bar-{i}", "oxidized-steel", [x,2.0,z], [2.0,.08,.08]) for i,(x,z) in enumerate([(0,-1),(0,1),(-1,0),(1,0)])],
+            part("base-a", "concrete", [-1,.10,-1], [.28,.20,.28]),
+            part("base-b", "concrete", [1,.10,1], [.28,.20,.28]),
+        ],
+    },
+    "park-bench-broken": {
+        "zone": "zone-start", "target": "pripyat-park-furniture",
+        "description": "Damaged public park bench with missing and uneven timber slats.",
+        "parts": [
+            part("seat-left", "weathered-wood", [-.42,.58,0], [.95,.12,.42]),
+            part("seat-right", "weathered-wood", [.62,.58,0], [.52,.12,.42]),
+            part("back", "weathered-wood", [0,1.02,-.18], [1.8,.55,.10]),
+            part("leg-left", "oxidized-steel", [-.65,.28,0], [.10,.56,.34]),
+            part("leg-right", "oxidized-steel", [.65,.28,0], [.10,.56,.34]),
+        ],
+    },
+    "street-drain-cover": {
+        "zone": "zone-start", "target": "pripyat-street-infrastructure",
+        "description": "Round cast-metal street drain cover with a raised outer rim.",
+        "parts": [
+            part("cover", "oxidized-steel", [0,.06,0], [1.0,.12,1.0]),
+            part("rim", "dirty-concrete", [0,.02,0], [1.15,.06,1.15]),
+            *[part(f"slot-{i}", "dark-rubber", [-.32+i*.16,.13,0], [.045,.025,.62]) for i in range(5)],
+        ],
+    },
+    "street-utility-hatch": {
+        "zone": "zone-start", "target": "pripyat-street-infrastructure",
+        "description": "Rectangular worn utility access hatch set in a concrete frame.",
+        "parts": [
+            part("frame", "dirty-concrete", [0,.08,0], [1.5,.16,1.1]),
+            part("hatch", "oxidized-steel", [0,.18,0], [1.28,.08,.88]),
+            part("handle-left", "oxidized-steel", [-.42,.24,0], [.12,.08,.12]),
+            part("handle-right", "oxidized-steel", [.42,.24,0], [.12,.08,.12]),
+        ],
+    },
+    "drainage-bank-ladder": {
+        "zone": "zone-drainage", "target": "drainage-maintenance-ladders",
+        "description": "Second fixed maintenance ladder segment with concrete wall anchors.",
+        "parts": [
+            part("rail-left", "oxidized-steel", [-.38,1.25,0], [.08,2.5,.10]),
+            part("rail-right", "oxidized-steel", [.38,1.25,0], [.08,2.5,.10]),
+            *[part(f"rung-{i}", "oxidized-steel", [0,.22+i*.30,0], [.82,.07,.10]) for i in range(8)],
+            part("anchor-left", "concrete", [-.42,1.1,-.12], [.18,.28,.22]),
+            part("anchor-right", "concrete", [.42,1.1,-.12], [.18,.28,.22]),
+        ],
+    },
+
 }
 
 PLACEMENTS = {
@@ -545,6 +743,26 @@ PLACEMENTS = {
 "school-corridor-door": {"position": [5.0, 0.0, -372.0]},
 "apartment-balcony-railing": {"position": [22.0, 0.0, -382.0]},
 "drainage-concrete-steps": {"position": [-24.0, 0.0, 344.0]},
+"village-fence-gate": {"position": [-244.0, 0.0, 236.0]},
+"village-woodpile": {"position": [-258.0, 0.0, 246.0]},
+"village-wash-tub": {"position": [-250.0, 0.0, 230.0]},
+"woodland-stump-cluster": {"position": [-272.0, 0.0, -250.0]},
+"woodland-dead-shrub": {"position": [-232.0, 0.0, -258.0]},
+"woodland-concrete-culvert": {"position": [-244.0, 0.0, -224.0]},
+"industrial-damaged-cabinet": {"position": [248.0, 0.0, -254.0]},
+"industrial-concrete-pipe": {"position": [278.0, 0.0, -246.0]},
+"industrial-steel-drum": {"position": [260.0, 0.0, -270.0]},
+"railway-trackside-cabinet": {"position": [258.0, 0.0, 242.0]},
+"railway-platform-clock": {"position": [250.0, 0.0, 252.0]},
+"school-wall-radiator": {"position": [-2.0, 0.0, -366.0]},
+"school-coat-hooks": {"position": [10.0, 0.0, -374.0]},
+"apartment-stairwell-mail-slot": {"position": [-16.0, 0.0, -364.0]},
+"apartment-stairwell-bench": {"position": [-20.0, 0.0, -366.0]},
+"playground-climbing-frame": {"position": [-34.0, 0.0, -20.0]},
+"park-bench-broken": {"position": [5.0, 0.0, -32.0]},
+"street-drain-cover": {"position": [-5.0, 0.0, -22.0]},
+"street-utility-hatch": {"position": [8.0, 0.0, -26.0]},
+"drainage-bank-ladder": {"position": [24.0, 0.0, 342.0]},
 }
 
 def cube_geometry():

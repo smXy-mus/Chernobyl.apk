@@ -465,11 +465,18 @@
   function preloadZone(id) {
     if (!initialized) return Promise.reject(error("NOT_INIT", "AssetManager.init() ещё не вызван."));
     var list = manifest.assets.filter(function (a) {
-      return (a.zone === id || a.zoneId === id || Array.isArray(a.zones) && a.zones.includes(id)) && a.enabled !== false && !!a.checksum;
+      return (a.zone === id || a.zoneId === id || Array.isArray(a.zones) && a.zones.includes(id)) &&
+        a.enabled !== false && a.required === true && !!a.checksum;
     });
     list.forEach(trackAsset);
     notify();
-    return settleAll(list.map(enqueue));
+    return settleAll(list.map(function (asset) {
+      return enqueue(asset).catch(function (cause) {
+        throw error(cause && cause.code || "ZONE_ASSET",
+          "Не удалось загрузить обязательный ресурс " + asset.id + " (" + asset.url + "): " +
+          (cause && cause.message || String(cause)));
+      });
+    }));
   }
   function releaseZone(id) {
     memory.forEach(function (item, key) {

@@ -2134,7 +2134,7 @@
         1.5,
         0.72,
         -4.0
-      ]
+      ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly prop asset"
@@ -2146,7 +2146,7 @@
         24.0,
         0.0,
         -28.0
-      ]
+      ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly prop asset"
@@ -2158,7 +2158,7 @@
         18.0,
         0.0,
         -8.0
-      ]
+      ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly prop asset"
@@ -2170,7 +2170,7 @@
         11.0,
         0.0,
         -18.0
-      ]
+      ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly prop asset"
@@ -2182,14 +2182,14 @@
         -12.0,
         0.0,
         -16.0
-      ]
+      ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly prop asset"
     },
     "audio/ambience/pripyat-wind.ogg": {
       "required": true,
-      "zone": "zone-start"
+      "zone": "zone-start",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored offline ambience loop"

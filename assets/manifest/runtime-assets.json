@@ -1,5 +1,5 @@
 {
-  "version": 40,
+  "version": 42,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3756,6 +3756,19 @@
         21.0,
         0.0,
         -48.0
+      ]
+    },
+    "models/environment/avangard-stadium-entry-gate-kit.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "avangard-stadium",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        57.0,
+        0.0,
+        -145.0
       ]
     }
   },

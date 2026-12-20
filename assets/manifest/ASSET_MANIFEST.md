@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — Asset manifest (Part 2)
 
-Status: **partially populated runtime drop**. Five original low-poly GLTF props are bundled in `models/props/`: field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet; Pripyat surface noise maps are generated procedurally at runtime. The ambientCG entries below remain source ZIP candidates, not claimed runtime textures. The downloader stages candidate ambientCG ZIP archives under `assets/source-textures/`, outside the APK tree; their downloads and archive sizes still require verification. Poly Haven and audio entries remain source records pending deliberate low-poly/audio selection.
+Status: **partially populated runtime drop**. Five original low-poly GLTF props are bundled in `models/props/`: field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet. One original synthesized ambient wind loop is bundled as OGG. Pripyat surface noise maps are generated procedurally at runtime. The ambientCG entries below remain source ZIP candidates, not claimed runtime textures. The downloader stages candidate ambientCG ZIP archives under `assets/source-textures/`, outside the APK tree; their downloads and archive sizes still require verification. Poly Haven and audio entries remain source records pending deliberate low-poly/audio selection.
 
 ## Current packaged runtime content
 
@@ -11,6 +11,7 @@ Status: **partially populated runtime drop**. Five original low-poly GLTF props 
 | `models/props/pripyat-bench.gltf` | glTF 2.0, embedded low-poly bench geometry | 2,663 bytes | `bbf1ab0152b8cce55fce457cff7cceef2a592a7611846a97d7598d466a1d2eea` | `zone-start` | Original CHERNOBYL_FP project asset; CC0 dedication |
 | `models/props/pripyat-street-lamp.gltf` | glTF 2.0, embedded low-poly street lamp geometry | 2,662 bytes | `df5e3da14804c7f494b56a4db71ed9452f4df4c1623ec276ad5607f9d7503ecc` | `zone-start` | Original CHERNOBYL_FP project asset; CC0 dedication |
 | `models/props/pripyat-electrical-cabinet.gltf` | glTF 2.0, embedded low-poly electrical cabinet geometry and collider extras | 2,538 bytes | `243a348167071acb0aeb6ad2b8c2595c89c370f224f446e58925a372d204d01b` | `zone-start` | Original CHERNOBYL_FP project asset; CC0 dedication |
+| `audio/ambience/pripyat-wind.ogg` | OGG Vorbis, mono, 16 kHz, 2-second loop | 10,497 bytes | `abf878f4e0406edcd7e5f822d70d014dfdaeab9f0b6283af047cc4737b2e08ec` | `zone-start` | Original synthesized CHERNOBYL_FP project audio; CC0 dedication |
 
 The five models are deliberately low-poly static props: a field radio, a bus-stop prop kit containing crates, a service cabinet, rubble and a faded panel, a park bench, a street lamp and an outdoor electrical cabinet. Collider metadata is included for the solid kit props. They are not a substitute for the full environmental model set; remaining world architecture is procedural blockout geometry.
 

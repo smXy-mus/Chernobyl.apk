@@ -53,7 +53,10 @@ def main() -> None:
             item["checksum"] = actual_hash
             item["sourceDownloaded"] = True
             item["sizeEstimated"] = False
+            item["note"] = "Source archive downloaded and verified; runtime conversion is tracked separately."
             item.pop("sizeNote", None)
+    if any(item.get("sourceDownloaded") for item in assets):
+        SOURCE_LIST.write_text(json.dumps(source_data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     runtime_data = json.loads(RUNTIME_LIST.read_text(encoding="utf-8")) if RUNTIME_LIST.exists() else {"assets": []}
     local_asset_metadata = runtime_data.get("localAssets", {})
     seen = {item["id"] for item in assets}

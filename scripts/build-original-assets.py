@@ -486,7 +486,7 @@ ASSETS = {
             part("bottom-rail", "oxidized-steel", [0, .18, 0], [3.2, .12, .12]),
             part("end-left", "concrete", [-1.55, .55, 0], [.18, 1.1, .24]),
             part("end-right", "concrete", [1.55, .55, 0], [.18, 1.1, .24]),
-            ...[-1.2,-.8,-.4,0,.4,.8,1.2].map((x,i) => part("baluster-"+i, "oxidized-steel", [x,.62,0], [.055,.88,.055])),
+            *[part(f"baluster-{i}", "oxidized-steel", [x,.62,0], [.055,.88,.055]) for i,x in enumerate([-1.2,-.8,-.4,0,.4,.8,1.2])],
         ],
     },
     "drainage-concrete-steps": {

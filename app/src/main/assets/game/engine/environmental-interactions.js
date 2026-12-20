@@ -133,7 +133,7 @@ export class EnvironmentalInteractions {
     if(data.signToppled){this.signToppled=true;this.signSettled=true;this.signPivot.rotation.z=1.48;}
     if(data.doorOpen){this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.doorAngle=1.22;this.doorPivot.rotation.y=-1.22;}
     if(data.cabinetOpen){this.cabinetOpen=true;if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;this.cabinetAngle=1.35;this.cabinetPivot.rotation.y=1.35;}
-    this.alleyLightOn=data.alleyLightOn===true;this.alleyLightLevel=this.alleyLightOn?1.15:0;this.alleyLight.intensity=this.alleyLightLevel;this.alleyBulb.material.emissiveIntensity=.04+this.alleyLightLevel*1.1;this.switchLever.rotation.x=this.alleyLightOn?.35:-.25;
+    this.alleyLightOn=data.alleyLightOn===true;this.alleyLightLevel=this.alleyLightOn?1.15:0;this.alleyLight.intensity=this.alleyLightLevel;this.alleyBulb.material.emissiveIntensity=.04+this.alleyLightLevel*1.1;this.switchLever.rotation.x=this.alleyLightOn ? 0.35 : -0.25;
   }
   dispose(){
     if(this.disposed)return;this.disposed=true;

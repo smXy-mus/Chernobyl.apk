@@ -4,7 +4,7 @@
 
 ### Reproducible ambientCG staging
 
-The selected source ZIPs are downloaded outside the APK tree, then only six maps are converted into the start zone. From the repository root:
+The selected source ZIPs are downloaded outside the APK tree, then only six maps are converted into the start zone. The Android CI job runs this pipeline with a pinned Basis Universal CLI, verifies each KTX2 output, updates the exact source/runtime checksums, and commits only the optimized KTX2 files plus manifests (never the source ZIPs). From the repository root:
 
 ```sh
 bash scripts/download-assets.sh

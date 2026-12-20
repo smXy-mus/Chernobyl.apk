@@ -1,6 +1,205 @@
 {
-  "version": 3,
-  "assets": [],
+  "version": 4,
+  "assets": [
+    {
+      "id": "surface-asphalt001-color",
+      "url": "textures/surfaces/surface-asphalt001-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 962722,
+      "checksum": "fc05fa9aaf52f9931f10276663b29fbbd0e8b7fa4a725a47faab1d23c74feb97",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "target": "lenin-avenue",
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        8,
+        8
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Asphalt001"
+    },
+    {
+      "id": "surface-bricks100-color",
+      "url": "textures/surfaces/surface-bricks100-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 659351,
+      "checksum": "16fdf083c982542c1dfdf1b40867762aa2569da9c65b5d6bdb6207453ea871c1",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "target": "hotel-roof-penthouse",
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        2,
+        2
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Bricks100"
+    },
+    {
+      "id": "surface-concrete043b-color",
+      "url": "textures/surfaces/surface-concrete043b-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 968516,
+      "checksum": "ff59af18bb151dbbf51d0d4a4214eaef4e5c62fc94800705c4398416cf80aaf7",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "target": "pripyat-ground",
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        16,
+        16
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Concrete043B"
+    },
+    {
+      "id": "surface-ground111-color",
+      "url": "textures/surfaces/surface-ground111-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 1391994,
+      "checksum": "7fccbada7dac961108ce47da984763a055913db856c4811f198144e591d16620",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "target": "fairground-path",
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        3,
+        3
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Ground111"
+    },
+    {
+      "id": "surface-metal001-color",
+      "url": "textures/surfaces/surface-metal001-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 1077002,
+      "checksum": "7c83c5c7f59ddbbc4e8ebae2da3cb890a5cf8c226eed979a2e01f0ffd9715a41",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "target": "lamp-post",
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        1,
+        1
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Metal001"
+    },
+    {
+      "id": "surface-metal010-color",
+      "url": "textures/surfaces/surface-metal010-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 752936,
+      "checksum": "7ff9a86ba5641ee34fec712652f619c2de7019b2d1308e8b6a98741bcb0b2294",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "target": "energetik-main-sign-panel",
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        1,
+        1
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Metal010"
+    },
+    {
+      "id": "surface-plaster001-color",
+      "url": "textures/surfaces/surface-plaster001-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 896265,
+      "checksum": "43acb034fd067e00f8a55c91c06824b4f114b1bfad70fe3f92066ec4b39ef502",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "target": "hotel-central-facade",
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        2,
+        2
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Plaster001"
+    },
+    {
+      "id": "surface-rust001-color",
+      "url": "textures/surfaces/surface-rust001-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 210451,
+      "checksum": "47a9d2ee36c366331c59ef1f995f87ae52dd713cb08baa2a3b825497ce732c9d",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "target": "cabinet-body",
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        1,
+        1
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Rust001"
+    },
+    {
+      "id": "surface-wood001-color",
+      "url": "textures/surfaces/surface-wood001-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 941808,
+      "checksum": "c615f8fc8e137c70eaab1e78d42f97d20750be374471182abdb37d1d01e31032",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "target": "bench-seat",
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        1,
+        1
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Wood001"
+    }
+  ],
   "localAssets": {
     "models/props/field-radio.gltf": {
       "required": true,

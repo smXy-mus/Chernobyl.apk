@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "assets": [],
   "localAssets": {
     "models/props/field-radio.gltf": {
@@ -19,6 +19,10 @@
       "zone": "zone-start"
     },
     "models/props/pripyat-electrical-cabinet.gltf": {
+      "required": true,
+      "zone": "zone-start"
+    },
+    "audio/ambience/pripyat-wind.ogg": {
       "required": true,
       "zone": "zone-start"
     }

@@ -813,6 +813,9 @@ export class World {
     for(const x of [325.35,326.65])cargoRails.push({x,y:.23,z:296});
     instanceBatch("yaniv-cargo-rail-spur-sleepers",new THREE.BoxGeometry(2.8,.12,.34),rust,cargoSleepers);
     instanceBatch("yaniv-cargo-rail-spur-rails",new THREE.BoxGeometry(.14,.16,72),makeMaterial(0x77766b),cargoRails);
+    const cargoRailBuffers=[];
+    for(const x of [325.35,326.65])cargoRailBuffers.push({x,y:.62,z:332.2});
+    instanceBatch("yaniv-cargo-rail-spur-buffer-stops",new THREE.BoxGeometry(.3,1.05,1.2),rust,cargoRailBuffers);
 
     // Two loading sheds flank the crane working area; doors and docks face the apron.
     const cargoWest=block("yaniv-cargo-warehouse-west",220,307,28,20,8.2,brick,2);
@@ -828,6 +831,15 @@ export class World {
     instanceBatch("yaniv-cargo-warehouse-loading-doors",new THREE.BoxGeometry(3.4,4.9,.12),makeMaterial(0x303733),cargoDoors);
     instanceBatch("yaniv-cargo-warehouse-loading-docks",new THREE.BoxGeometry(5,.64,3.8),concrete,cargoDocks);
     instanceBatch("yaniv-cargo-warehouse-roof-vents",new THREE.BoxGeometry(1.6,.7,1.5),rust,cargoRoofVents);
+    const cargoDockHazard=[],cargoDockBumpers=[],cargoDrainGrates=[];
+    for(const x of [213,220,227,373,380,387]){
+      for(let stripe=0;stripe<5;stripe++)cargoDockHazard.push({x:x-1.6+stripe*.8,y:.055,z:323.1});
+      cargoDockBumpers.push({x,y:.48,z:318.1});
+      cargoDrainGrates.push({x,y:.075,z:291.5});
+    }
+    instanceBatch("yaniv-cargo-dock-hazard-stripes",new THREE.BoxGeometry(.36,.035,1.25),makeMaterial(0x9a8b4e),cargoDockHazard);
+    instanceBatch("yaniv-cargo-dock-bumpers",new THREE.BoxGeometry(1.2,.9,.28),rust,cargoDockBumpers);
+    instanceBatch("yaniv-cargo-warehouse-drain-grates",new THREE.BoxGeometry(4.2,.04,.65),makeMaterial(0x343a36),cargoDrainGrates);
 
     // Weathered intermodal containers: three faded paint families, ribbed long sides,
     // corner castings and a small number of double-stacked units.

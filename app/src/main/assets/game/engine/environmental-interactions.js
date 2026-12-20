@@ -88,15 +88,15 @@ export class EnvironmentalInteractions {
   _buildAlleySwitch(){
     const metal=new THREE.MeshStandardMaterial({color:0x50564e,metalness:.48,roughness:.78});
     const casing=new THREE.MeshStandardMaterial({color:0x77776a,metalness:.18,roughness:.9});
-    this.switchPivot=new THREE.Group();this.switchPivot.position.set(9,0,-12);this.switchPivot.name="interactive-alley-light-switch";this.root.add(this.switchPivot);
+    this.switchPivot=new THREE.Group();this.switchPivot.position.set(9,0,-20.5);this.switchPivot.name="interactive-alley-light-switch";this.root.add(this.switchPivot);
     const post=new THREE.Mesh(new THREE.BoxGeometry(.2,1.35,.2),metal);post.position.y=.675;this.switchPivot.add(post);
     const box=new THREE.Mesh(new THREE.BoxGeometry(.48,.58,.2),casing);box.position.set(0,1.12,.08);this.switchPivot.add(box);
     this.switchLever=new THREE.Mesh(new THREE.BoxGeometry(.07,.28,.08),metal);this.switchLever.position.set(0,1.1,.205);this.switchLever.rotation.x=-.25;this.switchPivot.add(this.switchLever);
     this.switchPivot.userData.environmentAction="toggle-alley-light";
     this.alleyBulb=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),new THREE.MeshStandardMaterial({color:0xd9c69a,emissive:0xffc878,emissiveIntensity:.04,roughness:.4}));
-    this.alleyBulb.position.set(9,3.15,-12);this.root.add(this.alleyBulb);
+    this.alleyBulb.position.set(9,3.15,-20.5);this.root.add(this.alleyBulb);
     this.alleyLight=new THREE.PointLight(0xffc987,0,10,2);this.alleyLight.position.copy(this.alleyBulb.position);this.root.add(this.alleyLight);
-    this.switchCollider=this.world?.addCollider({type:"aabb",id:"interactive-alley-light-switch",min:[8.72,0,-12.25],max:[9.28,1.42,-11.75]})||null;
+    this.switchCollider=this.world?.addCollider({type:"aabb",id:"interactive-alley-light-switch",min:[8.72,0,-20.75],max:[9.28,1.42,-20.25]})||null;
   }
   _findTarget(player){
     if(this.disposed||!player)return null;

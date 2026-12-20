@@ -37,6 +37,17 @@ ASSETS = [
     {"id": "wooden_ladder", "zone": "zone-drainage", "position": [21, 0, 338], "target": "drainage-maintenance-equipment", "size": 2.8},
     {"id": "industrial_pipe_valve_01", "zone": "zone-industrial", "position": [260, 0, -240], "target": "industrial-pipe-valves", "size": 1.6},
     {"id": "concrete_debris", "zone": "zone-start", "position": [-18, 0, -30], "target": "pripyat-street-rubble", "size": 1.2},
+    {"id": "dead_tree_trunk_02", "zone": "zone-woodland", "position": [-258, 0, -262], "target": "woodland-fallen-trees", "size": 4.1},
+    {"id": "dead_tree_trunk", "zone": "zone-woodland", "position": [-244, 0, -235], "target": "woodland-fallen-trees", "size": 3.1},
+    {"id": "tree_stump_01", "zone": "zone-woodland", "position": [-264, 0, -235], "target": "woodland-stumps", "size": 1.6},
+    {"id": "tree_stump_02", "zone": "zone-woodland", "position": [-248, 0, -255], "target": "woodland-stumps", "size": 1.5},
+    {"id": "fir_tree_01", "zone": "zone-woodland", "position": [-285, 0, -248], "target": "woodland-conifers", "size": 6.5},
+    {"id": "pine_tree_01", "zone": "zone-woodland", "position": [-230, 0, -274], "target": "woodland-conifers", "size": 7.0},
+    {"id": "grass_medium_02", "zone": "zone-woodland", "position": [-248, 0, -226], "target": "woodland-ground-cover", "size": 0.7},
+    {"id": "grass_bermuda_01", "zone": "zone-woodland", "position": [-260, 0, -250], "target": "woodland-ground-cover", "size": 0.7},
+    {"id": "shrub_02", "zone": "zone-woodland", "position": [-235, 0, -240], "target": "woodland-shrubs", "size": 1.2},
+    {"id": "bark_debris_01", "zone": "zone-woodland", "position": [-251, 0, -252], "target": "woodland-forest-floor", "size": 1.4},
+    {"id": "modular_urban_apartments_facade", "zone": "zone-estate", "position": [0, 0, -395], "target": "outer-estate-apartment-facades", "size": 8.0},
 ]
 
 def request_bytes(url):

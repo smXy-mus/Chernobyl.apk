@@ -186,4 +186,18 @@ require_zone(stadium_gate, "zone-start")
 require(ASSETS[stadium_gate].get("target") == "avangard-stadium",
         "Avangard gate target metadata is incorrect")
 
-print("Landmark asset anchors, roofline details, Avangard gate, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")
+# Schoolyard court must remain beside School No.1 and stream with the estate.
+school_court = "school-yard-sports-court-kit"
+require(school_court in ASSETS, "School No.1 sports-court dressing is missing")
+court_names = [part["name"] for part in ASSETS[school_court]["parts"]]
+for required_part in ("court-asphalt-pad", "basketball-backboard", "basketball-hoop-front",
+                      "yard-fence-top-rail", "yard-bench-seat", "yard-bin-body"):
+    require(required_part in court_names, f"School No.1 court is missing {required_part}")
+require(sum(name.startswith("yard-fence-mesh-bar-") for name in court_names) == 40,
+        "School No.1 court perimeter mesh is incomplete")
+require_zone(school_court, "zone-estate")
+require(ASSETS[school_court].get("target") == "outer-estate-school",
+        "Schoolyard court target metadata is incorrect")
+require_position(school_court, (31.5, 0.0, -410.0), tolerance=0.01)
+
+print("Landmark asset anchors, roofline details, Avangard gate and School No.1 court, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")

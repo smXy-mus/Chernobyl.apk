@@ -798,6 +798,8 @@ export class World {
     pad("yaniv-cargo-quay-apron",300,330,194,74,0x484d46);
     road("yaniv-cargo-port-access-road",335,242.5,9,85);
     road("yaniv-cargo-yard-entry-road",310,285,50,9);
+    // Small freight-yard gatehouse beside, not inside, the 50 m access-road lane.
+    block("yaniv-cargo-port-gatehouse",270,289,6,5,3.2,pale,0);
     const cargoCrossing=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);
     cargoCrossing.position.set(335,.025,260);cargoCrossing.name="yaniv-cargo-rail-crossing-deck";this.scene.add(cargoCrossing);
     const cargoCrossingNorth=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);

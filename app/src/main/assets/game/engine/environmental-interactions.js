@@ -35,6 +35,7 @@ export class EnvironmentalInteractions {
     const stripe=new THREE.Mesh(new THREE.BoxGeometry(.58,.07,.012),new THREE.MeshBasicMaterial({color:0xb8b7a4}));stripe.position.set(0,1.75,.041);this.signPivot.add(stripe);
     this.signPivot.userData.environmentAction="topple-sign";
     this.signVelocity=0;this.signSettled=false;
+    this.signCollider=this.world?.addCollider({type:"aabb",id:"interactive-road-sign",min:[2.28,0,-5.32],max:[2.52,2.1,-5.08]})||null;
   }
   _buildDoor(){
     const frameMat=new THREE.MeshStandardMaterial({color:0x55584f,metalness:.18,roughness:.88});
@@ -88,9 +89,13 @@ export class EnvironmentalInteractions {
       this._spawnGlassShards(this.glass.position);
       this.notify("Стекло разбито.");
     }else if(target===this.signPivot){
-      this.signToppled=true;this.signVelocity=1.9;this.notify("Дорожный знак расшатан и падает.");
+      this.signToppled=true;this.signVelocity=1.9;
+      if(this.signCollider&&this.world?.removeCollider(this.signCollider))this.signCollider=null;
+      this.signCollider=this.world?.addCollider({type:"aabb",id:"interactive-road-sign-fallen",min:[.25,0,-5.34],max:[2.55,.42,-5.06]})||null;
+      this.notify("Дорожный знак расшатан и падает.");
     }else if(target===this.doorPivot){
-      this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.notify("Дверь открыта.");
+      this.doorOpen=true;if(this.signCollider&&this.world?.removeCollider(this.signCollider))this.signCollider=null;
+    if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.notify("Дверь открыта.");
     }else if(target===this.cabinetPivot){
       this.cabinetOpen=true;if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;this.notify("Электрощиток открыт.");
     }else{
@@ -130,7 +135,10 @@ export class EnvironmentalInteractions {
   deserialize(data){
     if(!data)return;
     if(data.glassBroken){this.glassBroken=true;this.glass.visible=false;}
-    if(data.signToppled){this.signToppled=true;this.signSettled=true;this.signPivot.rotation.z=1.48;}
+    if(data.signToppled){this.signToppled=true;this.signSettled=true;this.signPivot.rotation.z=1.48;
+      if(this.signCollider&&this.world?.removeCollider(this.signCollider))this.signCollider=null;
+      this.signCollider=this.world?.addCollider({type:"aabb",id:"interactive-road-sign-fallen",min:[.25,0,-5.34],max:[2.55,.42,-5.06]})||null;
+    }
     if(data.doorOpen){this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.doorAngle=1.22;this.doorPivot.rotation.y=-1.22;}
     if(data.cabinetOpen){this.cabinetOpen=true;if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;this.cabinetAngle=1.35;this.cabinetPivot.rotation.y=1.35;}
     this.alleyLightOn=data.alleyLightOn===true;this.alleyLightLevel=this.alleyLightOn?1.15:0;this.alleyLight.intensity=this.alleyLightLevel;this.alleyBulb.material.emissiveIntensity=.04+this.alleyLightLevel*1.1;this.switchLever.rotation.x=this.alleyLightOn ? 0.35 : -0.25;

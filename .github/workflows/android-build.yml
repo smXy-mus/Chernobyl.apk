@@ -50,6 +50,13 @@ jobs:
           done
           node tests/run-asset-tests.mjs
 
+      - name: Build original environment props and ambience
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python3 -m py_compile scripts/build-original-assets.py
+          python3 scripts/build-original-assets.py
+
       - name: Build selected ambientCG KTX2 textures
         run: |
           set -euo pipefail
@@ -116,10 +123,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/src/main/assets/textures/surfaces assets/manifest/runtime-assets.json assets/manifest/asset-sources.json assets/manifest.js app/src/main/assets/manifest.js
+          git add app/src/main/assets/textures/surfaces app/src/main/assets/models app/src/main/assets/audio assets/manifest/runtime-assets.json assets/manifest/asset-sources.json assets/manifest.js app/src/main/assets/manifest.js
           git add -f assets/manifest/source-checksums.sha256
           if ! git diff --cached --quiet; then
-            git commit -m "Add verified KTX2 surface textures [skip ci]"
+            git commit -m "Add verified runtime environment assets [skip ci]"
             git push
           fi
 

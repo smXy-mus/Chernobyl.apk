@@ -70,9 +70,11 @@ def pixel_text(value, material, origin, cell=0.10, depth=0.05, spacing=1):
     left = float(origin[0]) - total_cells * cell / 2.0
     result = []
     for letter_index, character in enumerate(value):
-        pattern = PIXEL_FONT.get(character)
-        if not pattern:
+        if character == " ":
             continue
+        pattern = PIXEL_FONT.get(character)
+        if pattern is None:
+            raise ValueError(f"Unsupported civic sign glyph: {character!r}")
         for row, line in enumerate(pattern):
             for column, bit in enumerate(line):
                 if bit != "1":

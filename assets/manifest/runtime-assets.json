@@ -1,5 +1,5 @@
 {
-  "version": 22,
+  "version": 23,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3264,6 +3264,60 @@
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset"
+    },
+    "models/polyhaven/dead_tree_trunk.glb": {
+      "required": false,
+      "zone": "zone-woodland",
+      "target": "woodland-deadfall-log",
+      "position": [
+        -258,
+        0,
+        -248
+      ],
+      "scale": [
+        0.078662,
+        0.078662,
+        0.078662
+      ],
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/dead_tree_trunk"
+    },
+    "models/polyhaven/dry_branches_medium_01.glb": {
+      "required": false,
+      "zone": "zone-woodland",
+      "target": "woodland-dry-branches",
+      "position": [
+        -240,
+        0,
+        -257
+      ],
+      "scale": [
+        0.100065,
+        0.100065,
+        0.100065
+      ],
+      "license": "CC0-1.0",
+      "author": "Rico Cilliers",
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/dry_branches_medium_01"
+    },
+    "models/polyhaven/dead_quiver_branch_01.glb": {
+      "required": false,
+      "zone": "zone-woodland",
+      "target": "woodland-dead-branch",
+      "position": [
+        -270,
+        0,
+        -246
+      ],
+      "scale": [
+        0.148167,
+        0.148167,
+        0.148167
+      ],
+      "license": "CC0-1.0",
+      "author": "Greg Zaal, Jenelle van Heerden",
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/dead_quiver_branch_01"
     }
   },
   "zones": [

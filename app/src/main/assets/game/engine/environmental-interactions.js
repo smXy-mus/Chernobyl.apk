@@ -25,6 +25,7 @@ export class EnvironmentalInteractions {
     this.glass=new THREE.Mesh(new THREE.PlaneGeometry(1.48,2.16,1,1),glassMat);
     this.glass.position.set(-2.2,1.2,-2.4);this.glass.name="interactive-window-glass";this.root.add(this.glass);
     this.glass.userData.environmentAction="break-glass";
+    this.glassCollider=this.world?.addCollider({type:"aabb",id:"interactive-window-glass",min:[-2.96,.12,-2.46],max:[-1.44,2.28,-2.34]})||null;
   }
   _buildRoadSign(){
     const metal=new THREE.MeshStandardMaterial({color:0x666b63,metalness:.62,roughness:.7});
@@ -85,7 +86,7 @@ export class EnvironmentalInteractions {
     }
     if(!target)return false;
     if(target===this.glass){
-      this.glassBroken=true;this.glass.visible=false;
+      this.glassBroken=true;this.glass.visible=false;if(this.glassCollider&&this.world?.removeCollider(this.glassCollider))this.glassCollider=null;
       this._spawnGlassShards(this.glass.position);
       this.notify("Стекло разбито.");
     }else if(target===this.signPivot){
@@ -133,7 +134,7 @@ export class EnvironmentalInteractions {
   serialize(){return {glassBroken:this.glassBroken,signToppled:this.signToppled,doorOpen:this.doorOpen,cabinetOpen:this.cabinetOpen,alleyLightOn:this.alleyLightOn};}
   deserialize(data){
     if(!data)return;
-    if(data.glassBroken){this.glassBroken=true;this.glass.visible=false;}
+    if(data.glassBroken){this.glassBroken=true;this.glass.visible=false;if(this.glassCollider&&this.world?.removeCollider(this.glassCollider))this.glassCollider=null;}
     if(data.signToppled){this.signToppled=true;this.signSettled=true;this.signPivot.rotation.z=1.48;
       if(this.signCollider&&this.world?.removeCollider(this.signCollider))this.signCollider=null;
       this.signCollider=this.world?.addCollider({type:"aabb",id:"interactive-road-sign-fallen",min:[.25,0,-5.34],max:[2.55,.42,-5.06]})||null;
@@ -144,6 +145,7 @@ export class EnvironmentalInteractions {
   }
   dispose(){
     if(this.disposed)return;this.disposed=true;
+    if(this.glassCollider&&this.world?.removeCollider(this.glassCollider))this.glassCollider=null;
     if(this.signCollider&&this.world?.removeCollider(this.signCollider))this.signCollider=null;
     if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;
     if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;

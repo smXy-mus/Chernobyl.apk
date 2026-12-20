@@ -90,13 +90,13 @@ The waterfront assets are split into two distinct places rather than treating ev
 - [The Chernobyl Gallery — Cafe Pripyat](https://www.chernobylgallery.com/galleries/cafe-pripyat/) documents the circular stone-clad terrace, broad stairway to the boat dock, rooftop observation platform, stained-glass windows and V-shaped supports along the covered walkway.
 - [Soviet Mosaics in Ukraine — stained glass in Prypiat cafe](https://sovietmosaicsinukraine.org/en/mosaic/820) identifies the distinctive glass-panel technique and artist Viktor Oleksandrovych Blinov. The model uses a muted multi-colour approximation; it does not reproduce the protected artwork panel-for-panel.
 - [The Pixel Club — Cafe Pripyat](https://www.thepixelclub.com/2019/08/05/107-cafe-pripyat/) independently confirms the large leaning glass wall, circular terrace, wide stairs and covered walkway.
-- [Mapcarta — Pripyat Ferry Terminal](https://mapcarta.com/W279280538) gives the terminal coordinates as 51.40817 N, 30.06454 E and places it near Prometheus Cinema, Cafe Pripyat and Hospital No. 126.
+- [Mapcarta — Pripyat Ferry Terminal](https://mapcarta.com/W279280538) gives the terminal coordinates as 51.40817 N, 30.06454 E and places it near Prometheus Cinema, Cafe Pripyat and Hospital No. 126. Cafe Pripyat is recorded near 51.40802 N, 30.06514 E.
 
 The cafe asset must therefore read as a low, distinctive leisure building, not a standard rectangular civic block: coloured glass bays, V-shaped supports, a rounded terrace edge, a wide stair descending toward the landing, and a raised roof viewing deck. The passenger pier is a separate connected asset with deck, ramp, mooring posts, fenders and rails. A static hydrofoil silhouette is environmental scenery only.
 
 ### Yanivsky Zaton cargo quay
 
-- [Interesting Chernobyl TOP100 — Yanivsky Zaton](https://www.schraegstrichpunkt.de/wp-content/uploads/2022/03/chernobyl-top100-book.pdf#page=101) describes the former cargo quay, its four cargo cranes and the historic passenger/cargo water-transport role.
+- [Interesting Chernobyl TOP100 — Yanivsky Zaton](https://www.schraegstrichpunkt.de/wp-content/uploads/2022/03/chernobyl-top100-book.pdf#page=101) describes the former cargo quay, its four cargo cranes and the historic passenger/cargo water-transport role; its Yanivsky Zaton location is recorded near 51.40799 N, 30.07859 E, roughly one kilometre east of the passenger waterfront.
 - [Find-way — Pripyat River Port and Cafe](https://find-way.com.ua/en/regions/chernobyl-exclusion-zone/pripyat/river-port-cafe-pripyat) records the waterfront location and the historic Raketa hydrofoil route.
 - The cargo quay is east of the passenger waterfront and is represented as a separate streaming zone, zone-cargo-port, with four individual pedestal-crane silhouettes. Do not place the cargo cranes directly beside the cafe terrace or merge them into the passenger pier.
 

@@ -31,7 +31,7 @@ export class GameEngine {
     this.combatBridge=createCombatBridge({scene:this.scene,camera:this.camera,player:this.player,gameState:this.gameState,audio:this.audio,world:this.world,ui:{ammo:this.ui.ammo,hitMarker:()=>this._notify("ПОПАДАНИЕ"),killMarker:()=>this._notify("ЦЕЛЬ УСТРАНЕНА"),hurt:()=>this._notify("ВЫ ПОЛУЧИЛИ УРОН"),playerDied:()=>this._notify("СОСТОЯНИЕ КРИТИЧЕСКОЕ"),weaponChanged:()=>this._notify("ОРУЖИЕ ПЕРЕКЛЮЧЕНО"),weaponFound:name=>this._notify("НАЙДЕНО ОРУЖИЕ: "+name)}});
     this.combatBridge.init();
     this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,audioState:()=>this.audio.getState()});
-    this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now)});
+    this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now),onError:error=>{console.error("[Engine] frame loop stopped",error);this.pause();this._notify("ОШИБКА ДВИЖКА · "+(error&&error.message?error.message:"неизвестная ошибка"));}});
     this.started=false;this.lastInteraction=0;this.stepTimer=0;this.creakTimer=0;this.location="ПРИПЯТЬ · ОКРАИНА";this._bindUI();this._renderSlots();this._renderInventory();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
     window.addEventListener("resize",this._onResize=()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();});
   }

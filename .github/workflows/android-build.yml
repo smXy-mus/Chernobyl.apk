@@ -135,7 +135,7 @@ jobs:
             python3 scripts/convert-ambientcg-textures.py
             rm -rf assets/source-textures
           else
-            echo "All 39 KTX2 PBR maps are already present; skipping source download and conversion."
+            echo "All required KTX2 PBR maps are already present; skipping source download and conversion."
           fi
           python3 scripts/build-asset-manifest.py
           python3 scripts/build-asset-catalog.py

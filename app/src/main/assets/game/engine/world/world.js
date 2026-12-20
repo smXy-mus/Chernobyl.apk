@@ -506,7 +506,7 @@ export class World {
           };
           const placement=placements[asset.url];
           if(placement){gltf.scene.position.set(placement.x,0,placement.z);gltf.scene.rotation.y=placement.ry;}
-          this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
+          gltf.scene.name="bundled-model:"+asset.url;gltf.scene.userData.runtimeAssetUrl=asset.url;this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
           gltf.scene.updateMatrixWorld(true);
           gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;const transformed=transformCollider(node,c);if(transformed)zone.colliders.push(this.addCollider(transformed));});
         }

@@ -1789,12 +1789,9 @@
         "outer-estate-swing-posts",
         "outer-estate-swing-top-bar",
         "outer-estate-swing-seats",
-        "gatehouse-roof-vent",
-        "gatehouse-downpipe",
-        "gatehouse-canopy-post-0",
-        "gatehouse-canopy-post-1",
         "yaniv-cargo-container-lock-bars",
-        "yaniv-cargo-crossing-signal-posts"
+        "yaniv-cargo-crossing-signal-posts",
+        "gatehouse-weathered-steel"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -1836,12 +1833,9 @@
         "outer-estate-swing-posts",
         "outer-estate-swing-top-bar",
         "outer-estate-swing-seats",
-        "gatehouse-roof-vent",
-        "gatehouse-downpipe",
-        "gatehouse-canopy-post-0",
-        "gatehouse-canopy-post-1",
         "yaniv-cargo-container-lock-bars",
-        "yaniv-cargo-crossing-signal-posts"
+        "yaniv-cargo-crossing-signal-posts",
+        "gatehouse-weathered-steel"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -1883,12 +1877,9 @@
         "outer-estate-swing-posts",
         "outer-estate-swing-top-bar",
         "outer-estate-swing-seats",
-        "gatehouse-roof-vent",
-        "gatehouse-downpipe",
-        "gatehouse-canopy-post-0",
-        "gatehouse-canopy-post-1",
         "yaniv-cargo-container-lock-bars",
-        "yaniv-cargo-crossing-signal-posts"
+        "yaniv-cargo-crossing-signal-posts",
+        "gatehouse-weathered-steel"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",

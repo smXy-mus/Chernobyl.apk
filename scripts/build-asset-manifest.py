@@ -40,7 +40,7 @@ def main() -> None:
             parts = line.strip().split(None, 1)
             if len(parts) == 2:
                 source_hashes[Path(parts[1].lstrip("*")).name] = parts[0]
-    source_dir = APP_ASSETS / "textures/source"
+    source_dir = ROOT / "assets/source-textures"
     for item in assets:
         filename = item["url"].split("file=")[-1]
         local_file = source_dir / filename

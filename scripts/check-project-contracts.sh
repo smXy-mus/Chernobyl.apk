@@ -69,6 +69,10 @@ grep -q 'getRenderSize(w,h,presetId,dpr)' "$RENDERER"
 grep -q 'THREE.PCFShadowMap' "$RENDERER"
 ! grep -q 'THREE.PCFSoftShadowMap' "$RENDERER"
 grep -q 'function readBundled(asset)' app/src/main/assets/game/asset-manager.js
+grep -q 'a.required === true' app/src/main/assets/game/asset-manager.js
+grep -q 'optional asset skipped' app/src/main/assets/game/engine/world/world.js
+grep -q 'warnings:\[\]' app/src/main/assets/game/engine/world/world.js
+! grep -Eq '"type": "texture",[^}]*"required": true' assets/manifest/runtime-assets.json
 test -s scripts/convert-ambientcg-textures.py
 test -s scripts/download-selected-textures.sh
 test -s scripts/check-texture-targets.py

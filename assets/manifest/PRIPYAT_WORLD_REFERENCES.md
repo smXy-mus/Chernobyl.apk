@@ -14,6 +14,18 @@ The first level is the central district of Pripyat, not the entire 30 km exclusi
 4. [Aerial view of central Pripyat, Pedro Moura Pinheiro](https://www.flickr.com/photos/pedromourapinheiro/2274369997/) — a central-city panorama used as a broad skyline and vegetation reference.
 5. [Satellite imagery notes and landmark identification](https://chernobylx.com/chernobyl-satellite-imaginery/) — identifies the fairground, Palace of Culture, stadium and nearby lake as visible landmarks in the central area.\n6. [Prometheus Cinema coordinates and nearby-place relationships](https://mapcarta.com/W84141486) — places the cinema at 51.40794° N, 30.06145° E, east of Energetik; City Park is about 230 m west of the cinema, and Hotel Polissya about 240 m southwest.\n7. [Energetik coordinates](https://en.wikipedia.org/wiki/Palace_of_Culture_Energetik) — 51.406750° N, 30.056667° E.\n8. [Pripyat landmark map and Ferris Wheel coordinates](https://maps.me/maps/country-ukrayina/city-prip-yat-127835001/) — Ferris wheel at approximately 51.408394° N, 30.055918° E; Hotel Polissya at approximately 51.406563° N, 30.058289° E.
 
+## Chernobyl Nuclear Power Plant skyline reference
+
+The Chernobyl Nuclear Power Plant is south-east of Pripyat. It is a distant skyline landmark, not a structure placed inside the city streets. Photographs taken from Pripyat rooftops show Unit 4 and its shelter on the horizon; the view is partly screened by residential blocks and tree cover at street level. The game therefore places a restrained, low-detail Unit 4 / New Safe Confinement silhouette beyond the south-eastern playable footprint. It is visible from open streets and elevated viewpoints when looking south-east, rather than being unnaturally prominent in every direction.
+
+Reference photographs:
+- [View of Chernobyl taken from Pripyat — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:View_of_Chernobyl_taken_from_Pripyat.JPG).
+- [Pripyat panorama 2009 — Unit 4 visible on the far-right horizon](https://commons.wikimedia.org/wiki/File:Pripyat_panorama_2009-001.jpg).
+- [Pripyat city centre with Unit 4 in the background — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%A6%D0%B5%D0%BD%D1%82%D1%80_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B0_%D0%9F%D1%80%D0%B8%D0%BF%D1%8F%D1%82%D1%8C_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_4_%D1%8D%D0%BD%D0%B5%D1%80%D0%B3%D0%BE%D0%B1%D0%BB%D0%BE%D0%BA%D0%B0%D0%B0_%D0%A7%D0%90%D0%AD%D0%A1.jpg).
+- [IAEA photograph of the damaged Unit 4 and shelter from a Pripyat rooftop](https://commons.wikimedia.org/wiki/File:The_damaged_unit_4_reactor_and_shelter_at_Chernobyl,_as_seen_from_a_rooftop_in_Pripyat_(02710147).jpg).
+
+These images are visual references only; do not copy them into the game as unlicensed textures. Preserve the relative placement and subdued distant scale. Do not add oversized cooling towers that are not supported by the chosen viewpoint references.
+
 ## Implemented blockout landmarks
 
 | Landmark | Purpose in blockout | Visual cues to preserve in final art |

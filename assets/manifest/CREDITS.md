@@ -2,7 +2,7 @@
 
 ## Assets
 
-**CHERNOBYL_FP project** — original low-poly field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet under `models/props/`; 15 additional modular environment props under `models/environment/`; and five synthesized ambience loops under `audio/ambience/`. All project-created models and audio are dedicated to CC0 1.0 Universal. Exact filenames, sizes and checksums are generated in `ASSET_CATALOG.md`.
+**CHERNOBYL_FP project** — original low-poly field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet under `models/props/`; 16 additional modular environment props under `models/environment/`; and five synthesized ambience loops under `audio/ambience/`. All project-created models and audio are dedicated to CC0 1.0 Universal. Exact filenames, sizes and checksums are generated in `ASSET_CATALOG.md`.
 
 **ambientCG** — PBR material library. Thirteen selected material packs (39 packaged KTX2 maps) are released under CC0 1.0 Universal. Attribution is not required; credit is provided as a courtesy.  
 https://ambientcg.com/  

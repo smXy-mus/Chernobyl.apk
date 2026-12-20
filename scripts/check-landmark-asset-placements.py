@@ -96,16 +96,35 @@ require(all(abs(float(part.get("rotationY", 0.0))) > 0.1 for part in terrace_par
 # Passenger landing, hydrofoil and industrial cargo quay are separate shoreline elements.
 require_position("riverport-pier-mooring-kit", (102.0, 0.0, 337.0))
 require_position("meteor-hydrofoil-static-display", (82.0, 0.0, 343.0))
-require_position("riverport-cargo-gantry-crane", (157.0, 0.0, 329.0))
+require_position("yanivsky-zaton-four-cargo-cranes", (300.0, 0.0, 335.0))
 require_position("riverside-reed-cluster", (118.0, 0.0, 317.0))
 for asset_id in ("riverport-pier-mooring-kit", "meteor-hydrofoil-static-display",
-                 "riverport-cargo-gantry-crane", "riverside-reed-cluster"):
+                 "riverside-reed-cluster"):
     require_zone(asset_id, "zone-drainage")
+require_zone("yanivsky-zaton-four-cargo-cranes", "zone-cargo-port")
 pier_names = [part["name"] for part in ASSETS["riverport-pier-mooring-kit"]["parts"]]
 require("pier-deck" in pier_names and "shore-approach-ramp" in pier_names,
         "Passenger pier deck or shore approach ramp is missing")
-crane_names = [part["name"] for part in ASSETS["riverport-cargo-gantry-crane"]["parts"]]
-require("gantry-crossbeam" in crane_names and "trolley" in crane_names,
-        "Cargo quay crane silhouette is incomplete")
+crane_parts = ASSETS["yanivsky-zaton-four-cargo-cranes"]["parts"]
+crane_names = [part["name"] for part in crane_parts]
+require(sum(name.endswith("-pedestal") for name in crane_names) == 4,
+        "Yanivsky Zaton must contain four separate pedestal cranes")
+require(sum(name.endswith("-lattice-jib") for name in crane_names) == 4,
+        "One or more cargo crane lattice jibs are missing")
+
+# The generator's placement zones and the runtime manifest must describe the same
+# centres/radii; otherwise the models can pass validation but never stream in-game.
+import json
+runtime_data = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
+runtime_zones = {item["id"]: item for item in runtime_data.get("zones", [])}
+for zone_id, (center, radius) in MODULE.ZONE_LAYOUT.items():
+    require(zone_id in runtime_zones, f"{zone_id}: missing runtime streaming definition")
+    definition = runtime_zones[zone_id]
+    require(len(definition.get("center", [])) == 3, f"{zone_id}: invalid runtime center")
+    require(near(float(definition["center"][0]), float(center[0]), 1e-4) and
+            near(float(definition["center"][2]), float(center[1]), 1e-4),
+            f"{zone_id}: generator/runtime streaming centers disagree")
+    require(near(float(definition.get("radius", 0)), float(radius), 1e-4),
+            f"{zone_id}: generator/runtime streaming radii disagree")
 
 print("Landmark asset anchors, Cafe Pripyat geometry, riverfront kit and streaming zones: PASS")

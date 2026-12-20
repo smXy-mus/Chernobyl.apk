@@ -9,6 +9,7 @@ class MemoryStorage {
 globalThis.localStorage = new MemoryStorage();
 const THREE = await import("../app/src/main/assets/lib/three.module.js");
 const { World } = await import("../app/src/main/assets/game/engine/world/world.js");
+const { DiscoveryManager } = await import("../app/src/main/assets/game/engine/world/discovery-manager.js");
 const { Player } = await import("../app/src/main/assets/game/engine/player/player.js");
 const { SaveManager } = await import("../app/src/main/assets/game/engine/save/save.js");
 const { EnvironmentalInteractions } = await import("../app/src/main/assets/game/engine/environmental-interactions.js");
@@ -25,6 +26,17 @@ assert.ok(highSize.width<=960&&highSize.height<=540,"High render resolution exce
 const scene = new THREE.Scene();
 const world = new World({scene,renderer:{},assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
 assert.ok(world.instanced.length >= 4, "instanced vegetation/props missing");
+const discoveryLandmarks=[{id:"hotel",name:"Гостиница «Полесье»",position:[10,0,10]},{id:"hospital",name:"Больница №126",position:[40,0,40]}];
+const discoveryState={visited:[]};let discovered=null;
+const discovery=new DiscoveryManager({landmarks:discoveryLandmarks,state:discoveryState,radius:5,onDiscover:event=>{discovered=event;}});
+assert.equal(discovery.update(new THREE.Vector3(0,0,0)),null,"landmark discovered outside radius");
+const firstDiscovery=discovery.update(new THREE.Vector3(10,0,10));
+assert.equal(firstDiscovery.id,"hotel","nearby landmark was not discovered");
+assert.equal(discovered.visited,1,"discovery callback progress is incorrect");
+assert.equal(discovery.update(new THREE.Vector3(10,0,10)),null,"same landmark discovered more than once");
+const restoredDiscovery=new DiscoveryManager({landmarks:discoveryLandmarks,state:discovery.serialize(),radius:5});
+assert.equal(restoredDiscovery.update(new THREE.Vector3(10,0,10)),null,"discovered landmark was not persisted");
+assert.deepEqual(restoredDiscovery.getProgress(),{visited:1,total:2},"discovery progress did not restore");
 assert.ok(world.collides(new THREE.Vector3(31,0,-24),.3,1.7), "Hotel Polissya AABB collision failed");
 assert.ok(world.landmarks.some(x=>x.id==="fairground") && world.landmarks.some(x=>x.id==="energetik"), "Pripyat landmark metadata missing");
 assert.ok(world.interactables.some(x=>x.userData.questTarget==="field-note"), "field note quest interaction missing");

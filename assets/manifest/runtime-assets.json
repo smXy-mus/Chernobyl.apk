@@ -113,8 +113,6 @@
         "drainage-maintenance-bridges",
         "industrial-workshop-loading-docks",
         "industrial-workshop-loading-ramps",
-        "outer-estate-school-shell",
-        "outer-estate-bus-shelter-bench",
         "outer-estate-playground-slide",
         "village-house-porches"
       ]
@@ -297,7 +295,8 @@
       "source": "https://ambientcg.com/view?id=Wood001",
       "targets": [
         "bench-seat",
-        "railway-platform-benches"
+        "railway-platform-benches",
+        "outer-estate-bus-shelter-bench"
       ]
     }
   ],

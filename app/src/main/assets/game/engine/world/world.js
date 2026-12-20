@@ -251,22 +251,13 @@ export class World {
 
     // The fairground lies beyond the civic square: wheel, low ticket pavilion and paths.
     const parkGroup=new THREE.Group();parkGroup.name="pripyat-amusement-park";parkGroup.position.set(21,0,-48);this.scene.add(parkGroup);
-    const wheelMat=new THREE.MeshStandardMaterial({color:0x9a8b58,metalness:.42,roughness:.7});
-    const wheel=new THREE.Mesh(new THREE.TorusGeometry(6.6,.16,7,40),wheelMat);wheel.name="ferris-wheel-rim";wheel.position.set(0,8.1,0);parkGroup.add(wheel);
-    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.8,12),wheelMat);hub.rotation.x=Math.PI/2;hub.position.set(0,8.1,0);parkGroup.add(hub);
-    const spokes=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,6.55,.075),wheelMat,12),sd=new THREE.Object3D();
-    for(let i=0;i<12;i++){const a=i*Math.PI/6;sd.position.set(Math.sin(a)*3.25,8.1+Math.cos(a)*3.25,0);sd.rotation.z=-a;sd.updateMatrix();spokes.setMatrixAt(i,sd.matrix);}
-    spokes.instanceMatrix.needsUpdate=true;spokes.name="ferris-wheel-spokes";parkGroup.add(spokes);
-    cylinderBetween(parkGroup,"wheel-support-left",[-3.4,.15,.25],[0,8.1,.25],.2,wheelMat);
-    cylinderBetween(parkGroup,"wheel-support-right",[3.4,.15,.25],[0,8.1,.25],.2,wheelMat);
-    const gondolas=new THREE.InstancedMesh(new THREE.BoxGeometry(.75,.72,.68),makeMaterial(0xb6a66b),12),gd=new THREE.Object3D();
-    for(let i=0;i<12;i++){const a=i*Math.PI/6;gd.position.set(Math.sin(a)*6.6,8.1+Math.cos(a)*6.6,.12);gd.updateMatrix();gondolas.setMatrixAt(i,gd.matrix);}
-    gondolas.instanceMatrix.needsUpdate=true;gondolas.name="ferris-wheel-gondolas";parkGroup.add(gondolas);
+    // The full static wheel is loaded from the offline zone-start GLTF landmark kit.
+    // Keep the park group for paths and vegetation; avoid a duplicate procedural wheel.
     lowBuilding("fairground-ticket-building",21,-57,12,7,3.4,facadeB,"plain");
     const pathMat=makeMaterial(0x55584f);
     addBox(parkGroup,"fairground-path",[22,.06,3],[0,.01,11],pathMat,false);
     const parkTrees=[];for(let i=0;i<34;i++){const a=i*2.399,r=11+(i%5)*2;parkTrees.push([21+Math.cos(a)*r,3.2,-48+Math.sin(a)*r+7]);}
-    this._addInstancedLOD("fairground-trees",new THREE.ConeGeometry(1.2,6,7),new THREE.ConeGeometry(1.1,5,5),new THREE.PlaneGeometry(2,5),makeMaterial(0x39493a),parkTrees);
+    this._addTreeCanopies("fairground-trees",parkTrees,"broadleaf");
 
     // Avangard stadium: oval field and a modest concrete grandstand.
     const stadium=new THREE.Group();stadium.name="avangard-stadium";stadium.position.set(57,0,-112);this.scene.add(stadium);
@@ -292,7 +283,8 @@ export class World {
     const treePositions=[];
     for(let i=0;i<105;i++){const side=i%2?1:-1,z=18-Math.floor(i/2)*3.15,x=side*(11+(i%7)*1.6);if(Math.abs(x)<20&&z>-5)continue;treePositions.push([x,3.1,z]);}
     for(let i=0;i<46;i++){const a=i*2.399,r=55+(i%8)*5;treePositions.push([Math.cos(a)*r,3.2,-57+Math.sin(a)*r]);}
-    this._addInstancedLOD("pripyat-birch-and-poplar",new THREE.ConeGeometry(.22,5.8,5),new THREE.ConeGeometry(.2,4.6,4),new THREE.PlaneGeometry(1.7,4.6),makeMaterial(0x3e4b3b),treePositions);
+    this._addTreeCanopies("pripyat-birch-and-poplar",treePositions.filter((_,i)=>i%3!==0),"birch");
+    this._addTreeCanopies("pripyat-poplar",treePositions.filter((_,i)=>i%3===0),"poplar");
 
     // Street furniture, courtyards and everyday traces make the district read as a lived-in city.
     const benchInstances=[];
@@ -467,7 +459,8 @@ export class World {
       {id:"prometheus",name:"Кинотеатр «Прометей»",position:[59,0,-43]},
       {id:"fairground",name:"Парк аттракционов",position:[21,0,-48]},
       {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
-      {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]}
+      {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]},
+      {id:"chernobyl-npp-unit-4",name:"Четвёртый энергоблок ЧАЭС",position:[670,0,740]}
     ];
   }
   _buildDistantPowerPlant(){
@@ -575,12 +568,9 @@ export class World {
       win.count=n;win.instanceMatrix.needsUpdate=true;g.add(win);this.scene.add(g);
       this.addCollider({type:"aabb",id:name,min:[x-w/2,0,z-d/2],max:[x+w/2,h,z+d/2]});return g;
     };
-    const trees=(name,cx,cz,count,rx,rz)=>{
+    const trees=(name,cx,cz,count,rx,rz,shape="broadleaf")=>{
       const positions=[];for(let i=0;i<count;i++){const a=i*2.399963,r=.35+((i*37)%100)/100;positions.push([cx+Math.cos(a)*rx*r,2.7,cz+Math.sin(a)*rz*r]);}
-      this._addInstancedLOD(name,new THREE.ConeGeometry(1.45,5.6,7),new THREE.ConeGeometry(1.2,4.8,5),new THREE.PlaneGeometry(2.2,4.5),forest,positions);
-      const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.14,.24,2.9,5),makeMaterial(0x51483a),positions.length),dummy=new THREE.Object3D();
-      for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],1.38,positions[i][2]);dummy.rotation.y=(i*1.17)%Math.PI;dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);}
-      trunks.instanceMatrix.needsUpdate=true;trunks.name=name+"-tree-trunks";trunks.castShadow=false;trunks.receiveShadow=false;this.scene.add(trunks);this.instanced.push(trunks);
+      this._addTreeCanopies(name,positions,shape);
     };
     // Six radial connectors: the player can walk from the central district into each region.
     road("north-west-connector",-125,-185,9,180);
@@ -619,7 +609,7 @@ export class World {
     road("woodland-service-track",-250,-245,5,128,.22);
     block("woodland-utility-hut",-278,-232,12,9,3.2,brick,0);
     block("woodland-pump-house",-222,-268,16,12,4.1,pale,2);
-    trees("woodland-dense-birch",-250,-245,92,67,61);
+    trees("woodland-dense-birch",-250,-245,92,67,61,"birch");
     const stumpItems=[];for(let i=0;i<8;i++){const x=-310+(i%4)*38,z=-294+Math.floor(i/4)*82;stumpItems.push({x,y:.28,z});}
     instanceBatch("woodland-stumps",new THREE.CylinderGeometry(.28,.38,.55,6),rust,stumpItems);
     const powerPoleItems=[],powerCrossarms=[],powerWireItems=[];
@@ -723,7 +713,22 @@ export class World {
     instanceBatch("railway-track-beds",new THREE.BoxGeometry(158,.05,3),asphalt,trackBeds);
     instanceBatch("railway-sleepers",new THREE.BoxGeometry(2.8,.12,.32),rust,sleepers);
     instanceBatch("railway-rails",new THREE.BoxGeometry(.13,.16,158),makeMaterial(0x77766b),rails);
-    block("railway-depot",286,292,32,18,6.2,brick,2);
+    const station=block("railway-depot",286,292,32,18,6.2,brick,2);
+    station.userData.landmark="Yaniv railway station";
+    // The station faces the platform: a recessed passenger entrance, tall ticket-hall
+    // glazing, a weathered sign band and a shallow canopy break up the depot-like shell.
+    const stationFront=makeMaterial(0x555d55),stationGlass=new THREE.MeshStandardMaterial({color:0x303b38,roughness:.48,metalness:.08});
+    const stationDetail=(name,geometry,material,x,y,z)=>{const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=false;mesh.receiveShadow=true;this.scene.add(mesh);return mesh;};
+    stationDetail("yaniv-station-entrance-recess",new THREE.BoxGeometry(4.2,2.7,.12),stationFront,286,1.65,282.88);
+    stationDetail("yaniv-station-ticket-hall-glazing",new THREE.BoxGeometry(10.5,2.65,.10),stationGlass,286,3.35,282.86);
+    stationDetail("yaniv-station-sign-panel",new THREE.BoxGeometry(11.5,.82,.16),pale,286,5.45,282.78);
+    stationDetail("yaniv-station-canopy",new THREE.BoxGeometry(17,.22,2.1),rust,286,3.15,281.75);
+    for(let i=0;i<7;i++)stationDetail("yaniv-station-canopy-pier-"+i,new THREE.BoxGeometry(.22,2.95,.24),rust,278.5+i*2.5,1.48,281.05);
+    for(let i=0;i<5;i++)stationDetail("yaniv-station-window-bay-"+i,new THREE.BoxGeometry(1.55,1.95,.10),stationGlass,278+i*4,2.9,301.12);
+    stationDetail("yaniv-station-roof-cornice-front",new THREE.BoxGeometry(33,.3,.28),rust,286,6.35,282.95);
+    stationDetail("yaniv-station-roof-cornice-back",new THREE.BoxGeometry(33,.3,.28),rust,286,6.35,301.05);
+    stationDetail("yaniv-station-roof-cornice-west",new THREE.BoxGeometry(.28,.3,18),rust,270,6.35,292);
+    stationDetail("yaniv-station-roof-cornice-east",new THREE.BoxGeometry(.28,.3,18),rust,302,6.35,292);
     block("railway-platform-shelter",213,275,25,7,3.4,pale,0);
     const platform=new THREE.Mesh(new THREE.BoxGeometry(150,.4,6),concrete);
     platform.position.set(250,.2,268);platform.name="railway-platform";this.scene.add(platform);
@@ -780,7 +785,7 @@ export class World {
       this.addRamp({minX:x-6,maxX:x+6,minZ:356,maxZ:360,startY:.54,endY:0,axis:"z"});
     }
     instanceBatch("drainage-maintenance-bridges",new THREE.BoxGeometry(12,.5,42),concrete,bridgeItems);
-    trees("drainage-reeds-and-willows",0,335,56,105,48);
+    trees("drainage-reeds-and-willows",0,335,56,105,48,"willow");
 
     // District F — outer residential estate: larger slab blocks, parking courts,
     // open green strips and a school-like low civic building.
@@ -826,7 +831,7 @@ export class World {
     const slide=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,5.5),makeMaterial(0x73796f));
     slide.position.set(78,.83,-408.6);slide.rotation.x=-.3;slide.name="outer-estate-playground-slide";this.scene.add(slide);
     this.addCollider({type:"aabb",id:"outer-estate-slide-platform-collider",min:[76.9,1.5,-406],max:[79.1,1.8,-404]});
-    trees("outer-estate-green-belt",0,-365,46,116,61);
+    trees("outer-estate-green-belt",0,-365,46,116,61,"poplar");
 
     // Update navigation bounds and expose the new sectors as discoverable map regions.
     this.landmarks.push(
@@ -834,6 +839,7 @@ export class World {
       {id:"industrial-yard",name:"Промышленная зона",position:[250,0,-245]},
       {id:"village-fringe",name:"Посёлок на окраине",position:[-250,0,235]},
       {id:"railway-corridor",name:"Железнодорожный узел",position:[250,0,235]},
+      {id:"yaniv-railway-station",name:"Станция Янов",position:[286,0,292]},
       {id:"drainage-reserve",name:"Дренажный канал",position:[0,0,335]},
       {id:"outer-estate",name:"Дальний микрорайон",position:[0,0,-365]}
     );
@@ -843,6 +849,54 @@ export class World {
     const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();
     for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%6.28;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
     mesh.instanceMatrix.needsUpdate=true;mesh.name=name;mesh.castShadow=name!=="grass";mesh.receiveShadow=true;this.scene.add(mesh);this.instanced.push(mesh);return mesh;
+  }
+  _addTreeCanopies(name,positions,shape="broadleaf"){
+    // Each vegetation belt has three real LOD groups. The close tier keeps three
+    // overlapping faceted crown clusters; mid/far tiers reduce cluster count while
+    // preserving the tree silhouette and a small instanced trunk batch.
+    const sphere=this.getGeometry("vegetation-canopy-sphere",()=>new THREE.SphereGeometry(1,7,5));
+    const bark=this.getGeometry("vegetation-trunk-cylinder",()=>new THREE.CylinderGeometry(.12,.22,3.4,5));
+    const trunkMat=new THREE.MeshStandardMaterial({color:0x51483a,roughness:1});
+    const leafPalette=shape==="birch"
+      ?[0x465640,0x3d4d39,0x526047]
+      :shape==="poplar"
+        ?[0x596348,0x4c5a40,0x68704d]
+        :shape==="willow"
+          ?[0x4a5942,0x566149,0x3d4d3a]
+          :[0x40513b,0x4b5a40,0x354735];
+    const leafMats=leafPalette.map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
+    const levels=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
+    const center=new THREE.Vector3();
+    for(let i=0;i<positions.length;i++)center.add(new THREE.Vector3(positions[i][0],0,positions[i][2]));
+    center.multiplyScalar(1/Math.max(1,positions.length));
+    const dummy=new THREE.Object3D();
+    for(let lod=0;lod<3;lod++){
+      const level=levels[lod];level.name=name+"-lod-"+lod;
+      const trunks=new THREE.InstancedMesh(bark,trunkMat,positions.length);
+      const clusterCount=lod===0?3:(lod===1?2:1);
+      const clusters=Array.from({length:clusterCount},(_,layer)=>new THREE.InstancedMesh(sphere,leafMats[layer],positions.length));
+      for(let i=0;i<positions.length;i++){
+        const p=positions[i],x=p[0],z=p[2],seed=i*1.731;
+        dummy.position.set(x,1.72,z);dummy.rotation.y=(i*1.17)%Math.PI;dummy.scale.set(1,1,1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+        const configs=shape==="poplar"
+          ?[[0,5.65,0,.68,2.75,.72],[Math.sin(seed)*.32,5.0,Math.cos(seed)*.24,.72,1.45,.76],[Math.cos(seed*1.3)*.28,6.25,Math.sin(seed)*.2,.62,1.25,.68]]
+          :shape==="birch"
+            ?[[0,5.35,0,.78,2.0,.82],[Math.sin(seed)*.48,4.65,Math.cos(seed)*.28,.88,1.18,.86],[Math.cos(seed*1.3)*.42,6.0,Math.sin(seed)*.3,.68,1.05,.72]]
+            :shape==="willow"
+              ?[[0,4.05,0,1.85,1.25,1.72],[Math.sin(seed)*.9,3.85,Math.cos(seed)*.62,1.25,1.0,1.18],[Math.cos(seed*1.3)*.78,4.25,Math.sin(seed)*.82,1.2,.92,1.22]]
+              :[[0,4.45,0,1.52,1.35,1.42],[Math.sin(seed)*.82,4.8,Math.cos(seed)*.48,.98,.98,1.02],[Math.cos(seed*1.3)*.76,4.25,Math.sin(seed)*.72,1.0,.92,.94]];
+        for(let layer=0;layer<clusterCount;layer++){
+          const q=configs[layer];dummy.position.set(x+q[0],q[1],z+q[2]);dummy.rotation.set(Math.sin(seed+layer)*.08,(seed+layer*1.4)%6.28,Math.cos(seed+layer)*.06);
+          const simplification=lod===2?1.18:1;dummy.scale.set(q[3]*simplification,q[4]*simplification,q[5]*simplification);dummy.updateMatrix();clusters[layer].setMatrixAt(i,dummy.matrix);
+          clusters[layer].setColorAt(i,new THREE.Color().setHSL(.25+(i%5)*.008,.16,.25+(layer*.018)+(i%3)*.008));
+        }
+      }
+      trunks.instanceMatrix.needsUpdate=true;trunks.castShadow=false;trunks.receiveShadow=false;level.add(trunks);this.instanced.push(trunks);
+      for(let layer=0;layer<clusters.length;layer++){const mesh=clusters[layer];mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.castShadow=false;mesh.receiveShadow=false;level.add(mesh);this.instanced.push(mesh);}
+      level.visible=lod===0;this.scene.add(level);
+    }
+    this.lodGroups.push({name,center,levels,current:0});
+    return levels;
   }
   _addInstancedLOD(name,highGeometry,midGeometry,farGeometry,material,positions){
     const levels=[highGeometry,midGeometry,farGeometry].map((geometry,index)=>{const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%Math.PI;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}mesh.instanceMatrix.needsUpdate=true;mesh.name=name+"-lod-"+index;mesh.castShadow=false;mesh.receiveShadow=false;mesh.visible=index===0;this.scene.add(mesh);this.instanced.push(mesh);return mesh;});

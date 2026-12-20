@@ -72,6 +72,80 @@ PIXEL_FONT = {
 }
 
 
+def ferris_wheel_parts():
+    """Compact, static Pripyat fairground wheel with a segmented rim and enclosed gondolas."""
+    parts = []
+
+    def beam(name, material, start, end, thickness, depth):
+        dx = float(end[0]) - float(start[0])
+        dy = float(end[1]) - float(start[1])
+        length = math.hypot(dx, dy)
+        return part(name, material,
+                    [(float(start[0]) + float(end[0])) / 2,
+                     (float(start[1]) + float(end[1])) / 2,
+                     (float(start[2]) + float(end[2])) / 2],
+                    [length, thickness, depth], rotation_z=math.atan2(dy, dx))
+
+    radius, center_y, segments = 6.6, 8.1, 16
+    # Segmented steel rim: small joints and a weathered, non-perfect silhouette.
+    rim_points = []
+    for i in range(segments):
+        angle = math.tau * i / segments
+        rim_points.append((math.sin(angle) * radius,
+                           center_y + math.cos(angle) * radius, 0.0))
+    for i in range(segments):
+        parts.append(beam(f"outer-rim-segment-{i}", "oxidized-steel",
+                          rim_points[i], rim_points[(i + 1) % segments], .22, .24))
+    # Radial spokes and a secondary inner brace ring.
+    for i in range(16):
+        angle = math.tau * i / 16
+        end = (math.sin(angle) * radius, center_y + math.cos(angle) * radius, 0.0)
+        parts.append(beam(f"radial-spoke-{i}", "oxidized-steel",
+                          (0.0, center_y, 0.0), end, .105, .13))
+    for i in range(8):
+        angle = math.tau * i / 8
+        start = (math.sin(angle) * 2.25, center_y + math.cos(angle) * 2.25, .02)
+        end = (math.sin(angle + math.tau / 8) * 2.25,
+               center_y + math.cos(angle + math.tau / 8) * 2.25, .02)
+        parts.append(beam(f"inner-hub-brace-{i}", "oxidized-steel", start, end, .13, .14))
+    parts.extend([
+        part("central-hub-face", "faded-green-paint", [0, center_y, .11], [.92, .92, .22]),
+        part("central-hub-cap", "oxidized-steel", [0, center_y, .24], [.48, .48, .12]),
+        part("axle-crossbar", "oxidized-steel", [0, center_y, -.18], [.72, .72, .36]),
+    ])
+
+    # Paired A-frame legs, rear braces and concrete footings.
+    for side in (-1, 1):
+        base = (side * 3.65, .22, .34)
+        top = (0.0, center_y, .34)
+        parts.append(beam(f"front-support-leg-{side}", "oxidized-steel", base, top, .26, .28))
+        rear_base = (side * 3.65, .22, -.34)
+        rear_top = (0.0, center_y, -.34)
+        parts.append(beam(f"rear-support-leg-{side}", "oxidized-steel", rear_base, rear_top, .22, .24))
+        parts.append(part(f"support-footing-{side}", "dirty-concrete",
+                          [side * 3.65, .14, 0], [1.35, .28, 1.0]))
+    parts.append(part("support-cross-tie", "oxidized-steel", [0, 1.15, 0], [7.0, .18, .24]))
+
+    # Twelve static enclosed passenger cabins, each with a roof, floor and dark glazing.
+    for i in range(12):
+        angle = math.tau * i / 12
+        x = math.sin(angle) * radius
+        rim_y = center_y + math.cos(angle) * radius
+        cabin_y = max(.82, rim_y - .82)
+        z = .10
+        parts.extend([
+            part(f"gondola-body-{i}", "faded-green-paint", [x, cabin_y, z], [.92, .78, .82]),
+            part(f"gondola-roof-{i}", "faded-cream", [x, cabin_y + .43, z], [1.08, .12, .96]),
+            part(f"gondola-floor-{i}", "oxidized-steel", [x, cabin_y - .42, z], [1.02, .10, .90]),
+            part(f"gondola-front-glass-{i}", "glass-dull", [x, cabin_y, z + .416], [.68, .43, .035]),
+            part(f"gondola-rear-glass-{i}", "glass-dull", [x, cabin_y, z - .416], [.68, .43, .035]),
+            part(f"gondola-left-glass-{i}", "glass-dull", [x - .466, cabin_y, z], [.035, .43, .58]),
+            part(f"gondola-right-glass-{i}", "glass-dull", [x + .466, cabin_y, z], [.035, .43, .58]),
+            part(f"gondola-hanger-{i}", "oxidized-steel", [x, cabin_y + .78, z], [.10, .62, .10]),
+        ])
+    return parts
+
+
 def pixel_text(value, material, origin, cell=0.10, depth=0.05, spacing=1):
     """Create small, merged block lettering for unmistakable civic landmarks."""
     total_cells = len(value) * 5 + max(0, len(value) - 1) * spacing
@@ -122,6 +196,11 @@ ASSETS = {
             part("bench-support-a", "oxidized-steel", [-.72, .29, -.05], [.10, .58, .10]),
             part("bench-support-b", "oxidized-steel", [.72, .29, -.05], [.10, .58, .10]),
         ],
+    },
+    "pripyat-ferris-wheel-landmark-kit": {
+        "zone": "zone-start", "target": "pripyat-amusement-park",
+        "description": "Static, low-poly Pripyat fairground Ferris wheel with segmented steel rim, radial bracing, paired A-frame supports and twelve enclosed glazed passenger gondolas.",
+        "parts": ferris_wheel_parts(),
     },
     "concrete-road-barrier": {
         "zone": "zone-start", "target": "roadside-concrete-barriers",
@@ -1254,6 +1333,7 @@ PLACEMENTS = {
 "pripyat-electrical-cabinet": {"position": [-12.0, 0.0, -16.0]},
 "railway-signal": {"position": [268.0, 0.0, 234.0]},
 "railway-platform-shelter": {"position": [246.0, 0.0, 250.0]},
+"pripyat-ferris-wheel-landmark-kit": {"position": [21.0, 0.0, -48.0]},
 "concrete-road-barrier": {"position": [4.0, 0.0, -24.0]},
 "soviet-road-sign": {"position": [-8.0, 0.0, -28.0]},
 "industrial-pipe-rack": {"position": [263.0, 0.0, -249.0]},

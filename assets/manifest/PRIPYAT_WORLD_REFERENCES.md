@@ -52,6 +52,10 @@ These images are visual references only; do not copy them into the game as unlic
 - [ambientCG Plaster007](https://ambientcg.com/view?id=Plaster007) is applied to the Hospital No. 126 main body mesh for a broken, old white-painted wall finish. It should read as weathered institutional plaster, not fresh modern paint.
 - Both materials are CC0 1.0; the selected 1K-JPG source archives are converted to local KTX2 color, normal and roughness maps for offline use.
 
+## Fairground Ferris wheel landmark model
+
+The fairground wheel is now a standalone offline GLTF landmark asset rather than a second hand-built wheel inside the scene script. The generated model has a 16-section steel rim, 16 radial spokes, an inner hub brace, paired front/rear A-frame supports, concrete footings and twelve enclosed passenger gondolas with dark glazing. Geometry is merged by material during GLTF generation, so the detailed model remains a small number of draw calls instead of one draw call per beam or cabin part. It is a static environmental landmark; no ride animation or interaction is implied. Preserve the subdued weathered metal and faded cabin colours when refining it against the Chernobyl X fairground photographs.
+
 ## Woodland groundcover asset references
 
 The woodland zone should use irregular, sparse ground-level deadwood and fallen branches rather than a uniform decorative tree grid. The following Poly Haven CC0 models were selected because their source meshes remain within the project's 120,000-triangle mobile scenery cap:
@@ -76,6 +80,14 @@ These are supplementary groundcover models, not substitutes for standing birch a
 - The outer-estate school receives a compact `ШКОЛА 1` sign above its entrance so the low civic building reads as a school rather than another apartment block.
 - The five-storey west residential slab receives a separate concrete entrance portal, shallow canopy, recessed green door and entry steps. Keep these details small and weathered; do not turn the entrance into a modern storefront.
 - Sign lettering is generated from a small authored pixel font. Unsupported characters now fail the asset generator instead of silently disappearing.
+
+## Vegetation silhouette and Yaniv railway station pass
+
+The central city and outer districts now use instanced, faceted canopy clusters instead of single cone crowns or flat tree billboards. Birch and poplar belts use distinct taller, narrower foliage volumes; the drainage reserve uses low, drooping willow crowns; park and village belts use broader deciduous crowns. Each group retains three distance-based LOD tiers. Trunks and three canopy layers are separate instanced batches, keeping the added silhouette complexity to a small fixed number of draw calls per tree group. This is a procedural mobile-friendly interim asset treatment, not a claim that the current trees are photogrammetric or species-accurate. Continue comparing crown density, spacing and deciduous silhouettes against the aerial and street-level Pripyat references above.
+
+The railway corridor now identifies its main brick building as Yaniv railway station and gives the platform-facing side a recessed entrance, ticket-hall glazing, sign band, shallow canopy with piers, and a perimeter roof cornice. These additions are still a gameplay-scale architectural blockout; the next accuracy pass should compare the station footprint, platform relationship and facade proportions with documented Yaniv station photographs before treating it as final.
+
+The Unit 4 / New Safe Confinement silhouette remains at the south-eastern skyline anchor. The main perspective camera's far plane must exceed the approximately 998 m city-to-landmark distance, and every reactor/NSC material must explicitly bypass scene fog; otherwise the model may exist in the scene but disappear in normal play. A CI regression check now guards the camera range, distant placement, fog overrides, tree-canopy builder and station landmark details. This is a structural visibility check; a real screenshot/visual QA pass from open Pripyat streets and elevated viewpoints is still required.
 
 ## Accuracy and next work
 

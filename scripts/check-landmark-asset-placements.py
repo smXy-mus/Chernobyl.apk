@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard the landmark asset placements against known Pripyat scene anchors."""
 import importlib.util
+import json
 import math
 from pathlib import Path
 
@@ -112,6 +113,30 @@ require(sum(name.endswith("-pedestal") for name in crane_names) == 4,
 require(sum(name.endswith("-lattice-jib") for name in crane_names) == 4,
         "One or more cargo crane lattice jibs are missing")
 
+# The fairground Ferris wheel is a standalone offline landmark model, not a primitive duplicate.
+wheel_id = "pripyat-ferris-wheel-landmark-kit"
+require_position(wheel_id, (21.0, 0.0, -48.0))
+require_zone(wheel_id, "zone-start")
+# Runtime metadata drives the streamed GLTF transform; generator placement alone is not enough.
+runtime_data_for_wheel = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
+wheel_runtime = runtime_data_for_wheel.get("localAssets", {}).get("models/environment/pripyat-ferris-wheel-landmark-kit.gltf", {})
+require(wheel_runtime.get("zone") == "zone-start", "Ferris wheel GLTF is not assigned to the central zone")
+require(wheel_runtime.get("position") == [21, 0, -48], "Ferris wheel GLTF runtime position does not match the fairground anchor")
+require(wheel_runtime.get("target") == "pripyat-amusement-park", "Ferris wheel GLTF target metadata is missing")
+wheel_parts = ASSETS[wheel_id]["parts"]
+wheel_names = [part["name"] for part in wheel_parts]
+wheel_materials = {part["material"] for part in wheel_parts}
+require(sum(name.startswith("outer-rim-segment-") for name in wheel_names) == 16,
+        "Ferris wheel outer rim must have 16 segmented steel sections")
+require(sum(name.startswith("radial-spoke-") for name in wheel_names) == 16,
+        "Ferris wheel radial structure is incomplete")
+require(sum(name.startswith("gondola-body-") for name in wheel_names) == 12,
+        "Ferris wheel must have twelve passenger gondola bodies")
+require(sum(name.startswith("gondola-front-glass-") for name in wheel_names) == 12,
+        "Ferris wheel gondola glazing is incomplete")
+require(all(name in MODULE.MATS for name in wheel_materials),
+        "Ferris wheel references an undefined material")
+
 # The generator's placement zones and the runtime manifest must describe the same
 # centres/radii; otherwise the models can pass validation but never stream in-game.
 import json
@@ -127,4 +152,4 @@ for zone_id, (center, radius) in MODULE.ZONE_LAYOUT.items():
     require(near(float(definition.get("radius", 0)), float(radius), 1e-4),
             f"{zone_id}: generator/runtime streaming radii disagree")
 
-print("Landmark asset anchors, Cafe Pripyat geometry, riverfront kit and streaming zones: PASS")
+print("Landmark asset anchors, Cafe Pripyat geometry, Ferris wheel, riverfront kit and streaming zones: PASS")

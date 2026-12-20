@@ -25,7 +25,7 @@ export function createRenderer(canvas,presetId="low") {
   function resize(){
     const w=window.innerWidth,h=window.innerHeight;
     const dpr=window.devicePixelRatio||1;
-    const size=getRenderSize(w,h,presetId,dpr<=1?dpr:1);
+    const size=getRenderSize(w,h,presetId,dpr);
     renderer.setPixelRatio(1);
     renderer.setSize(size.width,size.height,false);
     canvas.style.width=w+"px";canvas.style.height=h+"px";

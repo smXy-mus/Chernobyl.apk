@@ -8,9 +8,20 @@ for (const id of ["low", "medium", "high"]) {
   assert.ok(size.width > 0 && size.height > 0, id + " produced an empty framebuffer");
   assert.ok(size.width * size.height <= QUALITY_PRESETS[id].maxPixels, id + " exceeded pixel budget");
 }
-assert.equal(QUALITY_PRESETS.low.maxPixels, 1200000);
-assert.equal(QUALITY_PRESETS.medium.maxPixels, 2000000);
-assert.equal(QUALITY_PRESETS.high.maxPixels, 2000000);
+assert.equal(QUALITY_PRESETS.low.maxPixels, 921600);
+assert.equal(QUALITY_PRESETS.low.maxWidth, 1280);
+assert.equal(QUALITY_PRESETS.low.maxHeight, 720);
+assert.equal(QUALITY_PRESETS.medium.maxPixels, 921600);
+assert.equal(QUALITY_PRESETS.medium.maxWidth, 1280);
+assert.equal(QUALITY_PRESETS.medium.maxHeight, 720);
+assert.equal(QUALITY_PRESETS.high.maxPixels, 2073600);
+assert.equal(QUALITY_PRESETS.high.maxWidth, 1920);
+assert.equal(QUALITY_PRESETS.high.maxHeight, 1080);
+const expected = { low:[1280,720], medium:[1280,720], high:[1920,1080] };
+for (const [id, dimensions] of Object.entries(expected)) {
+  const size = getRenderSize(1920,1080,id,2);
+  assert.deepEqual([size.width,size.height],dimensions,id+" render target does not match the approved resolution");
+}
 console.log("Engine module graph and quality pixel budgets: PASS");
 const decodedAudioIds = [];
 const createdSources = [];

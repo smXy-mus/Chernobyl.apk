@@ -38,14 +38,25 @@ assert.equal(QUALITY_PRESETS.low.shadows,false,"Low must not render dynamic shad
 assert.equal(QUALITY_PRESETS.low.postEffects,false,"Low must not run a full-screen post pass");
 assert.equal(QUALITY_PRESETS.medium.postEffects,false,"Medium must not run a full-screen post pass");
 assert.equal(QUALITY_PRESETS.high.shadowMap,2048,"High shadow map must be 2048");
+assert.equal(QUALITY_PRESETS.low.maxWidth,1280,"Low render width must target 720p");
+assert.equal(QUALITY_PRESETS.low.maxHeight,720,"Low render height must target 720p");
 assert.equal(QUALITY_PRESETS.low.textureMaxDimension,1280,"Low texture cap must target 720p assets");
+assert.equal(QUALITY_PRESETS.medium.maxWidth,1280,"Medium render width must target 720p");
+assert.equal(QUALITY_PRESETS.medium.maxHeight,720,"Medium render height must target 720p");
 assert.equal(QUALITY_PRESETS.medium.textureMaxDimension,1280,"Medium texture cap must target 720p assets");
+assert.equal(QUALITY_PRESETS.high.maxWidth,1920,"High render width must target 1080p");
+assert.equal(QUALITY_PRESETS.high.maxHeight,1080,"High render height must target 1080p");
 assert.equal(QUALITY_PRESETS.high.textureMaxDimension,1920,"High texture cap must target 1080p assets");
-const lowSize=getRenderSize(1200,700,"low",3);
-assert.ok(lowSize.width<=640&&lowSize.height<=360,"Low render resolution exceeded 640x360");
-assert.ok(lowSize.pixelRatio<=1,"devicePixelRatio above 1 must not upscale internal rendering");
-const highSize=getRenderSize(1200,700,"high",2);
-assert.ok(highSize.width<=960&&highSize.height<=540,"High render resolution exceeded 960x540");
+const lowSize=getRenderSize(1920,1080,"low",2);
+assert.equal(lowSize.width,1280,"Low must render at 720p width on a 1080p source");
+assert.equal(lowSize.height,720,"Low must render at 720p height on a 1080p source");
+const mediumSize=getRenderSize(1920,1080,"medium",2);
+assert.equal(mediumSize.width,1280,"Medium must render at 720p width on a 1080p source");
+assert.equal(mediumSize.height,720,"Medium must render at 720p height on a 1080p source");
+const highSize=getRenderSize(1920,1080,"high",2);
+assert.equal(highSize.width,1920,"High must render at 1080p width");
+assert.equal(highSize.height,1080,"High must render at 1080p height");
+assert.ok(highSize.width*highSize.height<=QUALITY_PRESETS.high.maxPixels,"High exceeded its 1080p pixel budget");
 const scene = new THREE.Scene();
 const world = new World({scene,renderer:{},assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
 const lodProbe=new THREE.Group();
@@ -73,6 +84,9 @@ assert.equal(lodProbe.userData.level,3,"Low preset should cull far LOD beyond it
 lodCamera.x=39.9;world.updateLOD(lodCamera,42);
 assert.equal(lodProbe.userData.level,2,"Culled LOD should return after 3m hysteresis");
 assert.ok(world.instanced.length >= 4, "instanced vegetation/props missing");
+assert.ok(world.lodGroups.some(group=>group.name==="pripyat-poplar"),"central Pripyat poplar belt missing");
+assert.ok(world.lodGroups.some(group=>group.name==="woodland-dense-birch"),"woodland birch canopy group missing");
+assert.ok(world.lodGroups.some(group=>group.name==="drainage-reeds-and-willows"),"drainage willow canopy group missing");
 assert.ok(Math.abs(world.getGroundHeight(0,312)-.27)<.02,"north drainage bridge ramp height is incorrect");
 assert.ok(Math.abs(world.getGroundHeight(0,358)-.27)<.02,"south drainage bridge ramp height is incorrect");
 assert.ok(Math.abs(world.getGroundHeight(191.5,-211.8)-.275)<.02,"industrial loading ramp height is incorrect");
@@ -100,7 +114,19 @@ const timetable=world.interactables.find(x=>x.userData.questTarget==="bus-stop-t
 const timetableWorld=new THREE.Vector3();timetable.getWorldPosition(timetableWorld);
 assert.ok(Math.abs(timetableWorld.x+11.25)<1e-6&&Math.abs(timetableWorld.z+7.92)<1e-6,"nested bus timetable world transform incorrect");
 assert.ok(scene.getObjectByName("pripyat-ground").material.map?.isTexture,"procedural ground texture missing");
-assert.ok(scene.getObjectByName("ferris-wheel-rim"), "Pripyat fairground Ferris wheel blockout missing");
+assert.ok(scene.getObjectByName("pripyat-amusement-park"), "Pripyat fairground root missing; standalone wheel asset has no placement anchor");
+const streamedWheelId="pripyat-ferris-wheel-landmark-kit";
+const streamedWheelGroup=new THREE.Group();
+world.runtime={async loadGLB(id){assert.equal(id,streamedWheelId,"fairground GLTF id was not requested");return {scene:streamedWheelGroup};},releaseZone(){}};
+world.manifest={
+  zones:[{id:"zone-start",assets:[streamedWheelId]}],
+  assets:[{id:streamedWheelId,type:"model",url:"models/environment/pripyat-ferris-wheel-landmark-kit.gltf",position:[21,0,-48]}]
+};
+const streamedWheelZone=await world.loadZone("zone-start");
+assert.equal(streamedWheelZone.loaded,true,"central zone did not finish loading the Ferris wheel asset");
+assert.deepEqual(streamedWheelGroup.position.toArray(),[21,0,-48],"Ferris wheel GLTF did not receive its manifest position");
+assert.equal(streamedWheelGroup.userData.runtimeAssetUrl,"models/environment/pripyat-ferris-wheel-landmark-kit.gltf","Ferris wheel did not enter the offline model runtime");
+world.releaseZone("zone-start");
 assert.ok(world.powerPlant&&world.powerPlant.name==="chernobyl-npp-distant-silhouette","distant Chernobyl plant landmark missing");
 assert.ok(world.powerPlant.position.x>600&&world.powerPlant.position.z>700,"plant skyline must sit south-east beyond the city footprint");
 const reactorShell=world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement");

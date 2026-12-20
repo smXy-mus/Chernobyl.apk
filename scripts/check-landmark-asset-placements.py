@@ -195,6 +195,13 @@ for required_part in ("gatehouse-staff-door", "gatehouse-inspection-window",
     require(required_part in gatehouse_parts, f"Cargo gatehouse is missing {required_part}")
 require(sum(name.startswith("letter-") for name in gatehouse_parts) >= 20,
         "Cargo gatehouse must contain the generated Cyrillic КПП sign glyphs")
+sign = gatehouse_parts["gatehouse-sign-panel"]
+canopy = gatehouse_parts["gatehouse-canopy"]
+require(float(sign["translation"][1]) - float(sign["scale"][1]) / 2.0 >
+        float(canopy["translation"][1]) + float(canopy["scale"][1]) / 2.0,
+        "Cargo gatehouse sign must sit above the entrance canopy")
+require(float(sign["translation"][2]) > 2.70,
+        "Cargo gatehouse sign must clear the front edge of the roof slab")
 require_zone(cargo_gatehouse, "zone-cargo-port")
 require(ASSETS[cargo_gatehouse].get("target") == "yaniv-cargo-port-gatehouse",
         "Cargo gatehouse target metadata is incorrect")

@@ -251,17 +251,8 @@ export class World {
 
     // The fairground lies beyond the civic square: wheel, low ticket pavilion and paths.
     const parkGroup=new THREE.Group();parkGroup.name="pripyat-amusement-park";parkGroup.position.set(21,0,-48);this.scene.add(parkGroup);
-    const wheelMat=new THREE.MeshStandardMaterial({color:0x9a8b58,metalness:.42,roughness:.7});
-    const wheel=new THREE.Mesh(new THREE.TorusGeometry(6.6,.16,7,40),wheelMat);wheel.name="ferris-wheel-rim";wheel.position.set(0,8.1,0);parkGroup.add(wheel);
-    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.8,12),wheelMat);hub.rotation.x=Math.PI/2;hub.position.set(0,8.1,0);parkGroup.add(hub);
-    const spokes=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,6.55,.075),wheelMat,12),sd=new THREE.Object3D();
-    for(let i=0;i<12;i++){const a=i*Math.PI/6;sd.position.set(Math.sin(a)*3.25,8.1+Math.cos(a)*3.25,0);sd.rotation.z=-a;sd.updateMatrix();spokes.setMatrixAt(i,sd.matrix);}
-    spokes.instanceMatrix.needsUpdate=true;spokes.name="ferris-wheel-spokes";parkGroup.add(spokes);
-    cylinderBetween(parkGroup,"wheel-support-left",[-3.4,.15,.25],[0,8.1,.25],.2,wheelMat);
-    cylinderBetween(parkGroup,"wheel-support-right",[3.4,.15,.25],[0,8.1,.25],.2,wheelMat);
-    const gondolas=new THREE.InstancedMesh(new THREE.BoxGeometry(.75,.72,.68),makeMaterial(0xb6a66b),12),gd=new THREE.Object3D();
-    for(let i=0;i<12;i++){const a=i*Math.PI/6;gd.position.set(Math.sin(a)*6.6,8.1+Math.cos(a)*6.6,.12);gd.updateMatrix();gondolas.setMatrixAt(i,gd.matrix);}
-    gondolas.instanceMatrix.needsUpdate=true;gondolas.name="ferris-wheel-gondolas";parkGroup.add(gondolas);
+    // The full static wheel is loaded from the offline zone-start GLTF landmark kit.
+    // Keep the park group for paths and vegetation; avoid a duplicate procedural wheel.
     lowBuilding("fairground-ticket-building",21,-57,12,7,3.4,facadeB,"plain");
     const pathMat=makeMaterial(0x55584f);
     addBox(parkGroup,"fairground-path",[22,.06,3],[0,.01,11],pathMat,false);

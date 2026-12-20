@@ -62,6 +62,8 @@ def main() -> None:
     seen = {item["id"] for item in assets}
     runtime_paths = set()
     for item in runtime_data.get("assets", []):
+        if item.get("enabled") is False:
+            continue
         required_fields = ("id", "url", "type", "format", "size", "checksum", "required")
         missing = [field for field in required_fields if field not in item]
         if missing:

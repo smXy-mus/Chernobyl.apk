@@ -37,8 +37,8 @@ MATS = {
     "signal-green": ([0.12, 0.29, 0.16, 1], 0.08, 0.48),
 }
 
-def part(name, material, xyz, scale):
-    return {"name": name, "material": material, "translation": xyz, "scale": scale}
+def part(name, material, xyz, scale, rotation_z=0.0):
+    return {"name": name, "material": material, "translation": xyz, "scale": scale, "rotationZ": rotation_z}
 
 
 PIXEL_FONT = {
@@ -973,6 +973,161 @@ ASSETS = {
             part("side-retaining-wall-right", "concrete", [8.0, 1.5, -2.0], [.35, 3.0, 10.0]),
         ],
     },
+    "jupiter-factory-external-stair-kit": {
+        "zone": "zone-start", "target": "jupiter-factory-distant-block-shell",
+        "description": "Multi-level weathered external industrial escape stair and landing kit for the Jupiter factory shell; static architectural scenery.",
+        "parts": [
+            *[part(f"landing-{i}", "dirty-concrete", [0, 1.1+i*3.1, 0], [4.8, .22, 2.8]) for i in range(4)],
+            *[part(f"stair-flight-{i}", "dirty-concrete", [0, .52+i*3.1, 1.15], [4.1, .18, 2.2]) for i in range(3)],
+            *[part(f"stair-stringer-{i}-{side}", "oxidized-steel", [x, .72+i*3.1, 1.12], [.16, 1.9, 2.55]) for i in range(3) for side,x in enumerate((-2.05, 2.05))],
+            *[part(f"landing-rail-{i}-{side}", "oxidized-steel", [x, 1.65+i*3.1, -.92], [.10, 1.05, 2.55]) for i in range(4) for side,x in enumerate((-2.25, 2.25))],
+            *[part(f"stair-riser-{i}", "dirty-concrete", [0, .25+i*.24, .45+i*.30], [3.7, .12, .18]) for i in range(10)],
+        ],
+    },
+    "riverport-terminal-facade-kit": {
+        "zone": "zone-drainage", "target": "pripyat-riverport-terminal",
+        "description": "Riverside terminal facade module with repeated tall glazing bays, concrete piers, deep entrance canopy and weathered roof parapet.",
+        "parts": [
+            part("terminal-foundation", "dirty-concrete", [0, .18, 0], [17.0, .36, 7.0]),
+            part("terminal-roof-slab", "dirty-concrete", [0, 5.35, -.15], [17.0, .42, 6.4]),
+            part("terminal-rear-wall", "faded-cream", [0, 2.65, -2.95], [16.4, 4.9, .32]),
+            part("terminal-side-wall-left", "dirty-concrete", [-8.15, 2.65, -1.35], [.32, 4.9, 3.4]),
+            part("terminal-side-wall-right", "dirty-concrete", [8.15, 2.65, -1.35], [.32, 4.9, 3.4]),
+            *[part(f"glazing-bay-{i}", "glass-dull", [-7.0+i*2.0, 2.45, 0], [1.45, 4.2, .10]) for i in range(8)],
+            *[part(f"pier-{i}", "dirty-concrete", [-8.0+i*2.0, 2.5, .12], [.22, 5.0, .28]) for i in range(9)],
+            part("lower-spandrel", "faded-cream", [0, .55, .08], [16.2, .75, .25]),
+            part("upper-parapet", "dirty-concrete", [0, 5.05, 0], [16.4, .45, .55]),
+            part("entrance-canopy", "dirty-concrete", [0, 3.65, 1.35], [5.4, .24, 2.6]),
+            *[part(f"canopy-support-{i}", "oxidized-steel", [x, 1.8, 2.42], [.16, 3.6, .16]) for i,x in enumerate([-2.4,2.4])],
+        ],
+    },
+    "cafe-pripyat-riverside-canopy": {
+        "zone": "zone-drainage", "target": "cafe-pripyat-riverfront",
+        "description": "Small riverside cafe entrance and terrace canopy with concrete posts, faded fascia, broad windows and low terrace balustrade.",
+        "parts": [
+            part("cafe-foundation", "dirty-concrete", [0, .14, 0], [9.0, .28, 4.4]),
+            part("cafe-rear-wall", "faded-cream", [0, 1.65, -.92], [8.3, 2.9, .28]),
+            part("cafe-side-wall-left", "dirty-concrete", [-4.1, 1.65, -.1], [.28, 2.9, 1.9]),
+            part("cafe-side-wall-right", "dirty-concrete", [4.1, 1.65, -.1], [.28, 2.9, 1.9]),
+            part("fascia", "faded-cream", [0, 3.15, 0], [8.4, .55, .42]),
+            part("roof-slab", "dirty-concrete", [0, 3.48, .25], [8.8, .22, 2.5]),
+            *[part(f"support-{i}", "oxidized-steel", [x, 1.65, 1.28], [.16, 3.3, .16]) for i,x in enumerate([-3.8,0,3.8])],
+            *[part(f"window-{i}", "glass-dull", [-2.7+i*1.8, 1.55, -.12], [1.55, 2.25, .10]) for i in range(4)],
+            *[part(f"terrace-post-{i}", "oxidized-steel", [-3.3+i*1.1, .52, 2.25], [.10, 1.04, .10]) for i in range(7)],
+            part("terrace-top-rail", "oxidized-steel", [0, 1.02, 2.25], [7.0, .10, .10]),
+        ],
+    },
+
+    "hotel-polissya-facade-detail-pack": {
+        "zone": "zone-start", "target": "hotel-polissya",
+        "description": "Large architectural detail pack for the Hotel Polissya landmark: repeated recessed window surrounds, horizontal facade bands, rooftop parapet and entrance-side concrete piers.",
+        "parts": [
+            *[part(f"window-surround-{row}-{col}", "dirty-concrete", [-7.2+col*2.4, 3.1+row*2.45, .16], [1.55, 1.72, .22]) for row in range(4) for col in range(7)],
+            *[part(f"window-shadow-{row}-{col}", "dark-rubber", [-7.2+col*2.4, 3.1+row*2.45, .29], [1.15, 1.30, .08]) for row in range(4) for col in range(7)],
+            *[part(f"horizontal-belt-{i}", "faded-cream", [0, 1.75+i*2.45, .12], [18.0, .16, .28]) for i in range(5)],
+            *[part(f"vertical-pier-{i}", "dirty-concrete", [-8.4+i*4.2, 5.0, .10], [.30, 10.0, .34]) for i in range(5)],
+            part("roof-parapet", "dirty-concrete", [0, 10.25, 0], [18.4, .55, .65]),
+            part("entrance-side-column-left", "dirty-concrete", [-2.4, 1.65, .42], [.38, 3.3, .72]),
+            part("entrance-side-column-right", "dirty-concrete", [2.4, 1.65, .42], [.38, 3.3, .72]),
+        ],
+    },
+    "energetik-long-facade-extension": {
+        "zone": "zone-start", "target": "palace-of-culture-energetik",
+        "description": "Extended Energetik civic facade module with repeated vertical glazing bays, concrete fins, deep sill bands and roof coping.",
+        "parts": [
+            *[part(f"vertical-glazing-{i}", "glass-dull", [-12.0+i*2.0, 2.45, .10], [1.25, 4.0, .12]) for i in range(13)],
+            *[part(f"concrete-fin-{i}", "dirty-concrete", [-13.0+i*2.0, 2.5, .25], [.24, 5.0, .42]) for i in range(14)],
+            *[part(f"horizontal-spandrel-{i}", "faded-cream", [0, .55+i*2.0, .18], [27.0, .38, .52]) for i in range(3)],
+            part("roof-coping", "dirty-concrete", [0, 5.15, 0], [27.4, .38, .75]),
+            part("end-pier-left", "dirty-concrete", [-13.25, 2.55, .16], [.5, 5.1, .6]),
+            part("end-pier-right", "dirty-concrete", [13.25, 2.55, .16], [.5, 5.1, .6]),
+        ],
+    },
+    "prometheus-entrance-and-plaza-pack": {
+        "zone": "zone-start", "target": "cinema-prometheus",
+        "description": "Prometheus cinema entrance frontage and plaza architectural kit with broad canopy, poster recesses, facade pilasters and circular mosaic plinth.",
+        "parts": [
+            part("main-canopy", "dirty-concrete", [0, 4.15, 1.0], [13.0, .34, 2.8]),
+            *[part(f"canopy-column-{i}", "dirty-concrete", [-5.4+i*3.6, 2.0, 2.12], [.34, 4.0, .34]) for i in range(4)],
+            *[part(f"poster-recess-{i}", "dark-rubber", [-4.5+i*3.0, 2.45, .18], [1.8, 2.2, .12]) for i in range(4)],
+            *[part(f"poster-frame-{i}", "faded-cream", [-4.5+i*3.0, 2.45, .27], [1.95, 2.35, .10]) for i in range(4)],
+            part("mosaic-plinth", "dirty-concrete", [0, .48, 3.2], [4.8, .96, 1.0]),
+            *[part(f"plaza-step-{i}", "concrete", [0, .12+i*.16, 5.0+i*.55], [12.0, .22, .52]) for i in range(3)],
+            part("side-pilaster-left", "dirty-concrete", [-6.4, 2.5, .10], [.38, 5.0, .5]),
+            part("side-pilaster-right", "dirty-concrete", [6.4, 2.5, .10], [.38, 5.0, .5]),
+        ],
+    },
+    "hospital-126-courtyard-wing-pack": {
+        "zone": "zone-start", "target": "pripyat-hospital-126",
+        "description": "Hospital No.126 courtyard-side architectural extension with repeated institutional window bays, floor slab bands, corner piers and covered service entrance.",
+        "parts": [
+            *[part(f"ward-window-{row}-{col}", "glass-dull", [-8.0+col*2.25, 2.0+row*2.4, .12], [1.25, 1.55, .10]) for row in range(3) for col in range(8)],
+            *[part(f"window-reveal-{row}-{col}", "dirty-concrete", [-8.0+col*2.25, 2.0+row*2.4, .22], [1.55, 1.82, .18]) for row in range(3) for col in range(8)],
+            *[part(f"floor-band-{i}", "faded-cream", [0, .55+i*2.4, .05], [18.2, .24, .38]) for i in range(4)],
+            *[part(f"corner-pier-{i}", "dirty-concrete", [-8.9+i*17.8, 3.8, 0], [.42, 7.6, .62]) for i in range(2)],
+            part("service-canopy", "dirty-concrete", [0, 3.15, 1.2], [5.0, .24, 2.2]),
+            *[part(f"canopy-post-{i}", "oxidized-steel", [-2.2+i*4.4, 1.55, 2.15], [.14, 3.1, .14]) for i in range(2)],
+        ],
+    },
+    "jupiter-factory-window-and-stairwell-pack": {
+        "zone": "zone-start", "target": "jupiter-factory-distant-block-shell",
+        "description": "Large Jupiter factory shell detail pack with rows of empty industrial window openings, concrete mullions, weathered floor bands and vertical stairwell glazing.",
+        "parts": [
+            *[part(f"empty-window-{row}-{col}", "dark-rubber", [-9.0+col*3.0, 2.1+row*2.8, .24], [2.0, 1.8, .10]) for row in range(4) for col in range(7)],
+            *[part(f"window-mullion-{row}-{col}", "dirty-concrete", [-9.0+col*3.0, 2.1+row*2.8, .34], [.14, 1.95, .18]) for row in range(4) for col in range(7)],
+            *[part(f"floor-slab-band-{i}", "dirty-concrete", [0, .65+i*2.8, .08], [21.0, .28, .5]) for i in range(5)],
+            *[part(f"stairwell-glass-{i}", "glass-dull", [11.0, 1.6+i*2.8, .12], [1.4, 2.1, .12]) for i in range(4)],
+            part("roof-parapet", "dirty-concrete", [0, 12.0, 0], [21.5, .48, .72]),
+        ],
+    },
+    "school-number-one-courtyard-facade-pack": {
+        "zone": "zone-estate", "target": "outer-estate-school",
+        "description": "School No.1 courtyard facade detail pack with long window rhythm, concrete reveals, entrance canopy and damaged parapet sections; non-interior static architecture.",
+        "parts": [
+            *[part(f"classroom-window-{row}-{col}", "glass-dull", [-10.0+col*2.5, 2.0+row*2.4, .12], [1.55, 1.55, .10]) for row in range(2) for col in range(9)],
+            *[part(f"window-reveal-{row}-{col}", "dirty-concrete", [-10.0+col*2.5, 2.0+row*2.4, .22], [1.82, 1.82, .18]) for row in range(2) for col in range(9)],
+            *[part(f"facade-pier-{i}", "dirty-concrete", [-11.25+i*2.5, 2.6, .08], [.28, 5.2, .40]) for i in range(10)],
+            part("entrance-canopy", "dirty-concrete", [0, 3.4, 1.1], [5.4, .28, 2.4]),
+            *[part(f"canopy-post-{i}", "oxidized-steel", [-2.4+i*4.8, 1.65, 2.2], [.14, 3.3, .14]) for i in range(2)],
+            *[part(f"parapet-fragment-{i}", "dirty-concrete", [-8.0+i*5.2, 5.35, 0], [3.6, .28, .52]) for i in range(4)],
+        ],
+    },
+    "residential-nine-storey-corner-balcony-pack": {
+        "zone": "zone-start", "target": "microdistrict-2-nine-storey-east",
+        "description": "Large residential corner facade pack with repeated concrete balcony slabs, recessed balcony doors, vertical service risers and rooftop parapet.",
+        "parts": [
+            *[part(f"balcony-slab-{floor}-{bay}", "dirty-concrete", [-5.0+bay*2.5, .85+floor*2.45, .75], [2.2, .18, 1.35]) for floor in range(8) for bay in range(5)],
+            *[part(f"balcony-sidewall-{floor}-{bay}-{side}", "faded-cream", [-5.0+bay*2.5+side*1.05, 1.35+floor*2.45, .18], [.12, 1.0, 1.2]) for floor in range(8) for bay in range(5) for side in (-1,1)],
+            *[part(f"balcony-rail-{floor}-{bay}", "oxidized-steel", [-5.0+bay*2.5, 1.25+floor*2.45, 1.35], [2.1, .08, .08]) for floor in range(8) for bay in range(5)],
+            *[part(f"vertical-service-riser-{i}", "oxidized-steel", [-5.8+i*3.0, 9.0, -.12], [.12, 18.0, .12]) for i in range(4)],
+            part("roof-parapet", "dirty-concrete", [0, 10.2, 0], [13.2, .42, .65]),
+        ],
+    },
+    "pripyat-central-square-street-furniture-pack": {
+        "zone": "zone-start", "target": "cinema-prometheus",
+        "description": "Central square large public-realm kit with raised concrete planters, broad paving strips, low bollards and long weathered bench modules.",
+        "parts": [
+            *[part(f"planter-{i}", "dirty-concrete", [-9.0+i*6.0, .38, 6.0], [4.2, .76, 1.4]) for i in range(4)],
+            *[part(f"planter-soil-{i}", "weathered-wood", [-9.0+i*6.0, .79, 6.0], [3.8, .08, 1.05]) for i in range(4)],
+            *[part(f"paving-strip-{i}", "concrete", [0, .04, -8.0+i*2.0], [26.0, .08, .18]) for i in range(9)],
+            *[part(f"bollard-{i}", "dirty-concrete", [-11.0+i*2.2, .48, -2.0], [.32, .96, .32]) for i in range(11)],
+            *[part(f"bench-seat-{i}", "weathered-wood", [-9.0+i*6.0, .62, 9.0], [4.0, .14, .52]) for i in range(4)],
+            *[part(f"bench-leg-{i}", "oxidized-steel", [-10.4+i*6.0, .30, 9.0], [.14, .60, .42]) for i in range(8)],
+        ],
+    },
+    "sixteen-storey-rooftop-star-frame": {
+        "zone": "zone-start", "target": "sixteen-storey-tower",
+        "description": "Low-poly five-point Soviet rooftop star silhouette frame for the Pripyat sixteen-storey residential tower; rotated structural bars and roof mounts.",
+        "parts": [
+            part("star-edge-top-to-lower-right", "signal-red", [.375, .50, 0], [3.10, .22, .18], -1.326),
+            part("star-edge-lower-right-to-upper-left", "signal-red", [-.225, -.19, 0], [2.54, .22, .18], 2.448),
+            part("star-edge-upper-left-to-upper-right", "signal-red", [0, .62, 0], [2.40, .22, .18], 0),
+            part("star-edge-upper-right-to-lower-left", "signal-red", [.225, -.19, 0], [2.54, .22, .18], -2.448),
+            part("star-edge-lower-left-to-top", "signal-red", [-.375, .50, 0], [3.10, .22, .18], 1.326),
+            part("mounting-post-left", "oxidized-steel", [-1.0, -1.35, -.22], [.12, 1.4, .12]),
+            part("mounting-post-right", "oxidized-steel", [1.0, -1.35, -.22], [.12, 1.4, .12]),
+        ],
+    },
 }
 
 ZONE_LAYOUT = {
@@ -1072,6 +1227,20 @@ PLACEMENTS = {
 "shopping-centre-storefront-bays": {"position": [-25.0, 0.0, -23.5]},
 "music-school-window-bands": {"position": [42.0, 0.0, -43.0]},
 "avangard-stadium-terrace": {"position": [57.0, 0.0, -137.0]},
+
+"jupiter-factory-external-stair-kit": {"position": [-94.0, 0.0, -114.6]},
+"riverport-terminal-facade-kit": {"position": [128.0, 0.0, 298.0]},
+"cafe-pripyat-riverside-canopy": {"position": [116.0, 0.0, 306.0]},
+"sixteen-storey-rooftop-star-frame": {"position": [-58.0, 46.0, -80.0]},
+
+"hotel-polissya-facade-detail-pack": {"position": [55.0, 0.0, -17.85]},
+"energetik-long-facade-extension": {"position": [26.0, 0.0, -21.5]},
+"prometheus-entrance-and-plaza-pack": {"position": [75.0, 0.0, -36.5]},
+"hospital-126-courtyard-wing-pack": {"position": [74.0, 0.0, -52.0]},
+"jupiter-factory-window-and-stairwell-pack": {"position": [-78.0, 0.0, -116.1]},
+"school-number-one-courtyard-facade-pack": {"position": [0.0, 0.0, -399.0]},
+"residential-nine-storey-corner-balcony-pack": {"position": [49.1, 0.0, -61.0], "rotation": [0.0, math.pi / 2.0, 0.0]},
+"pripyat-central-square-street-furniture-pack": {"position": [75.0, 0.0, -31.0]},
 }
 
 def cube_geometry():
@@ -1126,12 +1295,21 @@ def write_gltf(asset_id, spec):
             sx, sy, sz = item["scale"]
             base = len(positions) // 3
             for index in range(0, len(cube_positions), 3):
+                rotation_z = float(item.get("rotationZ", 0.0))
+                cosine, sine = math.cos(rotation_z), math.sin(rotation_z)
+                local_x = cube_positions[index] * sx
+                local_y = cube_positions[index + 1] * sy
                 positions.extend((
-                    cube_positions[index] * sx + tx,
-                    cube_positions[index + 1] * sy + ty,
+                    local_x * cosine - local_y * sine + tx,
+                    local_x * sine + local_y * cosine + ty,
                     cube_positions[index + 2] * sz + tz,
                 ))
-                normals.extend(cube_normals[index:index + 3])
+                normal_x, normal_y, normal_z = cube_normals[index:index + 3]
+                normals.extend((
+                    normal_x * cosine - normal_y * sine,
+                    normal_x * sine + normal_y * cosine,
+                    normal_z,
+                ))
             indices.extend(base + value for value in cube_indices)
 
         position_bytes = struct.pack("<" + "f" * len(positions), *positions)

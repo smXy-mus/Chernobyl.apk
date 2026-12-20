@@ -519,7 +519,24 @@ export class World {
     // storage tanks and a rail spur; deliberately orthogonal and hard-surfaced.
     pad("industrial-yard-apron",250,-245,154,132,0x454943);
     road("industrial-yard-main-road",250,-245,8,145);
-    for(let i=0;i<4;i++)block("industrial-long-workshop-"+i,198+i*35,-220,25,15,7.5+i%2*2,i%2?brick:pale,2);
+    const loadingDoors=[],loadingDockItems=[],ventItems=[];
+    for(let i=0;i<4;i++){
+      const x=198+i*35;
+      block("industrial-long-workshop-"+i,x,-220,25,15,7.5+i%2*2,i%2?brick:pale,2);
+      for(const offset of [-6.5,6.5]){
+        loadingDoors.push({x:x+offset,y:2.1,z:-212.38});
+        loadingDockItems.push({x:x+offset,y:.28,z:-208.8});
+      }
+      ventItems.push({x,y:7.8+i%2*2,z:-220});
+    }
+    const loadingDoorMaterial=makeMaterial(0x343a35);
+    instanceBatch("industrial-workshop-loading-doors",new THREE.BoxGeometry(4.6,4.2,.12),loadingDoorMaterial,loadingDoors);
+    instanceBatch("industrial-workshop-loading-docks",new THREE.BoxGeometry(6.5,.55,4),concrete,loadingDockItems);
+    instanceBatch("industrial-workshop-roof-vents",new THREE.BoxGeometry(1.4,.7,1.4),rust,ventItems);
+    for(let i=0;i<loadingDockItems.length;i++){
+      const p=loadingDockItems[i];
+      this.addCollider({type:"aabb",id:"industrial-loading-dock-collider-"+i,min:[p.x-3.25,0,p.z-2],max:[p.x+3.25,.56,p.z+2]});
+    }
     const tankPositions=[];for(let i=0;i<3;i++){
       const tankX=210+i*39;tankPositions.push({x:tankX,y:4,z:-286});
       this.addCollider({type:"aabb",id:"industrial-storage-tank-collider-"+i,min:[tankX-5,0,-291],max:[tankX+5,8.5,-281]});

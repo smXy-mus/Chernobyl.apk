@@ -37,6 +37,7 @@ jobs:
           node --experimental-default-type=module tests/quest-manager-smoke.mjs
           node --experimental-default-type=module tests/engine-module-smoke.mjs
           node --experimental-default-type=module tests/engine-systems-smoke.mjs
+          node --experimental-default-type=module tests/combat-bridge-smoke.mjs
 
       - name: Run browser asset and WebGL smoke tests
         run: |

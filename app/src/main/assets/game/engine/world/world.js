@@ -484,6 +484,27 @@ export class World {
     road("west-cross-avenue",-265,0,10,250);
     road("east-cross-avenue",265,0,10,250);
 
+    // Faded lane markings make the connectors read as roads rather than flat strips.
+    const zRoadDashes=[],xRoadDashes=[],zRoadEdges=[],xRoadEdges=[];
+    for(const x of [-125,125]){
+      for(let z=-268;z<=-102;z+=8)zRoadDashes.push({x,y:.008,z});
+      for(let z=18;z<=192;z+=8)zRoadDashes.push({x,y:.008,z});
+      for(const z of [-185,105])for(const side of [-1,1])zRoadEdges.push({x:x+side*4.45,y:.006,z,sz:180});
+    }
+    for(const z of [-265,205]){
+      for(let x=-126;x<=126;x+=8)xRoadDashes.push({x,y:.008,z});
+      for(const side of [-1,1])xRoadEdges.push({x,y:.006,z:z+side*4.45,sx:260});
+    }
+    for(const x of [-265,265]){
+      for(let z=-120;z<=120;z+=8)zRoadDashes.push({x,y:.008,z});
+      for(const side of [-1,1])zRoadEdges.push({x:x+side*4.45,y:.006,z,sz:250});
+    }
+    const lanePaint=makeMaterial(0x9b9b80);
+    instanceBatch("district-road-center-dashes-z",new THREE.BoxGeometry(.12,.018,2.6),lanePaint,zRoadDashes);
+    instanceBatch("district-road-center-dashes-x",new THREE.BoxGeometry(2.6,.018,.12),lanePaint,xRoadDashes);
+    instanceBatch("district-road-edge-lines-z",new THREE.BoxGeometry(.08,.014,1),lanePaint,zRoadEdges.map(p=>({x:p.x,y:p.y,z:p.z,sz:1})));
+    instanceBatch("district-road-edge-lines-x",new THREE.BoxGeometry(1,.014,.08),lanePaint,xRoadEdges.map(p=>({x:p.x,y:p.y,z:p.z,sx:1})));
+
     // District A — overgrown woodland edge: broken service tracks, irregular tree belts,
     // a small ranger/utility hut and a clearing; no regular urban street grid.
     pad("woodland-clearing",-250,-245,142,132,0x3e493c);

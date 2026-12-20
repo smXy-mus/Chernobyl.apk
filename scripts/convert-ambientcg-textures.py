@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Convert a small, explicit ambientCG subset into bundled KTX2 textures.
+
+Requires downloaded source ZIPs in assets/source-textures/ and Basis Universal
+(basisu) on PATH. Source archives and extracted JPGs never enter the APK.
+"""
+import hashlib
+import json
+import shutil
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_DIR = ROOT / "assets/source-textures"
+OUTPUT_DIR = ROOT / "app/src/main/assets/textures/surfaces"
+RUNTIME_FILE = ROOT / "assets/manifest/runtime-assets.json"
+
+# Keep the initial level's decoded texture set deliberately small.
+SELECTION = {
+    "Concrete043B": ("pripyat-ground", "surface-concrete043b-color", (16, 16)),
+    "Asphalt001": ("avenue-road-surface", "surface-asphalt001-color", (8, 8)),
+    "Plaster001": ("hotel-polissya-shell", "surface-plaster001-color", (2, 2)),
+    "Rust001": ("cabinet-body", "surface-rust001-color", (1, 1)),
+    "Wood001": ("bench-seat", "surface-wood001-color", (1, 1)),
+    "Metal001": ("lamp-post", "surface-metal001-color", (1, 1)),
+}
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def main():
+    basisu = shutil.which("basisu")
+    if not basisu:
+        raise SystemExit("basisu was not found. Install Basis Universal and add basisu to PATH.")
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    data = json.loads(RUNTIME_FILE.read_text(encoding="utf-8"))
+    runtime_assets = {item["id"]: item for item in data.get("assets", [])}
+    converted = 0
+
+    for pack, (target, asset_id, repeat) in SELECTION.items():
+        archive = SOURCE_DIR / f"{pack}_1K-JPG.zip"
+        if not archive.is_file():
+            raise SystemExit(f"Missing source archive: {archive}")
+        with tempfile.TemporaryDirectory(prefix="chernobyl-texture-") as temp:
+            temp_dir = Path(temp)
+            with zipfile.ZipFile(archive) as zipped:
+                candidates = [name for name in zipped.namelist()
+                              if name.lower().endswith((".jpg", ".jpeg"))]
+                color_maps = [name for name in candidates
+                              if "_color." in name.lower() or name.lower().endswith("color.jpg")]
+                if not color_maps:
+                    raise SystemExit(f"No Color JPG map found in {archive.name}")
+                extracted = temp_dir / Path(color_maps[0]).name
+                extracted.write_bytes(zipped.read(color_maps[0]))
+            output = OUTPUT_DIR / f"{asset_id}.ktx2"
+            command = [basisu, "-ktx2", "-uastc", "-uastc_rdo_l", "1.0",
+                       "-mipmap", "-validate_output", "-output_file", str(output),
+                       str(extracted)]
+            subprocess.run(command, check=True)
+            if not output.is_file() or output.stat().st_size == 0:
+                raise SystemExit(f"Basis Universal did not create {output}")
+            subprocess.run([basisu, "-validate", str(output)], check=True,
+                           stdout=subprocess.DEVNULL)
+            runtime_assets[asset_id] = {
+                "id": asset_id,
+                "url": output.relative_to(ROOT / "app/src/main/assets").as_posix(),
+                "type": "texture",
+                "format": "ktx2",
+                "size": output.stat().st_size,
+                "checksum": sha256(output),
+                "required": True,
+                "enabled": True,
+                "bundled": True,
+                "zone": "zone-start",
+                "target": target,
+                "slot": "map",
+                "colorSpace": "srgb",
+                "repeat": list(repeat),
+                "license": "CC0",
+                "author": "ambientCG",
+                "source": f"https://ambientcg.com/view?id={pack}",
+            }
+            converted += 1
+
+    data["assets"] = sorted(runtime_assets.values(), key=lambda item: item["id"])
+    data["version"] = int(data.get("version", 1)) + 1
+    RUNTIME_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                            encoding="utf-8")
+    print(f"Converted and validated {converted} KTX2 textures.")
+    print("Next: python3 scripts/build-asset-manifest.py")
+
+
+if __name__ == "__main__":
+    main()

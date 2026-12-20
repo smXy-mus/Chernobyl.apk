@@ -533,10 +533,14 @@ export class World {
     instanceBatch("industrial-workshop-loading-doors",new THREE.BoxGeometry(4.6,4.2,.12),loadingDoorMaterial,loadingDoors);
     instanceBatch("industrial-workshop-loading-docks",new THREE.BoxGeometry(6.5,.55,4),concrete,loadingDockItems);
     instanceBatch("industrial-workshop-roof-vents",new THREE.BoxGeometry(1.4,.7,1.4),rust,ventItems);
+    const loadingRampItems=[],loadingRampAngle=Math.atan(.55/2);
     for(let i=0;i<loadingDockItems.length;i++){
       const p=loadingDockItems[i];
       this.addCollider({type:"aabb",id:"industrial-loading-dock-collider-"+i,min:[p.x-3.25,0,p.z-2],max:[p.x+3.25,.56,p.z+2]});
+      loadingRampItems.push({x:p.x,y:.28,z:-211.8,rx:loadingRampAngle});
+      this.addRamp({minX:p.x-3.25,maxX:p.x+3.25,minZ:-212.8,maxZ:-210.8,startY:.55,endY:0,axis:"z"});
     }
+    instanceBatch("industrial-workshop-loading-ramps",new THREE.BoxGeometry(6.5,.08,2),concrete,loadingRampItems);
     const tankPositions=[];for(let i=0;i<3;i++){
       const tankX=210+i*39;tankPositions.push({x:tankX,y:4,z:-286});
       this.addCollider({type:"aabb",id:"industrial-storage-tank-collider-"+i,min:[tankX-5,0,-291],max:[tankX+5,8.5,-281]});

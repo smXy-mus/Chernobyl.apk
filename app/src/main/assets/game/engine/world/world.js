@@ -707,12 +707,14 @@ export class World {
     const trackBeds=[],sleepers=[],rails=[];
     for(let t=0;t<3;t++){
       const z=190+t*35;trackBeds.push({x:250,y:-.025,z});
-      for(let i=0;i<30;i++)sleepers.push({x:174+i*5.2,y:.12,z});
-      for(const x of [174,326])rails.push({x,y:.23,z});
+      for(let i=0;i<34;i++)sleepers.push({x:166+i*5.2,y:.12,z});
+      for(const offset of [-.72,.72])rails.push({x:250,y:.23,z:z+offset});
     }
-    instanceBatch("railway-track-beds",new THREE.BoxGeometry(158,.05,3),asphalt,trackBeds);
+    // Extend the two eastern track crossings through the access road; all three
+    // ballast strips now remain continuous beneath the marked level crossings.
+    instanceBatch("railway-track-beds",new THREE.BoxGeometry(180,.05,3),asphalt,trackBeds);
     instanceBatch("railway-sleepers",new THREE.BoxGeometry(2.8,.12,.32),rust,sleepers);
-    instanceBatch("railway-rails",new THREE.BoxGeometry(.13,.16,158),makeMaterial(0x77766b),rails);
+    instanceBatch("railway-rails",new THREE.BoxGeometry(180,.16,.13),makeMaterial(0x77766b),rails);
     const station=block("railway-depot",286,292,32,18,6.2,brick,2);
     station.userData.landmark="Yaniv railway station";
     // The station faces the platform: a recessed passenger entrance, tall ticket-hall
@@ -786,6 +788,158 @@ export class World {
     }
     instanceBatch("drainage-maintenance-bridges",new THREE.BoxGeometry(12,.5,42),concrete,bridgeItems);
     trees("drainage-reeds-and-willows",0,335,56,105,48,"willow");
+
+    // District G — Yanivsky Zaton cargo quay: a separate freight waterfront,
+    // connected to the railway by a controlled level crossing. The four-crane
+    // landmark is positioned over a hard-surfaced cargo apron, not empty terrain.
+    pad("yaniv-cargo-quay-apron",300,330,194,74,0x484d46);
+    road("yaniv-cargo-port-access-road",335,242.5,9,85);
+    road("yaniv-cargo-yard-entry-road",310,285,50,9);
+    const cargoCrossing=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);
+    cargoCrossing.position.set(335,.025,260);cargoCrossing.name="yaniv-cargo-rail-crossing-deck";this.scene.add(cargoCrossing);
+    const cargoCrossingNorth=new THREE.Mesh(new THREE.BoxGeometry(9,.08,7),concrete);
+    cargoCrossingNorth.position.set(335,.025,225);cargoCrossingNorth.name="yaniv-cargo-rail-crossing-deck-north";this.scene.add(cargoCrossingNorth);
+    const cargoCrossingPosts=[],cargoCrossingArms=[],cargoCrossingSignalPosts=[],cargoCrossingSignalHeads=[];
+    for(const z of [220.2,229.8,255.2,264.8]){
+      cargoCrossingPosts.push({x:330.5,y:1.35,z});
+      cargoCrossingArms.push({x:335,y:2.55,z});
+      cargoCrossingSignalPosts.push({x:339.5,y:1.8,z});
+      cargoCrossingSignalHeads.push({x:339.5,y:2.75,z});
+      this.addCollider({type:"aabb",id:"yaniv-cargo-crossing-gate-post-collider-"+z,min:[330.4,0,z-.1],max:[330.6,2.7,z+.1]});
+      this.addCollider({type:"aabb",id:"yaniv-cargo-crossing-signal-post-collider-"+z,min:[339.4,0,z-.1],max:[339.6,3.2,z+.1]});
+    }
+    instanceBatch("yaniv-cargo-crossing-gate-posts",new THREE.BoxGeometry(.18,2.7,.18),rust,cargoCrossingPosts);
+    instanceBatch("yaniv-cargo-crossing-gate-arms",new THREE.BoxGeometry(9,.12,.16),makeMaterial(0xb2a58a),cargoCrossingArms);
+    instanceBatch("yaniv-cargo-crossing-signal-posts",new THREE.CylinderGeometry(.13,.16,3.6,6),rust,cargoCrossingSignalPosts);
+    instanceBatch("yaniv-cargo-crossing-signal-heads",new THREE.BoxGeometry(.58,.82,.38),makeMaterial(0x5b3830),cargoCrossingSignalHeads);
+    const cargoSignalRed=[],cargoSignalAmber=[];
+    for(const z of [220.2,229.8,255.2,264.8])for(const side of [-1,1]){
+      cargoSignalRed.push({x:339.5,y:2.98,z:z+side*.205});
+      cargoSignalAmber.push({x:339.5,y:2.56,z:z+side*.205});
+    }
+    const cargoRedLamp=new THREE.MeshStandardMaterial({color:0xb83f32,emissive:0x4a1009,roughness:.48});
+    const cargoAmberLamp=new THREE.MeshStandardMaterial({color:0xc18a35,emissive:0x49300b,roughness:.5});
+    instanceBatch("yaniv-cargo-crossing-red-lenses",new THREE.SphereGeometry(.14,8,6),cargoRedLamp,cargoSignalRed);
+    instanceBatch("yaniv-cargo-crossing-amber-lenses",new THREE.SphereGeometry(.14,8,6),cargoAmberLamp,cargoSignalAmber);
+    const cargoSpurCrossing=new THREE.Mesh(new THREE.BoxGeometry(8,.08,3.8),concrete);
+    cargoSpurCrossing.position.set(326,.025,285);cargoSpurCrossing.name="yaniv-cargo-rail-spur-crossing-deck";this.scene.add(cargoSpurCrossing);
+    const cargoRailBed=new THREE.Mesh(new THREE.BoxGeometry(3.2,.06,72),asphalt);
+    cargoRailBed.position.set(326,.035,296);cargoRailBed.name="yaniv-cargo-rail-spur-bed";this.scene.add(cargoRailBed);
+    const cargoSleepers=[],cargoRails=[];
+    for(let i=0;i<18;i++)cargoSleepers.push({x:326,y:.13,z:262+i*4});
+    for(const x of [325.35,326.65])cargoRails.push({x,y:.23,z:296});
+    instanceBatch("yaniv-cargo-rail-spur-sleepers",new THREE.BoxGeometry(2.8,.12,.34),rust,cargoSleepers);
+    instanceBatch("yaniv-cargo-rail-spur-rails",new THREE.BoxGeometry(.14,.16,72),makeMaterial(0x77766b),cargoRails);
+    const cargoRailBuffers=[];
+    for(const x of [325.35,326.65])cargoRailBuffers.push({x,y:.62,z:332.2});
+    instanceBatch("yaniv-cargo-rail-spur-buffer-stops",new THREE.BoxGeometry(.3,1.05,1.2),rust,cargoRailBuffers);
+
+    // Two loading sheds flank the crane working area; doors and docks face the apron.
+    const cargoWest=block("yaniv-cargo-warehouse-west",220,307,28,20,8.2,brick,2);
+    const cargoEast=block("yaniv-cargo-warehouse-east",380,307,28,20,8.2,pale,2);
+    cargoWest.userData.landmark="Yanivsky Zaton west freight shed";
+    cargoEast.userData.landmark="Yanivsky Zaton east freight shed";
+    const cargoDoors=[],cargoDocks=[],cargoRoofVents=[];
+    for(const x of [213,220,227,373,380,387]){
+      cargoDoors.push({x,y:2.45,z:317.12});
+      cargoDocks.push({x,y:.32,z:320.2});
+    }
+    for(const x of [214,226,374,386])cargoRoofVents.push({x,y:8.7,z:307});
+    instanceBatch("yaniv-cargo-warehouse-loading-doors",new THREE.BoxGeometry(3.4,4.9,.12),makeMaterial(0x303733),cargoDoors);
+    instanceBatch("yaniv-cargo-warehouse-loading-docks",new THREE.BoxGeometry(5,.64,3.8),concrete,cargoDocks);
+    instanceBatch("yaniv-cargo-warehouse-roof-vents",new THREE.BoxGeometry(1.6,.7,1.5),rust,cargoRoofVents);
+    const cargoDockHazard=[],cargoDockBumpers=[],cargoDrainGrates=[];
+    for(const x of [213,220,227,373,380,387]){
+      for(let stripe=0;stripe<5;stripe++)cargoDockHazard.push({x:x-1.6+stripe*.8,y:.055,z:323.1});
+      cargoDockBumpers.push({x,y:.48,z:318.1});
+      cargoDrainGrates.push({x,y:.075,z:291.5});
+    }
+    instanceBatch("yaniv-cargo-dock-hazard-stripes",new THREE.BoxGeometry(.36,.035,1.25),makeMaterial(0x9a8b4e),cargoDockHazard);
+    instanceBatch("yaniv-cargo-dock-bumpers",new THREE.BoxGeometry(1.2,.9,.28),rust,cargoDockBumpers);
+    instanceBatch("yaniv-cargo-warehouse-drain-grates",new THREE.BoxGeometry(4.2,.04,.65),makeMaterial(0x343a36),cargoDrainGrates);
+
+    // Weathered intermodal containers: three faded paint families, ribbed long sides,
+    // corner castings and a small number of double-stacked units.
+    const cargoContainerPositions=[
+      {x:244,y:1.35,z:296},{x:258,y:1.35,z:296},{x:342,y:1.35,z:296},{x:356,y:1.35,z:296},
+      {x:244,y:1.35,z:330},{x:258,y:1.35,z:330},{x:342,y:1.35,z:330},{x:356,y:1.35,z:330}
+    ];
+    const cargoContainerUpper=[{x:244,y:4.05,z:296},{x:356,y:4.05,z:330}];
+    const containerRust=makeMaterial(0x675044),containerBlue=makeMaterial(0x4c5a5a),containerGreen=makeMaterial(0x59604b);
+    instanceBatch("yaniv-cargo-containers-rust",new THREE.BoxGeometry(12,2.6,2.6),containerRust,cargoContainerPositions.filter((_,i)=>i%3===0));
+    instanceBatch("yaniv-cargo-containers-blue",new THREE.BoxGeometry(12,2.6,2.6),containerBlue,cargoContainerPositions.filter((_,i)=>i%3===1));
+    instanceBatch("yaniv-cargo-containers-green",new THREE.BoxGeometry(12,2.6,2.6),containerGreen,cargoContainerPositions.filter((_,i)=>i%3===2));
+    instanceBatch("yaniv-cargo-containers-upper",new THREE.BoxGeometry(12,2.6,2.6),containerRust,cargoContainerUpper);
+    for(const [index,p] of [...cargoContainerPositions,...cargoContainerUpper].entries()){
+      this.addCollider({type:"aabb",id:"yaniv-cargo-container-collider-"+index,min:[p.x-6,p.y-1.3,p.z-1.3],max:[p.x+6,p.y+1.3,p.z+1.3]});
+    }
+    const containerRibs=[];
+    for(const p of [...cargoContainerPositions,...cargoContainerUpper]){
+      for(let i=0;i<13;i++)for(const side of [-1,1])containerRibs.push({x:p.x-5.45+i*.91,y:p.y,z:p.z+side*1.31});
+    }
+    instanceBatch("yaniv-cargo-container-corrugation",new THREE.BoxGeometry(.075,2.35,.055),makeMaterial(0x777367),containerRibs);
+    const containerCorners=[];
+    for(const p of [...cargoContainerPositions,...cargoContainerUpper])for(const sx of [-1,1])for(const sz of [-1,1])containerCorners.push({x:p.x+sx*5.82,y:p.y,z:p.z+sz*1.31});
+    instanceBatch("yaniv-cargo-container-corner-castings",new THREE.BoxGeometry(.22,2.72,.22),rust,containerCorners);
+    const containerEndDoors=[],containerLockBars=[];
+    for(const p of [...cargoContainerPositions,...cargoContainerUpper])for(const side of [-1,1])for(const leaf of [-1,1]){
+      containerEndDoors.push({x:p.x+side*6.06,y:p.y,z:p.z+leaf*.62});
+      containerLockBars.push({x:p.x+side*6.13,y:p.y,z:p.z+leaf*.62});
+    }
+    instanceBatch("yaniv-cargo-container-end-doors",new THREE.BoxGeometry(.08,2.25,1.15),containerBlue,containerEndDoors);
+    instanceBatch("yaniv-cargo-container-lock-bars",new THREE.BoxGeometry(.09,2.35,.09),rust,containerLockBars);
+
+    // Quay edge, shallow basin and bollards complete the waterfront silhouette.
+    const cargoWater=new THREE.Mesh(new THREE.PlaneGeometry(176,48),new THREE.MeshStandardMaterial({color:0x354744,roughness:.3,metalness:.16}));
+    cargoWater.rotation.x=-Math.PI/2;cargoWater.position.set(300,.025,394);cargoWater.name="yaniv-cargo-quay-water";this.scene.add(cargoWater);
+    this.addCollider({type:"aabb",id:"yaniv-cargo-water-basin-collider",min:[211,0,369.2],max:[389,3,418]});
+    const quayWall=new THREE.Mesh(new THREE.BoxGeometry(180,1.6,1.2),concrete);
+    quayWall.position.set(300,.8,368.6);quayWall.name="yaniv-cargo-quay-retaining-wall";this.scene.add(quayWall);
+    this.addCollider({type:"aabb",id:"yaniv-cargo-quay-edge-collider",min:[210,0,368],max:[390,1.6,369.2]});
+    for(const [id,min,max] of [
+      ["yaniv-cargo-water-west-wall",[210,0,370],[211.2,1.6,418]],
+      ["yaniv-cargo-water-east-wall",[388.8,0,370],[390,1.6,418]],
+      ["yaniv-cargo-water-south-wall",[210,0,417],[390,1.6,418.2]]
+    ])this.addCollider({type:"aabb",id,min,max});
+    const quayBollards=[],quayLights=[];
+    for(let i=0;i<15;i++){
+      const x=216+i*12;
+      if(x<280||x>320)quayBollards.push({x,y:.58,z:367.45});
+      if(i%3===0&&(x<280||x>320))quayLights.push({x,y:4.2,z:361});
+    }
+
+    const quayFenders=[],quayLadders=[],quayLadderRungs=[];
+    for(const x of [230,250,270,330,350,370]){
+      quayFenders.push({x,y:.52,z:367.78,rx:Math.PI/2});
+      for(const side of [-1,1])quayLadders.push({x:x+side*.34,y:.72,z:367.82});
+      for(let rung=0;rung<5;rung++)quayLadderRungs.push({x,y:.22+rung*.28,z:367.82});
+    }
+    instanceBatch("yaniv-cargo-quay-rubber-fenders",new THREE.CylinderGeometry(.42,.42,.3,10),makeMaterial(0x303431),quayFenders);
+    instanceBatch("yaniv-cargo-quay-ladder-rails",new THREE.BoxGeometry(.09,1.55,.09),makeMaterial(0x77766b),quayLadders);
+    instanceBatch("yaniv-cargo-quay-ladder-rungs",new THREE.BoxGeometry(.78,.08,.08),makeMaterial(0x77766b),quayLadderRungs);
+    instanceBatch("yaniv-cargo-quay-bollards",new THREE.CylinderGeometry(.22,.28,1.16,8),rust,quayBollards);
+    instanceBatch("yaniv-cargo-quay-light-poles",new THREE.CylinderGeometry(.11,.15,8.4,6),rust,quayLights);
+    const quayLampHeads=quayLights.map(p=>({x:p.x,y:8.2,z:p.z}));
+    instanceBatch("yaniv-cargo-quay-light-heads",new THREE.BoxGeometry(.9,.22,.35),pale,quayLampHeads);
+
+    // Perimeter fencing leaves the railway access and quay service lane open.
+    const cargoFencePosts=[],cargoFenceSideRails=[],cargoFenceCrossRails=[];
+    for(const x of [205,395])for(let z=280;z<=358;z+=8)cargoFencePosts.push({x,y:1.15,z});
+    for(const z of [280,358]){
+      for(let x=205;x<=395;x+=8)if(!((z===280&&x>=277&&x<=343)||(z===358&&x>=280&&x<=320)))cargoFencePosts.push({x,y:1.15,z});
+    }
+    for(const x of [205,395])for(let z=284;z<=354;z+=8)for(const y of [.65,1.75])cargoFenceSideRails.push({x,y,z});
+    for(const z of [280,358])for(let x=209;x<=391;x+=8)if(!((z===280&&x>=277&&x<=343)||(z===358&&x>=280&&x<=320)))for(const y of [.65,1.75])cargoFenceCrossRails.push({x,y,z});
+    instanceBatch("yaniv-cargo-yard-fence-posts",new THREE.BoxGeometry(.16,2.3,.16),rust,cargoFencePosts);
+    instanceBatch("yaniv-cargo-yard-fence-side-rails",new THREE.BoxGeometry(.12,.12,8),rust,cargoFenceSideRails);
+    instanceBatch("yaniv-cargo-yard-fence-cross-rails",new THREE.BoxGeometry(8,.12,.12),rust,cargoFenceCrossRails);
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-west-fence",min:[204.9,0,280],max:[205.1,2.3,358]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-east-fence",min:[394.9,0,280],max:[395.1,2.3,358]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-north-fence-west",min:[205,0,279.9],max:[277,2.3,280.1]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-north-fence-east",min:[343,0,279.9],max:[395,2.3,280.1]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence-west",min:[205,0,357.9],max:[280,2.3,358.1]});
+    this.addCollider({type:"aabb",id:"yaniv-cargo-yard-south-fence-east",min:[320,0,357.9],max:[395,2.3,358.1]});
+    this.landmarks.push({id:"yanivsky-zaton-cargo-port",name:"Грузовой порт Янивского затона",position:[300,0,350]});
 
     // District F — outer residential estate: larger slab blocks, parking courts,
     // open green strips and a school-like low civic building.

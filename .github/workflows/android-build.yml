@@ -63,6 +63,24 @@ jobs:
             app/src/main/assets/textures/surfaces/surface-plaster001-color.ktx2
             app/src/main/assets/textures/surfaces/surface-rust001-color.ktx2
             app/src/main/assets/textures/surfaces/surface-wood001-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-asphalt001-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-asphalt001-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-bricks100-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-bricks100-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete043b-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-concrete043b-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-ground111-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-ground111-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-metal001-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-metal001-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-metal010-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-metal010-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-plaster001-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-plaster001-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-rust001-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-rust001-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-wood001-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-wood001-roughness.ktx2
           )
           missing=0
           for file in "${required[@]}"; do
@@ -75,7 +93,7 @@ jobs:
             python3 scripts/convert-ambientcg-textures.py
             rm -rf assets/source-textures
           else
-            echo "All nine KTX2 runtime textures are already present; skipping source download and conversion."
+            echo "All 27 KTX2 PBR maps are already present; skipping source download and conversion."
           fi
           python3 scripts/build-asset-manifest.py
           python3 scripts/check-runtime-manifest.py

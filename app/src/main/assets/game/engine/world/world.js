@@ -733,7 +733,10 @@ export class World {
     stationDetail("yaniv-station-canopy",new THREE.BoxGeometry(17,.22,2.1),rust,286,3.15,281.75);
     for(let i=0;i<7;i++)stationDetail("yaniv-station-canopy-pier-"+i,new THREE.BoxGeometry(.22,2.95,.24),rust,278.5+i*2.5,1.48,281.05);
     for(let i=0;i<5;i++)stationDetail("yaniv-station-window-bay-"+i,new THREE.BoxGeometry(1.55,1.95,.10),stationGlass,278+i*4,2.9,301.12);
-    stationDetail("yaniv-station-roof-cornice",new THREE.BoxGeometry(33,.32,19),rust,286,6.42,292);
+    stationDetail("yaniv-station-roof-cornice-front",new THREE.BoxGeometry(33,.3,.28),rust,286,6.35,282.95);
+    stationDetail("yaniv-station-roof-cornice-back",new THREE.BoxGeometry(33,.3,.28),rust,286,6.35,301.05);
+    stationDetail("yaniv-station-roof-cornice-west",new THREE.BoxGeometry(.28,.3,18),rust,270,6.35,292);
+    stationDetail("yaniv-station-roof-cornice-east",new THREE.BoxGeometry(.28,.3,18),rust,302,6.35,292);
     block("railway-platform-shelter",213,275,25,7,3.4,pale,0);
     const platform=new THREE.Mesh(new THREE.BoxGeometry(150,.4,6),concrete);
     platform.position.set(250,.2,268);platform.name="railway-platform";this.scene.add(platform);

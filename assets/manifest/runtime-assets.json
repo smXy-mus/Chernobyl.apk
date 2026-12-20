@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 20,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -299,6 +299,84 @@
       "source": "https://ambientcg.com/view?id=Bricks100"
     },
     {
+      "id": "surface-concrete034-color",
+      "url": "textures/surfaces/surface-concrete034-color.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 403061,
+      "checksum": "c04b3cda472a5ae46bc2fdb0b90fef97ac1bcbbd47b10901d1fe502e40ef7743",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "zones": [
+        "zone-start"
+      ],
+      "target": "outer-estate-school",
+      "targets": [],
+      "slot": "map",
+      "colorSpace": "srgb",
+      "repeat": [
+        3,
+        3
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Concrete034"
+    },
+    {
+      "id": "surface-concrete034-normal",
+      "url": "textures/surfaces/surface-concrete034-normal.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 614950,
+      "checksum": "d65f6783414bd64bea61f838c3bd094cd7e1ea402961893ece355aa7edc55450",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "zones": [
+        "zone-start"
+      ],
+      "target": "outer-estate-school",
+      "targets": [],
+      "slot": "normalMap",
+      "colorSpace": "linear",
+      "repeat": [
+        3,
+        3
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Concrete034"
+    },
+    {
+      "id": "surface-concrete034-roughness",
+      "url": "textures/surfaces/surface-concrete034-roughness.ktx2",
+      "type": "texture",
+      "format": "ktx2",
+      "size": 377697,
+      "checksum": "4bf03e2c5fc9fdaab3427921d5abf7adaea508390cb9dd2ce4be05fa86b76171",
+      "required": true,
+      "enabled": true,
+      "bundled": true,
+      "zone": "zone-start",
+      "zones": [
+        "zone-start"
+      ],
+      "target": "outer-estate-school",
+      "targets": [],
+      "slot": "roughnessMap",
+      "colorSpace": "linear",
+      "repeat": [
+        3,
+        3
+      ],
+      "license": "CC0",
+      "author": "ambientCG",
+      "source": "https://ambientcg.com/view?id=Concrete034"
+    },
+    {
       "id": "surface-concrete038-color",
       "url": "textures/surfaces/surface-concrete038-color.ktx2",
       "type": "texture",
@@ -514,8 +592,8 @@
       "url": "textures/surfaces/surface-concrete043b-normal.ktx2",
       "type": "texture",
       "format": "ktx2",
-      "size": 1201395,
-      "checksum": "d972259630e728117ab31ad19c26481d9b781ce98627bce2e68a6a0763ce925a",
+      "size": 1201405,
+      "checksum": "cfba7302bf02555df687e391d35a179e2e9b6d95f65444ff64472e71ed87c10a",
       "required": true,
       "enabled": true,
       "bundled": true,
@@ -984,8 +1062,8 @@
       "url": "textures/surfaces/surface-metal001-normal.ktx2",
       "type": "texture",
       "format": "ktx2",
-      "size": 445278,
-      "checksum": "c900b9fd12c2594171703fa50583b89795033e024c9eebce92152af07718ae90",
+      "size": 445279,
+      "checksum": "2cfb40c5e5e0a8849c825ea70f94f8087f94421f5e6253c965be63fa2a51be4c",
       "required": true,
       "enabled": true,
       "bundled": true,
@@ -1635,8 +1713,8 @@
       "url": "textures/surfaces/surface-tiles001-color.ktx2",
       "type": "texture",
       "format": "ktx2",
-      "size": 847435,
-      "checksum": "6707c76b1023839c1aef33c69e9dec3318cdfbd455c8d52d53bbf080d7c778e9",
+      "size": 847436,
+      "checksum": "11914259856ef13df444f4ea76e0bb28fea52f503248110a78bb103022e1cf62",
       "required": true,
       "enabled": true,
       "bundled": true,

@@ -67,9 +67,9 @@ assert.ok(environment.signPivot.rotation.z>0.1,"road sign did not animate its fa
 assert.equal(environment.interact(signPlayer),false,"toppled road sign remained interactive");
 assert.ok(envMessages.some(message=>message.includes("знак")),"road sign interaction did not notify the UI");
 const doorPlayer={position:new THREE.Vector3(-5.35,0,-2.0),forward:new THREE.Vector3(0,0,-1)};
+assert.ok(environment.doorCollider&&world.colliders.includes(environment.doorCollider),"closed service door collider was not registered");
 assert.equal(environment.interact(doorPlayer),true,"nearby service door interaction was not detected");
 assert.equal(environment.doorOpen,true,"service door state was not marked open");
-assert.equal(world.colliders.includes(environment.doorCollider),true,"closed service door collider was not registered");
 for(let i=0;i<30;i++)environment.update(1/60);
 assert.ok(environment.doorPivot.rotation.y<-.9,"service door did not animate open");
 assert.equal(environment.doorCollider,null,"opened service door retained its collision blocker");

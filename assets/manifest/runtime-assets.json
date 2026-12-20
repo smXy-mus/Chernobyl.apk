@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -1427,23 +1427,48 @@
   "localAssets": {
     "models/props/field-radio.gltf": {
       "required": true,
-      "zone": "zone-start"
+      "zone": "zone-start",
+      "position": [
+        1.5,
+        0.72,
+        -4.0
+      ]
     },
     "models/props/bus-stop-prop-kit.gltf": {
       "required": true,
-      "zone": "zone-start"
+      "zone": "zone-start",
+      "position": [
+        24.0,
+        0.0,
+        -28.0
+      ]
     },
     "models/props/pripyat-bench.gltf": {
       "required": true,
-      "zone": "zone-start"
+      "zone": "zone-start",
+      "position": [
+        18.0,
+        0.0,
+        -8.0
+      ]
     },
     "models/props/pripyat-street-lamp.gltf": {
       "required": true,
-      "zone": "zone-start"
+      "zone": "zone-start",
+      "position": [
+        11.0,
+        0.0,
+        -18.0
+      ]
     },
     "models/props/pripyat-electrical-cabinet.gltf": {
       "required": true,
-      "zone": "zone-start"
+      "zone": "zone-start",
+      "position": [
+        -12.0,
+        0.0,
+        -16.0
+      ]
     },
     "audio/ambience/pripyat-wind.ogg": {
       "required": true,
@@ -1455,7 +1480,12 @@
       "target": "railway-signals",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        268.0,
+        0.0,
+        234.0
+      ]
     },
     "models/environment/railway-platform-shelter.gltf": {
       "required": false,
@@ -1463,7 +1493,12 @@
       "target": "railway-platform-shelter",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        246.0,
+        0.0,
+        250.0
+      ]
     },
     "models/environment/concrete-road-barrier.gltf": {
       "required": false,
@@ -1471,7 +1506,12 @@
       "target": "roadside-concrete-barriers",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        4.0,
+        0.0,
+        -24.0
+      ]
     },
     "models/environment/soviet-road-sign.gltf": {
       "required": false,
@@ -1479,7 +1519,12 @@
       "target": "pripyat-road-signage",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -8.0,
+        0.0,
+        -28.0
+      ]
     },
     "models/environment/industrial-pipe-rack.gltf": {
       "required": false,
@@ -1487,7 +1532,12 @@
       "target": "industrial-pipe-racks",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        263.0,
+        0.0,
+        -249.0
+      ]
     },
     "models/environment/water-pump-unit.gltf": {
       "required": false,
@@ -1495,7 +1545,12 @@
       "target": "woodland-pump-house-interior",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -256.0,
+        0.0,
+        -246.0
+      ]
     },
     "models/environment/electrical-transformer.gltf": {
       "required": false,
@@ -1503,7 +1558,12 @@
       "target": "woodland-utility-transformer",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -238.0,
+        0.0,
+        -256.0
+      ]
     },
     "models/environment/drainage-grate.gltf": {
       "required": false,
@@ -1511,7 +1571,12 @@
       "target": "drainage-channel-grates",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        0.0,
+        0.0,
+        332.0
+      ]
     },
     "models/environment/wooden-pallet.gltf": {
       "required": false,
@@ -1519,7 +1584,12 @@
       "target": "industrial-yard-pallets",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        255.0,
+        0.0,
+        -264.0
+      ]
     },
     "models/environment/park-trash-bin.gltf": {
       "required": false,
@@ -1527,7 +1597,12 @@
       "target": "pripyat-park-furniture",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        15.0,
+        0.0,
+        -9.0
+      ]
     },
     "models/environment/school-desk.gltf": {
       "required": false,
@@ -1535,7 +1610,12 @@
       "target": "school-classroom-furniture",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        8.0,
+        0.0,
+        -362.0
+      ]
     },
     "models/environment/apartment-radiator.gltf": {
       "required": false,
@@ -1543,7 +1623,12 @@
       "target": "apartment-interior-radiators",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        4.0,
+        0.0,
+        -11.0
+      ]
     },
     "models/environment/utility-pole.gltf": {
       "required": false,
@@ -1551,7 +1636,12 @@
       "target": "woodland-utility-poles",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -270.0,
+        0.0,
+        -230.0
+      ]
     },
     "models/environment/broken-fence-panel.gltf": {
       "required": false,
@@ -1559,7 +1649,12 @@
       "target": "industrial-yard-fence",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        240.0,
+        0.0,
+        -268.0
+      ]
     },
     "models/environment/stair-handrail.gltf": {
       "required": false,
@@ -1567,7 +1662,12 @@
       "target": "apartment-stairwell-handrails",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        15.0,
+        0.0,
+        -360.0
+      ]
     },
     "models/environment/apartment-door-frame.gltf": {
       "required": false,
@@ -1575,7 +1675,12 @@
       "target": "apartment-interior-doors",
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly environment asset"
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -5.0,
+        0.0,
+        -12.0
+      ]
     },
     "audio/ambience/wind-gust-loop.ogg": {
       "required": false,
@@ -1604,6 +1709,136 @@
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
       "source": "Original project-synthesized environmental audio"
+    },
+    "models/environment/apartment-mailboxes.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "apartment-mailboxes",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -15.0,
+        0.0,
+        -12.0
+      ]
+    },
+    "models/environment/concrete-planter.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "pripyat-park-planters",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        14.0,
+        0.0,
+        -4.0
+      ]
+    },
+    "models/environment/stairwell-window-frame.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "apartment-stairwell-window-frames",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -12.0,
+        0.0,
+        -362.0
+      ]
+    },
+    "models/environment/industrial-cable-reel.gltf": {
+      "required": false,
+      "zone": "zone-industrial",
+      "target": "industrial-yard-cable-reels",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        264.0,
+        0.0,
+        -260.0
+      ]
+    },
+    "models/environment/railway-platform-bench.gltf": {
+      "required": false,
+      "zone": "zone-railway",
+      "target": "railway-platform-furniture",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        252.0,
+        0.0,
+        248.0
+      ]
+    },
+    "models/environment/school-locker.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "school-corridor-lockers",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        14.0,
+        0.0,
+        -368.0
+      ]
+    },
+    "models/environment/classroom-chair.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "school-classroom-furniture",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        17.0,
+        0.0,
+        -365.0
+      ]
+    },
+    "models/environment/street-bollard.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "pripyat-street-bollards",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -15.0,
+        0.0,
+        -20.0
+      ]
+    },
+    "models/environment/drainage-ladder.gltf": {
+      "required": false,
+      "zone": "zone-drainage",
+      "target": "drainage-maintenance-ladders",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        18.0,
+        0.0,
+        337.0
+      ]
+    },
+    "models/environment/bus-stop-shelter.gltf": {
+      "required": false,
+      "zone": "zone-start",
+      "target": "pripyat-bus-stop-shelter",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        22.0,
+        0.0,
+        -28.0
+      ]
     }
   },
   "zones": [

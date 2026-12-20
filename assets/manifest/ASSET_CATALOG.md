@@ -2,32 +2,42 @@
 
 Generated from the current APK asset manifest. Every listed file is bundled locally for offline use. File sizes and SHA-256 hashes are read from the exact packaged file, not estimated.
 
-- Bundled files: **65**
-- Total payload: **34.54 MiB / 1024 MiB**
+- Bundled files: **75**
+- Total payload: **34.57 MiB / 1024 MiB**
 - Textures: KTX2/Basis runtime format; source ZIP/JPG archives are not packaged.
 - Models: embedded glTF 2.0; external buffers and remote dependencies are rejected.
 - Audio: mono OGG Vorbis.
 
 | Exact filename | Format | Exact bytes | SHA-256 | Zone(s) | License | Creator | Purpose / source |
 |---|---|---:|---|---|---|---|---|
-| audio/ambience/metal-creak-loop.ogg | audio / ogg | 18649 | 7a6303cbc4fb9c01bf81e64a25882f4d4dc8c25127da492eb6beb352ca5e9add | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/metal-creak-loop.ogg | audio / ogg | 18649 | ef0cb217111f2090c89523d9cb5d0802ed1f2d1baf9faeda0db37b58e44589cb | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
 | audio/ambience/pripyat-wind.ogg | audio / ogg | 4559 | e7ffc44da99009fa7e7012b2ad1e183983e0114a8831e95b24f8bd938c7a5f4b | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-authored asset |
-| audio/ambience/transformer-hum-loop.ogg | audio / ogg | 35290 | 9845afba2feaae7c628fe0a4b1f886618268792feef9617713ce9f422dd3254d | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/water-drips-loop.ogg | audio / ogg | 35543 | a18b07eed63c49f5e0380768911b62c966600492837b20e0ebd20ca5a0f64d53 | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
-| audio/ambience/wind-gust-loop.ogg | audio / ogg | 58617 | 65df46ce4cac5b2cc57b0268b7608ca2944e8f59b877e1cacc15ab62b677445c | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/transformer-hum-loop.ogg | audio / ogg | 35290 | 0c5f72c033c5a8e1d20266d740fa6262f92f71328c80d2564f4c46282d6275fd | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/water-drips-loop.ogg | audio / ogg | 35543 | 26c47a5b1ccd040bf2da5daea4ff97096a29a7f98cec7f76b5ea70e1906a6d2d | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
+| audio/ambience/wind-gust-loop.ogg | audio / ogg | 58617 | 82f819097a7c3dcbe6e1785bf4aefffb3b0be320d8c3b4b4f8e9a0210ec27125 | zone-start | CC0-1.0 | CHERNOBYL_FP project | Original project-synthesized environmental audio |
 | models/environment/apartment-door-frame.gltf | model / gltf | 2903 | f5ccbaa42eb348712faf6da290f4d4aa9de7aee40ca18f4b4ef0671e1f49abf7 | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-interior-doors |
+| models/environment/apartment-mailboxes.gltf | model / gltf | 3674 | c9c668a7aa55cf2c06e1ca513112c787a41ca319c135a923c24fbf97da9cc148 | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-mailboxes |
 | models/environment/apartment-radiator.gltf | model / gltf | 3279 | 639735887d58d056e6a17b99362a85e1c7ac065b0f67e39bc4825d3874fd3e1b | zone-start | CC0-1.0 | CHERNOBYL_FP project | apartment-interior-radiators |
 | models/environment/broken-fence-panel.gltf | model / gltf | 3141 | 768e288a3a9e9b725ff8bfacba6fd67b9dc9da25ad97f4e73dce2e3475a896f8 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | industrial-yard-fence |
+| models/environment/bus-stop-shelter.gltf | model / gltf | 3357 | 93646d8c5a3035d5c4a1aacbbaa89f294bc14b2eaeab87232aa987471a1e6fb4 | zone-start | CC0-1.0 | CHERNOBYL_FP project | pripyat-bus-stop-shelter |
+| models/environment/classroom-chair.gltf | model / gltf | 2824 | e2a16e8bf2f4f52d413f0f5bd2e896848710a85f1e96c5a997f4e9d88e0e815e | zone-estate | CC0-1.0 | CHERNOBYL_FP project | school-classroom-furniture |
+| models/environment/concrete-planter.gltf | model / gltf | 2828 | 49159d8db7d927ad894f51909854283b8457347b1386951bf81663a66b59cf4c | zone-start | CC0-1.0 | CHERNOBYL_FP project | pripyat-park-planters |
 | models/environment/concrete-road-barrier.gltf | model / gltf | 2836 | bf1e8115c34654d581a93826a8756ce2d3ea24591a5f34667ee72a37d1d082e2 | zone-start | CC0-1.0 | CHERNOBYL_FP project | roadside-concrete-barriers |
 | models/environment/drainage-grate.gltf | model / gltf | 2848 | 6a2d081b9238e802ff013aceb6ab65f34f3d60b13bf1b21b7a7a86a8091a6cc7 | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | drainage-channel-grates |
+| models/environment/drainage-ladder.gltf | model / gltf | 2877 | 9a7c0a691d2db91f48c33cdfdb428257006145b0a4d53ee9c7555478d8e8944c | zone-drainage | CC0-1.0 | CHERNOBYL_FP project | drainage-maintenance-ladders |
 | models/environment/electrical-transformer.gltf | model / gltf | 3344 | c4ca2d78902248083964529dbbd93fa55126fb1c7aee41a367a597de9c69d546 | zone-woodland | CC0-1.0 | CHERNOBYL_FP project | woodland-utility-transformer |
+| models/environment/industrial-cable-reel.gltf | model / gltf | 3228 | 0a2c54915432759609cbb2da1ab50a5d9e1e5fd23382ac1941dfd6073e2ac2f5 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | industrial-yard-cable-reels |
 | models/environment/industrial-pipe-rack.gltf | model / gltf | 3101 | d1d13e7c92f65f1ae33ec9a3c6b967d3b3d404184845c1b3f10f310f5c285693 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | industrial-pipe-racks |
 | models/environment/park-trash-bin.gltf | model / gltf | 2839 | 55572604bfeedfcc69739a4c313675cf57fe4f6d2b0a48cce5347383bc271164 | zone-start | CC0-1.0 | CHERNOBYL_FP project | pripyat-park-furniture |
+| models/environment/railway-platform-bench.gltf | model / gltf | 2763 | 93d9a7934d4db7c84b956c35799dfed568350411af333125b418462c75615706 | zone-railway | CC0-1.0 | CHERNOBYL_FP project | railway-platform-furniture |
 | models/environment/railway-platform-shelter.gltf | model / gltf | 3539 | e9a34e14a1f90b46ae17c729f47af1ace15094eeb07d05132abaafb4c42695e1 | zone-railway | CC0-1.0 | CHERNOBYL_FP project | railway-platform-shelter |
 | models/environment/railway-signal.gltf | model / gltf | 3714 | 1071e37404a4d72cdabbef62b30f24d03d8191af734323f07bb27a9a17ecf1be | zone-railway | CC0-1.0 | CHERNOBYL_FP project | railway-signals |
 | models/environment/school-desk.gltf | model / gltf | 2807 | 2ef5ff1017efa2382e170ed5770a786d6a7c5673c4dc713d192431ef66b8d555 | zone-estate | CC0-1.0 | CHERNOBYL_FP project | school-classroom-furniture |
+| models/environment/school-locker.gltf | model / gltf | 3838 | b742cda364307acfa8d00d225f18c5fc35171db6368e7dc2f84c5e6a1269ce7d | zone-estate | CC0-1.0 | CHERNOBYL_FP project | school-corridor-lockers |
 | models/environment/soviet-road-sign.gltf | model / gltf | 3096 | 4c712771d466d03acc89484a050e833aeebba3431c544c3a9ebcd885c1e8b6d1 | zone-start | CC0-1.0 | CHERNOBYL_FP project | pripyat-road-signage |
 | models/environment/stair-handrail.gltf | model / gltf | 2370 | db400263f1609633fda0d8e2f14500156940702ff525866250e2fd858b427770 | zone-estate | CC0-1.0 | CHERNOBYL_FP project | apartment-stairwell-handrails |
+| models/environment/stairwell-window-frame.gltf | model / gltf | 2962 | b4546a1b05587c225b79c2d5658216376fa6edcdcdd101e919b48ebbbdb73945 | zone-estate | CC0-1.0 | CHERNOBYL_FP project | apartment-stairwell-window-frames |
+| models/environment/street-bollard.gltf | model / gltf | 2719 | 13ccc280a8c287f23fba06d62c4580cb47a844a67a2329b1c41d9d8e547ad570 | zone-start | CC0-1.0 | CHERNOBYL_FP project | pripyat-street-bollards |
 | models/environment/utility-pole.gltf | model / gltf | 3089 | 819c2f14349bfcc4b1ce9fc465b7d998223fc9eee1f45818322fce8d1dc3e969 | zone-woodland | CC0-1.0 | CHERNOBYL_FP project | woodland-utility-poles |
 | models/environment/water-pump-unit.gltf | model / gltf | 3330 | 51b9ff39263ad40ec4837b49213dc0fe692698f660d886610b82139f983655bc | zone-woodland | CC0-1.0 | CHERNOBYL_FP project | woodland-pump-house-interior |
 | models/environment/wooden-pallet.gltf | model / gltf | 2953 | ca2ea4a52911e038a4d0f6fb8df0e961a3b81ba721cb6e4abbf0f3ee9ec956e1 | zone-industrial | CC0-1.0 | CHERNOBYL_FP project | industrial-yard-pallets |

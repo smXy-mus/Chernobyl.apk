@@ -628,6 +628,34 @@ export class World {
     block("outer-estate-school",0,-410,42,22,5.5,pale,0);
     const parkingItems=[];for(let i=0;i<8;i++)parkingItems.push({x:-105+i*30,y:.03,z:-430});
     instanceBatch("outer-estate-parking-bays",new THREE.BoxGeometry(8,.04,3),asphalt,parkingItems);
+
+    // Small bus shelter and a worn playground make the estate feel inhabited,
+    // while keeping the prop count low through instanced repeated pieces.
+    const shelterPosts=[];
+    for(const x of [-70,-58])for(const z of [-420,-414])shelterPosts.push({x,y:1.55,z});
+    instanceBatch("outer-estate-bus-shelter-posts",new THREE.BoxGeometry(.16,3.1,.16),rust,shelterPosts);
+    const shelterRoof=new THREE.Mesh(new THREE.BoxGeometry(13,.22,7),rust);
+    shelterRoof.position.set(-64,3.15,-417);shelterRoof.name="outer-estate-bus-shelter-roof";this.scene.add(shelterRoof);
+    const shelterBench=new THREE.Mesh(new THREE.BoxGeometry(4,.18,.55),concrete);
+    shelterBench.position.set(-64,.72,-414.4);shelterBench.name="outer-estate-bus-shelter-bench";this.scene.add(shelterBench);
+    this.addCollider({type:"aabb",id:"outer-estate-shelter-bench-collider",min:[-66,.55,-414.7],max:[-62,1.05,-414.1]});
+    this.addCollider({type:"aabb",id:"outer-estate-shelter-posts-collider",min:[-70.1,0,-420.1],max:[-57.9,3.1,-413.9]});
+
+    const playgroundBase=new THREE.Mesh(new THREE.BoxGeometry(36,.08,25),makeMaterial(0x5a594e));
+    playgroundBase.position.set(68,.015,-405);playgroundBase.name="outer-estate-playground-surface";this.scene.add(playgroundBase);
+    const swingPosts=[];
+    for(const x of [57,70])for(const z of [-413,-397])swingPosts.push({x,y:2.1,z});
+    instanceBatch("outer-estate-swing-posts",new THREE.BoxGeometry(.16,4.2,.16),rust,swingPosts);
+    const swingTop=new THREE.Mesh(new THREE.BoxGeometry(13,.18,.18),rust);
+    swingTop.position.set(63.5,4.15,-405);swingTop.name="outer-estate-swing-top-bar";this.scene.add(swingTop);
+    const swingSeats=[];
+    for(const x of [60.5,66.5])swingSeats.push({x,y:1.05,z:-405});
+    instanceBatch("outer-estate-swing-seats",new THREE.BoxGeometry(1.3,.14,.45),concrete,swingSeats);
+    const slideDeck=new THREE.Mesh(new THREE.BoxGeometry(2.2,.22,2),rust);
+    slideDeck.position.set(78,1.65,-405);slideDeck.name="outer-estate-slide-platform";this.scene.add(slideDeck);
+    const slide=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,5.5),makeMaterial(0x73796f));
+    slide.position.set(78,.83,-408.6);slide.rotation.x=-.3;slide.name="outer-estate-playground-slide";this.scene.add(slide);
+    this.addCollider({type:"aabb",id:"outer-estate-playground-frame-collider",min:[56,0,-414],max:[71,4.3,-396]});
     trees("outer-estate-green-belt",0,-365,46,116,61);
 
     // Update navigation bounds and expose the new sectors as discoverable map regions.

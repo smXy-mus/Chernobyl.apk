@@ -380,7 +380,7 @@
     records.clear();
     manifest.assets.forEach(function (a) { records.set(a.id, a); });
     var requiredAssets = manifest.assets.filter(function (a) {
-      return a.required && a.enabled !== false && (a.bundled || !!a.checksum);
+      return a.required && a.enabled !== false && (a.bundled || !!a.checksum) && (a.zone === "global" || a.zone === "zone-start" || Array.isArray(a.zones) && a.zones.includes("zone-start"));
     });
     trackedAssets.clear(); completedAssets.clear(); inFlight.clear();
     progress = { totalBytes: 0, loadedBytes: 0, totalFiles: 0, completedFiles: 0, startedAt: Date.now(), bytesPerSecond: 0, etaSeconds: null,
@@ -447,7 +447,7 @@
       initializedVersion = manifest.version;
       notify();
       var required = manifest.assets.filter(function (a) {
-        return a.required && a.enabled !== false && (a.bundled || !!a.checksum);
+        return a.required && a.enabled !== false && (a.bundled || !!a.checksum) && (a.zone === "global" || a.zone === "zone-start" || Array.isArray(a.zones) && a.zones.includes("zone-start"));
       });
       return settleAll(required.map(enqueue)).catch(function () {});
     }).then(function () { return AssetManager; });
@@ -467,7 +467,7 @@
   function preloadZone(id) {
     if (!initialized) return Promise.reject(error("NOT_INIT", "AssetManager.init() ещё не вызван."));
     var list = manifest.assets.filter(function (a) {
-      return (a.zone === id || a.zoneId === id) && a.enabled !== false && !!a.checksum;
+      return (a.zone === id || a.zoneId === id || Array.isArray(a.zones) && a.zones.includes(id)) && a.enabled !== false && !!a.checksum;
     });
     list.forEach(trackAsset);
     notify();

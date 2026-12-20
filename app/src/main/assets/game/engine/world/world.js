@@ -54,7 +54,7 @@ export class World {
   _buildProceduralZone(){
     // Pripyat central district blockout. Layout is based on the real street plan
     // and photo references; dimensions are gameplay-scale approximations.
-    const ground=new THREE.Mesh(new THREE.PlaneGeometry(840,840),makeMaterial(0x30372f));
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),makeMaterial(0x30372f));
     ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.position.y=-0.08;ground.name="pripyat-ground";this.scene.add(ground);
     const roadMat=makeMaterial(0x242925),sidewalkMat=makeMaterial(0x62645a),concreteMat=makeMaterial(0x77786e),roofMat=makeMaterial(0x353a36);
     const facadeA=makeMaterial(0x77796f),facadeB=makeMaterial(0x8a8170),facadeC=makeMaterial(0x777b79),brickMat=makeMaterial(0x795b4b);

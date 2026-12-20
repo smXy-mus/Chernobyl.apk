@@ -579,7 +579,7 @@ export class World {
     mesh.instanceMatrix.needsUpdate=true;mesh.name=name;mesh.castShadow=name!=="grass";mesh.receiveShadow=true;this.scene.add(mesh);this.instanced.push(mesh);return mesh;
   }
   _addInstancedLOD(name,highGeometry,midGeometry,farGeometry,material,positions){
-    const levels=[highGeometry,midGeometry,farGeometry].map((geometry,index)=>{const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%Math.PI;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}mesh.instanceMatrix.needsUpdate=true;mesh.name=name+"-lod-"+index;mesh.castShadow=index===0;mesh.receiveShadow=true;mesh.visible=index===0;this.scene.add(mesh);this.instanced.push(mesh);return mesh;});
+    const levels=[highGeometry,midGeometry,farGeometry].map((geometry,index)=>{const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%Math.PI;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}mesh.instanceMatrix.needsUpdate=true;mesh.name=name+"-lod-"+index;mesh.castShadow=false;mesh.receiveShadow=false;mesh.visible=index===0;this.scene.add(mesh);this.instanced.push(mesh);return mesh;});
     const center=new THREE.Vector3();for(let i=0;i<positions.length;i++)center.add(new THREE.Vector3(positions[i][0],positions[i][1],positions[i][2]));center.multiplyScalar(1/Math.max(1,positions.length));this.lodGroups.push({name,center,levels,current:0});return levels;
   }
   _addBillboards(){

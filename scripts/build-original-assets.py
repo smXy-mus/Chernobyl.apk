@@ -352,11 +352,22 @@ def synthesize_wav(path, seconds, sample_rate, kind):
             value = .02 * low
         value = max(-.75, min(.75, value))
         frames.extend(struct.pack("<h", int(value * 32767)))
+    samples = list(struct.unpack("<" + "h" * count, frames))
+    fade = min(int(sample_rate * .35), count // 4)
+    head, tail = samples[:fade], samples[-fade:]
+    crossfade = []
+    for i in range(fade):
+        weight = i / max(1, fade - 1)
+        crossfade.append(int(tail[i] * (1.0 - weight) + head[i] * weight))
+    loop_samples = crossfade + samples[fade:-fade]
+    pcm = bytearray(len(loop_samples) * 2)
+    for i, sample in enumerate(loop_samples):
+        struct.pack_into("<h", pcm, i * 2, sample)
     with wave.open(str(path), "wb") as stream:
         stream.setnchannels(1)
         stream.setsampwidth(2)
         stream.setframerate(sample_rate)
-        stream.writeframes(frames)
+        stream.writeframes(pcm)
 
 def build_audio():
     ffmpeg = shutil.which("ffmpeg")
@@ -421,7 +432,7 @@ def main():
     if changed:
         runtime["version"] = int(runtime.get("version", 1)) + 1
         RUNTIME_FILE.write_text(json.dumps(runtime, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated {generated} new embedded-glTF environment props; 15 prop definitions and 4 original OGG ambience loops are managed by this script.")
+    print(f"Generated {generated} new embedded-glTF environment props; 16 prop definitions and 4 original OGG ambience loops are managed by this script.")
 
 if __name__ == "__main__":
     main()

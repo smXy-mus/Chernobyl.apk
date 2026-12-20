@@ -114,6 +114,9 @@ const restoredSwitch=new EnvironmentalInteractions({scene:new THREE.Scene()});
 restoredSwitch.deserialize(switchSave);
 assert.equal(restoredSwitch.alleyLightOn,true,"alley light switch state did not restore from save data");
 assert.ok(restoredSwitch.alleyLight.intensity>1,"restored alley light did not apply its saved intensity");
+restoredSwitch.deserialize({alleyLightOn:false});
+assert.equal(restoredSwitch.alleyLightOn,false,"loading an older save with the light off did not switch it off");
+assert.equal(restoredSwitch.alleyLight.intensity,0,"restoring the off state left the alley light active");
 restoredSwitch.dispose();
 
 const doorPlayer={position:new THREE.Vector3(-5.35,0,-2.0),forward:new THREE.Vector3(0,0,-1)};

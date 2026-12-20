@@ -39,6 +39,45 @@ MATS = {
 def part(name, material, xyz, scale):
     return {"name": name, "material": material, "translation": xyz, "scale": scale}
 
+
+PIXEL_FONT = {
+    "П": ("11111", "10001", "10001", "10001", "10001", "10001", "10001"),
+    "О": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "Л": ("00111", "01001", "10001", "10001", "10001", "10001", "10001"),
+    "І": ("00100", "00100", "00100", "00100", "00100", "00100", "00100"),
+    "С": ("01111", "10000", "10000", "10000", "10000", "10000", "01111"),
+    "Я": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
+    "Э": ("01111", "10000", "10000", "11110", "10000", "10000", "01111"),
+    "Н": ("10001", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "Е": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
+    "Р": ("11110", "10001", "10001", "11110", "10000", "10000", "10000"),
+    "Г": ("11111", "10000", "10000", "10000", "10000", "10000", "10000"),
+    "И": ("10001", "11001", "10101", "10101", "10011", "10001", "10001"),
+    "К": ("10001", "10010", "10100", "11000", "10100", "10010", "10001"),
+}
+
+
+def pixel_text(value, material, origin, cell=0.10, depth=0.05, spacing=1):
+    """Create small, merged block lettering for unmistakable civic landmarks."""
+    total_cells = len(value) * 5 + max(0, len(value) - 1) * spacing
+    left = float(origin[0]) - total_cells * cell / 2.0
+    result = []
+    for letter_index, character in enumerate(value):
+        pattern = PIXEL_FONT.get(character)
+        if not pattern:
+            continue
+        for row, line in enumerate(pattern):
+            for column, bit in enumerate(line):
+                if bit != "1":
+                    continue
+                x = left + (letter_index * (5 + spacing) + column + 0.5) * cell
+                y = float(origin[1]) + (3 - row) * cell
+                result.append(part(
+                    f"letter-{letter_index}-{row}-{column}", material,
+                    [x, y, float(origin[2])], [cell * .86, cell * .86, depth]
+                ))
+    return result
+
 ASSETS = {
     "railway-signal": {
         "zone": "zone-railway", "target": "railway-signals",
@@ -771,6 +810,7 @@ ASSETS = {
             *[part(f"sign-upright-{i}", "oxidized-steel", [-6.6+i*3.3, 2.0, .24], [.16, 2.4, .16]) for i in range(5)],
             *[part(f"sign-crossbar-{i}", "oxidized-steel", [0, 3.15+i*.55, .24], [14.2, .12, .14]) for i in range(2)],
             part("roof-parapet", "concrete", [0, .18, -.35], [17.0, .36, 1.2]),
+            *pixel_text("ПОЛІССЯ", "faded-cream", [0, 3.18, .28], cell=.10, depth=.055),
         ],
     },
     "hotel-polissya-entry-canopy": {
@@ -842,6 +882,11 @@ ASSETS = {
             *[part(f"tower-vertical-pier-{col}", "concrete", [-8.7+col*5.8, 21.7, .08], [.20, 43.4, .24]) for col in range(4)],
             part("tower-roof-parapet", "dirty-concrete", [0, 43.7, 0], [18.2, .45, 14.2]),
         ],
+    },
+    "energetik-rooftop-sign-letters": {
+        "zone": "zone-start", "target": "palace-of-culture-energetik",
+        "description": "Original low-poly Cyrillic rooftop lettering spelling ЭНЕРГЕТИК, sized to the existing Palace of Culture sign panel.",
+        "parts": pixel_text("ЭНЕРГЕТИК", "faded-cream", [0, 7.15, .18], cell=.10, depth=.055),
     },
     "city-administration-entrance-grid": {
         "zone": "zone-start", "target": "pripyat-city-administration",
@@ -979,6 +1024,7 @@ PLACEMENTS = {
 "school-long-window-bays": {"position": [11.0, 0.0, -399.0]},
 "school-entrance-facade-kit": {"position": [0.0, 0.0, -399.0]},
 "sixteen-storey-tower-facade-grid": {"position": [-58.0, 0.0, -72.95]},
+"energetik-rooftop-sign-letters": {"position": [26.0, 0.0, -21.32]},
 "city-administration-entrance-grid": {"position": [55.0, 0.0, -1.0]},
 "shopping-centre-storefront-bays": {"position": [-25.0, 0.0, -23.5]},
 "music-school-window-bands": {"position": [42.0, 0.0, -43.0]},

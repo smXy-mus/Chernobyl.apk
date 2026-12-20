@@ -101,6 +101,12 @@ const timetableWorld=new THREE.Vector3();timetable.getWorldPosition(timetableWor
 assert.ok(Math.abs(timetableWorld.x+11.25)<1e-6&&Math.abs(timetableWorld.z+7.92)<1e-6,"nested bus timetable world transform incorrect");
 assert.ok(scene.getObjectByName("pripyat-ground").material.map?.isTexture,"procedural ground texture missing");
 assert.ok(scene.getObjectByName("ferris-wheel-rim"), "Pripyat fairground Ferris wheel blockout missing");
+assert.ok(world.powerPlant&&world.powerPlant.name==="chernobyl-npp-distant-silhouette","distant Chernobyl plant landmark missing");
+assert.ok(world.powerPlant.position.x>600&&world.powerPlant.position.z>700,"plant skyline must sit south-east beyond the city footprint");
+const reactorShell=world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement");
+assert.ok(reactorShell&&reactorShell.geometry.attributes.position.count>0,"Unit 4 confinement silhouette geometry missing");
+assert.equal(reactorShell.material.fog,false,"distant reactor silhouette must remain visible beyond city fog");
+assert.ok(world.powerPlant.getObjectByName("chernobyl-ventilation-stack"),"plant ventilation stack silhouette missing");
 assert.ok(scene.getObjectByName("abandoned-playground"), "residential playground missing");
 assert.ok(scene.getObjectByName("courtyard-west-worn-paving"), "residential courtyard paving missing");
 assert.ok(scene.getObjectByName("soviet-sedan-fleet-bodies"), "parked Soviet-era car blockout missing");

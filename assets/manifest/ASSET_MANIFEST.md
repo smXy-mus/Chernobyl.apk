@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — Asset manifest (Part 2)
 
-Status: **partially populated runtime drop**. Five original low-poly GLTF props are bundled in `models/props/`: field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet. One original synthesized ambient wind loop is bundled as OGG. Pripyat surface noise maps are generated procedurally at runtime. The ambientCG entries below remain source ZIP candidates, not claimed runtime textures. The downloader stages candidate ambientCG ZIP archives under `assets/source-textures/`, outside the APK tree; their downloads and archive sizes still require verification. Poly Haven and audio entries remain source records pending deliberate low-poly/audio selection.
+Status: **first verified runtime asset drop**. Five original low-poly GLTF props and one original synthesized ambient wind loop are bundled. Nine ambientCG CC0 color maps have been downloaded, converted to KTX2, checksum-verified and packaged for `zone-start`. Source ZIPs are staging-only and are not included in the APK. Exact converted sizes and SHA-256 values are recorded in `assets/manifest/runtime-assets.json`; 28 additional ambientCG packs and the planned Poly Haven/audio additions remain candidates, not claimed runtime assets.
 
 ## Current packaged runtime content
 
@@ -24,9 +24,25 @@ The five models are deliberately low-poly static props: a field radio, a bus-sto
 - Models must be authored/decimated to the budgets below before shipping. Source model polygon counts are not runtime budgets.
 - Audio is mono OGG for positional effects; long ambience is streamed/looped. Keep music optional and compressed.
 
-## Textures — ambientCG source candidates (not yet downloaded)
+## Packaged textures — nine verified ambientCG KTX2 maps
 
-These are 37 planned 1K-JPG source archive candidates. The conversion script currently uses nine selected packs (Concrete043B, Asphalt001, Plaster001, Rust001, Wood001, Metal001, Bricks100, Ground111 and Metal010) to create the first set of KTX2 maps for the ground, avenue, hotel facade and bundled props. Their URLs use ambientCG's direct-download URL pattern and each record carries the proposed CC0 license/creator attribution. **They have not yet been downloaded and verified in this repository.** The listed sizes in `asset-sources.json` are estimates, not measured archive sizes; replace them with exact byte counts and SHA-256 values after a successful download. The source metadata names ambientCG as the creator/attribution label; per-material creator details still need confirmation from each asset page. Attribution is not required under CC0, but credit is retained in project metadata.
+The Android build downloaded and validated nine selected 1K-JPG source archives, extracted their color maps, converted them with Basis Universal to KTX2, verified the resulting files and committed them into the APK asset tree. All nine are CC0 assets attributed to ambientCG. Runtime sizes and SHA-256 checksums below are the exact packaged KTX2 values, not estimates. The original source ZIPs are CI staging inputs and are removed after conversion; they are not shipped in the APK.
+
+| Pack | Runtime KTX2 file | Exact size | SHA-256 | Scene target |
+|---|---|---:|---|---|
+| Asphalt001 | `textures/surfaces/surface-asphalt001-color.ktx2` | 962,722 B | `fc05fa9aaf52f9931f10276663b29fbbd0e8b7fa4a725a47faab1d23c74feb97` | `lenin-avenue` |
+| Bricks100 | `textures/surfaces/surface-bricks100-color.ktx2` | 659,351 B | `16fdf083c982542c1dfdf1b40867762aa2569da9c65b5d6bdb6207453ea871c1` | `hotel-roof-penthouse` |
+| Concrete043B | `textures/surfaces/surface-concrete043b-color.ktx2` | 968,516 B | `ff59af18bb151dbbf51d0d4a4214eaef4e5c62fc94800705c4398416cf80aaf7` | `pripyat-ground` |
+| Ground111 | `textures/surfaces/surface-ground111-color.ktx2` | 1,391,994 B | `7fccbada7dac961108ce47da984763a055913db856c4811f198144e591d16620` | `fairground-path` |
+| Metal001 | `textures/surfaces/surface-metal001-color.ktx2` | 1,077,002 B | `7c83c5c7f59ddbbc4e8ebae2da3cb890a5cf8c226eed979a2e01f0ffd9715a41` | `lamp-post` |
+| Metal010 | `textures/surfaces/surface-metal010-color.ktx2` | 752,936 B | `7ff9a86ba5641ee34fec712652f619c2de7019b2d1308e8b6a98741bcb0b2294` | `energetik-main-sign-panel` |
+| Plaster001 | `textures/surfaces/surface-plaster001-color.ktx2` | 896,265 B | `43acb034fd067e00f8a55c91c06824b4f114b1bfad70fe3f92066ec4b39ef502` | `hotel-central-facade` |
+| Rust001 | `textures/surfaces/surface-rust001-color.ktx2` | 210,451 B | `47a9d2ee36c366331c59ef1f995f87ae52dd713cb08baa2a3b825497ce732c9d` | `cabinet-body` |
+| Wood001 | `textures/surfaces/surface-wood001-color.ktx2` | 941,808 B | `c615f8fc8e137c70eaab1e78d42f97d20750be374471182abdb37d1d01e31032` | `bench-seat` |
+
+## Remaining ambientCG source candidates
+
+The wider source manifest contains 37 planned 1K-JPG archive candidates. The nine packs above are now verified runtime textures; the other 28 remain candidates and have not been claimed as packaged assets. Their listed archive sizes are estimates until separately downloaded and hashed. The source metadata uses ambientCG as the creator/attribution label; per-material creator details should be confirmed from each asset page before expanding the shipped set. Attribution is not required under CC0, but credit is retained in project metadata.
 
 | Name / exact pack | Direct archive | Page | Source size | Format | License / author | Use |
 |---|---|---|---:|---|---|---|

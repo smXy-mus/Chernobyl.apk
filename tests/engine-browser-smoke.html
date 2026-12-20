@@ -42,21 +42,21 @@ try{
   const expectedModelUrls={"field-radio-body":"models/props/field-radio.gltf","bus-stop-crate-a":"models/props/bus-stop-prop-kit.gltf","bench-seat":"models/props/pripyat-bench.gltf","lamp-post":"models/props/pripyat-street-lamp.gltf","cabinet-body":"models/props/pripyat-electrical-cabinet.gltf"};for(const [nodeName,expected] of Object.entries(expectedPropPositions)){const node=engine.scene.getObjectByName(nodeName);let root=node;while(root&&root.userData.runtimeAssetUrl!==expectedModelUrls[nodeName])root=root.parent;while(root&&root!==engine.scene&&(Math.abs(root.position.x-expected[0])>.001||Math.abs(root.position.z-expected[1])>.001))root=root.parent;if(!node||!root||root===engine.scene)throw new Error("Missing placed GLTF root for "+nodeName);if(Math.abs(root.position.x-expected[0])>.001||Math.abs(root.position.z-expected[1])>.001)throw new Error("Prop placement incorrect: "+nodeName);}
   if(engine.world.colliders.length<=collidersBeforeAssets)throw new Error("GLTF collider extras were not registered in the world");
   const envPlayer=engine.player;
-  envPlayer.position.set(-2.2,0,-.5);envPlayer.yaw=0;envPlayer.pitch=0;envPlayer.forward.set(0,0,-1);
+  envPlayer.position.set(-2.2,0,-.5);envPlayer.yaw=0;envPlayer.pitch=0;envPlayer.forward.set(0,0,-1);envPlayer.camera.position.set(-2.2,1.7,-.5);
   if(!engine.environment.interact(envPlayer)||!engine.environment.glassBroken)throw new Error("Engine did not connect E-style glass interaction to the environment module");
-  envPlayer.position.set(2.4,0,-2.6);envPlayer.forward.set(0,0,-1);
+  envPlayer.position.set(2.4,0,-2.6);envPlayer.forward.set(0,0,-1);envPlayer.camera.position.set(2.4,1.7,-2.6);
   if(!engine.environment.interact(envPlayer)||!engine.environment.signToppled)throw new Error("Engine road sign interaction failed");
-  envPlayer.position.set(-5.35,0,-2.0);envPlayer.forward.set(0,0,-1);
+  envPlayer.position.set(-4.8,0,-2.0);envPlayer.forward.set(0,0,-1);envPlayer.camera.position.set(-4.8,1.7,-2.0);
   const closedDoorCollider=engine.environment.doorCollider;
   if(!closedDoorCollider||!engine.world.colliders.includes(closedDoorCollider))throw new Error("Closed service door collision was not registered");
   if(!engine.environment.interact(envPlayer)||!engine.environment.doorOpen)throw new Error("Engine service door interaction failed");
   if(engine.environment.doorCollider===null||!engine.world.colliders.includes(closedDoorCollider))throw new Error("Opening service door removed collision before its animation");for(let i=0;i<30;i++)engine.environment.update(1/60);if(engine.environment.doorCollider!==null||engine.world.colliders.includes(closedDoorCollider))throw new Error("Fully opened service door retained its collision blocker");if(engine.world.collides(new THREE.Vector3(-4.8,0,-4.5),.2,1.7))throw new Error("Opened doorway center remained blocked");if(!engine.world.collides(new THREE.Vector3(-5.4,0,-4.5),.2,1.7)||!engine.world.collides(new THREE.Vector3(-4.2,0,-4.5),.2,1.7))throw new Error("Service door frame stopped blocking movement");
-  envPlayer.position.set(6.5,0,-18.2);envPlayer.forward.set(0,0,-1);
+  envPlayer.position.set(6.5,0,-18.2);envPlayer.forward.set(0,0,-1);envPlayer.camera.position.set(6.5,1.7,-18.2);
   const cabinetBodyCollider=engine.environment.cabinetBodyCollider,cabinetDoorCollider=engine.environment.cabinetDoorCollider;
   if(!cabinetBodyCollider||!cabinetDoorCollider||!engine.world.colliders.includes(cabinetBodyCollider)||!engine.world.colliders.includes(cabinetDoorCollider))throw new Error("Closed electrical cabinet body/door collision was not registered");
   if(!engine.environment.interact(envPlayer)||!engine.environment.cabinetOpen)throw new Error("Engine electrical cabinet interaction failed");
   if(!engine.world.colliders.includes(cabinetBodyCollider)||!engine.world.colliders.includes(cabinetDoorCollider))throw new Error("Opening cabinet removed collision before its animation");for(let i=0;i<40;i++)engine.environment.update(1/60);if(engine.environment.cabinetDoorCollider!==null||engine.world.colliders.includes(cabinetDoorCollider))throw new Error("Fully opened cabinet door retained its collision blocker");if(!engine.world.colliders.includes(cabinetBodyCollider)||!engine.world.collides(new THREE.Vector3(6.5,0,-19.2),.2,1.3))throw new Error("Opening cabinet incorrectly removed body collision");
-  envPlayer.position.set(9,0,-18.2);envPlayer.forward.set(0,0,-1);
+  envPlayer.position.set(9,0,-18.2);envPlayer.forward.set(0,0,-1);envPlayer.camera.position.set(9,1.7,-18.2);
   if(!engine.environment.interact(envPlayer)||!engine.environment.alleyLightOn)throw new Error("Engine alley light switch interaction failed");
   for(let i=0;i<30;i++)engine.environment.update(1/60);
   if(engine.environment.alleyLight.intensity<.5)throw new Error("Alley light did not fade up after interaction");

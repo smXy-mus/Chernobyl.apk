@@ -111,6 +111,18 @@ jobs:
             app/src/main/assets/textures/surfaces/surface-concrete049-color.ktx2
             app/src/main/assets/textures/surfaces/surface-concrete049-normal.ktx2
             app/src/main/assets/textures/surfaces/surface-concrete049-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-grass001-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-grass001-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-grass001-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-moss002-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-moss002-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-moss002-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-roofingtiles001-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-roofingtiles001-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-roofingtiles001-roughness.ktx2
+            app/src/main/assets/textures/surfaces/surface-tiles001-color.ktx2
+            app/src/main/assets/textures/surfaces/surface-tiles001-normal.ktx2
+            app/src/main/assets/textures/surfaces/surface-tiles001-roughness.ktx2
           )
           missing=0
           for file in "${required[@]}"; do

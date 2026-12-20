@@ -292,6 +292,7 @@ The current source shortlist and optimization rules are tracked in the repositor
 - `assets/manifest/CREDITS.md` — ready-to-use credits text and attribution policy.
 - `assets/manifest/ASSET_PIPELINE.md` — KTX2/Basis, glTF/LOD, OGG, and size-budget workflow.
 - `scripts/download-assets.sh` — downloads the 37 selected 1K ambientCG source archives into `assets/source-textures/` (outside the APK assets tree).
+- `scripts/convert-ambientcg-textures.py` — converts six selected maps to validated KTX2 files with Basis Universal after source archives are downloaded.
 
 Run from the repository root:
 

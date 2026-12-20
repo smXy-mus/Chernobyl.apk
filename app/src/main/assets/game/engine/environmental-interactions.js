@@ -117,7 +117,7 @@ export class EnvironmentalInteractions {
     if(player.camera&&typeof player.camera.getWorldPosition==="function")player.camera.getWorldPosition(_eye);
     else _eye.copy(player.position).addScaledVector(UP,1.35);
     _targetBounds.setFromObject(target);
-    _targetBounds.getCenter(_targetCenter);
+    _targetBounds.clampPoint(_eye,_targetCenter);
     _rayDirection.copy(_targetCenter).sub(_eye);
     const distance=_rayDirection.length();
     if(distance<=.001)return false;

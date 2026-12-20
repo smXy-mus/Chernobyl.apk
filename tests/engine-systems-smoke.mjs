@@ -104,8 +104,10 @@ const restoredSign=new EnvironmentalInteractions({scene:new THREE.Scene(),world}
 restoredSign.deserialize({signToppled:true});
 assert.ok(restoredSign.signCollider&&world.colliders.includes(restoredSign.signCollider),"restored fallen road sign collider was not registered");
 assert.equal(restoredSign.signCollider.id,"interactive-road-sign-fallen","restored sign used the upright collision shape");
+const restoredSignCollider=restoredSign.signCollider;
 restoredSign.dispose();
-assert.equal(world.colliders.some(collider=>collider.id==="interactive-road-sign-fallen"),false,"restored sign collider leaked after disposal");
+assert.equal(world.colliders.includes(restoredSignCollider),false,"restored sign collider leaked after disposal");
+assert.ok(world.colliders.includes(environment.signCollider),"disposing restored sign removed the active world sign collider");
 const switchPlayer={position:new THREE.Vector3(9,0,-10),forward:new THREE.Vector3(0,0,-1)};
 assert.ok(environment.switchCollider&&world.colliders.includes(environment.switchCollider),"alley light switch collision was not registered");
 assert.equal(environment.interact(switchPlayer),true,"nearby alley light switch interaction was not detected");

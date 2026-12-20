@@ -1020,7 +1020,8 @@ ASSETS = {
             part("mounting-post-left", "oxidized-steel", [-1.0, -1.35, -.22], [.12, 1.4, .12]),
             part("mounting-post-right", "oxidized-steel", [1.0, -1.35, -.22], [.12, 1.4, .12]),
         ],
-    },}
+    },
+}
 
 ZONE_LAYOUT = {
     "zone-start": ((0.0, 0.0), 230.0),
@@ -1179,20 +1180,20 @@ def write_gltf(asset_id, spec):
             base = len(positions) // 3
             for index in range(0, len(cube_positions), 3):
                 rotation_z = float(item.get("rotationZ", 0.0))
-            cosine, sine = math.cos(rotation_z), math.sin(rotation_z)
-            local_x = cube_positions[index] * sx
-            local_y = cube_positions[index + 1] * sy
-            positions.extend((
-                local_x * cosine - local_y * sine + tx,
-                local_x * sine + local_y * cosine + ty,
-                cube_positions[index + 2] * sz + tz,
-            ))
-            normal_x, normal_y, normal_z = cube_normals[index:index + 3]
-            normals.extend((
-                normal_x * cosine - normal_y * sine,
-                normal_x * sine + normal_y * cosine,
-                normal_z,
-            ))
+                cosine, sine = math.cos(rotation_z), math.sin(rotation_z)
+                local_x = cube_positions[index] * sx
+                local_y = cube_positions[index + 1] * sy
+                positions.extend((
+                    local_x * cosine - local_y * sine + tx,
+                    local_x * sine + local_y * cosine + ty,
+                    cube_positions[index + 2] * sz + tz,
+                ))
+                normal_x, normal_y, normal_z = cube_normals[index:index + 3]
+                normals.extend((
+                    normal_x * cosine - normal_y * sine,
+                    normal_x * sine + normal_y * cosine,
+                    normal_z,
+                ))
             indices.extend(base + value for value in cube_indices)
 
         position_bytes = struct.pack("<" + "f" * len(positions), *positions)

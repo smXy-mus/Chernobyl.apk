@@ -93,4 +93,23 @@ require('if(!((z===280&&x>=277&&x<=343)||(z===358&&x>=280&&x<=320)))' in WORLD a
 require('id:"yaniv-cargo-quay-edge-collider"' in WORLD and 'id:"yaniv-cargo-water-basin-collider"' in WORLD,
         "water-edge collision is missing")
 
+# Rust001 weathering must stream to the cargo gatehouse and exposed yard steel.
+rust_targets = {
+    "gatehouse-roof-vent",
+    "gatehouse-downpipe",
+    "gatehouse-canopy-post-0",
+    "gatehouse-canopy-post-1",
+    "yaniv-cargo-container-lock-bars",
+    "yaniv-cargo-crossing-signal-posts",
+}
+for suffix in ("color", "normal", "roughness"):
+    texture = next((item for item in RUNTIME.get("assets", [])
+                    if item.get("id") == f"surface-rust001-{suffix}"), None)
+    require(texture is not None, f"Rust001 {suffix} map is missing")
+    require("zone-cargo-port" in texture.get("zones", []),
+            f"Rust001 {suffix} map does not stream to the cargo port")
+    actual_targets = {texture.get("target")} | set(texture.get("targets", []))
+    require(rust_targets.issubset(actual_targets),
+            f"Rust001 {suffix} map is missing cargo steel targets")
+
 print("Yanivsky Zaton cargo-port district layout and streaming anchor: PASS")

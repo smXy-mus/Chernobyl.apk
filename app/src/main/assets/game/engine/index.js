@@ -24,7 +24,7 @@ function readSettings(){
     fov:number(stored.fov,80,75,85),cameraHeight:number(stored.cameraHeight,1.7,1.65,1.75),
     sensitivity:number(stored.sensitivity,1,.3,2.5),invertY:stored.invertY===true,
     reduceMotion:stored.reduceMotion===true,showPerformance:stored.showPerformance===true,
-    viewModelEnabled:stored.viewModelEnabled!==false,viewModelScale:number(stored.viewModelScale,1,.75,1.2),
+    viewModelEnabled:stored.viewModelEnabled!==false,viewModelScale:number(stored.viewModelScale,.9,.75,1.2),
     audio:stored.audio&&typeof stored.audio==="object"&&!Array.isArray(stored.audio)?stored.audio:{}
   };
 }

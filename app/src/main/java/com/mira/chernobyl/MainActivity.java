@@ -21,6 +21,8 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 public final class MainActivity extends Activity {
     private static final String GAME_URL = "file:///android_asset/index.html";
@@ -31,6 +33,7 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private boolean destroyed;
     private boolean showingRecovery;
+    private OnBackInvokedCallback backCallback;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -45,6 +48,11 @@ public final class MainActivity extends Activity {
         Bundle webState = savedInstanceState == null ? null : savedInstanceState.getBundle(STATE_WEBVIEW);
         createGameView(webState);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            backCallback = this::handleBackPressed;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+        }
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -159,7 +167,7 @@ public final class MainActivity extends Activity {
         super.onPause();
     }
 
-    @Override public void onBackPressed() {
+    private void handleBackPressed() {
         if (gameView != null && gameView.canGoBack()) {
             gameView.goBack();
             return;
@@ -175,6 +183,10 @@ public final class MainActivity extends Activity {
         } else {
             finish();
         }
+    }
+
+    @Override public void onBackPressed() {
+        handleBackPressed();
     }
 
     private void showLoadError(String message) {
@@ -281,6 +293,10 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         destroyed = true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
+            backCallback = null;
+        }
         destroyGameView();
         super.onDestroy();
     }

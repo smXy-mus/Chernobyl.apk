@@ -94,8 +94,7 @@ export class EnvironmentalInteractions {
       this.signCollider=this.world?.addCollider({type:"aabb",id:"interactive-road-sign-fallen",min:[.25,0,-5.34],max:[2.55,.42,-5.06]})||null;
       this.notify("Дорожный знак расшатан и падает.");
     }else if(target===this.doorPivot){
-      this.doorOpen=true;if(this.signCollider&&this.world?.removeCollider(this.signCollider))this.signCollider=null;
-    if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.notify("Дверь открыта.");
+      this.doorOpen=true;if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;this.notify("Дверь открыта.");
     }else if(target===this.cabinetPivot){
       this.cabinetOpen=true;if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;this.notify("Электрощиток открыт.");
     }else{
@@ -145,6 +144,7 @@ export class EnvironmentalInteractions {
   }
   dispose(){
     if(this.disposed)return;this.disposed=true;
+    if(this.signCollider&&this.world?.removeCollider(this.signCollider))this.signCollider=null;
     if(this.doorCollider&&this.world?.removeCollider(this.doorCollider))this.doorCollider=null;
     if(this.cabinetCollider&&this.world?.removeCollider(this.cabinetCollider))this.cabinetCollider=null;
     if(this.switchCollider&&this.world?.removeCollider(this.switchCollider))this.switchCollider=null;

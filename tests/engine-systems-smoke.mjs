@@ -305,6 +305,14 @@ assert.ok(saves.delete("slot1"),"confirmed slot deletion failed");
 saves.quickSave("Pause checkpoint");assert.equal(saves.load("auto").location,"Pause checkpoint","quick-save checkpoint round-trip failed");
 assert.equal(saves.formatSlot({slot:"slot1",exists:true,data:{updatedAt:"2026-01-01T00:00:00.000Z",location:"Pripyat",gameTime:125,completion:12}}).includes("2:05"),true,"save slot game-time formatting failed");
 const zone=await world.loadZone("smoke-zone");assert.ok(zone.loaded,"zone lazy load failed");world.releaseZone("smoke-zone");
+world.manifest={assets:[],zones:[
+  {id:"stream-zone-a",assets:[],center:[0,0,0],radius:20},
+  {id:"stream-zone-b",assets:[],center:[100,0,0],radius:20}
+]};
+await world.loadZone("stream-zone-a");await world.loadZone("stream-zone-b");
+world.updateZoneStreaming(new THREE.Vector3(100,0,0));
+assert.equal(world.zones.has("stream-zone-a"),false,"far streamed zone was not released");
+assert.equal(world.zones.has("stream-zone-b"),true,"near streamed zone was released unexpectedly");
 const textureTarget=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x777777}));
 textureTarget.name="texture-target";scene.add(textureTarget);
 const textureTargetB=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x666666}));

@@ -886,7 +886,7 @@ export class World {
     const cargoFencePosts=[],cargoFenceRails=[];
     for(const x of [205,395])for(let z=280;z<=376;z+=8)cargoFencePosts.push({x,y:1.15,z});
     for(const z of [280,376]){
-      for(let x=205;x<=395;x+=8)if(!((z===280&&x>=277&&x<=293)||(z===376&&x>=280&&x<=320)))cargoFencePosts.push({x,y:1.15,z});
+      for(let x=205;x<=395;x+=8)if(!((z===280&&x>=277&&x<=343)||(z===376&&x>=280&&x<=320)))cargoFencePosts.push({x,y:1.15,z});
     }
     for(const x of [205,395])for(let z=284;z<=372;z+=8)for(const y of [.65,1.75])cargoFenceRails.push({x,y,z});
     for(const z of [280,376])for(let x=209;x<=391;x+=8)if(!((z===280&&x>=277&&x<=293)||(z===376&&x>=280&&x<=320)))for(const y of [.65,1.75])cargoFenceRails.push({x,y,z});

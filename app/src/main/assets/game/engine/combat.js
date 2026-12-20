@@ -34,9 +34,9 @@ export class CombatSystem {
     while(rig.children.length){const child=rig.children[0];rig.remove(child);if(child.geometry)child.geometry.dispose();if(child.material){const list=Array.isArray(child.material)?child.material:[child.material];list.forEach(m=>m.dispose());}}
     const d=WEAPONS[this.weaponId],metal=new THREE.MeshStandardMaterial({color:d.color,roughness:.58,metalness:.38}),dark=new THREE.MeshStandardMaterial({color:0x202521,roughness:.82}),wood=new THREE.MeshStandardMaterial({color:this.weaponId==="shotgun"?0x604b36:0x343a34,roughness:.9});
     const add=(geo,mat,pos,rot)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(rot)m.rotation.set(...rot);m.castShadow=true;rig.add(m);return m;};
-    const long=this.weaponId==="shotgun"||this.weaponId==="marksman"?.78:.52;
-    add(new THREE.BoxGeometry(this.weaponId==="pistol"?.14:.18,.15,long),metal,[0,0,0]);
-    add(new THREE.CylinderGeometry(this.weaponId==="shotgun"?.045:.025,this.weaponId==="shotgun"?.045:.025,this.weaponId==="shotgun"?.52:.32,8),dark,[0,.02,-(long*.55)], [Math.PI/2,0,0]);
+    const long=(this.weaponId==="shotgun"||this.weaponId==="marksman") ? .78 : .52;
+    add(new THREE.BoxGeometry(this.weaponId==="pistol" ? .14 : .18,.15,long),metal,[0,0,0]);
+    add(new THREE.CylinderGeometry(this.weaponId==="shotgun" ? .045 : .025,this.weaponId==="shotgun"?.045:.025,this.weaponId==="shotgun" ? .52 : .32,8),dark,[0,.02,-(long*.55)], [Math.PI/2,0,0]);
     add(new THREE.BoxGeometry(.095,.2,.13),dark,[0,-.15,.06],[-.18,0,0]);
     if(this.weaponId!=="pistol")add(new THREE.BoxGeometry(.09,.2,.14),wood,[0,-.13,.02]);
     if(this.weaponId==="marksman")add(new THREE.CylinderGeometry(.035,.035,.28,10),dark,[0,.13,-.1],[Math.PI/2,0,0]);
@@ -46,10 +46,10 @@ export class CombatSystem {
   spawn(position,type="stalker"){
     if(this.disposed)return null;const cfg=ENEMY_TYPES[type]||ENEMY_TYPES.stalker,group=new THREE.Group(),s=cfg.scale;
     const bodyMat=new THREE.MeshStandardMaterial({color:cfg.body,roughness:1}),headMat=new THREE.MeshStandardMaterial({color:cfg.head,roughness:1}),limbMat=new THREE.MeshStandardMaterial({color:cfg.body,roughness:1});
-    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.24*s,.48*s,3,6),bodyMat);body.position.y=.78*s;body.castShadow=true;body.userData.enemyRoot=group;group.add(body);
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(.28*s,.24*s,.76*s,8),bodyMat);body.position.y=.78*s;body.castShadow=true;body.userData.enemyRoot=group;group.add(body);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.19*s,8,6),headMat);head.position.set(0,1.35*s,-.015);head.castShadow=true;head.userData.enemyRoot=group;group.add(head);
     const limbs=[];
-    const limbGeo=new THREE.CapsuleGeometry(.075*s,.38*s,2,5);
+    const limbGeo=new THREE.CylinderGeometry(.075*s,.09*s,.42*s,6);
     for(let side of [-1,1])for(let row=0;row<2;row++){const pivot=new THREE.Group();pivot.position.set(side*.16*s,row===0?.95*s:.42*s,0);const limb=new THREE.Mesh(limbGeo,limbMat);limb.position.y=-.2*s;limb.castShadow=true;limb.userData.enemyRoot=group;pivot.add(limb);group.add(pivot);limbs.push({pivot,side,row});}
     if(type==="brute"){const shoulderGeo=new THREE.SphereGeometry(.24*s,7,5);for(let side of [-1,1]){const shoulder=new THREE.Mesh(shoulderGeo,bodyMat);shoulder.position.set(side*.34*s,1.05*s,0);group.add(shoulder);}}
     group.position.copy(position);this.scene.add(group);
@@ -107,7 +107,7 @@ export class CombatSystem {
   }
   _animateEnemy(e,dt,dist){
     e.phase+=dt*(e.speed*2.7);const moving=e.hp>0&&dist>.9?1:0;e.walkBlend+=(moving-e.walkBlend)*Math.min(1,dt*7);
-    const swing=Math.sin(e.phase)*.58*e.walkBlend,heavy=e.type==="brute"?.65:1;
+    const swing=Math.sin(e.phase)*.58*e.walkBlend,heavy=e.type==="brute" ? .65 : 1;
     e.limbs.forEach(l=>{l.pivot.rotation.x=swing*(l.row===0?-1:1)*heavy;});
     e.body.rotation.z=Math.sin(e.phase*.5)*.035*e.walkBlend;e.head.rotation.y=Math.sin(e.phase*.35)*.12;
     if(e.stun>0){e.stun=Math.max(0,e.stun-dt);e.body.rotation.x=-.22;}

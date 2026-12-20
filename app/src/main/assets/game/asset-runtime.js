@@ -80,7 +80,30 @@
     return cause instanceof Error ? cause : new Error(message);
   }
 
-  function loadKTX2(id, renderer, zoneId) {
+  function capTextureMipLevel(texture, maxDimension) {
+    var limit = Math.max(256, Number(maxDimension) || 2048);
+    var image = texture && (texture.image || texture.source && texture.source.data);
+    var width = image && Number(image.width) || 0;
+    var height = image && Number(image.height) || 0;
+    var levels = texture && texture.mipmaps;
+    if (!width || !height || !Array.isArray(levels) || levels.length < 2) return texture;
+    var first = 0, nextWidth = width, nextHeight = height;
+    while (Math.max(nextWidth, nextHeight) > limit && first < levels.length - 1) {
+      first++;
+      var level = levels[first];
+      nextWidth = level && level.width || Math.max(1, Math.floor(width / Math.pow(2, first)));
+      nextHeight = level && level.height || Math.max(1, Math.floor(height / Math.pow(2, first)));
+    }
+    if (first > 0) {
+      texture.mipmaps = levels.slice(first);
+      var base = texture.mipmaps[0];
+      texture.image = { width: base.width || nextWidth, height: base.height || nextHeight };
+      texture.needsUpdate = true;
+    }
+    return texture;
+  }
+
+  function loadKTX2(id, renderer, zoneId, maxDimension) {
     if (decodedTextures.has(id)) return Promise.resolve(decodedTextures.get(id).texture);
     if (textureLoads.has(id)) return textureLoads.get(id);
     var zone = zoneId || "global", startedAt = epoch(zone);
@@ -92,8 +115,9 @@
           disposeTexture(texture);
           throw new Error("Зона выгружена во время декодирования текстуры: " + zone);
         }
+        capTextureMipLevel(texture, maxDimension);
         var bytes = estimateTextureBytes(texture);
-        try { reserveDecoded(bytes, "текстуры"); }
+        try { reserveDecoded(bytes, "текстуры");
         catch (limitError) { disposeTexture(texture); throw limitError; }
         decodedTextures.set(id, { texture: texture, zone: zone, bytes: bytes });
         return texture;
@@ -208,5 +232,5 @@
   }
 
   global.AssetRuntime = { loadKTX2: loadKTX2, loadGLB: loadGLB, decodeAudio: decodeAudio,
-    disposeTexture: disposeTexture, disposeObject3D: disposeObject3D, releaseZone: releaseZone, getStats: getStats };
+    disposeTexture: disposeTexture, disposeObject3D: disposeObject3D, releaseZone: releaseZone, getStats: getStats, capTextureMipLevel: capTextureMipLevel };
 }(window));

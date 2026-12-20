@@ -37,8 +37,8 @@ MATS = {
     "signal-green": ([0.12, 0.29, 0.16, 1], 0.08, 0.48),
 }
 
-def part(name, material, xyz, scale):
-    return {"name": name, "material": material, "translation": xyz, "scale": scale}
+def part(name, material, xyz, scale, rotation_z=0.0):
+    return {"name": name, "material": material, "translation": xyz, "scale": scale, "rotationZ": rotation_z}
 
 
 PIXEL_FONT = {
@@ -1010,19 +1010,17 @@ ASSETS = {
     },
     "sixteen-storey-rooftop-star-frame": {
         "zone": "zone-start", "target": "sixteen-storey-tower-roof",
-        "description": "Low-poly five-point Soviet rooftop star silhouette frame for the Pripyat sixteen-storey residential tower; architectural landmark detail.",
+        "description": "Low-poly five-point Soviet rooftop star silhouette frame for the Pripyat sixteen-storey residential tower; rotated structural bars and roof mounts.",
         "parts": [
-            part("star-center", "signal-red", [0, 0, 0], [.48, .48, .20]),
-            part("upper-spoke", "signal-red", [0, 1.55, 0], [.22, 2.35, .18]),
-            part("upper-left-spoke", "signal-red", [-1.25, .50, 0], [2.05, .20, .18]),
-            part("upper-right-spoke", "signal-red", [1.25, .50, 0], [2.05, .20, .18]),
-            part("lower-left-spoke", "signal-red", [-.78, -.92, 0], [1.75, .20, .18]),
-            part("lower-right-spoke", "signal-red", [.78, -.92, 0], [1.75, .20, .18]),
-            part("mounting-post-left", "oxidized-steel", [-1.35, -1.65, -.22], [.12, 1.1, .12]),
-            part("mounting-post-right", "oxidized-steel", [1.35, -1.65, -.22], [.12, 1.1, .12]),
+            part("star-edge-top-to-lower-right", "signal-red", [.375, .50, 0], [3.10, .22, .18], -1.326),
+            part("star-edge-lower-right-to-upper-left", "signal-red", [-.225, -.19, 0], [2.54, .22, .18], 2.448),
+            part("star-edge-upper-left-to-upper-right", "signal-red", [0, .62, 0], [2.40, .22, .18], 0),
+            part("star-edge-upper-right-to-lower-left", "signal-red", [.225, -.19, 0], [2.54, .22, .18], -2.448),
+            part("star-edge-lower-left-to-top", "signal-red", [-.375, .50, 0], [3.10, .22, .18], 1.326),
+            part("mounting-post-left", "oxidized-steel", [-1.0, -1.35, -.22], [.12, 1.4, .12]),
+            part("mounting-post-right", "oxidized-steel", [1.0, -1.35, -.22], [.12, 1.4, .12]),
         ],
-    },
-}
+    },}
 
 ZONE_LAYOUT = {
     "zone-start": ((0.0, 0.0), 230.0),
@@ -1180,12 +1178,21 @@ def write_gltf(asset_id, spec):
             sx, sy, sz = item["scale"]
             base = len(positions) // 3
             for index in range(0, len(cube_positions), 3):
-                positions.extend((
-                    cube_positions[index] * sx + tx,
-                    cube_positions[index + 1] * sy + ty,
-                    cube_positions[index + 2] * sz + tz,
-                ))
-                normals.extend(cube_normals[index:index + 3])
+                rotation_z = float(item.get("rotationZ", 0.0))
+            cosine, sine = math.cos(rotation_z), math.sin(rotation_z)
+            local_x = cube_positions[index] * sx
+            local_y = cube_positions[index + 1] * sy
+            positions.extend((
+                local_x * cosine - local_y * sine + tx,
+                local_x * sine + local_y * cosine + ty,
+                cube_positions[index + 2] * sz + tz,
+            ))
+            normal_x, normal_y, normal_z = cube_normals[index:index + 3]
+            normals.extend((
+                normal_x * cosine - normal_y * sine,
+                normal_x * sine + normal_y * cosine,
+                normal_z,
+            ))
             indices.extend(base + value for value in cube_indices)
 
         position_bytes = struct.pack("<" + "f" * len(positions), *positions)

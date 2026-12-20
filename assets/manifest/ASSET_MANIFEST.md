@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — Asset manifest (Part 2)
 
-Status: **expanded verified runtime asset drop**. The project bundles 20 original low-poly GLTF props (five first-wave props plus 15 modular environment props), five original synthesized mono OGG ambience loops, and 13 ambientCG CC0 material packs represented by 39 KTX2 maps (color, normal and roughness). Source ZIP/JPG archives are staging-only and are not included in the APK. Exact runtime file sizes and SHA-256 values are recorded in `assets/manifest/runtime-assets.json` and the generated `assets/manifest/ASSET_CATALOG.md`; 24 additional ambientCG packs and the Poly Haven/Freesound source candidates remain unshipped candidates.
+Status: **expanded verified runtime asset drop**. The project bundles 21 original low-poly GLTF props (five first-wave props plus 16 modular environment props), five original synthesized mono OGG ambience loops, and 13 ambientCG CC0 material packs represented by 39 KTX2 maps (color, normal and roughness). Source ZIP/JPG archives are staging-only and are not included in the APK. Exact runtime file sizes and SHA-256 values are recorded in `assets/manifest/runtime-assets.json` and the generated `assets/manifest/ASSET_CATALOG.md`; 24 additional ambientCG packs and the Poly Haven/Freesound source candidates remain unshipped candidates.
 
 ## Current packaged runtime content
 

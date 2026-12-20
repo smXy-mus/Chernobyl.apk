@@ -5,14 +5,14 @@ The engine is a browser/WebView Three.js r160 module graph. The Android shell lo
 ## Module map
 
 - `game/engine/core/renderer.js`: WebGL2 renderer, capped framebuffer, ACES, generated environment map, single fullscreen post pass.
-- `game/engine/core/quality.js`: three quality presets and framebuffer pixel budget.
+- `game/engine/core/quality.js`: three quality presets, 720p/1080p texture caps and framebuffer pixel budget.
 - `game/engine/core/loop.js`: fixed 60 Hz simulation with interpolated rendering and a bounded catch-up count.
 - `game/engine/core/performance.js`: opt-in FPS/frame-time, draw-call, triangle, geometry/texture count, framebuffer size and JS-heap diagnostics.
-- `game/engine/world/world.js`: reference-based Pripyat central-district blockout (Lenin Avenue, central square, Hotel Polissya, Energetik, Prometheus, fairground/Ferris wheel, Avangard stadium and Hospital No. 126), Soviet residential slabs with facade bands, balcony railings, rainwater pipes and roof vents; landmark-specific civic facades; courtyards, playground, benches, fenced park, parked-car silhouettes and instanced street lamps/fences/vehicles; LOD vegetation, dust, broadphase collision grid, AABB top-surface landing queries, lazy GLB/KTX2/HDRI zone loading and disposal; KTX2 material overrides clone shared materials per target and restore originals on zone unload.
+- `game/engine/world/world.js`: reference-based Pripyat central district plus six outer districts (woodland edge, industrial yard, village fringe, railway corridor, drainage reserve and outer estate); road connectors with worn markings, industrial loading bays, fenced gardens, utility lines, railway platform, canal bridges with ramps, estate shelter/playground, instanced vegetation and street furniture; LOD vegetation, dust, broadphase collision grid, AABB top-surface landing queries and seven-zone player-distance streaming; shared KTX2 materials are cloned per target, reference-counted across zones and restored/disposed when the last zone releases them.
 - `game/engine/player/player.js`: first-person camera, movement, jump, crouch, gravity, axis-separated horizontal collision, vertical landing on AABB surfaces, grounded-state transitions, camera sway and interaction look.
 - `game/engine/input/input.js`: pointer-captured touch joystick/buttons, touch look, WASD, pointer lock, keyboard actions and listener cleanup.
 - `game/engine/save/save.js`: three manual slots, auto slot, localStorage snapshots, autosave timer, quick save and confirmed deletion.
-- `game/engine/quest/quest-manager.js`: three linked exploration chapters, ordered interaction/reach gates, completion tracking and migration from older save states.
+- `game/engine/quest/quest-manager.js`: quest-state manager, ordered interaction/reach gates, completion tracking and migration from older save states; final story content remains separate from the current engine work.
 - `game/engine/audio/audio-mixer.js`: Web Audio master/effects/music gain graph, wind/drone ambience, footstep loops, radio static, distant structural creaks, interaction and chapter-completion cues.
 - `game/engine/test/auto-test.js`: in-app self-test overlay, long-press hotspot, zone/asset/player/save/audio checks.
 - `game/engine/environmental-interactions.js`: persistent non-combat world interactions for window glass, a toppled road sign, service door, electrical cabinet and a toggleable alley light circuit; the local point light fades rather than popping, and its state is included in save snapshots.
@@ -26,7 +26,7 @@ The current GitHub Actions workflow:
 1. Downloads pinned Three.js r160 modules and local KTX2/GLTF/Draco/Meshopt decoders before any engine tests.
 2. Runs Node-side quest, engine-module and engine-system tests against those downloaded modules.
 3. Runs the asset-manager scenario matrix and Chromium WebGL2/SwiftShader integration smoke test, including both bundled GLTF props and collider metadata.
-4. Reuses the already committed KTX2 set when all nine runtime maps exist; otherwise downloads and converts the selected source packs. It then regenerates the runtime manifest, verifies every packaged file's exact size and SHA-256, and enforces the 1 GiB ceiling.
+4. Reuses the committed KTX2 set when all 39 color/normal/roughness maps exist; otherwise downloads the thirteen selected CC0 source packs and converts them. It then regenerates seven zone manifests, verifies every packaged file's exact size and SHA-256, and enforces the 1 GiB ceiling.
 5. Runs Android/game source contract checks.
 6. Builds debug and unsigned release APKs and uploads both artifacts.
 

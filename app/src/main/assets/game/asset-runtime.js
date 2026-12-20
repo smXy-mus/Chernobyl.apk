@@ -141,6 +141,37 @@
     return task;
   }
 
+  function requiresKTX2(data) {
+    try {
+      if (!(data instanceof ArrayBuffer)) return false;
+      var view = new DataView(data);
+      var jsonText = "";
+      if (view.byteLength >= 20 && view.getUint32(0, true) === 0x46546c67) {
+        var offset = 12;
+        while (offset + 8 <= view.byteLength) {
+          var length = view.getUint32(offset, true);
+          var type = view.getUint32(offset + 4, true);
+          offset += 8;
+          if (length > view.byteLength - offset) return false;
+          if (type === 0x4e4f534a) {
+            jsonText = new TextDecoder().decode(new Uint8Array(data, offset, length)).replace(/\\0+$/g, "").trim();
+            break;
+          }
+          offset += length;
+        }
+      } else {
+        jsonText = new TextDecoder().decode(data).trim();
+      }
+      if (!jsonText) return false;
+      var json = JSON.parse(jsonText);
+      var used = Array.isArray(json.extensionsUsed) ? json.extensionsUsed : [];
+      var required = Array.isArray(json.extensionsRequired) ? json.extensionsRequired : [];
+      return used.includes("KHR_texture_basisu") || required.includes("KHR_texture_basisu");
+    } catch (_) {
+      return false;
+    }
+  }
+
   function loadGLB(id, options) {
     options = options || {};
     if (decodedModels.has(id)) return Promise.resolve(decodedModels.get(id).gltf);
@@ -166,12 +197,16 @@
       }).catch(function (e) { gltfLoaderPromise = null; throw e; });
     }
     var zone = options.zone || "global", startedAt = epoch(zone);
-    var ktxPromise = options.renderer ? getKTX2Loader(options.renderer) : Promise.resolve(null);
-    var task = Promise.all([gltfLoaderPromise, ktxPromise, global.AssetManager.get(id)]).then(function (parts) {
-      if (parts[1]) parts[0].loader.setKTX2Loader(parts[1]);
-      return new Promise(function (resolve, reject) {
-        try { parts[0].loader.parse(parts[2], options.resourcePath || "", resolve, reject); }
-        catch (e) { reject(e); }
+    var task = Promise.all([gltfLoaderPromise, global.AssetManager.get(id)]).then(function (parts) {
+      var gltfBytes = parts[1];
+      var ktxPromise = requiresKTX2(gltfBytes) && options.renderer
+        ? getKTX2Loader(options.renderer) : Promise.resolve(null);
+      return ktxPromise.then(function (ktxLoader) {
+        if (ktxLoader) parts[0].loader.setKTX2Loader(ktxLoader);
+        return new Promise(function (resolve, reject) {
+          try { parts[0].loader.parse(gltfBytes, options.resourcePath || "", resolve, reject); }
+          catch (e) { reject(e); }
+        });
       });
     }).then(function (gltf) {
       if (epoch(zone) !== startedAt) {
@@ -244,6 +279,6 @@
       textureCount: decodedTextures.size, modelCount: decodedModels.size };
   }
 
-  global.AssetRuntime = { loadKTX2: loadKTX2, loadGLB: loadGLB, decodeAudio: decodeAudio,
+  global.AssetRuntime = { loadKTX2: loadKTX2, loadGLB: loadGLB, requiresKTX2: requiresKTX2, decodeAudio: decodeAudio,
     disposeTexture: disposeTexture, disposeObject3D: disposeObject3D, releaseZone: releaseZone, getStats: getStats, capTextureMipLevel: capTextureMipLevel };
 }(window));

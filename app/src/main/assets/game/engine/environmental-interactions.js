@@ -66,8 +66,7 @@ export class EnvironmentalInteractions {
     if(this.disposed)return;
     const step=Math.min(.05,Math.max(0,dt));
     if(this.signToppled&&!this.signSettled){
-      this.signVelocity-=5.8*step;
-      this.signPivot.rotation.z=Math.min(1.48,this.signPivot.rotation.z+this.signVelocity*step);
+      this.signPivot.rotation.z=Math.min(1.48,this.signPivot.rotation.z+2.8*step);
       if(this.signPivot.rotation.z>=1.48){this.signPivot.rotation.z=1.48;this.signSettled=true;this.signVelocity=0;}
     }
     for(let i=this.shards.length-1;i>=0;i--){

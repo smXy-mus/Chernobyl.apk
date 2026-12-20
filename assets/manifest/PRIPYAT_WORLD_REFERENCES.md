@@ -80,3 +80,27 @@ These are supplementary groundcover models, not substitutes for standing birch a
 ## Accuracy and next work
 
 The current scene is a navigable greybox made from low-cost primitives and instanced repeated details. The central landmark layout is a gameplay-scale approximation: Energetik anchors the square, Hotel Polissya is southeast of it, Prometheus is farther east/northeast, and the Ferris wheel is northwest of Energetik. The latest layout pass also separates overlapping civic buildings and moves the generic east residential slab away from the civic frontage. City Administration, the shopping centre, and the music school are included as supporting civic masses. The scene uses low-cost primitives and instanced repeated details: apartment facade bands, balcony rails, rainwater pipes and roof vents; civic-building entrance details; courtyard paving, benches, sandbox and playground; fenced fairground/playground areas; parked Soviet-era vehicle silhouettes; and repeated street lamps. Repeated props are batched into InstancedMeshes to keep draw calls under control. It is intentionally not presented as a photogrammetric reconstruction. Next passes should replace the blockout with licensed, optimized assets while preserving the landmark layout and collision envelopes. A later world expansion should add separate locations such as the power-plant industrial complex, Red Forest, Duga radar and rural villages; they should not be squeezed into the first Pripyat district scene.
+
+## Cafe Pripyat, passenger landing and Yanivsky Zaton cargo quay
+
+The waterfront assets are split into two distinct places rather than treating every pier and crane as one generic river-port building.
+
+### Cafe Pripyat and passenger landing
+
+- [The Chernobyl Gallery — Cafe Pripyat](https://www.chernobylgallery.com/galleries/cafe-pripyat/) documents the circular stone-clad terrace, broad stairway to the boat dock, rooftop observation platform, stained-glass windows and V-shaped supports along the covered walkway.
+- [Soviet Mosaics in Ukraine — stained glass in Prypiat cafe](https://sovietmosaicsinukraine.org/en/mosaic/820) identifies the distinctive glass-panel technique and artist Viktor Oleksandrovych Blinov. The model uses a muted multi-colour approximation; it does not reproduce the protected artwork panel-for-panel.
+- [The Pixel Club — Cafe Pripyat](https://www.thepixelclub.com/2019/08/05/107-cafe-pripyat/) independently confirms the large leaning glass wall, circular terrace, wide stairs and covered walkway.
+- [Mapcarta — Pripyat Ferry Terminal](https://mapcarta.com/W279280538) gives the terminal coordinates as 51.40817 N, 30.06454 E and places it near Prometheus Cinema, Cafe Pripyat and Hospital No. 126. Cafe Pripyat is recorded near 51.40802 N, 30.06514 E.
+
+The cafe asset must therefore read as a low, distinctive leisure building, not a standard rectangular civic block: coloured glass bays, V-shaped supports, a rounded terrace edge, a wide stair descending toward the landing, and a raised roof viewing deck. The passenger pier is a separate connected asset with deck, ramp, mooring posts, fenders and rails. A static hydrofoil silhouette is environmental scenery only.
+
+### Yanivsky Zaton cargo quay
+
+- [Interesting Chernobyl TOP100 — Yanivsky Zaton](https://www.schraegstrichpunkt.de/wp-content/uploads/2022/03/chernobyl-top100-book.pdf#page=101) describes the former cargo quay, its four cargo cranes and the historic passenger/cargo water-transport role; its Yanivsky Zaton location is recorded near 51.40799 N, 30.07859 E, roughly one kilometre east of the passenger waterfront.
+- [Find-way — Pripyat River Port and Cafe](https://find-way.com.ua/en/regions/chernobyl-exclusion-zone/pripyat/river-port-cafe-pripyat) records the waterfront location and the historic Raketa hydrofoil route.
+- The cargo quay is east of the passenger waterfront and is represented as a separate streaming zone, zone-cargo-port, with four individual pedestal-crane silhouettes. Do not place the cargo cranes directly beside the cafe terrace or merge them into the passenger pier.
+
+The local game coordinates remain gameplay-scale approximations, not a direct GIS import. Preserve the real-world relationship: Cafe Pripyat and the passenger landing form one waterfront cluster; the cargo quay and its four cranes are a separate, farther-east landmark. The next world-layout pass must validate the complete path and distances against the mapped coordinates before these approximate scene anchors are treated as final.
+
+Reference photographs are for visual study only and must not be copied into the game as unlicensed textures.
+

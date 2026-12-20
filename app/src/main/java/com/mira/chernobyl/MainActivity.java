@@ -246,7 +246,7 @@ public final class MainActivity extends Activity {
         return false;
     }
 
-    private final class GameWebViewClient extends WebViewClient {
+    private class GameWebViewClient extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             return !isAllowedLocalUrl(request.getUrl());
         }

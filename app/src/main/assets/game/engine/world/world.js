@@ -810,6 +810,15 @@ export class World {
     instanceBatch("yaniv-cargo-crossing-gate-arms",new THREE.BoxGeometry(9,.12,.16),makeMaterial(0xb2a58a),cargoCrossingArms);
     instanceBatch("yaniv-cargo-crossing-signal-posts",new THREE.CylinderGeometry(.13,.16,3.6,6),rust,cargoCrossingSignalPosts);
     instanceBatch("yaniv-cargo-crossing-signal-heads",new THREE.BoxGeometry(.58,.82,.38),makeMaterial(0x5b3830),cargoCrossingSignalHeads);
+    const cargoSignalRed=[],cargoSignalAmber=[];
+    for(const z of [220.2,229.8,255.2,264.8])for(const side of [-1,1]){
+      cargoSignalRed.push({x:339.5,y:2.98,z:z+side*.205});
+      cargoSignalAmber.push({x:339.5,y:2.56,z:z+side*.205});
+    }
+    const cargoRedLamp=new THREE.MeshStandardMaterial({color:0xb83f32,emissive:0x4a1009,roughness:.48});
+    const cargoAmberLamp=new THREE.MeshStandardMaterial({color:0xc18a35,emissive:0x49300b,roughness:.5});
+    instanceBatch("yaniv-cargo-crossing-red-lenses",new THREE.SphereGeometry(.14,8,6),cargoRedLamp,cargoSignalRed);
+    instanceBatch("yaniv-cargo-crossing-amber-lenses",new THREE.SphereGeometry(.14,8,6),cargoAmberLamp,cargoSignalAmber);
     const cargoSpurCrossing=new THREE.Mesh(new THREE.BoxGeometry(8,.08,3.8),concrete);
     cargoSpurCrossing.position.set(326,.025,285);cargoSpurCrossing.name="yaniv-cargo-rail-spur-crossing-deck";this.scene.add(cargoSpurCrossing);
     const cargoRailBed=new THREE.Mesh(new THREE.BoxGeometry(3.2,.06,72),asphalt);
@@ -896,6 +905,16 @@ export class World {
       if(x<280||x>320)quayBollards.push({x,y:.58,z:367.45});
       if(i%3===0&&(x<280||x>320))quayLights.push({x,y:4.2,z:361});
     }
+
+    const quayFenders=[],quayLadders=[],quayLadderRungs=[];
+    for(const x of [230,250,270,330,350,370]){
+      quayFenders.push({x,y:.52,z:368.0,rx:Math.PI/2});
+      for(const side of [-1,1])quayLadders.push({x:x+side*.34,y:.72,z:368.0});
+      for(let rung=0;rung<5;rung++)quayLadderRungs.push({x,y:.22+rung*.28,z:367.96});
+    }
+    instanceBatch("yaniv-cargo-quay-rubber-fenders",new THREE.CylinderGeometry(.42,.42,.3,10),makeMaterial(0x303431),quayFenders);
+    instanceBatch("yaniv-cargo-quay-ladder-rails",new THREE.BoxGeometry(.09,1.55,.09),makeMaterial(0x77766b),quayLadders);
+    instanceBatch("yaniv-cargo-quay-ladder-rungs",new THREE.BoxGeometry(.78,.08,.08),makeMaterial(0x77766b),quayLadderRungs);
     instanceBatch("yaniv-cargo-quay-bollards",new THREE.CylinderGeometry(.22,.28,1.16,8),rust,quayBollards);
     instanceBatch("yaniv-cargo-quay-light-poles",new THREE.CylinderGeometry(.11,.15,8.4,6),rust,quayLights);
     const quayLampHeads=quayLights.map(p=>({x:p.x,y:8.2,z:p.z}));

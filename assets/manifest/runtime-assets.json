@@ -1,5 +1,5 @@
 {
-  "version": 42,
+  "version": 44,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3769,6 +3769,45 @@
         57.0,
         0.0,
         -145.0
+      ]
+    },
+    "models/environment/village-yard-shed-kit.gltf": {
+      "required": false,
+      "zone": "zone-village",
+      "target": "village-yard-storage",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -306.0,
+        0.0,
+        202.0
+      ]
+    },
+    "models/environment/woodland-utility-hut-facade-kit.gltf": {
+      "required": false,
+      "zone": "zone-woodland",
+      "target": "woodland-utility-hut",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        -278.0,
+        0.0,
+        -232.0
+      ]
+    },
+    "models/environment/school-yard-sports-court-kit.gltf": {
+      "required": false,
+      "zone": "zone-estate",
+      "target": "outer-estate-school",
+      "license": "CC0-1.0",
+      "author": "CHERNOBYL_FP project",
+      "source": "Original project-authored low-poly environment asset",
+      "position": [
+        31.5,
+        0.0,
+        -410.0
       ]
     }
   },

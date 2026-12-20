@@ -113,9 +113,19 @@ def main():
         generated = by_url.get(url)
         if not generated or not generated.get("bundled"):
             raise SystemExit(f"localAssets entry is not bundled in generated manifest: {url}")
-        for key in ("required", "zone"):
+        for key in ("required", "zone", "position", "rotation", "scale"):
             if key in metadata and generated.get(key) != metadata[key]:
                 raise SystemExit(f"localAssets metadata mismatch for {url}: {key}")
+        for key in ("position", "rotation"):
+            if key in metadata:
+                value = metadata[key]
+                if not isinstance(value, list) or len(value) != 3 or any(not isinstance(v, (int, float)) for v in value):
+                    raise SystemExit(f"Invalid {key} transform for {url}")
+        if "scale" in metadata:
+            value = metadata["scale"]
+            values = value if isinstance(value, list) else [value] * 3
+            if len(values) != 3 or any(not isinstance(v, (int, float)) or v <= 0 for v in values):
+                raise SystemExit(f"Invalid scale transform for {url}")
 
     bundled = [item for item in assets if item.get("bundled") and item.get("enabled", True)]
     total = sum(int(item.get("size", 0)) for item in bundled)

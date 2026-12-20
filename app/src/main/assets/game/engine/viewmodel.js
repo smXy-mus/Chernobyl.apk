@@ -48,11 +48,11 @@ export class ViewModel {
     this._box(group,dark,[receiverW*.94,receiverH*.28,L*.34],[0,receiverH*.58,-L*.4]);
     this._box(group,worn,[.012,receiverH*.48,L*.27],[receiverW*.51,0,-L*.38]);
     this._box(group,dark,[.012,receiverH*.48,L*.27],[-receiverW*.51,0,-L*.38]);
-    const barrelLen=this.weaponId==="pistol"?.25:this.weaponId==="shotgun"?.43:.38;
-    this._cylinder(group,dark,this.weaponId==="shotgun"?.038:.022,this.weaponId==="shotgun"?.038:.022,barrelLen,[0,.008,-L*.69-barrelLen*.42],seg);
-    this._cylinder(group,metal,this.weaponId==="shotgun"?.045:.028,this.weaponId==="shotgun"?.045:.028,.045,[0,.008,-L*.69-barrelLen*.82],seg);
+    const barrelLen=this.weaponId==="pistol"? .25:this.weaponId==="shotgun"? .43:.38;
+    this._cylinder(group,dark,this.weaponId==="shotgun"? .038:.022,this.weaponId==="shotgun"? .038:.022,barrelLen,[0,.008,-L*.69-barrelLen*.42],seg);
+    this._cylinder(group,metal,this.weaponId==="shotgun"? .045:.028,this.weaponId==="shotgun"? .045:.028,.045,[0,.008,-L*.69-barrelLen*.82],seg);
     // Muzzle ring and front sight.
-    this._cylinder(group,worn,this.weaponId==="shotgun"?.047:.03,this.weaponId==="shotgun"?.047:.03,.018,[0,.008,-L*.69-barrelLen*.9],seg);
+    this._cylinder(group,worn,this.weaponId==="shotgun"? .047:.03,this.weaponId==="shotgun"? .047:.03,.018,[0,.008,-L*.69-barrelLen*.9],seg);
     this._box(group,dark,[.035,.035,.075],[0,receiverH*.78,-L*.72]);
     this._box(group,worn,[.012,.025,.035],[0,receiverH*.9,-L*.72]);
     // Trigger housing and grip.
@@ -63,8 +63,8 @@ export class ViewModel {
     this._box(group,dark,[.012,.11,.13],[receiverW*.25,-receiverH*.8,-L*.23]);
     // Magazine is animated independently during reload.
     const magazine=new THREE.Group();magazine.position.set(0,-receiverH*.78,-L*.48);group.add(magazine);
-    const magWidth=this.weaponId==="pistol"?.065:.105;
-    this._box(magazine,polymer,[magWidth,style.mag,this.weaponId==="shotgun"?.105:.14],[0,-style.mag*.52,0],this.weaponId==="rifle"?[.06,0,0]:null);
+    const magWidth=this.weaponId==="pistol"? .065:.105;
+    this._box(magazine,polymer,[magWidth,style.mag,this.weaponId==="shotgun"? .105:.14],[0,-style.mag*.52,0],this.weaponId==="rifle"?[.06,0,0]:null);
     this._box(magazine,dark,[magWidth*.9,.025,.145],[0,-style.mag-.012,0]);
     for(let i=0;i<3;i++)this._box(magazine,worn,[magWidth*.88,.008,.012],[0,-.045-i*.045,.073]);
     // Side charging handle, selector, pins and compact rail segments.
@@ -128,12 +128,12 @@ export class ViewModel {
     const phase=this.time*speed;
     const walk=motion&&moving?1:0;
     const bobX=Math.sin(phase*.5)*(.012+(sprinting ? .009 : 0))*walk;
-    const bobY=Math.abs(Math.cos(phase))*(sprinting?.026:.014)*walk;
+    const bobY=Math.abs(Math.cos(phase))*(sprinting? .026:.014)*walk;
     const aim=this.player.aiming?1:0;
     const reloadT=this.reloadDuration?clamp(this.reloadClock/this.reloadDuration,0,1):0;
     const reloadWave=this.reloadActive?Math.sin(reloadT*Math.PI):Math.sin(reloadT*Math.PI)*.45;
-    const aspect=Math.max(.35,this.camera.aspect||1),halfWidth=Math.abs(baseZ)*Math.tan((this.camera.fov||80)*Math.PI/360)*aspect;
-    const baseX=clamp(halfWidth*.56,.08,.34),baseY=aim ? .015 : .09,baseZ=aim ? -.43 : -.52;
+    const aspect=Math.max(.35,this.camera.aspect||1),depth=aim ? -.43 : -.52,halfWidth=Math.abs(depth)*Math.tan((this.camera.fov||80)*Math.PI/360)*aspect;
+    const baseX=clamp(halfWidth*.56,.08,.34),baseY=aim ? .08 : .16,baseZ=depth;
     const targetX=baseX+bobX+(this.reloadActive?-.035*reloadWave:0);
     const idle=motion&&!moving?Math.sin(this.time*1.7)*.004:0;
     const targetY=baseY-bobY+idle-(this.kick*.28)-(this.reloadActive ? .12*reloadWave : 0);

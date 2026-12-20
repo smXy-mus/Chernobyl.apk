@@ -1,8 +1,8 @@
 export class Input {
   constructor({canvas,joystick,stick,buttons,settings={}}){
     this.canvas=canvas;this.joystick=joystick;this.stick=stick;this.settings=Object.assign({sensitivity:1,invertY:false},settings);
-    this.moveX=0;this.moveY=0;this.touchMoveX=0;this.touchMoveY=0;this.jumpPressed=false;this.interactPressed=false;this.flashlightPressed=false;this.weaponPressed=false;this.crouch=false;this.sprint=false;this.aim=false;
-    this.sampleState={moveX:0,moveY:0,jumpPressed:false,interactPressed:false,flashlightPressed:false,weaponPressed:false,crouch:false,sprint:false,aim:false};
+    this.moveX=0;this.moveY=0;this.touchMoveX=0;this.touchMoveY=0;this.jumpPressed=false;this.interactPressed=false;this.flashlightPressed=false;this.weaponPressed=false;this.crouch=false;this.sprint=false;this.aim=false;this.fire=false;this.reloadPressed=false;this.swapPressed=false;
+    this.sampleState={moveX:0,moveY:0,jumpPressed:false,interactPressed:false,flashlightPressed:false,weaponPressed:false,crouch:false,sprint:false,aim:false,fire:false,reloadPressed:false,swapPressed:false};
     this.keys=new Set();this.pointerMap=new Map();this.lookPointer=null;this.lastX=0;this.lastY=0;this.locked=false;this.destroyed=false;this.listeners=[];
     this._bindJoystick();this._bindButtons(buttons||{});this._bindKeyboard();this._bindLook();
   }
@@ -33,19 +33,19 @@ export class Input {
     if(action==="weapon"&&down)this.weaponPressed=true;
     if(action==="crouch")this.crouch=down;
     if(action==="sprint")this.sprint=down;
-    if(action==="aim")this.aim=down;
+    if(action==="aim")this.aim=down;if(action==="fire")this.fire=down;if(action==="reload"&&down)this.reloadPressed=true;if(action==="swap"&&down)this.swapPressed=true;
   }
   _bindKeyboard(){
     this._on(window,"keydown",e=>{
-      if(["KeyW","KeyA","KeyS","KeyD","Space","ShiftLeft","ControlLeft","KeyE","KeyF","KeyR"].includes(e.code))e.preventDefault();
-      if(!this.keys.has(e.code)){if(e.code==="Space")this.jumpPressed=true;if(e.code==="KeyE")this.interactPressed=true;if(e.code==="KeyF")this.flashlightPressed=true;if(e.code==="KeyR")this.weaponPressed=true;}
+      if(["KeyW","KeyA","KeyS","KeyD","Space","ShiftLeft","ControlLeft","KeyE","KeyF","KeyR","KeyQ"].includes(e.code))e.preventDefault();
+      if(!this.keys.has(e.code)){if(e.code==="Space")this.jumpPressed=true;if(e.code==="KeyE")this.interactPressed=true;if(e.code==="KeyF")this.flashlightPressed=true;if(e.code==="KeyR")this.reloadPressed=true;if(e.code==="KeyQ")this.swapPressed=true;}
       this.keys.add(e.code);
     });
     this._on(window,"keyup",e=>this.keys.delete(e.code));
-    this._on(window,"blur",()=>{this.keys.clear();this.pointerMap.clear();this.touchMoveX=this.touchMoveY=0;this.crouch=this.sprint=this.aim=false;if(this.stick)this.stick.style.transform="translate(0,0)";});
+    this._on(window,"blur",()=>{this.keys.clear();this.pointerMap.clear();this.touchMoveX=this.touchMoveY=0;this.crouch=this.sprint=this.aim=this.fire=false;if(this.stick)this.stick.style.transform="translate(0,0)";});
   }
   _bindLook(){
-    this._on(this.canvas,"contextmenu",e=>e.preventDefault());
+    this._on(this.canvas,"contextmenu",e=>e.preventDefault());\n    this._on(this.canvas,"mousedown",e=>{if(e.button===0)this.fire=true;});\n    this._on(window,"mouseup",e=>{if(e.button===0)this.fire=false;});
     this._on(this.canvas,"mousedown",e=>{if(e.button===2)this.pointerMap.set("aim","mouse");});
     this._on(window,"mouseup",e=>{if(e.button===2)this.pointerMap.delete("aim");});
     this._on(this.canvas,"click",()=>{if(!("ontouchstart" in window)&&document.pointerLockElement!==this.canvas)this.canvas.requestPointerLock?.();});
@@ -64,8 +64,8 @@ export class Input {
     const keyX=(this.keys.has("KeyD")?1:0)-(this.keys.has("KeyA")?1:0),keyY=(this.keys.has("KeyS")?1:0)-(this.keys.has("KeyW")?1:0);
     this.moveX=keyX||this.touchMoveX;this.moveY=keyY||this.touchMoveY;
     this.crouch=this.keys.has("ControlLeft")||this.pointerMap.has("crouch");this.sprint=this.keys.has("ShiftLeft")||this.pointerMap.has("sprint");this.aim=this.pointerMap.has("aim");
-    const result=this.sampleState;result.moveX=this.moveX;result.moveY=this.moveY;result.jumpPressed=this.jumpPressed;result.interactPressed=this.interactPressed;result.flashlightPressed=this.flashlightPressed;result.weaponPressed=this.weaponPressed;result.crouch=this.crouch;result.sprint=this.sprint;result.aim=this.aim;
-    this.jumpPressed=this.interactPressed=this.flashlightPressed=this.weaponPressed=false;return result;
+    const result=this.sampleState;result.moveX=this.moveX;result.moveY=this.moveY;result.jumpPressed=this.jumpPressed;result.interactPressed=this.interactPressed;result.flashlightPressed=this.flashlightPressed;result.weaponPressed=this.weaponPressed;result.crouch=this.crouch;result.sprint=this.sprint;result.aim=this.aim;result.fire=this.fire;result.reloadPressed=this.reloadPressed;result.swapPressed=this.swapPressed;
+    this.jumpPressed=this.interactPressed=this.flashlightPressed=this.weaponPressed=this.reloadPressed=this.swapPressed=false;return result;
   }
   dispose(){
     if(this.destroyed)return;this.destroyed=true;

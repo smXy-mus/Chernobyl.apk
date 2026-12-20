@@ -362,9 +362,9 @@
       "format": "ktx2",
       "size": 0,
       "checksum": null,
-      "required": true,
-      "enabled": true,
-      "bundled": true,
+      "required": false,
+      "enabled": false,
+      "bundled": false,
       "zone": "zone-woodland",
       "zones": [
         "zone-woodland"
@@ -382,7 +382,8 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground012"
+      "source": "https://ambientcg.com/view?id=Ground012",
+      "note": "Build placeholder only. Enabled with measured size and SHA-256 by the PBR conversion workflow."
     },
     {
       "id": "surface-paintedmetal001-color",
@@ -391,9 +392,9 @@
       "format": "ktx2",
       "size": 0,
       "checksum": null,
-      "required": true,
-      "enabled": true,
-      "bundled": true,
+      "required": false,
+      "enabled": false,
+      "bundled": false,
       "zone": "zone-industrial",
       "zones": [
         "zone-industrial"
@@ -413,7 +414,8 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=PaintedMetal001"
+      "source": "https://ambientcg.com/view?id=PaintedMetal001",
+      "note": "Build placeholder only. Enabled with measured size and SHA-256 by the PBR conversion workflow."
     },
     {
       "id": "surface-concrete041b-color",
@@ -422,9 +424,9 @@
       "format": "ktx2",
       "size": 0,
       "checksum": null,
-      "required": true,
-      "enabled": true,
-      "bundled": true,
+      "required": false,
+      "enabled": false,
+      "bundled": false,
       "zone": "zone-drainage",
       "zones": [
         "zone-drainage",
@@ -444,7 +446,8 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete041B"
+      "source": "https://ambientcg.com/view?id=Concrete041B",
+      "note": "Build placeholder only. Enabled with measured size and SHA-256 by the PBR conversion workflow."
     },
     {
       "id": "surface-wood078-color",
@@ -453,9 +456,9 @@
       "format": "ktx2",
       "size": 0,
       "checksum": null,
-      "required": true,
-      "enabled": true,
-      "bundled": true,
+      "required": false,
+      "enabled": false,
+      "bundled": false,
       "zone": "zone-estate",
       "zones": [
         "zone-estate"
@@ -473,7 +476,8 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood078"
+      "source": "https://ambientcg.com/view?id=Wood078",
+      "note": "Build placeholder only. Enabled with measured size and SHA-256 by the PBR conversion workflow."
     }
   ],
   "localAssets": {

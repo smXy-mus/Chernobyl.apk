@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TEX="$ROOT/assets/source-textures"
 mkdir -p "$TEX"
-PACKS=(Concrete043B Asphalt001 Plaster001 Rust001 Wood001 Metal001 Bricks100 Ground111 Metal010 Ground012 PaintedMetal001 Concrete041B Wood078)
+PACKS=(Concrete043B Asphalt001 Plaster001 Rust001 Wood001 Metal001 Bricks100 Ground111 Metal010 Ground012 PaintedMetal001 Concrete041B Wood078 Concrete038 Concrete049)
 for id in "${PACKS[@]}"; do
   file="${id}_1K-JPG.zip"
   echo "==> Downloading ${file}"
@@ -16,4 +16,4 @@ done
 CHECKSUMS="$ROOT/assets/manifest/source-checksums.sha256"
 : > "$CHECKSUMS"
 for id in "${PACKS[@]}"; do sha256sum "$TEX/${id}_1K-JPG.zip" >> "$CHECKSUMS"; done
-echo "Thirteen source archives downloaded, ZIP-validated and checksummed."
+echo "${#PACKS[@]} source archives downloaded, ZIP-validated and checksummed."

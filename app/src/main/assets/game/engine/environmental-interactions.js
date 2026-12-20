@@ -3,6 +3,11 @@ import * as THREE from "../../lib/three.module.js";
 const UP=new THREE.Vector3(0,1,0);
 const _worldPos=new THREE.Vector3();
 const _offset=new THREE.Vector3();
+const _eye=new THREE.Vector3();
+const _targetCenter=new THREE.Vector3();
+const _rayDirection=new THREE.Vector3();
+const _targetBounds=new THREE.Box3();
+const _interactionRay=new THREE.Raycaster();
 
 export class EnvironmentalInteractions {
   constructor({scene,world=null,notify=()=>{}}){
@@ -88,9 +93,31 @@ export class EnvironmentalInteractions {
       const obj=candidates[i];if((obj===this.glass&&this.glassBroken)||(obj===this.signPivot&&this.signToppled)||(obj===this.doorPivot&&this.doorOpen)||(obj===this.cabinetPivot&&this.cabinetOpen))continue;
       obj.getWorldPosition(_worldPos);_offset.copy(_worldPos).sub(player.position);_offset.y=0;
       const d=_offset.length();
-      if(d<dist&&d>.001&&player.forward.dot(_offset.normalize())>.25){target=obj;dist=d;}
+      if(d>=dist||d<=.001||player.forward.dot(_offset.clone().normalize())<=.25)continue;
+      if(!this._hasLineOfSight(player,obj))continue;
+      target=obj;dist=d;
     }
     return target;
+  }
+  _hasLineOfSight(player,target){
+    if(!this.scene||!target)return false;
+    if(player.camera&&typeof player.camera.getWorldPosition==="function")player.camera.getWorldPosition(_eye);
+    else _eye.copy(player.position).addScaledVector(UP,1.35);
+    _targetBounds.setFromObject(target);
+    _targetBounds.getCenter(_targetCenter);
+    _rayDirection.copy(_targetCenter).sub(_eye);
+    const distance=_rayDirection.length();
+    if(distance<=.001)return false;
+    _rayDirection.multiplyScalar(1/distance);
+    _interactionRay.set(_eye,_rayDirection);
+    _interactionRay.near=0;
+    _interactionRay.far=distance+.08;
+    const blockers=this.scene.children.filter(child=>child!==player.camera);
+    const hits=_interactionRay.intersectObjects(blockers,true);
+    if(!hits.length)return false;
+    let hit=hits[0].object;
+    while(hit&&hit!==target)hit=hit.parent;
+    return hit===target;
   }
   getPrompt(player){
     const target=this._findTarget(player);

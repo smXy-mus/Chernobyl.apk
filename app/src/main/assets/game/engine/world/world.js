@@ -499,15 +499,26 @@ export class World {
     pad("village-fringe-ground",-250,235,150,138,0x55584d);
     road("village-main-lane",-250,235,6,145);
     road("village-cross-lane",-250,235,142,5);
-    const porchItems=[],gardenItems=[];
+    const porchItems=[],gardenItems=[],gardenFencePosts=[],gardenFenceBack=[],gardenFenceSides=[];
     for(let i=0;i<12;i++){
-      const x=-304+(i%4)*36,z=185+Math.floor(i/4)*48;
-      const house=block("village-house-"+i,x,z,12+(i%3)*2,9,3.2+(i%2)*.5,i%2?brick:pale,i%3);
+      const x=-304+(i%4)*36,z=185+Math.floor(i/4)*48,gardenZ=z+17;
+      block("village-house-"+i,x,z,12+(i%3)*2,9,3.2+(i%2)*.5,i%2?brick:pale,i%3);
       porchItems.push({x,y:1.1,z:z+5.5});
-      gardenItems.push({x,y:.01,z:z+17,ry:i%2?0:Math.PI/2});
+      gardenItems.push({x,y:.01,z:gardenZ,ry:i%2?0:Math.PI/2});
+      for(const sx of [-1,1])for(const sz of [-1,1])gardenFencePosts.push({x:x+sx*9,y:.43,z:gardenZ+sz*8.5});
+      for(const y of [.3,.72]){
+        gardenFenceBack.push({x,y,z:gardenZ+8.5});
+        for(const sx of [-1,1])gardenFenceSides.push({x:x+sx*9,y,z:gardenZ});
+      }
+      this.addCollider({type:"aabb",id:"village-garden-fence-back-"+i,min:[x-9,0,gardenZ+8.46],max:[x+9,.86,gardenZ+8.54]});
+      this.addCollider({type:"aabb",id:"village-garden-fence-left-"+i,min:[x-9.04,0,gardenZ-8.5],max:[x-8.96,.86,gardenZ+8.5]});
+      this.addCollider({type:"aabb",id:"village-garden-fence-right-"+i,min:[x+8.96,0,gardenZ-8.5],max:[x+9.04,.86,gardenZ+8.5]});
     }
     instanceBatch("village-house-porches",new THREE.BoxGeometry(4,.16,2),concrete,porchItems);
     instanceBatch("village-garden-plots",new THREE.BoxGeometry(18,.035,17),makeMaterial(0x535748),gardenItems);
+    instanceBatch("village-garden-fence-posts",new THREE.BoxGeometry(.12,.86,.12),rust,gardenFencePosts);
+    instanceBatch("village-garden-fence-back-rails",new THREE.BoxGeometry(18,.08,.08),rust,gardenFenceBack);
+    instanceBatch("village-garden-fence-side-rails",new THREE.BoxGeometry(.08,.08,17),rust,gardenFenceSides);
     trees("village-garden-trees",-250,235,38,72,65);
 
     // District D — rail and logistics corridor: parallel tracks, sleepers, platform,

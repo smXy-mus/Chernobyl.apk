@@ -835,6 +835,9 @@ export class World {
     instanceBatch("yaniv-cargo-containers-blue",new THREE.BoxGeometry(12,2.6,2.6),containerBlue,cargoContainerPositions.filter((_,i)=>i%3===1));
     instanceBatch("yaniv-cargo-containers-green",new THREE.BoxGeometry(12,2.6,2.6),containerGreen,cargoContainerPositions.filter((_,i)=>i%3===2));
     instanceBatch("yaniv-cargo-containers-upper",new THREE.BoxGeometry(12,2.6,2.6),containerRust,cargoContainerUpper);
+    for(const [index,p] of [...cargoContainerPositions,...cargoContainerUpper].entries()){
+      this.addCollider({type:"aabb",id:"yaniv-cargo-container-collider-"+index,min:[p.x-6,p.y-1.3,p.z-1.3],max:[p.x+6,p.y+1.3,p.z+1.3]});
+    }
     const containerRibs=[];
     for(const p of [...cargoContainerPositions,...cargoContainerUpper]){
       for(let i=0;i<13;i++)for(const side of [-1,1])containerRibs.push({x:p.x-5.45+i*.91,y:p.y,z:p.z+side*1.31});

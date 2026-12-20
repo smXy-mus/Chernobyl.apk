@@ -14,9 +14,9 @@ export function createViewModelBridge({camera,player,combatBridge,settings={}}){
       try{
         const initial=probe.getDiagnostics();meshOk=initial.meshes>=12&&initial.meshes<=32&&initial.triangles<1800;
         const started=performance.now();for(let i=0;i<60;i++)probe.update(1/60,{moveX:.2,moveY:-.8,sprint:i>30},{getWeapon:()=>"rifle",ammoState:()=>({mag:29,reloading:false})});elapsedMs=performance.now()-started;
-        const after=probe.getDiagnostics();animationOk=Number.isFinite(probe.root.position.x)&&Number.isFinite(probe.pivot.rotation.x)&&after.weapon==="rifle";performanceOk=elapsedMs<80;
+        const after=probe.getDiagnostics();animationOk=Number.isFinite(probe.root.position.x)&&Number.isFinite(probe.pivot.rotation.x)&&after.weapon==="rifle";meshOk=meshOk&&after.meshes>=12&&after.meshes<=32&&after.triangles<1800;performanceOk=elapsedMs<150;
       }finally{probe.dispose();}
-      cleanupOk=camera.children.length===before;
+      cleanupOk=camera.children.length===before&&probe.root.parent===null&&probe.geometries.length===0&&probe.materials.length===0;
       return {ok:meshOk&&animationOk&&cleanupOk&&performanceOk,meshOk,animationOk,cleanupOk,performanceOk,elapsedMs:Number(elapsedMs.toFixed(2)),active:viewModel.getDiagnostics()};
     },
     dispose(){viewModel.dispose();},

@@ -92,7 +92,8 @@ assert.ok(scene.getObjectByName("yaniv-cargo-warehouse-west")&&scene.getObjectBy
 assert.ok(scene.getObjectByName("yaniv-cargo-containers-rust")&&scene.getObjectByName("yaniv-cargo-containers-blue")&&scene.getObjectByName("yaniv-cargo-containers-green"),"cargo container colour batches missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-container-corrugation"),"freight containers lack corrugated side detail");
 assert.ok(scene.getObjectByName("yaniv-cargo-rail-spur-rails"),"cargo rail spur missing");
-assert.ok(scene.getObjectByName("yaniv-cargo-rail-crossing-deck-north"),"second railway level-crossing deck missing");
+assert.ok(scene.getObjectByName("yaniv-cargo-rail-crossing-deck-north")&&scene.getObjectByName("yaniv-cargo-rail-spur-crossing-deck"),"rail crossing decks missing");
+assert.equal(world.collides(new THREE.Vector3(335,0,268),.3,1.7),false,"cargo access route must pass beyond the station platform end");
 assert.ok(scene.getObjectByName("yaniv-cargo-container-end-doors")&&scene.getObjectByName("yaniv-cargo-container-lock-bars"),"freight container end doors and locking bars missing");
 assert.ok(scene.getObjectByName("yaniv-cargo-quay-water")&&scene.getObjectByName("yaniv-cargo-quay-retaining-wall"),"cargo quay waterfront missing");
 assert.ok(world.landmarks.some(item=>item.id==="yanivsky-zaton-cargo-port"),"cargo port discovery landmark missing");

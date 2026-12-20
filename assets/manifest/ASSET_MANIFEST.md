@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — Asset manifest (Part 2)
 
-Status: **partially populated runtime drop**. Five original low-poly GLTF props are bundled in `models/props/`: field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet; Pripyat surface noise maps are generated procedurally at runtime. The ambientCG entries below remain source ZIP candidates, not claimed runtime textures. The script downloads the verified ambientCG texture archives into this repository's asset tree; Poly Haven and audio entries below are source records pending deliberate low-poly/audio selection.
+Status: **partially populated runtime drop**. Five original low-poly GLTF props are bundled in `models/props/`: field radio, bus-stop prop kit, park bench, street lamp and electrical cabinet; Pripyat surface noise maps are generated procedurally at runtime. The ambientCG entries below remain source ZIP candidates, not claimed runtime textures. The downloader stages candidate ambientCG ZIP archives under `assets/source-textures/`, outside the APK tree; their downloads and archive sizes still require verification. Poly Haven and audio entries remain source records pending deliberate low-poly/audio selection.
 
 ## Current packaged runtime content
 

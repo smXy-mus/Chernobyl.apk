@@ -25,6 +25,7 @@ RUNTIME_FILE = ROOT / "assets/manifest/runtime-assets.json"
 # Material values are deliberately muted and weathered for the Pripyat setting.
 MATS = {
     "oxidized-steel": ([0.19, 0.22, 0.20, 1], 0.52, 0.88),
+    "gatehouse-weathered-steel": ([0.19, 0.22, 0.20, 1], 0.52, 0.88),
     "faded-green-paint": ([0.20, 0.27, 0.21, 1], 0.18, 0.92),
     "concrete": ([0.34, 0.35, 0.32, 1], 0.0, 0.98),
     "dirty-concrete": ([0.25, 0.27, 0.25, 1], 0.0, 1.0),
@@ -1273,13 +1274,13 @@ ASSETS = {
                   ("top",1.15,2.34,1.78,.12),("bottom",1.15,1.22,1.78,.12),
                   ("left",.27,1.78,.12,1.0),("right",2.03,1.78,.12,1.0))],
             part("gatehouse-canopy", "dirty-concrete", [0, 2.72, 3.12], [4.1, .20, 1.15]),
-            *[part(f"gatehouse-canopy-post-{side}", "oxidized-steel", [x, 1.35, 3.58], [.12, 2.7, .12])
+            *[part(f"gatehouse-canopy-post-{side}", "gatehouse-weathered-steel", [x, 1.35, 3.58], [.12, 2.7, .12])
               for side,x in enumerate((-1.72,1.72))],
             part("gatehouse-sign-panel", "faded-green-paint", [.05, 3.12, 2.82], [1.45, .52, .12]),
             *pixel_text("КПП", "faded-cream", [.05, 3.12, 2.90], cell=.075, depth=.05),
             part("gatehouse-entry-lamp", "signal-amber", [-1.25, 2.62, 2.75], [.28, .18, .10]),
-            part("gatehouse-roof-vent", "oxidized-steel", [1.8, 3.48, -.35], [.72, .48, .72]),
-            part("gatehouse-downpipe", "oxidized-steel", [2.78, 1.55, 2.38], [.09, 3.1, .09]),
+            part("gatehouse-roof-vent", "gatehouse-weathered-steel", [1.8, 3.48, -.35], [.72, .48, .72]),
+            part("gatehouse-downpipe", "gatehouse-weathered-steel", [2.78, 1.55, 2.38], [.09, 3.1, .09]),
             part("gatehouse-step", "dirty-concrete", [-1.25, .12, 2.98], [1.65, .24, .72]),
             part("gatehouse-base-course", "dirty-concrete", [0, .18, 2.52], [5.9, .20, .22]),
         ],

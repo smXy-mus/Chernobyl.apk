@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TEX="$ROOT/assets/source-textures"
 mkdir -p "$TEX"
-PACKS=(Concrete043B Asphalt001 Plaster001 Rust001 Wood001 Metal001 Bricks100 Ground111 Metal010 Ground012 PaintedMetal001 Concrete041B Wood078 Concrete038 Concrete049 Grass001 Moss002 RoofingTiles001 Tiles001 Concrete034)
+PACKS=(Concrete043B Asphalt001 Plaster001 Rust001 Wood001 Metal001 Bricks100 Ground111 Metal010 Ground012 PaintedMetal001 Concrete041B Wood078 Concrete038 Concrete049 Grass001 Moss002 RoofingTiles001 Tiles001 Concrete034 Bricks097 Plaster007)
 printf '%s\n' "${PACKS[@]}" | xargs -r -P 4 -I '{}' bash -euo pipefail -c '
   root="$1"
   tex="$2"

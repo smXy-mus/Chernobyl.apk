@@ -116,3 +116,16 @@ The local game coordinates remain gameplay-scale approximations, not a direct GI
 
 Reference photographs are for visual study only and must not be copied into the game as unlicensed textures.
 
+
+
+## Yanivsky Zaton cargo quay — expanded district pass
+
+The separate cargo-port zone now has a connected ground layout rather than a lone crane landmark on empty terrain:
+- a broad hard-surfaced loading apron and two flanking freight sheds with loading doors, docks and roof vents;
+- a service road linking the railway corridor through a marked level crossing;
+- a short freight rail spur with sleepers and paired rails;
+- eight weathered intermodal containers in three faded paint families, two upper containers, corrugated sides and corner castings;
+- a fenced perimeter with separate railway and quay gates;
+- quay retaining wall, water basin, bollards and low industrial light poles.
+
+The four-crane silhouette remains a separate landmark in the cargo-port zone and is not merged into the passenger riverport/cafe cluster. The yard's south gate remains walkable; the retaining wall and basin boundary colliders prevent the player from walking into the water. All dimensions are game-scale approximations and should be checked against the mapped Yanivsky Zaton reference before final art lock.

@@ -148,7 +148,7 @@ assert.equal(restoredSwitch.alleyLightOn,false,"loading an older save with the l
 assert.equal(restoredSwitch.alleyLight.intensity,0,"restoring the off state left the alley light active");
 restoredSwitch.dispose();
 
-const doorPlayer={position:new THREE.Vector3(-5.35,0,-2.0),forward:new THREE.Vector3(0,0,-1)};
+const doorPlayer={position:new THREE.Vector3(-4.8,0,-2.0),forward:new THREE.Vector3(0,0,-1)};
 assert.ok(environment.doorCollider&&world.colliders.includes(environment.doorCollider),"closed service door collider was not registered");
 assert.equal(environment.doorFrameColliders.length,3,"service door frame colliders were not registered");
 assert.equal(environment.interact(doorPlayer),true,"nearby service door interaction was not detected");

@@ -266,7 +266,7 @@ export class World {
     const pathMat=makeMaterial(0x55584f);
     addBox(parkGroup,"fairground-path",[22,.06,3],[0,.01,11],pathMat,false);
     const parkTrees=[];for(let i=0;i<34;i++){const a=i*2.399,r=11+(i%5)*2;parkTrees.push([21+Math.cos(a)*r,3.2,-48+Math.sin(a)*r+7]);}
-    this._addInstancedLOD("fairground-trees",new THREE.ConeGeometry(1.2,6,7),new THREE.ConeGeometry(1.1,5,5),new THREE.PlaneGeometry(2,5),makeMaterial(0x39493a),parkTrees);
+    this._addTreeCanopies("fairground-trees",parkTrees,"broadleaf");
 
     // Avangard stadium: oval field and a modest concrete grandstand.
     const stadium=new THREE.Group();stadium.name="avangard-stadium";stadium.position.set(57,0,-112);this.scene.add(stadium);
@@ -292,7 +292,7 @@ export class World {
     const treePositions=[];
     for(let i=0;i<105;i++){const side=i%2?1:-1,z=18-Math.floor(i/2)*3.15,x=side*(11+(i%7)*1.6);if(Math.abs(x)<20&&z>-5)continue;treePositions.push([x,3.1,z]);}
     for(let i=0;i<46;i++){const a=i*2.399,r=55+(i%8)*5;treePositions.push([Math.cos(a)*r,3.2,-57+Math.sin(a)*r]);}
-    this._addInstancedLOD("pripyat-birch-and-poplar",new THREE.ConeGeometry(.22,5.8,5),new THREE.ConeGeometry(.2,4.6,4),new THREE.PlaneGeometry(1.7,4.6),makeMaterial(0x3e4b3b),treePositions);
+    this._addTreeCanopies("pripyat-birch-and-poplar",treePositions,"birch");
 
     // Street furniture, courtyards and everyday traces make the district read as a lived-in city.
     const benchInstances=[];
@@ -467,7 +467,8 @@ export class World {
       {id:"prometheus",name:"Кинотеатр «Прометей»",position:[59,0,-43]},
       {id:"fairground",name:"Парк аттракционов",position:[21,0,-48]},
       {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
-      {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]}
+      {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]},
+      {id:"chernobyl-npp-unit-4",name:"Четвёртый энергоблок ЧАЭС",position:[670,0,740]}
     ];
   }
   _buildDistantPowerPlant(){
@@ -577,10 +578,7 @@ export class World {
     };
     const trees=(name,cx,cz,count,rx,rz)=>{
       const positions=[];for(let i=0;i<count;i++){const a=i*2.399963,r=.35+((i*37)%100)/100;positions.push([cx+Math.cos(a)*rx*r,2.7,cz+Math.sin(a)*rz*r]);}
-      this._addInstancedLOD(name,new THREE.ConeGeometry(1.45,5.6,7),new THREE.ConeGeometry(1.2,4.8,5),new THREE.PlaneGeometry(2.2,4.5),forest,positions);
-      const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.14,.24,2.9,5),makeMaterial(0x51483a),positions.length),dummy=new THREE.Object3D();
-      for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],1.38,positions[i][2]);dummy.rotation.y=(i*1.17)%Math.PI;dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);}
-      trunks.instanceMatrix.needsUpdate=true;trunks.name=name+"-tree-trunks";trunks.castShadow=false;trunks.receiveShadow=false;this.scene.add(trunks);this.instanced.push(trunks);
+      this._addTreeCanopies(name,positions,"broadleaf");
     };
     // Six radial connectors: the player can walk from the central district into each region.
     road("north-west-connector",-125,-185,9,180);
@@ -723,7 +721,19 @@ export class World {
     instanceBatch("railway-track-beds",new THREE.BoxGeometry(158,.05,3),asphalt,trackBeds);
     instanceBatch("railway-sleepers",new THREE.BoxGeometry(2.8,.12,.32),rust,sleepers);
     instanceBatch("railway-rails",new THREE.BoxGeometry(.13,.16,158),makeMaterial(0x77766b),rails);
-    block("railway-depot",286,292,32,18,6.2,brick,2);
+    const station=block("railway-depot",286,292,32,18,6.2,brick,2);
+    station.userData.landmark="Yaniv railway station";
+    // The station faces the platform: a recessed passenger entrance, tall ticket-hall
+    // glazing, a weathered sign band and a shallow canopy break up the depot-like shell.
+    const stationFront=makeMaterial(0x555d55),stationGlass=new THREE.MeshStandardMaterial({color:0x303b38,roughness:.48,metalness:.08});
+    const stationDetail=(name,geometry,material,x,y,z)=>{const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=false;mesh.receiveShadow=true;this.scene.add(mesh);return mesh;};
+    stationDetail("yaniv-station-entrance-recess",new THREE.BoxGeometry(4.2,2.7,.12),stationFront,286,1.65,282.88);
+    stationDetail("yaniv-station-ticket-hall-glazing",new THREE.BoxGeometry(10.5,2.65,.10),stationGlass,286,3.35,282.86);
+    stationDetail("yaniv-station-sign-panel",new THREE.BoxGeometry(11.5,.82,.16),pale,286,5.45,282.78);
+    stationDetail("yaniv-station-canopy",new THREE.BoxGeometry(17,.22,2.1),rust,286,3.15,281.75);
+    for(let i=0;i<7;i++)stationDetail("yaniv-station-canopy-pier-"+i,new THREE.BoxGeometry(.22,2.95,.24),rust,278.5+i*2.5,1.48,281.05);
+    for(let i=0;i<5;i++)stationDetail("yaniv-station-window-bay-"+i,new THREE.BoxGeometry(1.55,1.95,.10),stationGlass,278+i*4,2.9,301.12);
+    stationDetail("yaniv-station-roof-cornice",new THREE.BoxGeometry(33,.32,19),rust,286,6.42,292);
     block("railway-platform-shelter",213,275,25,7,3.4,pale,0);
     const platform=new THREE.Mesh(new THREE.BoxGeometry(150,.4,6),concrete);
     platform.position.set(250,.2,268);platform.name="railway-platform";this.scene.add(platform);
@@ -843,6 +853,34 @@ export class World {
     const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();
     for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%6.28;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}
     mesh.instanceMatrix.needsUpdate=true;mesh.name=name;mesh.castShadow=name!=="grass";mesh.receiveShadow=true;this.scene.add(mesh);this.instanced.push(mesh);return mesh;
+  }
+  _addTreeCanopies(name,positions,shape="broadleaf"){
+    // Four low-poly canopy clusters plus one trunk batch replace the old single-cone
+    // trees. Birch/poplar crowns are taller and narrower; park/woodland crowns spread
+    // wider. Instancing keeps the extra silhouette detail cheap on Helio G88-class GPUs.
+    const sphere=this.getGeometry("vegetation-canopy-sphere",()=>new THREE.SphereGeometry(1,7,5));
+    const bark=this.getGeometry("vegetation-trunk-cylinder",()=>new THREE.CylinderGeometry(.12,.22,3.4,5));
+    const trunkMat=new THREE.MeshStandardMaterial({color:0x51483a,roughness:1});
+    const leafMats=shape==="birch"
+      ?[new THREE.MeshStandardMaterial({color:0x465640,roughness:1}),new THREE.MeshStandardMaterial({color:0x3d4d39,roughness:1}),new THREE.MeshStandardMaterial({color:0x526047,roughness:1})]
+      :[new THREE.MeshStandardMaterial({color:0x40513b,roughness:1}),new THREE.MeshStandardMaterial({color:0x4b5a40,roughness:1}),new THREE.MeshStandardMaterial({color:0x354735,roughness:1})];
+    const trunks=new THREE.InstancedMesh(bark,trunkMat,positions.length),dummy=new THREE.Object3D();
+    const clusters=[0,1,2].map((layer)=>new THREE.InstancedMesh(sphere,leafMats[layer],positions.length));
+    for(let i=0;i<positions.length;i++){
+      const p=positions[i],x=p[0],z=p[2],seed=i*1.731;
+      dummy.position.set(x,1.72,z);dummy.rotation.y=(i*1.17)%Math.PI;dummy.scale.set(1,1,1);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+      const tall=shape==="birch";
+      const configs=tall
+        ?[[0,5.35,0,.78,2.0,.82],[Math.sin(seed)*.48,4.65,Math.cos(seed)*.28,.88,1.18,.86],[Math.cos(seed*1.3)*.42,6.0,Math.sin(seed)*.3,.68,1.05,.72]]
+        :[[0,4.45,0,1.52,1.35,1.42],[Math.sin(seed)*.82,4.8,Math.cos(seed)*.48,.98,.98,1.02],[Math.cos(seed*1.3)*.76,4.25,Math.sin(seed)*.72,1.0,.92,.94]];
+      for(let layer=0;layer<3;layer++){
+        const q=configs[layer];dummy.position.set(x+q[0],q[1],z+q[2]);dummy.rotation.set(Math.sin(seed+layer)*.08,(seed+layer*1.4)%6.28,Math.cos(seed+layer)*.06);dummy.scale.set(q[3],q[4],q[5]);dummy.updateMatrix();clusters[layer].setMatrixAt(i,dummy.matrix);
+        clusters[layer].setColorAt(i,new THREE.Color().setHSL(.25+(i%5)*.008,.16,.25+(layer*.018)+(i%3)*.008));
+      }
+    }
+    trunks.instanceMatrix.needsUpdate=true;trunks.name=name+"-tree-trunks";trunks.castShadow=false;trunks.receiveShadow=false;this.scene.add(trunks);this.instanced.push(trunks);
+    for(let layer=0;layer<clusters.length;layer++){const mesh=clusters[layer];mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.name=name+"-canopy-cluster-"+layer;mesh.castShadow=false;mesh.receiveShadow=false;this.scene.add(mesh);this.instanced.push(mesh);}
+    return clusters;
   }
   _addInstancedLOD(name,highGeometry,midGeometry,farGeometry,material,positions){
     const levels=[highGeometry,midGeometry,farGeometry].map((geometry,index)=>{const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%Math.PI;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}mesh.instanceMatrix.needsUpdate=true;mesh.name=name+"-lod-"+index;mesh.castShadow=false;mesh.receiveShadow=false;mesh.visible=index===0;this.scene.add(mesh);this.instanced.push(mesh);return mesh;});

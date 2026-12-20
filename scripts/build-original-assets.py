@@ -883,6 +883,19 @@ def synthesize_wav(path, seconds, sample_rate, kind):
                 dt = t - center
                 if 0 <= dt < .65:
                     value += .18 * math.exp(-dt*5.5) * math.sin(2*math.pi*(150+45*math.sin(dt*7))*dt)
+        elif kind == "leaves":
+            value = low * (.12 + .10 * math.sin(2 * math.pi * .17 * t)) + .025 * low2
+        elif kind == "birds":
+            value = .008 * low
+            for center, frequency in ((1.1, 2100), (3.4, 2450), (6.2, 1950), (9.0, 2300)):
+                dt = (t % 12.0) - center
+                if 0 <= dt < .22:
+                    envelope = math.sin(math.pi * dt / .22) ** 2
+                    value += .10 * envelope * math.sin(2 * math.pi * (frequency + 180 * math.sin(dt * 22)) * dt)
+        elif kind == "room":
+            value = .012 * low + .006 * math.sin(2 * math.pi * 60 * t)
+        elif kind == "rail":
+            value = .012 * low + .012 * math.sin(2 * math.pi * 32 * t) * (.5 + .5 * math.sin(2 * math.pi * .09 * t))
         else:
             value = .02 * low
         value = max(-.75, min(.75, value))
@@ -914,6 +927,10 @@ def build_audio():
         ("transformer-hum-loop", 8, "transformer", "Quiet distant electrical transformer hum for industrial/utility areas."),
         ("water-drips-loop", 8, "water", "Sparse soft water drips for drainage and abandoned interiors."),
         ("metal-creak-loop", 4, "metal", "Subtle short resonant metal structure creaks; environmental ambience only."),
+        ("woodland-birds-loop", 12, "birds", "Sparse distant woodland bird calls in a quiet forest ambience."),
+        ("dry-leaves-loop", 10, "leaves", "Soft wind moving through dry leaves and low vegetation."),
+        ("abandoned-room-tone-loop", 10, "room", "Quiet low-level empty-room ambience for abandoned interiors."),
+        ("railway-distant-hum-loop", 12, "rail", "Very distant low railway-area environmental hum without foreground machinery."),
     ]
     with tempfile.TemporaryDirectory(prefix="chernobyl-audio-") as temp:
         for asset_id, duration, kind, description in specs:

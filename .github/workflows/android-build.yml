@@ -1,5 +1,8 @@
 name: Android APK build
 
+permissions:
+  contents: write
+
 on:
   push:
   pull_request:
@@ -45,6 +48,28 @@ jobs:
             sleep 1
           done
           node tests/run-asset-tests.mjs
+
+      - name: Build selected ambientCG KTX2 textures
+        run: |
+          npm install --no-save basisu@1.16.3
+          npx --no-install basisu -help >/dev/null
+          bash scripts/download-selected-textures.sh
+          python3 scripts/convert-ambientcg-textures.py
+          rm -rf assets/source-textures
+          python3 scripts/build-asset-manifest.py
+          python3 scripts/check-runtime-manifest.py
+          python3 scripts/check-texture-targets.py
+
+      - name: Commit generated runtime textures
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/textures/surfaces assets/manifest/runtime-assets.json assets/manifest/asset-sources.json assets/manifest/source-checksums.sha256 assets/manifest.js app/src/main/assets/manifest.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Add verified KTX2 surface textures [skip ci]"
+            git push
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4

@@ -32,7 +32,7 @@ function writeSettings(settings){try{localStorage.setItem("chernobyl-settings",J
 export class GameEngine {
   constructor({canvas,joystick,stick,ui,manifest=window.ASSET_MANIFEST,debugEnabled=true}){
     this.canvas=canvas;this.joystick=joystick;this.stick=stick;this.ui=ui||{};this.manifest=manifest;this.debugEnabled=debugEnabled===true;this.settings=readSettings();this.quality=getQuality(this.settings.quality);
-    this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x697267);this.camera=new THREE.PerspectiveCamera(this.settings.fov,1,.08,140);
+    this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x697267);this.camera=new THREE.PerspectiveCamera(this.settings.fov,1,.08,1500);
     this.renderContext=createRenderer(canvas,this.settings.quality);this.renderer=this.renderContext.renderer;this.performanceMonitor=new PerformanceMonitor({renderer:this.renderer,renderContext:this.renderContext,element:this.ui.performance,enabled:this.settings.showPerformance});this.scene.background=this.renderContext.sky.background;this.scene.environment=this.renderContext.sky.environment;
     this.world=new World({scene:this.scene,renderer:this.renderer,manifest:this.manifest,quality:this.quality});
     this.world.sun.castShadow=this.quality.shadows;this.renderer.shadowMap.enabled=this.quality.shadows;this.world.sun.shadow.mapSize.set(this.quality.shadowMap,this.quality.shadowMap);

@@ -164,7 +164,9 @@ export class World {
     this.scene.updateMatrixWorld(true);
     const lodLevels=new Set();
     for(const group of this.lodGroups)for(const level of group.levels)lodLevels.add(level);
-    const groups=new Map(),sources=[];
+    const groups=new Map(),sources=[],geometryUse=new Map(),removedUse=new Map();
+    const cachedGeometry=new Set(this.geometryCache.values());
+    this.scene.traverse(object=>{if(object.isInstancedMesh&&object.geometry)geometryUse.set(object.geometry,(geometryUse.get(object.geometry)||0)+1);});
     const cellSize=192;
     const signatureFor=geometry=>{
       const parameters=geometry.parameters?JSON.stringify(geometry.parameters):"";
@@ -219,6 +221,7 @@ export class World {
         }
         const parent=source.parent;
         if(parent)parent.remove(source);
+        removedUse.set(source.geometry,(removedUse.get(source.geometry)||0)+1);
         mergedMeshes++;
       }
       merged.count=offset;merged.instanceMatrix.needsUpdate=true;
@@ -227,7 +230,7 @@ export class World {
       mergedInstances+=offset;
       for(const source of group.items)if(source.geometry!==group.geometry)removedGeometries.add(source.geometry);
     }
-    removedGeometries.forEach(geometry=>geometry.dispose());
+    removedGeometries.forEach(geometry=>{if(!cachedGeometry.has(geometry)&&geometryUse.get(geometry)===removedUse.get(geometry))geometry.dispose();});
     this.staticInstanceStats={sourceMeshes:sources.length,mergedMeshes,mergedGroups,mergedInstances};
     console.info("[World] static instancing:",mergedMeshes,"meshes →",mergedGroups,"instanced batches ·",mergedInstances,"instances");
   }

@@ -139,4 +139,25 @@ await assert.rejects(abandoned, /Все зоны покинули ресурс �
 assert.equal(runtime.getStats().modelCount, 0, "ownerless in-flight model was retained in the cache");
 assert.equal(runtime.getStats().decodedBytes, beforeAbandoned, "ownerless in-flight model leaked decoded memory");
 
-console.log("AssetRuntime shared GLTF ownership, concurrent zone loading, stale-request cancellation and final-owner disposal: PASS");
+// A single scene may intentionally reuse one geometry, material and texture
+// across many meshes. Disposal must release each GPU resource exactly once.
+const disposalParent = new THREE.Group();
+const disposalRoot = new THREE.Group();
+const disposalGeometry = new THREE.BufferGeometry();
+disposalGeometry.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+const disposalTexture = new THREE.Texture();
+const disposalMaterial = new THREE.MeshBasicMaterial({ map: disposalTexture });
+disposalRoot.add(new THREE.Mesh(disposalGeometry, disposalMaterial));
+disposalRoot.add(new THREE.Mesh(disposalGeometry, disposalMaterial));
+disposalParent.add(disposalRoot);
+let geometryDisposeCount = 0, materialDisposeCount = 0, textureDisposeCount = 0;
+disposalGeometry.addEventListener("dispose", () => { geometryDisposeCount++; });
+disposalMaterial.addEventListener("dispose", () => { materialDisposeCount++; });
+disposalTexture.addEventListener("dispose", () => { textureDisposeCount++; });
+runtime.disposeObject3D(disposalRoot);
+assert.equal(disposalRoot.parent, null, "disposing a scene root must detach it from its parent");
+assert.equal(geometryDisposeCount, 1, "shared geometry must be disposed once per scene");
+assert.equal(materialDisposeCount, 1, "shared material must be disposed once per scene");
+assert.equal(textureDisposeCount, 1, "shared texture must be disposed once per scene");
+
+console.log("AssetRuntime shared GLTF ownership, concurrent zone loading, stale-request cancellation, final-owner disposal and deduplicated scene disposal: PASS");

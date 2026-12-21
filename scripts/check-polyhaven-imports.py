@@ -14,6 +14,12 @@ SPEC.loader.exec_module(MODULE)
 RUNTIME = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
 LOCAL = RUNTIME.get("localAssets", {})
 errors = []
+selected_ids = {spec["id"] for spec in MODULE.ASSETS}
+if set(MODULE.PINNED_FILES_HASH) != selected_ids:
+    errors.append("immutable Poly Haven source-revision lock must cover every selected model")
+for asset_id, revision in MODULE.PINNED_FILES_HASH.items():
+    if not re.fullmatch(r"[a-f0-9]{40}", str(revision).lower()):
+        errors.append(f"{asset_id}: invalid pinned Poly Haven files_hash revision")
 for spec in MODULE.ASSETS:
     relative = f"models/polyhaven/{spec['id']}.glb"
     path = ROOT / "app/src/main/assets" / relative

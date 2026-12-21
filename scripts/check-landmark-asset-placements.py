@@ -302,7 +302,8 @@ village_asset_specs = {
     "village-well": {
         "position": (-270.0, 0.0, 250.0),
         "parts": {"well-base", "well-ring", "winch-crank-arm",
-                  "well-bucket-body", "well-coping-stone-0", "canopy-roof"},
+                  "well-bucket-body", "well-coping-stone-0", "canopy-roof-left",
+                  "canopy-roof-right", "canopy-ridge-cap"},
     },
     "village-yard-gate": {
         "position": (-238.0, 0.0, 228.0),

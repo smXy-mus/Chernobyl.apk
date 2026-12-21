@@ -13,7 +13,7 @@ Target device: Redmi 12 4G, MediaTek Helio G88 / Mali-G52 MP2, 4 GB physical RAM
 - Static lights: maximum 4–6.
 - Draw calls: target <=180 per frame (design budget 150–200).
 - LOD transitions use a 15 m near band and a quality-dependent far transition (Low 42 m, Medium 68 m, High 95 m) with 3 m hysteresis.
-- Low: no dynamic shadows and no full-screen post pass. Medium: 1024 shadow map, no post pass. High: 2048 shadow map and one grade/vignette/grain pass. PCF shadows only; no PCFSoft, bloom, SSAO or volumetrics.
+- Low: no dynamic shadows and no full-screen post pass. Medium/High: one 1024 shadow map and PCFSoft filtering; Medium has no post pass, High has one grade/vignette/grain pass. No bloom or SSAO.
 - Future level content must merge static geometry, atlas materials, reuse materials, pool effects, and limit transparency/particles.
 
 These are design budgets, not a claim that the placeholder already contains a complete LOD system or has been benchmarked.

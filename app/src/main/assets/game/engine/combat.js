@@ -65,7 +65,7 @@ export class CombatSystem {
     for(const side of [-1,1])for(let row=0;row<2;row++){
       const pivot=new THREE.Group();pivot.position.set(side*(row===0?.27:.16)*s,crawler?(row===0?.54:.28)*s:(row===0?.91:.43)*s,row===0?-.015:.02);group.add(pivot);
       const len=row===0?armLength:legLength,thick=(type==="brute"?.13:.085)*s;
-      const limb=new THREE.Mesh(new THREE.CapsuleGeometry(thick,len,2,6),skin);limb.position.y=-len*.48;limb.castShadow=true;limb.userData.enemyRoot=group;pivot.add(limb);
+      const limb=new THREE.Mesh(new THREE.CylinderGeometry(thick*.9,thick,len,7,1),skin);limb.position.y=-len*.48;limb.castShadow=true;limb.userData.enemyRoot=group;pivot.add(limb);
       if(row===0){const joint=new THREE.Mesh(new THREE.SphereGeometry(thick*1.12,7,5),hide);joint.position.y=-len*.83;joint.castShadow=true;joint.userData.enemyRoot=group;pivot.add(joint);
         for(let claw=0;claw<2;claw++){const tip=new THREE.Mesh(new THREE.ConeGeometry(.025*s,.13*s,5),shadow);tip.position.set((claw-.5)*.065*s,-len*.98,-.025*s);tip.rotation.x=Math.PI;tip.castShadow=true;tip.userData.enemyRoot=group;pivot.add(tip);}
       }

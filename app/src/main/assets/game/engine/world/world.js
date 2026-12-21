@@ -699,9 +699,7 @@ export class World {
     instanceBatch("village-garden-fence-posts",new THREE.BoxGeometry(.12,.86,.12),rust,gardenFencePosts);
     instanceBatch("village-garden-fence-back-rails",new THREE.BoxGeometry(18,.08,.08),rust,gardenFenceBack);
     instanceBatch("village-garden-fence-side-rails",new THREE.BoxGeometry(.08,.08,17),rust,gardenFenceSides);
-    // Small generated garden shed at the first plot; keep its body solid to traversal.
-    this.addCollider({type:"aabb",id:"village-yard-shed-collider",
-      min:[-308.5,0,199.8],max:[-302.8,3.4,204.2]});
+    // The streamed village-yard-shed-kit GLTF owns the shed's local AABB collider.
     trees("village-garden-trees",-250,235,38,72,65);
 
     // District D — rail and logistics corridor: parallel tracks, sleepers, platform,

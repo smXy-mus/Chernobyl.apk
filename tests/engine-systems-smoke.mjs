@@ -260,7 +260,8 @@ assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),false,
              "shed collision must be owned by the streamed GLTF, not a duplicate static box");
 const streamedShedZone=await world.loadZone("zone-village");
 assert.equal(streamedShedZone.loaded,true,"village shed zone did not finish loading");
-assert.deepEqual(streamedShedGroup.position.toArray(),[-306,0,202],"village shed GLTF did not receive its manifest position");
+assert.deepEqual(streamedShedZone.objects[0].position.toArray(),[-306,0,202],"village shed GLTF clone did not receive its manifest position");
+assert.notStrictEqual(streamedShedZone.objects[0],streamedShedGroup,"village shed zone must own an independent Object3D root");
 assert.equal(world.colliders.length,collidersBeforeShed+1,"GLTF AABB collider was not registered from node userData");
 assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),true,
              "streamed village shed GLTF collider must block player traversal");

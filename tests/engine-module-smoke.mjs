@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { FixedLoop } from "../app/src/main/assets/game/engine/core/loop.js";
 import { QUALITY_PRESETS, getRenderSize } from "../app/src/main/assets/game/engine/core/quality.js";
 import { AudioMixer } from "../app/src/main/assets/game/engine/audio/audio-mixer.js";
+import { Input } from "../app/src/main/assets/game/engine/input/input.js";
 globalThis.window = { AssetManager: {} };
 await import("../app/src/main/assets/game/asset-runtime.js");
 const requiresKTX2 = globalThis.window.AssetRuntime.requiresKTX2;
@@ -71,6 +72,42 @@ for (const [, action, markup] of actionButtons) {
   assert.ok(markup.includes("control-label"), action + " touch action is missing its readable label");
 }
 console.log("Mobile render pacing and touch-action icon coverage: PASS");
+
+class FakeTarget {
+  constructor(){this.listeners=new Map();this.style={transform:""};}
+  addEventListener(type,handler){if(!this.listeners.has(type))this.listeners.set(type,[]);this.listeners.get(type).push(handler);}
+  removeEventListener(type,handler){const list=this.listeners.get(type)||[];this.listeners.set(type,list.filter(item=>item!==handler));}
+  dispatch(type,event={}){event.preventDefault ||= ()=>{};event.target ||= this;for(const handler of this.listeners.get(type)||[])handler(event);}
+  setPointerCapture(){}
+  getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}
+}
+const fakeWindow=new FakeTarget();fakeWindow.innerWidth=1000;
+const fakeDocument=new FakeTarget();fakeDocument.pointerLockElement=null;
+fakeDocument.exitPointerLock=()=>{fakeDocument.pointerLockElement=null;};
+globalThis.window=fakeWindow;globalThis.document=fakeDocument;
+const canvasTarget=new FakeTarget(),joystickTarget=new FakeTarget(),stickTarget={style:{transform:""}};
+const jumpTarget=new FakeTarget(),aimTarget=new FakeTarget(),sprintTarget=new FakeTarget();
+const touchInput=new Input({canvas:canvasTarget,joystick:joystickTarget,stick:stickTarget,buttons:{jump:jumpTarget,aim:aimTarget,sprint:sprintTarget}});
+fakeWindow.dispatch("keydown",{code:"Space"});
+fakeWindow.dispatch("blur");
+assert.equal(touchInput.sample().jumpPressed,false,"window blur must discard queued one-shot keyboard actions");
+jumpTarget.dispatch("pointerdown",{pointerId:1});
+fakeWindow.dispatch("blur");
+assert.equal(touchInput.sample().jumpPressed,false,"window blur must discard queued one-shot touch actions");
+aimTarget.dispatch("pointerdown",{pointerId:2});
+assert.equal(touchInput.sample().aim,true,"aim should remain active while its pointer is held");
+aimTarget.dispatch("pointerup",{pointerId:2});
+assert.equal(touchInput.sample().aim,false,"aim should release when its pointer is lifted");
+joystickTarget.dispatch("pointerdown",{pointerId:3,clientX:100,clientY:50});
+assert.ok(touchInput.sample().moveX>.99,"joystick should normalize movement to its maximum radius");
+joystickTarget.dispatch("pointercancel",{pointerId:3});
+assert.equal(touchInput.sample().moveX,0,"cancelled joystick pointer must stop movement");
+sprintTarget.dispatch("pointerdown",{pointerId:4});
+assert.equal(touchInput.sample().sprint,true,"sprint should remain active while its pointer is held");
+fakeWindow.dispatch("blur");
+assert.equal(touchInput.sample().sprint,false,"window blur must release held touch actions");
+touchInput.dispose();
+console.log("Touch input pointer lifecycle and focus-loss reset: PASS");
 
 const decodedAudioIds = [];
 const createdSources = [];

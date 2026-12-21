@@ -460,7 +460,7 @@ solid_prop_specs = {
         "parts": {"barrier-body", "base-foot", "reflector-left", "reflector-right"},
     },
     "industrial-damaged-cabinet": {
-        "zone": "zone-industrial", "position": (248.0, 0.0, -254.0),
+        "zone": "zone-industrial", "position": (256.0, 0.0, -254.0),
         "parts": {"cabinet-body", "front-panel", "side-panel", "base", "warning-plate"},
     },
     "industrial-concrete-pipe": {

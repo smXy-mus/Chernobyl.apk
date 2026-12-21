@@ -4,6 +4,7 @@ import { FixedLoop } from "../app/src/main/assets/game/engine/core/loop.js";
 import { QUALITY_PRESETS, getRenderSize } from "../app/src/main/assets/game/engine/core/quality.js";
 import { AudioMixer } from "../app/src/main/assets/game/engine/audio/audio-mixer.js";
 import { Input } from "../app/src/main/assets/game/engine/input/input.js";
+import * as THREE from "../app/src/main/assets/lib/three.module.js";
 globalThis.window = { AssetManager: {} };
 await import("../app/src/main/assets/game/asset-runtime.js");
 const requiresKTX2 = globalThis.window.AssetRuntime.requiresKTX2;
@@ -20,6 +21,43 @@ glbView.setUint32(8,glb.byteLength,true); glbView.setUint32(12,glbLength,true);
 glbView.setUint32(16,0x4e4f534a,true);
 new Uint8Array(glb,20,glbJson.length).set(glbJson);
 assert.equal(requiresKTX2(glb),true,"GLB JSON chunk extension detection failed");
+
+// A cached GLB can be shared by multiple streaming zones. Releasing the first
+// requester must not dispose the model while another zone still owns it.
+globalThis.window.THREE=THREE;
+const sharedModelJson=new TextEncoder().encode(JSON.stringify({asset:{version:"2.0"},scene:0,scenes:[{nodes:[]}]}));
+const sharedModelJsonLength=Math.ceil(sharedModelJson.length/4)*4;
+const sharedModelBytes=new ArrayBuffer(20+sharedModelJsonLength);
+const sharedModelView=new DataView(sharedModelBytes);
+sharedModelView.setUint32(0,0x46546c67,true);sharedModelView.setUint32(4,2,true);
+sharedModelView.setUint32(8,sharedModelBytes.byteLength,true);
+sharedModelView.setUint32(12,sharedModelJsonLength,true);sharedModelView.setUint32(16,0x4e4f534a,true);
+new Uint8Array(sharedModelBytes,20,sharedModelJsonLength).fill(0x20);
+new Uint8Array(sharedModelBytes,20,sharedModelJson.length).set(sharedModelJson);
+globalThis.window.AssetManager={get:async()=>sharedModelBytes.slice(0)};
+const [sharedModelA,sharedModelB]=await Promise.all([
+  globalThis.window.AssetRuntime.loadGLB("shared-zone-model",{zone:"shared-zone-a"}),
+  globalThis.window.AssetRuntime.loadGLB("shared-zone-model",{zone:"shared-zone-b"})
+]);
+assert.equal(sharedModelA,sharedModelB,"concurrent zones did not share one decoded GLB");
+assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,1,"shared GLB was not retained after decode");
+globalThis.window.AssetRuntime.releaseZone("shared-zone-a");
+assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,1,"releasing the first zone disposed a GLB still owned by a second zone");
+globalThis.window.AssetRuntime.releaseZone("shared-zone-b");
+assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,0,"shared GLB remained cached after its final zone released it");
+let resolvePendingModel;
+globalThis.window.AssetManager={get:()=>new Promise(resolve=>{resolvePendingModel=resolve;})};
+const pendingModelA=globalThis.window.AssetRuntime.loadGLB("pending-shared-model",{zone:"pending-zone-a"});
+globalThis.window.AssetRuntime.releaseZone("pending-zone-a");
+const pendingModelB=globalThis.window.AssetRuntime.loadGLB("pending-shared-model",{zone:"pending-zone-b"});
+resolvePendingModel(sharedModelBytes.slice(0));
+const [pendingAResult,pendingBResult]=await Promise.all([pendingModelA,pendingModelB]);
+assert.equal(pendingAResult,pendingBResult,"in-flight GLB request was not shared after its first zone released it");
+assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,1,"in-flight GLB was discarded despite a second active zone");
+globalThis.window.AssetRuntime.releaseZone("pending-zone-b");
+assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,0,"in-flight shared GLB was not released with its final zone");
+globalThis.window.AssetManager={};
+console.log("Shared GLB ownership across streaming zones: PASS");
 const engine = await import("../app/src/main/assets/game/engine/index.js");
 assert.ok(engine.GameEngine, "GameEngine export missing");
 for (const id of ["low", "medium", "high"]) {

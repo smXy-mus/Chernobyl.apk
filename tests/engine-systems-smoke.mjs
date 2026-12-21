@@ -83,6 +83,33 @@ assert.ok(highSize.width*highSize.height<=QUALITY_PRESETS.high.maxPixels,"High e
 const scene = new THREE.Scene();
 const shadowRenderer={shadowMap:{needsUpdate:false}};
 const world = new World({scene,renderer:shadowRenderer,assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
+
+// Collision-grid completeness: every collider whose XZ bounds overlap the
+// player's query footprint must be returned, including negative cell edges.
+const gridProbeAabb=world.addCollider({type:"aabb",id:"smoke-grid-boundary-aabb",min:[7.92,0,-8.08],max:[8.12,2,-7.88]});
+const gridProbeSphere=world.addCollider({type:"sphere",id:"smoke-grid-boundary-sphere",center:[-8,1,8],radius:.42});
+let gridSeed=0x51f15e;
+const nextGridRandom=()=>{gridSeed=(gridSeed*1664525+1013904223)>>>0;return gridSeed/4294967296;};
+const gridQueries=[[-8.25,7.75],[7.75,-8.25],[0,0],[15.9,-16.1],[-16.1,15.9]];
+for(let i=0;i<120;i++)gridQueries.push([(nextGridRandom()-.5)*110,(nextGridRandom()-.5)*110]);
+for(const [qx,qz] of gridQueries){
+  const candidates=world.getCollisionCandidates(qx,qz),candidateSet=new Set(candidates),radius=.36;
+  for(const collider of world.colliders){
+    const minX=collider.type==="sphere"?collider.center[0]-collider.radius:collider.min[0];
+    const maxX=collider.type==="sphere"?collider.center[0]+collider.radius:collider.max[0];
+    const minZ=collider.type==="sphere"?collider.center[2]-collider.radius:collider.min[2];
+    const maxZ=collider.type==="sphere"?collider.center[2]+collider.radius:collider.max[2];
+    const overlaps=minX<qx+radius&&maxX>qx-radius&&minZ<qz+radius&&maxZ>qz-radius;
+    if(overlaps)assert.ok(candidateSet.has(collider),"collision grid omitted an overlapping collider near "+qx+","+qz+" ("+collider.id+")");
+  }
+}
+assert.ok(world.getCollisionCandidates(8, -8).includes(gridProbeAabb),"grid missed an AABB spanning a positive/negative cell boundary");
+assert.ok(world.getCollisionCandidates(-8, 8).includes(gridProbeSphere),"grid missed a sphere spanning a negative/positive cell boundary");
+assert.equal(world.removeCollider(gridProbeAabb),true,"grid probe AABB removal failed");
+assert.equal(world.removeCollider(gridProbeSphere),true,"grid probe sphere removal failed");
+assert.equal(world.getCollisionCandidates(8,-8).includes(gridProbeAabb),false,"removed AABB remained in the collision grid");
+assert.equal(world.getCollisionCandidates(-8,8).includes(gridProbeSphere),false,"removed sphere remained in the collision grid");
+console.log("Collision-grid completeness and boundary probes: PASS");
 world.updateShadowCamera(new THREE.Vector3(2,3,4),new THREE.Vector3(0,0,-1));
 assert.equal(shadowRenderer.shadowMap.needsUpdate,true,"moving the throttled shadow camera must request a fresh shadow map");
 shadowRenderer.shadowMap.needsUpdate=false;

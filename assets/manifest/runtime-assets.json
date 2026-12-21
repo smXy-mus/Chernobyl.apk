@@ -1,5 +1,5 @@
 {
-  "version": 57,
+  "version": 58,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -23,10 +23,6 @@
       "target": "lenin-avenue",
       "targets": [
         "lenin-avenue",
-        "industrial-yard-main-road",
-        "woodland-service-track",
-        "village-main-lane",
-        "village-cross-lane",
         "north-west-connector",
         "north-east-connector",
         "south-west-connector",
@@ -35,11 +31,15 @@
         "far-south-avenue",
         "west-cross-avenue",
         "east-cross-avenue",
+        "industrial-yard-main-road",
+        "industrial-yard-apron",
+        "woodland-service-track",
+        "village-main-lane",
+        "village-cross-lane",
         "outer-estate-boulevard",
         "outer-estate-east-street",
         "outer-estate-west-street",
-        "railway-track-beds",
-        "industrial-yard-apron"
+        "railway-track-beds"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -105,10 +105,6 @@
       "target": "lenin-avenue",
       "targets": [
         "lenin-avenue",
-        "industrial-yard-main-road",
-        "woodland-service-track",
-        "village-main-lane",
-        "village-cross-lane",
         "north-west-connector",
         "north-east-connector",
         "south-west-connector",
@@ -117,11 +113,15 @@
         "far-south-avenue",
         "west-cross-avenue",
         "east-cross-avenue",
+        "industrial-yard-main-road",
+        "industrial-yard-apron",
+        "woodland-service-track",
+        "village-main-lane",
+        "village-cross-lane",
         "outer-estate-boulevard",
         "outer-estate-east-street",
         "outer-estate-west-street",
-        "railway-track-beds",
-        "industrial-yard-apron"
+        "railway-track-beds"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -187,10 +187,6 @@
       "target": "lenin-avenue",
       "targets": [
         "lenin-avenue",
-        "industrial-yard-main-road",
-        "woodland-service-track",
-        "village-main-lane",
-        "village-cross-lane",
         "north-west-connector",
         "north-east-connector",
         "south-west-connector",
@@ -199,11 +195,15 @@
         "far-south-avenue",
         "west-cross-avenue",
         "east-cross-avenue",
+        "industrial-yard-main-road",
+        "industrial-yard-apron",
+        "woodland-service-track",
+        "village-main-lane",
+        "village-cross-lane",
         "outer-estate-boulevard",
         "outer-estate-east-street",
         "outer-estate-west-street",
-        "railway-track-beds",
-        "industrial-yard-apron"
+        "railway-track-beds"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -262,7 +262,9 @@
         "zone-start"
       ],
       "target": "jupiter-factory-distant-block-shell",
-      "targets": [],
+      "targets": [
+        "jupiter-factory-distant-block-shell"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -293,7 +295,9 @@
         "zone-start"
       ],
       "target": "jupiter-factory-distant-block-shell",
-      "targets": [],
+      "targets": [
+        "jupiter-factory-distant-block-shell"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -324,7 +328,9 @@
         "zone-start"
       ],
       "target": "jupiter-factory-distant-block-shell",
-      "targets": [],
+      "targets": [
+        "jupiter-factory-distant-block-shell"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -356,9 +362,8 @@
         "zone-industrial",
         "zone-railway"
       ],
-      "target": "hotel-roof-penthouse",
+      "target": "village-house-0-shell",
       "targets": [
-        "hotel-roof-penthouse",
         "village-house-0-shell",
         "village-house-1-shell",
         "village-house-2-shell",
@@ -428,9 +433,8 @@
         "zone-industrial",
         "zone-railway"
       ],
-      "target": "hotel-roof-penthouse",
+      "target": "village-house-0-shell",
       "targets": [
-        "hotel-roof-penthouse",
         "village-house-0-shell",
         "village-house-1-shell",
         "village-house-2-shell",
@@ -500,9 +504,8 @@
         "zone-industrial",
         "zone-railway"
       ],
-      "target": "hotel-roof-penthouse",
+      "target": "village-house-0-shell",
       "targets": [
-        "hotel-roof-penthouse",
         "village-house-0-shell",
         "village-house-1-shell",
         "village-house-2-shell",
@@ -573,6 +576,7 @@
       ],
       "target": "outer-estate-school-shell",
       "targets": [
+        "outer-estate-school-shell",
         "yaniv-cargo-warehouse-west-shell",
         "yaniv-cargo-warehouse-east-shell",
         "yaniv-cargo-port-gatehouse-shell"
@@ -614,6 +618,7 @@
       ],
       "target": "outer-estate-school-shell",
       "targets": [
+        "outer-estate-school-shell",
         "yaniv-cargo-warehouse-west-shell",
         "yaniv-cargo-warehouse-east-shell",
         "yaniv-cargo-port-gatehouse-shell"
@@ -655,6 +660,7 @@
       ],
       "target": "outer-estate-school-shell",
       "targets": [
+        "outer-estate-school-shell",
         "yaniv-cargo-warehouse-west-shell",
         "yaniv-cargo-warehouse-east-shell",
         "yaniv-cargo-port-gatehouse-shell"
@@ -693,7 +699,7 @@
       "zones": [
         "zone-start"
       ],
-      "target": "hotel-central-facade",
+      "target": "concrete",
       "targets": [
         "concrete"
       ],
@@ -726,7 +732,7 @@
       "zones": [
         "zone-start"
       ],
-      "target": "hotel-central-facade",
+      "target": "concrete",
       "targets": [
         "concrete"
       ],
@@ -759,7 +765,7 @@
       "zones": [
         "zone-start"
       ],
-      "target": "hotel-central-facade",
+      "target": "concrete",
       "targets": [
         "concrete"
       ],
@@ -918,13 +924,10 @@
       "target": "pripyat-ground",
       "targets": [
         "pripyat-ground",
-        "railway-platform",
-        "drainage-concrete-banks",
-        "drainage-maintenance-bridges",
         "industrial-workshop-loading-docks",
         "industrial-workshop-loading-ramps",
-        "outer-estate-playground-slide",
-        "village-house-porches"
+        "village-house-porches",
+        "outer-estate-playground-slide"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -971,13 +974,10 @@
       "target": "pripyat-ground",
       "targets": [
         "pripyat-ground",
-        "railway-platform",
-        "drainage-concrete-banks",
-        "drainage-maintenance-bridges",
         "industrial-workshop-loading-docks",
         "industrial-workshop-loading-ramps",
-        "outer-estate-playground-slide",
-        "village-house-porches"
+        "village-house-porches",
+        "outer-estate-playground-slide"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -1024,13 +1024,10 @@
       "target": "pripyat-ground",
       "targets": [
         "pripyat-ground",
-        "railway-platform",
-        "drainage-concrete-banks",
-        "drainage-maintenance-bridges",
         "industrial-workshop-loading-docks",
         "industrial-workshop-loading-ramps",
-        "outer-estate-playground-slide",
-        "village-house-porches"
+        "village-house-porches",
+        "outer-estate-playground-slide"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -1072,7 +1069,9 @@
         "zone-start"
       ],
       "target": "lenin-avenue",
-      "targets": [],
+      "targets": [
+        "lenin-avenue"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -1103,7 +1102,9 @@
         "zone-start"
       ],
       "target": "lenin-avenue",
-      "targets": [],
+      "targets": [
+        "lenin-avenue"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1134,7 +1135,9 @@
         "zone-start"
       ],
       "target": "lenin-avenue",
-      "targets": [],
+      "targets": [
+        "lenin-avenue"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1165,7 +1168,9 @@
         "zone-woodland"
       ],
       "target": "woodland-clearing",
-      "targets": [],
+      "targets": [
+        "woodland-clearing"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -1196,7 +1201,9 @@
         "zone-woodland"
       ],
       "target": "woodland-clearing",
-      "targets": [],
+      "targets": [
+        "woodland-clearing"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1227,7 +1234,9 @@
         "zone-woodland"
       ],
       "target": "woodland-clearing",
-      "targets": [],
+      "targets": [
+        "woodland-clearing"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1371,10 +1380,10 @@
         "fairground-path",
         "woodland-clearing",
         "village-fringe-ground",
-        "outer-estate-ground",
         "village-garden-plots",
-        "drainage-reserve-ground",
-        "outer-estate-playground-surface"
+        "outer-estate-ground",
+        "outer-estate-playground-surface",
+        "drainage-reserve-ground"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -1428,10 +1437,10 @@
         "fairground-path",
         "woodland-clearing",
         "village-fringe-ground",
-        "outer-estate-ground",
         "village-garden-plots",
-        "drainage-reserve-ground",
-        "outer-estate-playground-surface"
+        "outer-estate-ground",
+        "outer-estate-playground-surface",
+        "drainage-reserve-ground"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -1485,10 +1494,10 @@
         "fairground-path",
         "woodland-clearing",
         "village-fringe-ground",
-        "outer-estate-ground",
         "village-garden-plots",
-        "drainage-reserve-ground",
-        "outer-estate-playground-surface"
+        "outer-estate-ground",
+        "outer-estate-playground-surface",
+        "drainage-reserve-ground"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -1789,7 +1798,9 @@
         "zone-start"
       ],
       "target": "hotel-central-facade",
-      "targets": [],
+      "targets": [
+        "hotel-central-facade"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -1820,7 +1831,9 @@
         "zone-start"
       ],
       "target": "hotel-central-facade",
-      "targets": [],
+      "targets": [
+        "hotel-central-facade"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1851,7 +1864,9 @@
         "zone-start"
       ],
       "target": "hotel-central-facade",
-      "targets": [],
+      "targets": [
+        "hotel-central-facade"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -2001,21 +2016,19 @@
         "zone-railway",
         "zone-estate"
       ],
-      "target": "hotel-central-facade",
+      "target": "dirty-concrete",
       "targets": [
-        "hotel-central-facade",
+        "dirty-concrete",
+        "faded-cream",
         "woodland-utility-hut-shell",
         "woodland-pump-house-shell",
         "railway-platform-shelter-shell",
-        "outer-estate-school-shell",
         "outer-estate-slab-0-shell",
         "outer-estate-slab-1-shell",
         "outer-estate-slab-2-shell",
         "outer-estate-slab-3-shell",
         "outer-estate-slab-4-shell",
-        "outer-estate-slab-5-shell",
-        "dirty-concrete",
-        "faded-cream"
+        "outer-estate-slab-5-shell"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -2065,21 +2078,19 @@
         "zone-railway",
         "zone-estate"
       ],
-      "target": "hotel-central-facade",
+      "target": "dirty-concrete",
       "targets": [
-        "hotel-central-facade",
+        "dirty-concrete",
+        "faded-cream",
         "woodland-utility-hut-shell",
         "woodland-pump-house-shell",
         "railway-platform-shelter-shell",
-        "outer-estate-school-shell",
         "outer-estate-slab-0-shell",
         "outer-estate-slab-1-shell",
         "outer-estate-slab-2-shell",
         "outer-estate-slab-3-shell",
         "outer-estate-slab-4-shell",
-        "outer-estate-slab-5-shell",
-        "dirty-concrete",
-        "faded-cream"
+        "outer-estate-slab-5-shell"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -2129,21 +2140,19 @@
         "zone-railway",
         "zone-estate"
       ],
-      "target": "hotel-central-facade",
+      "target": "dirty-concrete",
       "targets": [
-        "hotel-central-facade",
+        "dirty-concrete",
+        "faded-cream",
         "woodland-utility-hut-shell",
         "woodland-pump-house-shell",
         "railway-platform-shelter-shell",
-        "outer-estate-school-shell",
         "outer-estate-slab-0-shell",
         "outer-estate-slab-1-shell",
         "outer-estate-slab-2-shell",
         "outer-estate-slab-3-shell",
         "outer-estate-slab-4-shell",
-        "outer-estate-slab-5-shell",
-        "dirty-concrete",
-        "faded-cream"
+        "outer-estate-slab-5-shell"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -2191,7 +2200,9 @@
         "zone-start"
       ],
       "target": "pripyat-hospital-126-body",
-      "targets": [],
+      "targets": [
+        "pripyat-hospital-126-body"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -2222,7 +2233,9 @@
         "zone-start"
       ],
       "target": "pripyat-hospital-126-body",
-      "targets": [],
+      "targets": [
+        "pripyat-hospital-126-body"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -2253,7 +2266,9 @@
         "zone-start"
       ],
       "target": "pripyat-hospital-126-body",
-      "targets": [],
+      "targets": [
+        "pripyat-hospital-126-body"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -2284,7 +2299,9 @@
         "zone-start"
       ],
       "target": "hotel-roof-penthouse",
-      "targets": [],
+      "targets": [
+        "hotel-roof-penthouse"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -2315,7 +2332,9 @@
         "zone-start"
       ],
       "target": "hotel-roof-penthouse",
-      "targets": [],
+      "targets": [
+        "hotel-roof-penthouse"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -2346,7 +2365,9 @@
         "zone-start"
       ],
       "target": "hotel-roof-penthouse",
-      "targets": [],
+      "targets": [
+        "hotel-roof-penthouse"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -2383,6 +2404,7 @@
       "target": "cabinet-body",
       "targets": [
         "cabinet-body",
+        "oxidized-steel",
         "industrial-yard-fence-posts",
         "industrial-yard-fence-long-rails",
         "industrial-yard-fence-cross-rails",
@@ -2394,8 +2416,7 @@
         "outer-estate-swing-seats",
         "yaniv-cargo-container-lock-bars",
         "yaniv-cargo-crossing-signal-posts",
-        "gatehouse-weathered-steel",
-        "oxidized-steel"
+        "gatehouse-weathered-steel"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -2454,6 +2475,7 @@
       "target": "cabinet-body",
       "targets": [
         "cabinet-body",
+        "oxidized-steel",
         "industrial-yard-fence-posts",
         "industrial-yard-fence-long-rails",
         "industrial-yard-fence-cross-rails",
@@ -2465,8 +2487,7 @@
         "outer-estate-swing-seats",
         "yaniv-cargo-container-lock-bars",
         "yaniv-cargo-crossing-signal-posts",
-        "gatehouse-weathered-steel",
-        "oxidized-steel"
+        "gatehouse-weathered-steel"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -2525,6 +2546,7 @@
       "target": "cabinet-body",
       "targets": [
         "cabinet-body",
+        "oxidized-steel",
         "industrial-yard-fence-posts",
         "industrial-yard-fence-long-rails",
         "industrial-yard-fence-cross-rails",
@@ -2536,8 +2558,7 @@
         "outer-estate-swing-seats",
         "yaniv-cargo-container-lock-bars",
         "yaniv-cargo-crossing-signal-posts",
-        "gatehouse-weathered-steel",
-        "oxidized-steel"
+        "gatehouse-weathered-steel"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -2590,7 +2611,9 @@
         "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
-      "targets": [],
+      "targets": [
+        "drainage-concrete-banks"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -2621,7 +2644,9 @@
         "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
-      "targets": [],
+      "targets": [
+        "drainage-concrete-banks"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -2652,7 +2677,9 @@
         "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
-      "targets": [],
+      "targets": [
+        "drainage-concrete-banks"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -2684,9 +2711,7 @@
       ],
       "target": "bench-seat",
       "targets": [
-        "bench-seat",
-        "railway-platform-benches",
-        "outer-estate-bus-shelter-bench"
+        "bench-seat"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -2719,9 +2744,7 @@
       ],
       "target": "bench-seat",
       "targets": [
-        "bench-seat",
-        "railway-platform-benches",
-        "outer-estate-bus-shelter-bench"
+        "bench-seat"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -2754,9 +2777,7 @@
       ],
       "target": "bench-seat",
       "targets": [
-        "bench-seat",
-        "railway-platform-benches",
-        "outer-estate-bus-shelter-bench"
+        "bench-seat"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -2788,10 +2809,10 @@
         "zone-railway",
         "zone-estate"
       ],
-      "target": "outer-estate-bus-shelter-bench",
+      "target": "railway-platform-benches",
       "targets": [
-        "outer-estate-bus-shelter-bench",
-        "railway-platform-benches"
+        "railway-platform-benches",
+        "outer-estate-bus-shelter-bench"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -2826,10 +2847,10 @@
         "zone-railway",
         "zone-estate"
       ],
-      "target": "outer-estate-bus-shelter-bench",
+      "target": "railway-platform-benches",
       "targets": [
-        "outer-estate-bus-shelter-bench",
-        "railway-platform-benches"
+        "railway-platform-benches",
+        "outer-estate-bus-shelter-bench"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -2864,10 +2885,10 @@
         "zone-railway",
         "zone-estate"
       ],
-      "target": "outer-estate-bus-shelter-bench",
+      "target": "railway-platform-benches",
       "targets": [
-        "outer-estate-bus-shelter-bench",
-        "railway-platform-benches"
+        "railway-platform-benches",
+        "outer-estate-bus-shelter-bench"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",

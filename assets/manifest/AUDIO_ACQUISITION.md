@@ -73,11 +73,25 @@ The following Commons file pages expose author-granted public-domain status and 
 
 | Proposed filename | Use | Source / author | License | Source format and size | Acquisition status |
 |---|---|---|---|---|---|
-| `footsteps-wet-forest-path.ogg` | Outdoor wet-stone / dirt-path walking Foley; possible secondary surface layer | [Forest track.ogg](https://commons.wikimedia.org/wiki/File:Forest_track.ogg) — tball74 | Public domain dedication by author | OGG Vorbis, 22.18 s, 848,744 bytes, 306 kbps, original source mono/stereo to verify from binary | Commons page confirms public-domain dedication and metadata; original: https://upload.wikimedia.org/wikipedia/commons/6/6b/Forest_track.ogg |
-| `rain-thunder-ambience-mixed.ogg` | Rain and thunder ambience reference only; includes incidental human/traffic sounds, so likely unsuitable as a clean game loop | [Rain thunder and other noises.ogg](https://commons.wikimedia.org/wiki/File:Rain_thunder_and_other_noises.ogg) — ezwa | Public domain dedication by author | OGG Vorbis, 3:00, 2.37 MB, 111 kbps; original recording mono 44 kHz | Commons page confirms public-domain dedication; original: https://upload.wikimedia.org/wikipedia/commons/5/5e/Rain_thunder_and_other_noises.ogg |
+| `footsteps-wet-forest-path.ogg` | Outdoor wet-stone / dirt-path walking Foley; possible secondary surface layer | [Forest track.ogg](https://commons.wikimedia.org/wiki/File:Forest_track.ogg) — tball74 | Public domain dedication by author | OGG Vorbis, 22.18 s, 848,744 bytes, 306 kbps, original source mono/stereo to verify from binary | Commons page confirms public-domain dedication and metadata; original: https://upload.wikimedia.org/wikipedia/commons/1/10/Forest_track.ogg |
+| `rain-thunder-ambience-mixed.ogg` | Rain and thunder ambience reference only; includes incidental human/traffic sounds, so likely unsuitable as a clean game loop | [Rain thunder and other noises.ogg](https://commons.wikimedia.org/wiki/File:Rain_thunder_and_other_noises.ogg) — ezwa | Public domain dedication by author | OGG Vorbis, 3:00, 2.37 MB, 111 kbps; original recording mono 44 kHz | Commons page confirms public-domain dedication; original: https://upload.wikimedia.org/wikipedia/commons/f/f3/Rain_thunder_and_other_noises.ogg |
 
 ### Rejection / acceptance notes
 
 - `Forest track.ogg` is a stronger surface-foley candidate than a mixed ambience take, but it describes walking on a wet stony forest track, not indoor concrete. Keep the semantic label accurate and audition transient consistency before use.
 - `Rain thunder and other noises.ogg` explicitly includes sneezing and a passing ambulance in the source description. Treat it as a reference only; reject it for a seamless environmental loop unless audition proves those events can be safely excluded without damaging the recording.
 - Direct-file URLs above are copied from the Commons file records; do not add either candidate to the runtime manifest until the downloaded binary's checksum and metadata are independently verified.
+
+
+## Additional public-domain fire recording (2026-12-21)
+
+| Proposed filename | Use | Source / author | License | Source format and size | Acquisition status |
+|---|---|---|---|---|---|
+| `fire-dry-grass-open-fireplace.ogg` | Short close fire texture; layer candidate only, not a long seamless loop | [Dry grass burning in open fireplace.ogg](https://commons.wikimedia.org/wiki/File:Dry_grass_burning_in_open_fireplace.ogg) — ezwa | Public domain dedication by author | OGG Vorbis, 25.50 s, 511,116 bytes, 160 kbps; original recording mono 44 kHz | Commons source page, author dedication, duration and byte size verified; original: https://upload.wikimedia.org/wikipedia/commons/d/d8/Dry_grass_burning_in_open_fireplace.ogg |
+
+### Fire recording notes
+
+- The recording is a short 25.5-second take. Do not loop it repeatedly without checking for a perceptible seam.
+- Use as a quiet layer over the existing procedural fire fallback only if it improves the mix; do not replace the fallback solely because a recording exists.
+- This is a separate candidate from `Fire Crackle.wav` by Dma62 already listed above. Keep both candidates separate until auditioned.
+- The source's public-domain dedication is recorded on the individual Commons page. Preserve the author and page URL in the final credits metadata even though attribution is not legally required by the dedication.

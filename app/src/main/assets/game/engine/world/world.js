@@ -451,7 +451,7 @@ export class World {
     const anomaly=new THREE.PointLight(0x78927c,.35,7,2);anomaly.position.set(5,.8,-61);this.scene.add(anomaly);this.environmentLights.push(anomaly);
     const lamp=new THREE.PointLight(0xb59a69,.32,11,2);lamp.position.set(-27,4,-31);this.scene.add(lamp);this.environmentLights.push(lamp);
     this.fireLight=new THREE.PointLight(0x9c7951,.22,7,2);this.fireLight.position.set(21,.8,-58);this.scene.add(this.fireLight);this.environmentLights.push(this.fireLight);
-    this.scene.fog=new THREE.FogExp2(0x697267,0.0135);
+    this.scene.fog=new THREE.FogExp2(0x697267,0.004);
     // Clear metadata for level select, map/debug overlays and future quest scripting.
     this.landmarks=[
       {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[31,0,-24]},
@@ -460,7 +460,7 @@ export class World {
       {id:"fairground",name:"Парк аттракционов",position:[21,0,-48]},
       {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
       {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]},
-      {id:"chernobyl-npp-unit-4",name:"Четвёртый энергоблок ЧАЭС",position:[670,0,740]}
+      {id:"chernobyl-npp-unit-4",name:"Четвёртый энергоблок ЧАЭС",position:[360,0,430]}
     ];
   }
   _buildDistantPowerPlant(){
@@ -468,7 +468,7 @@ export class World {
     // city footprint so it reads as a distant skyline landmark, not a nearby level prop.
     const group=new THREE.Group();
     group.name="chernobyl-npp-distant-silhouette";
-    group.position.set(670,0,740);
+    group.position.set(360,0,430);
     const shellMat=new THREE.MeshStandardMaterial({color:0x858d86,metalness:.28,roughness:.82,fog:false});
     const concreteMat=new THREE.MeshStandardMaterial({color:0x656f68,roughness:.94,fog:false});
     const roofMat=new THREE.MeshStandardMaterial({color:0x737d75,metalness:.16,roughness:.88,fog:false});
@@ -602,6 +602,36 @@ export class World {
     instanceBatch("district-road-center-dashes-x",new THREE.BoxGeometry(2.6,.018,.12),lanePaint,xRoadDashes);
     instanceBatch("district-road-edge-lines-z",new THREE.BoxGeometry(.08,.014,1),lanePaint,zRoadEdges);
     instanceBatch("district-road-edge-lines-x",new THREE.BoxGeometry(1,.014,.08),lanePaint,xRoadEdges);
+
+    // Roadside tree belts give the long inter-district connectors a readable scale
+    // transition. Two instanced batches keep the added vegetation to two draw calls.
+    const connectorTreeTrunks=[],connectorTreeCrowns=[],connectorShrubs=[];
+    const addTreeLine=(axis,fixed,from,to,count,offset)=>{
+      for(let i=0;i<count;i++){
+        const t=count<=1?0:i/(count-1),along=from+(to-from)*t;
+        for(const side of [-1,1]){
+          const jitter=Math.sin(i*1.73+side)*1.8;
+          const x=axis==="z"?fixed+side*offset+jitter:along+jitter;
+          const z=axis==="z"?along:fixed+side*offset+jitter;
+          const scale=.82+(i%5)*.09;
+          connectorTreeTrunks.push({x,y:2.15,z,sx:scale,sy:.9+(i%3)*.12,sz:scale});
+          connectorTreeCrowns.push({x:x+Math.sin(i*2.1)*.35,y:5.05+(i%3)*.18,z:z+Math.cos(i*1.4)*.3,sx:1.65*scale,sy:2.25*scale,sz:1.55*scale});
+          if(i%2===0)connectorShrubs.push({x:x+side*2.3,y:.62,z:z+Math.cos(i)*1.4,sx:.8+(i%3)*.2,sy:.8+(i%4)*.12,sz:.8});
+        }
+      }
+    };
+    addTreeLine("z",-148,-270,-105,18,0);
+    addTreeLine("z",148,-270,-105,18,0);
+    addTreeLine("z",-148,20,185,18,0);
+    addTreeLine("z",148,20,185,18,0);
+    addTreeLine("x",-16,-360,-165,18,0);
+    addTreeLine("x",16,-360,-165,18,0);
+    addTreeLine("x",-16,165,360,18,0);
+    addTreeLine("x",16,165,360,18,0);
+    const connectorBark=makeMaterial(0x51483a),connectorLeaf=makeMaterial(0x465640),connectorUnderstory=makeMaterial(0x3d4936);
+    instanceBatch("district-connector-tree-trunks",new THREE.CylinderGeometry(.18,.27,4.3,5),connectorBark,connectorTreeTrunks);
+    instanceBatch("district-connector-tree-crowns",new THREE.SphereGeometry(1,6,5),connectorLeaf,connectorTreeCrowns);
+    instanceBatch("district-connector-understory",new THREE.IcosahedronGeometry(.72,0),connectorUnderstory,connectorShrubs);
 
     // District A — overgrown woodland edge: broken service tracks, irregular tree belts,
     // a small ranger/utility hut and a clearing; no regular urban street grid.

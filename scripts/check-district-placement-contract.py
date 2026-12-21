@@ -96,6 +96,18 @@ for path, expected_count in EXPECTED.items():
 total = sum(EXPECTED.values())
 require(total == 310, f"expected 310 placements, got {total}")
 
+# The two 30 m residential slabs receive four slightly reduced balcony modules each.
+slab_facade = LOCAL["models/environment/residential-balcony-stack-kit.gltf"]["placements"][8:16]
+for placement in slab_facade:
+    require(placement.get("scale") == [0.98, 0.98, 0.98],
+            "30 m residential slab balcony modules must use the measured 0.98 uniform scale")
+west_x = [placement["position"][0] for placement in slab_facade[:4]]
+east_x = [placement["position"][0] for placement in slab_facade[4:]]
+require(min(west_x) - 3.724 >= -79 and max(west_x) + 3.724 <= -49,
+        "west residential slab facade modules exceed the 30 m shell")
+require(min(east_x) - 3.724 >= 80 and max(east_x) + 3.724 <= 110,
+        "east residential slab facade modules exceed the 30 m shell")
+
 # School props must be inside the school shell at z=-410, not on the boulevard.
 for path in (
     "models/environment/school-desk.gltf",

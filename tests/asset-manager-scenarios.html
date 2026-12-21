@@ -111,6 +111,7 @@
     await AssetManager.init();
     if (mode === "shared-zones") {
       await AssetManager.preloadZone("zone-start");
+      await AssetManager.preloadZone("zone-woodland");
       AssetManager.releaseZone("zone-start");
       AssetManager.setSimulateOffline(true);
       var sharedCached = await AssetManager.get("scenario-file");

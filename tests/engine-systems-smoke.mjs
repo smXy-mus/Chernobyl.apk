@@ -195,7 +195,7 @@ for (const target of ["radio-log","hospital-register","cinema-poster","park-map"
 const timetable=world.interactables.find(x=>x.userData.questTarget==="bus-stop-timetable");
 const timetableWorld=new THREE.Vector3();timetable.getWorldPosition(timetableWorld);
 assert.ok(Math.abs(timetableWorld.x+11.25)<1e-6&&Math.abs(timetableWorld.z+7.92)<1e-6,"nested bus timetable world transform incorrect");
-assert.ok(scene.getObjectByName("pripyat-ground").material.map?.isTexture,"procedural ground texture missing");
+assert.equal(scene.getObjectByName("pripyat-ground").material.map,null,"primary ground must use the sourced KTX2 pack instead of a generated procedural base texture");
 assert.ok(scene.getObjectByName("pripyat-amusement-park"), "Pripyat fairground root missing; standalone wheel asset has no placement anchor");
 const streamedWheelId="pripyat-ferris-wheel-landmark-kit";
 const streamedWheelGroup=new THREE.Group();

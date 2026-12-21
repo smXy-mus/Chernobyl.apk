@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_ASSETS = ROOT / "app/src/main/assets"
@@ -58,7 +59,35 @@ def main() -> None:
     if any(item.get("sourceDownloaded") for item in assets):
         SOURCE_LIST.write_text(json.dumps(source_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     runtime_data = json.loads(RUNTIME_LIST.read_text(encoding="utf-8")) if RUNTIME_LIST.exists() else {"assets": []}
+
+    # Keep the exact upstream download URL beside every converted ambientCG map.
+    # Poly Haven model URLs are already attached by the pinned model downloader.
+    ambientcg_urls = {}
+    for source_item in assets:
+        source_id = str(source_item.get("id", "")).removeprefix("source-").lower()
+        source_url = source_item.get("url")
+        if source_id and isinstance(source_url, str) and source_url.startswith("https://"):
+            ambientcg_urls[source_id] = source_url
+
+    def ambientcg_file_url(source_page):
+        if not isinstance(source_page, str):
+            return None
+        parsed = urlsplit(source_page)
+        if parsed.netloc.lower() not in ("ambientcg.com", "www.ambientcg.com"):
+            return None
+        source_id = parse_qs(parsed.query).get("id", [""])[0].lower()
+        return ambientcg_urls.get(source_id)
+
+    for runtime_item in runtime_data.get("assets", []):
+        direct_url = ambientcg_file_url(runtime_item.get("source"))
+        if direct_url and not runtime_item.get("sourceFileURL"):
+            runtime_item["sourceFileURL"] = direct_url
+
     local_asset_metadata = runtime_data.get("localAssets", {})
+    for metadata in local_asset_metadata.values():
+        direct_url = ambientcg_file_url(metadata.get("source"))
+        if direct_url and not metadata.get("sourceFileURL"):
+            metadata["sourceFileURL"] = direct_url
     seen = {item["id"] for item in assets}
     runtime_paths = set()
     for item in runtime_data.get("assets", []):

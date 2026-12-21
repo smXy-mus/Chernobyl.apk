@@ -26,7 +26,7 @@ MAX_DOWNLOAD = 64 * 1024 * 1024
 
 # Verified Poly Haven model slugs (case-sensitive where the catalogue uses capitals).
 # Only compact environment, vegetation and ordinary furnishing models are included.
-REQUIRED_ASSET_IDS = {"dead_tree_trunk", "dry_branches_medium_01", "dead_quiver_branch_01", "industrial_storage_cart", "portable_generator", "plastic_crate_02", "wooden_ladder", "tool_cart", "metal_office_desk"}
+
 
 # Poly Haven files_hash pins the complete source asset revision. If an upstream
 # pack changes, fail this asset instead of silently replacing the game asset.
@@ -62,6 +62,9 @@ ASSETS = [
     {"id": "tool_cart", "zone": "zone-industrial", "position": [271, 0, -247], "target": "industrial-workshop-tool-cart", "size": 1.3},
     {"id": "metal_office_desk", "zone": "zone-industrial", "position": [259, 0, -260], "target": "industrial-workshop-office-desk", "size": 2.0},
 ]
+
+# Every listed model is part of the intended Android package, not a best-effort extra.
+REQUIRED_ASSET_IDS = {spec["id"] for spec in ASSETS}
 
 def request_bytes(url):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -221,7 +224,7 @@ def main():
                             skipped.append(f"{asset_id}: archive contained no GLB/glTF model")
                             continue
                         source_model = min(gltf_files, key=lambda p: p.stat().st_size)
-                        run_gltf_transform(source_model, output)
+                        run_gltf_transform(source_model, staged_output)
                 if not staged_output.is_file() or staged_output.stat().st_size < 128:
                     raise RuntimeError(f"{asset_id}: staged output GLB is missing or unexpectedly small")
                 dimensions = info.get("dimensions") or []
@@ -241,6 +244,9 @@ def main():
                     "author": author,
                     "source": f"Poly Haven CC0 model: https://polyhaven.com/a/{asset_id}",
                     "sourceRevision": actual_files_hash or None,
+                    "sourceFileMD5": actual_md5,
+                    "sourceVariantPath": "/".join(selected[0]),
+                    "sourceFileURL": record["url"],
                 }
                 added += 1
                 added_ids.add(asset_id)
@@ -258,7 +264,7 @@ def main():
         print("SKIPPED " + item)
     missing_required = sorted(REQUIRED_ASSET_IDS - added_ids)
     if missing_required:
-        raise SystemExit("Required woodland groundcover models were not imported: " + ", ".join(missing_required))
+        raise SystemExit("Required Poly Haven models were not imported: " + ", ".join(missing_required))
     if added < 3:
         raise SystemExit("Fewer than three Poly Haven scenery models were verified; refusing to count this asset batch as complete.")
 

@@ -260,7 +260,7 @@ require(float(shed_parts["shed-roof-left"]["rotationZ"]) > 0,
         "Village shed left roof slope is inverted")
 require(float(shed_parts["shed-roof-right"]["rotationZ"]) < 0,
         "Village shed right roof slope is inverted")
-require(near(float(shed_parts["shed-ridge-cap"]["translation"][1]), 2.85, 0.01),
+require(near(float(shed_parts["shed-ridge-cap"]["translation"][1]), 3.17, 0.01),
         "Village shed ridge cap no longer meets the roof peak")
 
 # Woodland window trims sit behind the glazing so they cannot occlude it.

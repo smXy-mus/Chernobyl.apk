@@ -1312,7 +1312,7 @@ ASSETS = {
     "meteor-hydrofoil-static-display": {
         "zone": "zone-drainage", "target": "pripyat-riverport-waterfront",
         "description": "Static low-poly Soviet-era Meteor hydrofoil silhouette as a riverside navigation landmark; non-interactive scenery.",
-        "collider": {"type": "aabb", "min": [-8.0, -0.72, -1.75], "max": [8.10, 2.96, 1.75]},
+        "collider": {"type": "aabb", "min": [-8.0, -0.72, -1.75], "max": [8.10, 3.28, 1.75]},
         "parts": [
             part("hydrofoil-hull", "river-water-dark", [0, 1.05, 0], [16.0, 1.25, 3.5]),
             part("bow-upper", "faded-cream", [6.2, 1.55, 0], [3.4, .62, 2.75], rotation_y=0.16),

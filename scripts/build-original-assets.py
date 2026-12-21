@@ -520,7 +520,7 @@ ASSETS = {
     "village-well": {
         "zone": "zone-village", "target": "village-yard-wells",
         "description": "Small rural concrete well with a weathered timber canopy, hand winch, rope, bucket, stone coping and exposed roof rafters.",
-        "collider": {"type": "aabb", "min": [-1.10, 0.0, -0.90], "max": [1.32, 2.80, 0.95]},
+        "collider": {"type": "aabb", "min": [-1.10, 0.0, -0.90], "max": [1.32, 2.80, 0.98]},
         "parts": [
             part("well-base", "dirty-concrete", [0, .18, 0], [1.65, .36, 1.65]),
             part("well-ring", "concrete", [0, .62, .58], [1.35, .65, .20]),

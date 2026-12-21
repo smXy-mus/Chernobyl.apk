@@ -25,7 +25,9 @@ assert.equal(requiresKTX2(glb),true,"GLB JSON chunk extension detection failed")
 // A cached GLB can be shared by multiple streaming zones. Releasing the first
 // requester must not dispose the model while another zone still owns it.
 globalThis.window.THREE=THREE;
-const sharedModelJson=new TextEncoder().encode(JSON.stringify({asset:{version:"2.0"},scene:0,scenes:[{nodes:[]}]}));
+const triangleBuffer=new Float32Array([0,0,0,1,0,0,0,1,0]);
+const triangleBase64=Buffer.from(triangleBuffer.buffer).toString("base64");
+const sharedModelJson=new TextEncoder().encode(JSON.stringify({asset:{version:"2.0"},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],accessors:[{bufferView:0,componentType:5126,count:3,type:"VEC3",min:[0,0,0],max:[1,1,0]}],bufferViews:[{buffer:0,byteLength:36}],buffers:[{byteLength:36,uri:"data:application/octet-stream;base64,"+triangleBase64}]}));
 const sharedModelJsonLength=Math.ceil(sharedModelJson.length/4)*4;
 const sharedModelBytes=new ArrayBuffer(20+sharedModelJsonLength);
 const sharedModelView=new DataView(sharedModelBytes);
@@ -40,11 +42,19 @@ const [sharedModelA,sharedModelB]=await Promise.all([
   globalThis.window.AssetRuntime.loadGLB("shared-zone-model",{zone:"shared-zone-b"})
 ]);
 assert.notEqual(sharedModelA.scene,sharedModelB.scene,"concurrent zones must receive separate scene instances");
+const sharedMeshA=sharedModelA.scene.getObjectByProperty("isMesh",true);
+const sharedMeshB=sharedModelB.scene.getObjectByProperty("isMesh",true);
+assert.ok(sharedMeshA&&sharedMeshB,"shared GLB test model did not decode its triangle mesh");
+assert.equal(sharedMeshA.geometry,sharedMeshB.geometry,"zone scene clones should share immutable decoded geometry");
+let sharedGeometryDisposeCount=0;
+sharedMeshA.geometry.addEventListener("dispose",()=>sharedGeometryDisposeCount++);
 assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,1,"shared GLB was not retained after decode");
 globalThis.window.AssetRuntime.releaseZone("shared-zone-a");
 assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,1,"releasing the first zone disposed a GLB still owned by a second zone");
+assert.equal(sharedGeometryDisposeCount,0,"shared geometry was disposed while the second zone still used it");
 globalThis.window.AssetRuntime.releaseZone("shared-zone-b");
 assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,0,"shared GLB remained cached after its final zone released it");
+assert.equal(sharedGeometryDisposeCount,1,"shared geometry was not disposed exactly once after its final owner left");
 const cachedModelA=await globalThis.window.AssetRuntime.loadGLB("cached-shared-model",{zone:"cached-zone-a"});
 const cachedModelB=await globalThis.window.AssetRuntime.loadGLB("cached-shared-model",{zone:"cached-zone-b"});
 assert.notEqual(cachedModelA.scene,cachedModelB.scene,"cached GLB lookup must clone the scene for each zone");

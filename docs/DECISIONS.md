@@ -129,3 +129,15 @@ The first CI pass exposed that the Poly Haven downloader replaced the entire per
 Expand the existing Poly Haven CC0 `old_tyre.glb` into four debris placements in the east-side yard staging area. Keep the placements away from the north/south service road, workshop footprints, storage tanks and perimeter fences. Validate the exact transforms in `scripts/check-industrial-model-placements.py` as part of Asset Validation.
 
 **Status:** IN PROGRESS — four transforms and the automated clearance audit are implemented. CI and a rendered scene review are still required; no new model binary is added.
+
+## DEC-10 — Village garden prop placement
+
+**Sources**
+- Part 2: residential-fringe furnishing/storage props must be sourced, attributed and deliberately placed.
+- Part 4: repeated props use shared decoded geometry and stay clear of player routes and collision geometry.
+- Current village layout: twelve detached houses, 18 x 17 m fenced garden plots, a north/south lane at z=235 and a cross-lane at z=170.
+
+**Resolution**
+Use the existing Poly Haven CC0 monobloc chair and plastic crate GLBs in four separate garden plots. Keep each pair inside its assigned fence, away from the house footprints and both lanes. Validate all eight transforms in `scripts/check-village-model-placements.py`.
+
+**Status:** IN PROGRESS — four chairs and four crates are placed in the runtime manifest; automated checks are wired into Asset Validation and Android APK Build. CI and a rendered scene review remain outstanding.

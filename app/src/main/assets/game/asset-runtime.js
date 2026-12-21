@@ -5,6 +5,7 @@
   var textureLoads = new Map(), textureLoadZones = new Map(), modelLoads = new Map(), modelLoadZones = new Map(), zoneEpochs = new Map();
   function epoch(zone) { return zoneEpochs.get(zone || "global") || 0; }
   var MAX_DECODED_BYTES = 160 * 1024 * 1024, decodedBytes = 0;
+  var decodedAudioByContext = new WeakMap();
 
   function getKTX2Loader(renderer) {
     if (!renderer) return Promise.reject(new Error("WebGLRenderer нужен для определения поддерживаемого сжатия."));
@@ -255,9 +256,29 @@
   function decodeAudio(id, audioContext) {
     if (!audioContext || typeof audioContext.decodeAudioData !== "function")
       return Promise.reject(new Error("AudioContext недоступен."));
-    return global.AssetManager.get(id).then(function (bytes) {
+    if (!id) return Promise.reject(new Error("Не указан ID аудиоресурса."));
+    var cache = decodedAudioByContext.get(audioContext);
+    if (!cache) { cache = new Map(); decodedAudioByContext.set(audioContext, cache); }
+    if (cache.has(id)) return cache.get(id);
+    var task = global.AssetManager.get(id).then(function (bytes) {
       return audioContext.decodeAudioData(bytes.slice(0));
+    }).catch(function (error) {
+      if (cache.get(id) === task) cache.delete(id);
+      throw decodeFailure("аудио", error);
     });
+    cache.set(id, task);
+    return task;
+  }
+
+  function clearDecodedAudio(audioContext) {
+    if (!audioContext || !decodedAudioByContext.has(audioContext)) return false;
+    decodedAudioByContext.delete(audioContext);
+    return true;
+  }
+
+  function getAudioCacheStats(audioContext) {
+    var cache = audioContext && decodedAudioByContext.get(audioContext);
+    return { bufferCount: cache ? cache.size : 0 };
   }
 
   function disposeTexture(texture) {
@@ -308,6 +329,6 @@
       textureCount: decodedTextures.size, modelCount: decodedModels.size };
   }
 
-  global.AssetRuntime = { loadKTX2: loadKTX2, loadGLB: loadGLB, requiresKTX2: requiresKTX2, decodeAudio: decodeAudio,
+  global.AssetRuntime = { loadKTX2: loadKTX2, loadGLB: loadGLB, requiresKTX2: requiresKTX2, decodeAudio: decodeAudio, clearDecodedAudio: clearDecodedAudio, getAudioCacheStats: getAudioCacheStats,
     disposeTexture: disposeTexture, disposeObject3D: disposeObject3D, releaseZone: releaseZone, getStats: getStats, capTextureMipLevel: capTextureMipLevel };
 }(window));

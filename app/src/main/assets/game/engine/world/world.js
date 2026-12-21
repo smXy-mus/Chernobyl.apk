@@ -169,7 +169,7 @@ export class World {
     this.scene.traverse(object=>{if(object.isInstancedMesh&&object.geometry)geometryUse.set(object.geometry,(geometryUse.get(object.geometry)||0)+1);});
     const cellSize=192;
     const signatureFor=geometry=>{
-      const parameters=geometry.parameters?JSON.stringify(geometry.parameters):"";
+      const parameters=geometry.parameters?JSON.stringify(geometry.parameters):"unique:"+geometry.uuid;
       const attributes=Object.keys(geometry.attributes||{}).sort().map(name=>{
         const attribute=geometry.attributes[name];
         return name+":"+attribute.itemSize+":"+attribute.count+":"+attribute.normalized;

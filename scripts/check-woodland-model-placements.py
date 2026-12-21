@@ -18,6 +18,8 @@ if len(center) != 3 or radius <= 0:
 
 EXPECTED = {
     "models/polyhaven/shrub_02.glb": 12,
+    "models/polyhaven/tree_stump_01.glb": 4,
+    "models/polyhaven/tree_stump_02.glb": 4,
     "models/polyhaven/dead_tree_trunk.glb": 5,
     "models/polyhaven/dry_branches_medium_01.glb": 5,
     "models/polyhaven/dead_quiver_branch_01.glb": 4,
@@ -66,4 +68,4 @@ for path, expected_count in EXPECTED.items():
 coords = [(round(p[2], 3), round(p[4], 3)) for p in all_points]
 if len(coords) != len(set(coords)):
     raise SystemExit("Woodland placement check failed: duplicate model instance coordinates")
-print("Woodland model placement audit: PASS — 26 sourced model instances; zone, footprint, service track, utility hut, pump-house and power-line clearances checked.")
+print("Woodland model placement audit: PASS — 34 sourced model instances; zone, footprint, service track, utility hut, pump-house and power-line clearances checked.")

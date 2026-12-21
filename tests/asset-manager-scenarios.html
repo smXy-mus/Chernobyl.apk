@@ -103,6 +103,9 @@
       var busyRejected = false;
       try { await AssetManager.init(); } catch (e) { busyRejected = e.code === "BUSY"; }
       check(busyRejected, "concurrent init must reject with BUSY instead of resetting live state.");
+      var clearBusyRejected = false;
+      try { await AssetManager.clearCache(); } catch (e) { clearBusyRejected = e.code === "BUSY"; }
+      check(clearBusyRejected, "clearCache must reject while initialization is still in progress.");
       window.finishStorageEstimate({ quota: 1024 * 1024, usage: 0 });
       await firstInit;
       var loaded = await AssetManager.get("scenario-file");

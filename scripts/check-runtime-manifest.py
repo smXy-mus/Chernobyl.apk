@@ -87,6 +87,39 @@ def validate_gltf(path):
     return len(nodes)
 
 
+def gltf_complexity(path):
+    """Return geometry complexity from accessor metadata without decoding vertex buffers."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    accessors = document.get("accessors", [])
+    vertex_count = 0
+    triangle_count = 0
+    material_slots = set()
+    primitive_count = 0
+    for mesh in document.get("meshes", []):
+        for primitive in mesh.get("primitives", []):
+            primitive_count += 1
+            position_index = primitive.get("attributes", {}).get("POSITION")
+            if position_index is not None and 0 <= int(position_index) < len(accessors):
+                vertex_count += int(accessors[int(position_index)].get("count", 0))
+            mode = int(primitive.get("mode", 4))
+            if mode in (4, 5, 6):
+                index = primitive.get("indices")
+                count = (int(accessors[int(index)].get("count", 0))
+                         if index is not None and 0 <= int(index) < len(accessors)
+                         else int(accessors[int(position_index)].get("count", 0))
+                         if position_index is not None else 0)
+                triangle_count += count // 3 if mode == 4 else max(0, count - 2)
+            material = primitive.get("material")
+            if material is not None:
+                material_slots.add(int(material))
+    return {
+        "vertices": vertex_count,
+        "triangles": triangle_count,
+        "materials": len(material_slots),
+        "primitives": primitive_count,
+    }
+
+
 def validate_glb(path):
     """Validate a self-contained glTF 2.0 binary container."""
     payload = path.read_bytes()
@@ -247,6 +280,7 @@ def main():
 
     bundled = [item for item in assets if item.get("bundled") and item.get("enabled", True)]
     total = sum(int(item.get("size", 0)) for item in bundled)
+    model_complexity = []
     if total > LIMIT:
         raise SystemExit(f"Bundled asset budget exceeded: {total} bytes")
     for item in bundled:
@@ -264,9 +298,26 @@ def main():
         if item.get("format") == "gltf":
             node_count = validate_gltf(path)
             print(f"Validated glTF: {item['id']} ({node_count} nodes)")
+            if item.get("type") == "model":
+                stats = gltf_complexity(path)
+                model_complexity.append((item["id"], stats))
         elif item.get("format") == "glb":
             node_count = validate_glb(path)
             print(f"Validated GLB: {item['id']} ({node_count} nodes; embedded resources only)")
+    if model_complexity:
+        total_vertices = sum(stats["vertices"] for _, stats in model_complexity)
+        total_triangles = sum(stats["triangles"] for _, stats in model_complexity)
+        total_materials = sum(stats["materials"] for _, stats in model_complexity)
+        print(f"Model geometry audit: {len(model_complexity)} glTF models, "
+              f"{total_vertices:,} vertices, {total_triangles:,} triangles, "
+              f"{total_materials:,} material slots (sum across files)")
+        for asset_id, stats in sorted(model_complexity,
+                                      key=lambda item: item[1]["triangles"],
+                                      reverse=True)[:8]:
+            print(f"  Complexity: {asset_id}: {stats['triangles']:,} triangles, "
+                  f"{stats['vertices']:,} vertices, {stats['materials']} materials, "
+                  f"{stats['primitives']} primitives")
+
     zone_ids = set()
     for zone in manifest.get("zones", []):
         if not isinstance(zone, dict) or not zone.get("id") or zone["id"] in zone_ids:

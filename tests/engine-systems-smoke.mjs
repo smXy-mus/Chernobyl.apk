@@ -1,5 +1,21 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 globalThis.window = { AssetManager: null, AssetRuntime: null, confirm: () => true };
+
+const bundledShed = JSON.parse(await readFile(
+  new URL("../app/src/main/assets/models/environment/village-yard-shed-kit.gltf", import.meta.url),
+  "utf8"
+));
+const bundledShedCollisionIndex = bundledShed.nodes.findIndex(
+  node => node.name === "village-yard-shed-kit-collision-root"
+);
+assert.ok(bundledShedCollisionIndex >= 0,
+          "checked-in village shed GLTF must contain its collision root");
+assert.deepEqual(bundledShed.scenes[0].nodes, [bundledShedCollisionIndex],
+                 "checked-in village shed scene must be rooted at its collider node");
+assert.deepEqual(bundledShed.nodes[bundledShedCollisionIndex].extras.collider, {
+  type: "aabb", min: [-2.42, 0, -2.2], max: [3.2, 3.27, 2.26]
+}, "checked-in village shed GLTF collider bounds drifted");
 class MemoryStorage {
   constructor(){this.data=new Map();}
   getItem(k){return this.data.has(k)?this.data.get(k):null;}

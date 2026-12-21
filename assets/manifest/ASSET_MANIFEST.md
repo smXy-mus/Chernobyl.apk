@@ -119,6 +119,21 @@ The wider source manifest contains 37 planned 1K-JPG archive candidates. Thirtee
 
 The 37 source archives total approximately **250 MB** (rounded from page-listed archive sizes; downloading the complete shortlist reaches the project's hard source-staging ceiling) before extraction. Download only selected variants; do not keep both 1K and 2K tiers in the APK. The pack pages identify PBR maps; map filenames inside each ZIP must be read from the archive rather than guessed.
 
+## CI-validated Poly Haven models — not yet committed to the APK
+
+The asset-validation workflow downloads these six additional CC0 models from exact Poly Haven source revisions, verifies the source revision and selected file MD5, and validates the resulting embedded GLB. They are materialized only in the temporary GitHub Actions workspace: they are **not present in the current main Git tree or the 197-file packaged catalog**, and therefore are not yet shipped in the APK.
+
+| Runtime filename | Exact source page | Downloaded GLB bytes | License / creator | Intended use | Pinned Poly Haven files_hash |
+|---|---|---:|---|---|---|
+| models/polyhaven/industrial_storage_cart.glb | https://polyhaven.com/a/industrial_storage_cart | 2,636,556 | CC0 1.0 / Jule Bielitz | Industrial workshop storage cart | d2b1ec4d992c8396e8ca8d13622099c97d3209cb |
+| models/polyhaven/portable_generator.glb | https://polyhaven.com/a/portable_generator | 4,185,068 | CC0 1.0 / James Ray Cock | Industrial yard generator | 4ea064acd90f178f248c29e92bd80d653a7533af |
+| models/polyhaven/plastic_crate_02.glb | https://polyhaven.com/a/plastic_crate_02 | 1,837,680 | CC0 1.0 / Fabi_G | Village yard storage | 737f7e99fed3ca816db75495d979d5258ffba7a0 |
+| models/polyhaven/wooden_ladder.glb | https://polyhaven.com/a/wooden_ladder | 2,591,444 | CC0 1.0 / Miroslav Turura | School maintenance prop | 1eb972069ef0ca5548d764c37713e44e5b9d665b |
+| models/polyhaven/tool_cart.glb | https://polyhaven.com/a/tool_cart | 3,171,456 | CC0 1.0 / Savva Zakharov | Industrial workshop tool cart | ffd5240692136646c8dd6bb237aa08ec8410d805 |
+| models/polyhaven/metal_office_desk.glb | https://polyhaven.com/a/metal_office_desk | 1,600,260 | CC0 1.0 / Ulan Cabanilla | Industrial workshop office | 13ee4406fb7e01400933d6fb6fc0a852faebe799 |
+
+Validation evidence: asset-validation run 50870409737 logged all 21 Poly Haven GLBs as added and validated in its temporary workspace, including these six files. The six-file batch totals 16,022,464 bytes (about 15.3 MiB). A separate reviewed import is still required before counting them as packaged runtime assets.
+
 ## 3D source candidates — Poly Haven CC0
 
 Poly Haven's asset library is CC0 (see [license](https://polyhaven.com/license)). These are source pages, not approved runtime meshes. Download glTF where offered, then inspect and decimate in Blender; preserve source attribution in this manifest.

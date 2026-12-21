@@ -700,23 +700,25 @@ await assert.rejects(world.loadZone("mandatory-fail-zone"),/mandatory-model.*sim
   grass.setMatrixAt(1,new THREE.Matrix4().makeTranslation(2,0,0));
   grass.setMatrixAt(2,new THREE.Matrix4().makeTranslation(3,0,0));
   batchScene.add(grass);
+  const secondGrass=new THREE.InstancedMesh(grassGeometry,grassMaterial,2);
+  secondGrass.position.set(4,0,0);
+  secondGrass.setMatrixAt(0,new THREE.Matrix4().makeTranslation(0,0,0));
+  secondGrass.setMatrixAt(1,new THREE.Matrix4().makeTranslation(0,0,2));
+  secondGrass.instanceMatrix.needsUpdate=true;
+  batchScene.add(secondGrass);
   const batchWorld=Object.create(World.prototype);
-  Object.assign(batchWorld,{scene:batchScene,interactables:[],lodGroups:[],powerPlant:null,contactShadow:null,geometryCache:new Map(),staticBatchObjects:[]});
+  Object.assign(batchWorld,{scene:batchScene,interactables:[],lodGroups:[],powerPlant:null,contactShadow:null,geometryCache:new Map(),staticBatchObjects:[],billboardMesh:null,instanced:[]});
   batchWorld._mergeStaticGeometry();
-  assert.equal(grass.parent,batchScene,"static geometry batching detached the instanced grass zone");
-  assert.equal(grass.count,3,"static geometry batching changed the number of repeated grass instances");
-  assert.equal(grass.geometry,grassGeometry,"static geometry batching replaced the shared instanced geometry");
-  assert.equal(grass.parent,null,"compatible static instance meshes should be consolidated");
+  batchWorld._mergeStaticInstancing();
   const combined=batchScene.children.find(object=>object.name.startsWith("static-instances-"));
   assert.ok(combined?.isInstancedMesh,"compatible repeated meshes must merge into an InstancedMesh");
   assert.equal(combined.count,5,"static instance consolidation must preserve every instance");
+  assert.equal(combined.geometry,grassGeometry,"static instance consolidation must retain canonical geometry");
+  assert.equal(batchWorld.staticInstanceStats.mergedMeshes,2,"static instance consolidation must report both source meshes");
+  assert.equal(batchWorld.staticInstanceStats.mergedInstances,5,"static instance consolidation must report every instance");
+  assert.equal(batchScene.getObjectByName("zone-grass")?.isObject3D,true,"named source objects must remain addressable as lightweight placeholders");
+  assert.equal(batchWorld.staticBatchStats.sourceMeshes,0,"instanced assets must not enter ordinary geometry batches");
 
-  assert.equal(grass.visible,true,"static geometry batching hid a repeated instanced object");
-  const secondGrass=new THREE.InstancedMesh(grassGeometry,grassMaterial,2);
-  secondGrass.position.set(4,0,0);secondGrass.setMatrixAt(0,new THREE.Matrix4().makeTranslation(0,0,0));secondGrass.setMatrixAt(1,new THREE.Matrix4().makeTranslation(0,0,2));secondGrass.instanceMatrix.needsUpdate=true;
-  batchScene.add(secondGrass);
-
-  assert.equal(batchWorld.staticInstanceStats,undefined,"world must not expand instanced assets into ordinary geometry batches");
 }
 // LOD props start with exactly one visible level; mid/far must not be drawn
 // before the first distance transition.

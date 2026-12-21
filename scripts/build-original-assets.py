@@ -1526,7 +1526,7 @@ ASSETS = {
     "village-cellar-entry-hatch": {
         "zone": "zone-village", "target": "village-yard-cellar-entry",
         "description": "Low concrete cellar entrance with sloped retaining cheeks, timber double hatch doors, iron strap hinges and two worn access steps.",
-        "collider": {"type": "aabb", "min": [-1.33, 0.0, -1.50], "max": [1.33, 1.96, 1.50]},
+        "collider": {"type": "aabb", "min": [-1.33, 0.0, -1.50], "max": [1.33, 1.85, 1.50]},
         "parts": [
             part("cellar-plinth", "dirty-concrete", [0, .18, 0], [2.65, .36, 2.15]),
             part("left-retaining-cheek", "concrete", [-1.0, .70, .12], [.34, 1.05, 1.82]),

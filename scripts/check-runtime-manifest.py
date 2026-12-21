@@ -304,6 +304,9 @@ def main():
         elif item.get("format") == "glb":
             node_count = validate_glb(path)
             print(f"Validated GLB: {item['id']} ({node_count} nodes; embedded resources only)")
+    model_stats_by_id = {
+        asset_id: stats for asset_id, stats in model_complexity
+    }
     if model_complexity:
         total_vertices = sum(stats["vertices"] for _, stats in model_complexity)
         total_triangles = sum(stats["triangles"] for _, stats in model_complexity)
@@ -347,6 +350,7 @@ def main():
         min_z = min(float(z["center"][2]) - max(40.0, float(z.get("radius") or 185.0)) for z in zone_defs)
         max_z = max(float(z["center"][2]) + max(40.0, float(z.get("radius") or 185.0)) for z in zone_defs)
         worst_bytes, worst_point, worst_zones = 0, None, []
+        worst_triangles, triangle_point, triangle_zones = 0, None, []
         step = 5.0
         x = min_x
         while x <= max_x:
@@ -365,6 +369,14 @@ def main():
                                      for item in active_ids if item in bundled_by_id)
                 if resident_bytes > worst_bytes:
                     worst_bytes, worst_point, worst_zones = resident_bytes, (x, z_value), active
+                resident_triangles = sum(
+                    model_stats_by_id[item]["triangles"]
+                    for item in active_ids if item in model_stats_by_id
+                )
+                if resident_triangles > worst_triangles:
+                    worst_triangles, triangle_point, triangle_zones = (
+                        resident_triangles, (x, z_value), active
+                    )
                 z_value += step
             x += step
         if worst_bytes > STREAMING_BUNDLE_BUDGET:
@@ -376,6 +388,9 @@ def main():
         print(f"Peak overlapping-zone bundle: {worst_bytes / 1048576:.2f} MiB "
               f"at {worst_point} ({', '.join(worst_zones)}); "
               f"budget {STREAMING_BUNDLE_BUDGET / 1048576:.0f} MiB")
+        print(f"Peak resident model geometry: {worst_triangles:,} triangles "
+              f"at {triangle_point} ({', '.join(triangle_zones)}); "
+              "sum of enabled model files in active zones, not visible-frame draw count")
 
     for path in manifests:
         print(f"Validated {path.relative_to(ROOT)}: {len(bundled)} bundled files, {total / 1048576:.3f} MiB / 1024 MiB")

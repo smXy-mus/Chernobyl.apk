@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { QUALITY_PRESETS, getRenderSize } from "../app/src/main/assets/game/engine/core/quality.js";
 import { AudioMixer } from "../app/src/main/assets/game/engine/audio/audio-mixer.js";
 globalThis.window = { AssetManager: {} };
@@ -38,7 +39,13 @@ for (const [id, dimensions] of Object.entries(expected)) {
   const size = getRenderSize(1920,1080,id,2);
   assert.deepEqual([size.width,size.height],dimensions,id+" render target does not match the approved resolution");
 }
-console.log("Engine module graph, KTX2 extension detection and quality pixel budgets: PASS");
+const rendererSource = await readFile(new URL("../app/src/main/assets/game/engine/core/renderer.js", import.meta.url), "utf8");
+assert.ok(rendererSource.includes("THREE.PCFSoftShadowMap"), "renderer must use PCFSoft shadows");
+const lowHalf = getRenderSize(1920, 1080, "low", 1, 0.5);
+assert.ok(lowHalf.width <= 640 && lowHalf.height <= 360, "saved pixel-ratio scale must reduce the framebuffer");
+const highDouble = getRenderSize(1920, 1080, "high", 1, 2);
+assert.ok(highDouble.width * highDouble.height <= QUALITY_PRESETS.high.maxPixels, "saved pixel-ratio scale must respect the hard cap");
+console.log("Engine module graph, KTX2 extension detection, PCFSoft shadows and saved pixel-ratio scaling: PASS");
 const decodedAudioIds = [];
 const createdSources = [];
 class FakeAudioContext {

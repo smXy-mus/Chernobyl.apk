@@ -1,5 +1,5 @@
 {
-  "version": 55,
+  "version": 56,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3073,7 +3073,77 @@
       ],
       "license": "CC0-1.0",
       "author": "Kuutti Siitonen",
-      "source": "Poly Haven CC0 model: https://polyhaven.com/a/plastic_monobloc_chair_01"
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/plastic_monobloc_chair_01",
+      "instances": [
+        {
+          "position": [
+            -263,
+            0,
+            253
+          ],
+          "rotation": [
+            0,
+            0.2,
+            0
+          ],
+          "scale": [
+            0.102291,
+            0.102291,
+            0.102291
+          ]
+        },
+        {
+          "position": [
+            -227,
+            0,
+            253
+          ],
+          "rotation": [
+            0,
+            1.7,
+            0
+          ],
+          "scale": [
+            0.102291,
+            0.102291,
+            0.102291
+          ]
+        },
+        {
+          "position": [
+            -299,
+            0,
+            205
+          ],
+          "rotation": [
+            0,
+            3.1,
+            0
+          ],
+          "scale": [
+            0.102291,
+            0.102291,
+            0.102291
+          ]
+        },
+        {
+          "position": [
+            -191,
+            0,
+            301
+          ],
+          "rotation": [
+            0,
+            4.6,
+            0
+          ],
+          "scale": [
+            0.102291,
+            0.102291,
+            0.102291
+          ]
+        }
+      ]
     },
     "models/polyhaven/shrub_02.glb": {
       "required": false,
@@ -3633,7 +3703,77 @@
       ],
       "license": "CC0-1.0",
       "author": "PierreB3D",
-      "source": "Poly Haven CC0 model: https://polyhaven.com/a/plastic_crate_01"
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/plastic_crate_01",
+      "instances": [
+        {
+          "position": [
+            -273,
+            0,
+            246
+          ],
+          "rotation": [
+            0,
+            0.8,
+            0
+          ],
+          "scale": [
+            0.147057,
+            0.147057,
+            0.147057
+          ]
+        },
+        {
+          "position": [
+            -237,
+            0,
+            246
+          ],
+          "rotation": [
+            0,
+            2.2,
+            0
+          ],
+          "scale": [
+            0.147057,
+            0.147057,
+            0.147057
+          ]
+        },
+        {
+          "position": [
+            -309,
+            0,
+            198
+          ],
+          "rotation": [
+            0,
+            3.5,
+            0
+          ],
+          "scale": [
+            0.147057,
+            0.147057,
+            0.147057
+          ]
+        },
+        {
+          "position": [
+            -201,
+            0,
+            294
+          ],
+          "rotation": [
+            0,
+            5,
+            0
+          ],
+          "scale": [
+            0.147057,
+            0.147057,
+            0.147057
+          ]
+        }
+      ]
     },
     "models/environment/hotel-polissya-window-bay.gltf": {
       "required": false,

@@ -107,14 +107,18 @@
     var zone = zoneId || "global";
     if (decodedTextures.has(id)) {
       decodedTextures.get(id).zones.add(zone);
+      if (global.AssetManager && typeof global.AssetManager.retainZoneAsset === "function")
+        global.AssetManager.retainZoneAsset(id, zone);
       return Promise.resolve(decodedTextures.get(id).texture);
     }
     if (textureLoads.has(id)) {
       textureLoadZones.get(id).add(zone);
+      if (global.AssetManager && typeof global.AssetManager.retainZoneAsset === "function")
+        global.AssetManager.retainZoneAsset(id, zone);
       return textureLoads.get(id);
     }
     textureLoadZones.set(id, new Set([zone]));
-    var task = Promise.all([getKTX2Loader(renderer), global.AssetManager.get(id)]).then(function (parts) {
+    var task = Promise.all([getKTX2Loader(renderer), global.AssetManager.get(id, zone)]).then(function (parts) {
       var objectUrl = URL.createObjectURL(new Blob([parts[1]], { type: "image/ktx2" }));
       return parts[0].loadAsync(objectUrl).then(function (texture) {
         URL.revokeObjectURL(objectUrl);
@@ -177,11 +181,15 @@
     var zone = options.zone || "global";
     if (decodedModels.has(id)) {
       decodedModels.get(id).zones.add(zone);
+      if (global.AssetManager && typeof global.AssetManager.retainZoneAsset === "function")
+        global.AssetManager.retainZoneAsset(id, zone);
       return Promise.resolve(decodedModels.get(id).gltf);
     }
     if (modelLoads.has(id)) {
       var pendingZones = modelLoadZones.get(id);
       if (pendingZones) pendingZones.set(zone, epoch(zone));
+      if (global.AssetManager && typeof global.AssetManager.retainZoneAsset === "function")
+        global.AssetManager.retainZoneAsset(id, zone);
       return modelLoads.get(id);
     }
     if (!gltfLoaderPromise) {
@@ -206,7 +214,7 @@
     }
     var loadZones = new Map([[zone, epoch(zone)]]);
     modelLoadZones.set(id, loadZones);
-    var task = Promise.all([gltfLoaderPromise, global.AssetManager.get(id)]).then(function (parts) {
+    var task = Promise.all([gltfLoaderPromise, global.AssetManager.get(id, zone)]).then(function (parts) {
       var gltfBytes = parts[1];
       var ktxPromise = requiresKTX2(gltfBytes) && options.renderer
         ? getKTX2Loader(options.renderer) : Promise.resolve(null);

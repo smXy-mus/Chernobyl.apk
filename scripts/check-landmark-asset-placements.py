@@ -387,7 +387,9 @@ for asset_id, expected in village_asset_specs.items():
         lower_margin = geometry_min - float(collider["min"][axis])
         upper_margin = float(collider["max"][axis]) - geometry_max
         require(lower_margin >= -0.015 and upper_margin >= -0.015,
-                f"{asset_id}: collider does not enclose generated geometry on axis {axis}")
+                f"{asset_id}: collider does not enclose generated geometry on axis {axis} "
+                f"(geometry {geometry_min:.4f}..{geometry_max:.4f}, "
+                f"collider {float(collider['min'][axis]):.4f}..{float(collider['max'][axis]):.4f})")
         require(lower_margin <= 0.50 and upper_margin <= 0.50,
                 f"{asset_id}: collider is excessively loose on axis {axis}")
 

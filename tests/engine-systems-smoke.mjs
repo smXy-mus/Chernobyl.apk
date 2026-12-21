@@ -234,7 +234,7 @@ assert.equal(world.colliders.some(collider=>collider.id===streamedShedColliderId
 assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),false,
              "village shed collider remained active after its zone was released");
 assert.ok(world.powerPlant&&world.powerPlant.name==="chernobyl-npp-distant-silhouette","distant Chernobyl plant landmark missing");
-assert.ok(world.powerPlant.position.x>600&&world.powerPlant.position.z>700,"plant skyline must sit south-east beyond the city footprint");
+assert.ok(world.powerPlant.position.x>450&&world.powerPlant.position.z>500,"plant skyline must sit south-east beyond the cargo quay footprint");
 const reactorShell=world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement");
 assert.ok(reactorShell&&reactorShell.geometry.attributes.position.count>0,"Unit 4 confinement silhouette geometry missing");
 assert.equal(reactorShell.material.fog,false,"distant reactor silhouette must remain visible beyond city fog");

@@ -1209,6 +1209,11 @@ export class World {
   }
   updateZoneStreaming(position){
     const definitions=this.manifest.zones||[],desired=new Set();
+    const globalZone=definitions.find(definition=>definition.id==="global");
+    if(globalZone&&(!this.zones.get("global")||!this.zones.get("global").loaded)&&!this.zoneLoading.has("global")&&this.zoneLoading.size===0){
+      this.zoneLoading.add("global");
+      this.loadZone("global").catch(error=>console.warn("[World] global assets failed:",error)).finally(()=>this.zoneLoading.delete("global"));
+    }
     for(let i=0;i<definitions.length;i++){
       const def=definitions[i];if(!Array.isArray(def.center)||def.center.length<3)continue;
       const dx=position.x-def.center[0],dz=position.z-def.center[2],radius=Math.max(40,Number(def.radius)||185);

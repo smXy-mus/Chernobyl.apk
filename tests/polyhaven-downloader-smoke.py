@@ -37,4 +37,26 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-test-") as temp:
     if staged.exists():
         raise AssertionError("staged model remained after successful publication")
 
-print("Poly Haven downloader atomic-publication and failure-preservation tests: PASS")
+    # All 21 selected model definitions must be mandatory for a successful package build.
+    expected_ids = {item["id"] for item in MODULE.ASSETS}
+    if MODULE.REQUIRED_ASSET_IDS != expected_ids or len(expected_ids) != 21:
+        raise AssertionError("every selected Poly Haven model must be required")
+
+    # Reject ZIP path traversal before extracting any archive content.
+    import zipfile
+    archive_path = root / "unsafe.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("../escaped.txt", "must not escape")
+    extraction = root / "extract"
+    extraction.mkdir()
+    try:
+        MODULE.safe_extract(archive_path, extraction)
+    except RuntimeError as error:
+        if "Unsafe path" not in str(error):
+            raise
+    else:
+        raise AssertionError("unsafe ZIP member path was accepted")
+    if (root / "escaped.txt").exists():
+        raise AssertionError("ZIP traversal wrote outside the extraction directory")
+
+print("Poly Haven downloader atomic publication, required inventory and ZIP safety tests: PASS")

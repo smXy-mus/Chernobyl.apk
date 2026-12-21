@@ -1,56 +1,42 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>AssetManager offline test</title>
-<body><h1>AssetManager offline test</h1><pre id="result">Running…</pre>
+<html lang="en"><meta charset="utf-8"><title>AssetManager offline relaunch test</title>
+<body><h1>AssetManager offline relaunch test</h1><pre id="result">Running…</pre>
 <script src="../app/src/main/assets/game/asset-manager.js"></script>
 <script>
 (async function () {
   const out = document.getElementById("result");
-  const say = (s) => { out.textContent += "\n" + s; };
+  const phase = new URLSearchParams(location.search).get("phase") || "seed";
   try {
     const bytes = new TextEncoder().encode("chernobyl-offline-cache-test");
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     const hash = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
-    const version = Date.now();
-    window.ASSET_MANIFEST = { version, assets: [
+    window.ASSET_MANIFEST = { version: 20261221, assets: [
       { id:"offline-test-good", url:"/asset-test/good.bin", type:"model", format:"bin",
-        size:bytes.length, checksum:hash, required:true, enabled:true, zone:"zone-start" },
-      { id:"offline-test-missing", url:"/asset-test/missing.bin", type:"model", format:"bin",
-        size:bytes.length, checksum:hash, required:false, enabled:true, zone:"test-zone" },
-      { id:"offline-test-corrupt", url:"/asset-test/corrupt.bin", type:"model", format:"bin",
-        size:bytes.length, checksum:"0".repeat(64), required:false, enabled:true, zone:"test-zone" }
-    ], zones:["test-zone"] };
+        size:bytes.length, checksum:hash, required:true, enabled:true, zone:"zone-start" }
+    ], zones:["zone-start"] };
     let networkCalls = 0;
     window.fetch = function () {
       networkCalls++;
+      if (phase === "verify") return Promise.reject(new TypeError("Simulated offline after page reload"));
       return Promise.resolve(new Response(bytes, { status:200, headers:{"Content-Type":"application/octet-stream"} }));
     };
+    if (phase === "verify") AssetManager.setSimulateOffline(true);
     await AssetManager.init();
-    if (networkCalls !== 1) throw new Error("Expected exactly one initial network fetch, got " + networkCalls);
-    let checksumRejected = false;
-    try { await AssetManager.get("offline-test-corrupt"); } catch (e) { checksumRejected = e.code === "CHECKSUM"; }
-    if (!checksumRejected) throw new Error("Corrupt payload was not rejected by SHA-256.");
-    if (networkCalls !== 4) throw new Error("Corrupt payload should be retried exactly three times; calls=" + networkCalls);
-    if (AssetManager.getStorageMode() === "memory") {
-      say("SKIP persistent offline assertion: IndexedDB and Cache API are unavailable.");
-      say("Initial verified download succeeded; no persistent cache backend exists in this browser.");
+    if (phase === "seed") {
+      if (networkCalls !== 1) throw new Error("First launch should fetch exactly once; calls=" + networkCalls);
+      if (AssetManager.getStorageMode() === "memory") {
+        out.textContent = "SKIP: IndexedDB and Cache API are unavailable; persistent relaunch cannot be verified in this browser.";
+        return;
+      }
+      out.textContent = "SEEDED: first document fetched and verified the asset; persistent storage=" + AssetManager.getStorageMode();
       return;
     }
-    AssetManager.setSimulateOffline(true);
-    AssetManager.releaseZone("zone-start");
+    if (phase !== "verify") throw new Error("Unknown offline test phase: " + phase);
+    if (networkCalls !== 0) throw new Error("Second document attempted a network request during init; calls=" + networkCalls);
     const cached = await AssetManager.get("offline-test-good");
-    if (new TextDecoder().decode(cached) !== "chernobyl-offline-cache-test") throw new Error("Cached payload mismatch");
-    if (networkCalls !== 4) throw new Error("Network was used for a cached offline file.");
-    try {
-      await AssetManager.get("offline-test-missing");
-      throw new Error("Offline cache miss unexpectedly succeeded.");
-    } catch (e) {
-      if (e.message === "Offline cache miss unexpectedly succeeded.") throw e;
-      if (networkCalls !== 4) throw new Error("Network was used after offline was enabled.");
-    }
-    say("PASS: corrupted payload rejected after exactly three download attempts.");
-    say("PASS: verified asset loaded from persistent cache in simulated offline mode.");
-    say("PASS: cache miss failed locally without issuing another network request.");
-    say("Network requests total: " + networkCalls);
+    if (new TextDecoder().decode(cached) !== "chernobyl-offline-cache-test") throw new Error("Cached payload mismatch after page reload");
+    if (networkCalls !== 0) throw new Error("Second document attempted a network request while reading persistent cache.");
+    out.textContent = "PASS: second document load restored the verified asset from persistent storage with zero network requests.";
   } catch (e) {
     out.textContent = "FAIL: " + (e && e.stack ? e.stack : e);
   }

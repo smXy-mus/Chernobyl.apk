@@ -17,7 +17,7 @@ SOURCE_DIR = ROOT / "assets/source-textures"
 OUTPUT_DIR = ROOT / "app/src/main/assets/textures/surfaces"
 RUNTIME_FILE = ROOT / "assets/manifest/runtime-assets.json"
 
-# Keep the initial level's decoded texture set deliberately small.
+# Keep the selected 22-pack 1K texture tier explicit and reproducible; all maps are validated before packaging.
 SELECTION = {
     "Concrete043B": ("pripyat-ground", "surface-concrete043b-color", (16, 16)),
     "Asphalt001": ("lenin-avenue", "surface-asphalt001-color", (8, 8)),

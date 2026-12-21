@@ -1344,7 +1344,7 @@ export class World {
       else if(next===LOD_FAR&&distanceSq<groupFarExitSq)next=LOD_MID;
       if(next!==group.current){group.current=next;for(let j=0;j<3;j++){const visible=j===next;if(group.levels[j].visible!==visible)group.levels[j].visible=visible;}}
     }
-    this._updateStaticBatchVisibility(cameraPosition,farDistance);
+    if(typeof this._updateStaticBatchVisibility==="function")this._updateStaticBatchVisibility(cameraPosition,farDistance);
   }
   updateShadowCamera(position,direction){
     const dx=position.x-this.shadowCameraFocus.x,dy=position.y-this.shadowCameraFocus.y,dz=position.z-this.shadowCameraFocus.z;

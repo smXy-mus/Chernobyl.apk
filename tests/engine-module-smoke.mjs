@@ -145,6 +145,14 @@ assert.equal(zeroTimestampRenderCount,1,"zero-based RAF timestamps must not bypa
 zeroTimestampLoop.frame(34);
 assert.equal(zeroTimestampRenderCount,2,"zero-based RAF timestamps must resume rendering at the configured interval");
 zeroTimestampLoop.stop();
+let cancelledRafId=null;
+globalThis.requestAnimationFrame=()=>0;
+globalThis.cancelAnimationFrame=id=>{cancelledRafId=id;};
+const zeroRafIdLoop=new FixedLoop({update:()=>{},render:()=>{}});
+zeroRafIdLoop.start();zeroRafIdLoop.stop();
+assert.equal(cancelledRafId,0,"RAF handle zero must still be cancelled; null is the only empty-handle sentinel");
+globalThis.requestAnimationFrame=()=>1;
+globalThis.cancelAnimationFrame=()=>{};
 const perfElement={hidden:false,textContent:""};
 const performanceProbe=new PerformanceMonitor({
   renderer:{info:{render:{calls:12,triangles:2400},memory:{geometries:7,textures:3}}},

@@ -1,0 +1,75 @@
+# CHERNOBYL_FP — project state
+
+**Audited revision:** `f2cf86a871661c955d4cf4db796a99b2a3a12783`
+**Branch:** `main`
+**Audit date:** 2026-12-21
+**Repository:** `smXy-mus/Chernobyl.apk`
+
+## Specification archive
+
+All required original specifications are now stored in the repository as separate, unmodified files:
+
+- `docs/specifications/prompt-1.md`
+- `docs/specifications/prompt-2.md`
+- `docs/specifications/prompt-2-addendum.md`
+- `docs/specifications/prompt-3.md`
+- `docs/specifications/prompt-4.md`
+
+The addendum is additive; it does not replace Part 2.
+
+## Current implementation map
+
+The main engine modules already exist; the work is an audit and conformance pass, not a blank-slate implementation:
+
+- Core: `app/src/main/assets/game/engine/core/{renderer,quality,loop,performance,webgl-lifecycle}.js`
+- World: `app/src/main/assets/game/engine/world/world.js`
+- Player: `app/src/main/assets/game/engine/player/player.js`
+- Input: `app/src/main/assets/game/engine/input/input.js`
+- Saves: `app/src/main/assets/game/engine/save/save.js`
+- Tests: `app/src/main/assets/game/engine/test/auto-test.js`
+- Integration: `app/src/main/assets/game/engine/index.js`, `app/src/main/assets/index.html`
+- Asset delivery: `app/src/main/assets/game/asset-manager.js`, `asset-runtime.js`, `app/src/main/assets/manifest.js`
+
+The repository contains 296 tracked files at the audited tree snapshot. The game already has a large world module and multiple runtime systems, but that is not equivalent to acceptance-complete implementation.
+
+## Confirmed strengths
+
+- Android manifest has no INTERNET permission; the native shell is designed around local APK resources.
+- Three.js r160 module graph, WebGL2 renderer, ACES/sRGB, generated gradient environment and a single optional fullscreen post pass exist.
+- Fixed 60 Hz simulation with render interpolation exists.
+- World has three LOD tiers, hysteresis thresholds, instanced meshes, billboards, object pools, collision grid and AABB/sphere collider support.
+- Player has first-person camera, FOV/height settings, gravity, jump, crouch, movement sway and smooth interaction look.
+- Input has touch pointer capture, action buttons, keyboard controls and pointer lock.
+- Save manager has three manual slots, auto slot, 30-second autosave, quick save and confirmed deletion.
+- An in-app autotest overlay and browser/Node smoke-test suites exist.
+- ambientCG KTX2 PBR sets, Poly Haven model files, zone manifests and checksum scripts exist.
+
+## Known conformance gaps
+
+1. The renderer uses `PCFShadowMap`, not the required `PCFSoftShadowMap`; current shadow sizes are 512/1024/2048 across presets.
+2. Current framebuffer caps in `quality.js` are 921,600 / 921,600 / 2,073,600, not the Part 4 requested 1.2 M / 2.0 M / 2.0 M. The previously approved dimensions remain Low 1280×720, Medium 1280×720, High 1920×1080; the High resolution itself is 2,073,600 pixels and conflicts with a strict 2.0 M cap.
+3. No explicit user-controlled pixel-ratio setting is wired into settings.
+4. Most of the first playable district is still procedurally assembled geometry; Part 2 now explicitly requires real open-pack models/textures for primary content.
+5. The world still creates a procedural 64×64 surface-noise texture. That may remain only if treated as a minor detail layer, not a replacement for sourced PBR surfaces.
+6. Audio docs describe synthesized ambience, footsteps and radio/static/creak cues; the requested verified Freesound CC0/CC-BY main effects library is not complete. Licensed music is not yet integrated.
+7. Save integration shows a 30-second auto timer and quick save, but location-change autosave needs explicit verification.
+8. The engine's smoke tests do not yet prove every requested movement case (stairs/slopes/ladders), all scene transitions, or all audio/asset failure cases.
+9. Physical Android testing remains necessary for actual FPS, RAM, thermals, WebView behavior, multitouch and offline persistence.
+
+See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/DECISIONS.md` for unresolved cross-prompt conflicts.
+
+## CI at audit time
+
+- Asset validation for this revision: run #1882 completed successfully.
+- Android APK build for this revision: run #1696 was still in progress at the time of this snapshot.
+- No physical Android benchmark is claimed.
+
+## Next engineering order
+
+1. Resolve the two specification conflicts in `DECISIONS.md` without silently changing Part 1 or Part 4.
+2. Complete the asset source/provenance/audio gate from Part 2 and its addendum; keep primary environment content pack-sourced.
+3. Fix renderer conformance (pixel ratio/caps, shadow filter/map policy) and add boundary tests.
+4. Close world/player/input/save/autotest gaps in the traceability matrix.
+5. Run CI after each coherent patch, then test the built APK on the target Android device and record measured results.
+
+Do not develop Part 5/6 story or integration scope unless separately authorized.

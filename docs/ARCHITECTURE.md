@@ -53,7 +53,7 @@ Approved render output dimensions:
 - Medium: 1280×720 (720p).
 - High: 1920×1080 (1080p).
 
-The renderer preserves the viewport aspect ratio and caps the framebuffer to the selected preset's maximum dimensions and pixel budget. On displays whose aspect ratio differs from 16:9, the resulting framebuffer may be proportionally smaller in one dimension; the image is stretched to the device viewport by the canvas. Device pixel ratio is bounded and never allowed to multiply the full target beyond its pixel budget.
+Each quality preset allocates its exact fixed internal framebuffer regardless of the WebView viewport or devicePixelRatio: 1280×720 for Low and Medium, 1920×1080 for High. The canvas is stretched to the full device viewport, including wider Android aspect ratios, as specified by the project. Device pixel ratio does not multiply or shrink the preset framebuffer.
 
 - Low disables dynamic shadows and post-processing; uses the shortest far-LOD distance and reduced particle/texture budgets.
 - Medium enables a single dynamic shadow map but keeps full-screen post effects disabled.

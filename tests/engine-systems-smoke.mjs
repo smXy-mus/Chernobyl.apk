@@ -209,6 +209,31 @@ assert.equal(streamedWheelZone.loaded,true,"central zone did not finish loading 
 assert.deepEqual(streamedWheelGroup.position.toArray(),[21,0,-48],"Ferris wheel GLTF did not receive its manifest position");
 assert.equal(streamedWheelGroup.userData.runtimeAssetUrl,"models/environment/pripyat-ferris-wheel-landmark-kit.gltf","Ferris wheel did not enter the offline model runtime");
 world.releaseZone("zone-start");
+
+// One sourced GLB can be placed repeatedly in a zone without decoding the file
+// for every placement; clones share geometry/material and are all removed on unload.
+const repeatedModelId="polyhaven-woodland-stump";
+const repeatedModelRoot=new THREE.Group();
+const repeatedModelMesh=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial());
+repeatedModelRoot.add(repeatedModelMesh);
+world.runtime={async loadGLB(id){assert.equal(id,repeatedModelId);return {scene:repeatedModelRoot};},releaseZone(){}};
+world.manifest={
+  zones:[{id:"repeat-model-zone",assets:[repeatedModelId]}],
+  assets:[{id:repeatedModelId,type:"model",url:"models/polyhaven/tree_stump_01.glb",instances:[
+    {position:[-10,.2,-10],rotation:[0,.3,0],scale:[.1,.1,.1]},
+    {position:[0,.2,-10],rotation:[0,1.2,0],scale:[.1,.1,.1]},
+    {position:[10,.2,-10],rotation:[0,2.1,0],scale:[.1,.1,.1]}
+  ]}]
+};
+const repeatedZone=await world.loadZone("repeat-model-zone");
+assert.equal(repeatedZone.objects.length,3,"one GLB should expand to all manifest placements");
+assert.deepEqual(repeatedZone.objects.map(root=>root.position.x),[-10,0,10],"repeated GLB placements lost their positions");
+assert.notEqual(repeatedZone.objects[0],repeatedZone.objects[1],"each placement must have a distinct Object3D root");
+assert.equal(repeatedZone.objects[0].children[0].geometry,repeatedZone.objects[1].children[0].geometry,"GLB clones should share decoded geometry");
+assert.equal(repeatedZone.objects[0].children[0].material,repeatedZone.objects[2].children[0].material,"GLB clones should share decoded materials");
+world.releaseZone("repeat-model-zone");
+assert.equal(repeatedZone.objects.filter(root=>root.parent===scene).length,0,"zone unload must remove every repeated GLB placement");
+
 const streamedShedId="village-yard-shed-kit";
 const streamedShedGroup=new THREE.Group();
 const streamedShedColliderRoot=new THREE.Group();

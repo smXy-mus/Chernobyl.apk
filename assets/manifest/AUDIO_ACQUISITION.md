@@ -9,6 +9,10 @@ This file tracks verified-license candidates for the remaining audio gaps. **The
 | `footsteps-concrete-foley.ogg` | Concrete indoor footsteps | [walking indoors on concrete floor 1](https://freesound.org/people/FOSSarts/sounds/740419/) — FOSSarts | CC0 1.0 | WAV, 3.022 s, 2.2 MB, stereo, 96 kHz / 32-bit | Candidate verified; Freesound page requires login to download |
 | `radio-interference-short.ogg` | Short radio interference burst | [Sound interference](https://freesound.org/people/Breviceps/sounds/445105/) — Breviceps | CC0 1.0 | WAV, 2.038 s, 351.2 KB, stereo, 44.1 kHz / 16-bit | Candidate verified; Freesound page requires login to download |
 
+| `ambient-track-industrial-drone.ogg` | Low industrial drone layer | [ibrkr01_drone](https://soundspool.com/sounds/ibrkr01-drone) — Diboz | CC0 1.0 | OGG, 65 s, 1.6 MB, stereo, 44.1 kHz | Candidate verified; SoundSpool links to the original Freesound source |
+| `ambient-track-dark-loop.ogg` | Short loopable dark ambient music | [Action music loop with dark ambient drones](https://freesound.org/people/burning-mir/sounds/155139/) — burning-mir | CC0 / Public Domain | WAV, 29.142 s, 4.9 MB, stereo, 44.1 kHz / 16-bit | Candidate verified; Freesound page requires login to download |
+| `ambient-track-abandoned-city.ogg` | Longer atmospheric soundtrack layer | [Alien Sci Fi Ambient](https://soundspool.com/sounds/alien-sci-fi-ambient) — onderwish | CC0 1.0 | MP3, 4:17, 9.8 MB, stereo, 44.1 kHz | Candidate verified; SoundSpool links to the original Freesound source |
+
 ## Import requirements
 
 1. Obtain the original binary from the source page without bypassing its access controls.

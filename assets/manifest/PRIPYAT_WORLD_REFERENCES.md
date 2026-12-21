@@ -148,3 +148,5 @@ The outer-estate interior assets were previously positioned around z=-360 to -38
 Current placement inventory: 52 model assets with multi-placement metadata, 310 total model instances across seven streamed zones. This is a manifest placement count, not a claim that all 310 models are resident in RAM simultaneously; zone streaming still controls which zone is loaded.
 
 The two 30 m five-storey slabs use a uniform 0.98 scale for the four balcony-stack modules on each facade. Their combined width is 29.792 m, keeping the outer edges inside the 30 m building shells without stretching individual axes.
+
+Drainage maintenance grates, ladders and steps were moved onto the concrete bank strips at z=316 and z=354; the water channel occupies z=318..352, so these props no longer sit submerged in the middle of the channel. The placement contract now enforces those bank coordinates.

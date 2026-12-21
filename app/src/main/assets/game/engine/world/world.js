@@ -454,9 +454,9 @@ export class World {
     this.scene.fog=new THREE.FogExp2(0x697267,0.0135);
     // Clear metadata for level select, map/debug overlays and future quest scripting.
     this.landmarks=[
-      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[31,0,-24]},
+      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[55,0,-24]},
       {id:"energetik",name:"Дворец культуры «Энергетик»",position:[26,0,-30]},
-      {id:"prometheus",name:"Кинотеатр «Прометей»",position:[59,0,-43]},
+      {id:"prometheus",name:"Кинотеатр «Прометей»",position:[75,0,-43]},
       {id:"fairground",name:"Парк аттракционов",position:[21,0,-48]},
       {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
       {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]},

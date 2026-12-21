@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app/src/main/assets"
 LIMIT = 1024 * 1024 * 1024
 MAX_MODEL_TRIANGLES = 20000
+MAX_RESIDENT_MODEL_TRIANGLES = 220000
 COMPONENTS = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
 TYPE_WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 4, "MAT3": 9, "MAT4": 16}
 
@@ -398,6 +399,12 @@ def main():
                 f"Overlapping streaming zones need {worst_bytes / 1048576:.1f} MiB "
                 f"at {worst_point} ({', '.join(worst_zones)}), above the "
                 f"{STREAMING_BUNDLE_BUDGET / 1048576:.0f} MiB resident bundle budget"
+            )
+        if worst_triangles > MAX_RESIDENT_MODEL_TRIANGLES:
+            raise SystemExit(
+                f"Overlapping streaming zones contain {worst_triangles:,} model triangles "
+                f"at {triangle_point} ({', '.join(triangle_zones)}), above the "
+                f"{MAX_RESIDENT_MODEL_TRIANGLES:,} resident geometry budget"
             )
         print(f"Peak overlapping-zone bundle: {worst_bytes / 1048576:.2f} MiB "
               f"at {worst_point} ({', '.join(worst_zones)}); "

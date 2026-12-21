@@ -129,3 +129,20 @@ The separate cargo-port zone now has a connected ground layout rather than a lon
 - quay retaining wall, water basin, bollards and low industrial light poles.
 
 The four-crane silhouette remains a separate landmark in the cargo-port zone and is not merged into the passenger riverport/cafe cluster. The yard's south gate remains walkable; the retaining wall and basin boundary colliders prevent the player from walking into the water. All dimensions are game-scale approximations and should be checked against the mapped Yanivsky Zaton reference before final art lock.
+
+
+## Batched facade coverage and district prop placement — December 2026
+
+The central residential slabs now use repeated placements of the authored facade kits rather than leaving a single narrow detail strip on each long wall:
+- The five-storey balcony stack kit is placed 16 times across the two central five-storey blocks and the west/east residential slabs.
+- The nine-storey balcony grid is placed 16 times across all four central nine-storey residential facades.
+- The nine-storey corner balcony pack is placed at four exposed block corners.
+- The 16-storey tower facade grid remains a full-height facade kit; its model bounds are approximately 43.9 m high against the 43.52 m blockout shell.
+
+Repeated static GLTF placements are described by `placements` and `batchInstances` in `assets/manifest/runtime-assets.json`. The manifest builder preserves these fields in the generated app manifest. At runtime, each source mesh becomes one `InstancedMesh` containing every placement; per-instance AABB/sphere colliders are transformed separately and receive unique IDs. This keeps the placement count independent of the number of source mesh draw calls. The zone owns the generated instance meshes and collider records, so normal zone release removes both.
+
+The central district also has repeated street lamps, benches, bins, bus shelters, signs and bollards. The woodland, industrial yard, village fringe, railway corridor and drainage reserve now have additional placements of their existing authored environment models. These are placement expansions of already-bundled files, not new downloads or new binary payload.
+
+The outer-estate interior assets were previously positioned around z=-360 to -382, outside the school shell at z=-410 and the apartment slab at z=-322. School desks, chairs, lockers, blackboards, doors, radiators and coat hooks are now placed inside the school footprint. Apartment stairwell fixtures are now placed inside the central outer-estate slab; balcony railings are aligned with its front facade. The engine smoke test checks these coordinates to prevent the interior props drifting back onto the boulevard.
+
+Current placement inventory: 52 model assets with multi-placement metadata, 310 total model instances across seven streamed zones. This is a manifest placement count, not a claim that all 310 models are resident in RAM simultaneously; zone streaming still controls which zone is loaded.

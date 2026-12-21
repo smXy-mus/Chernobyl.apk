@@ -1246,8 +1246,8 @@ export class World {
         if(asset.type==="model"&&this.runtime){
           const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});
           // A single GLTF may describe a reusable facade/prop kit. The manifest can
-          // provide multiple placements; batch static, collider-free kits into
-          // InstancedMesh objects so 20 facade modules cost one draw call per source mesh.
+          // provide multiple placements; batch static kits into one InstancedMesh
+          // per source mesh and expand collision proxies separately for each placement.
           const assetPath=String(asset.url).replace(/^\.\.\/app\/src\/main\/assets\//,"");
           const placements=Array.isArray(asset.placements)&&asset.placements.length?asset.placements:[asset];
           const readTransform=(placement)=>{

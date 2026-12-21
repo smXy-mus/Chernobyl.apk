@@ -18,14 +18,24 @@ try {
     await page.close();
   }
   const offline = await browser.newPage();
-  await offline.goto(base + "/tests/asset-manager-offline.html");
+  await offline.goto(base + "/tests/asset-manager-offline.html?phase=seed");
   await offline.waitForFunction(() => {
     const value = document.querySelector("#result")?.textContent || "";
-    return value.includes("PASS:") || value.includes("SKIP") || value.startsWith("FAIL:");
+    return value.startsWith("SEEDED:") || value.startsWith("SKIP:") || value.startsWith("FAIL:");
   }, null, { timeout: 30000 });
-  const result = await offline.locator("#result").textContent();
-  console.log("offline-integrity: " + result);
-  if (result.startsWith("FAIL:")) failures++;
+  const seedResult = await offline.locator("#result").textContent();
+  console.log("offline-cache-seed: " + seedResult);
+  if (seedResult.startsWith("FAIL:")) failures++;
+  if (seedResult.startsWith("SEEDED:")) {
+    await offline.goto(base + "/tests/asset-manager-offline.html?phase=verify");
+    await offline.waitForFunction(() => {
+      const value = document.querySelector("#result")?.textContent || "";
+      return value.startsWith("PASS:") || value.startsWith("FAIL:");
+    }, null, { timeout: 30000 });
+    const relaunchResult = await offline.locator("#result").textContent();
+    console.log("offline-relaunch: " + relaunchResult);
+    if (!relaunchResult.startsWith("PASS:")) failures++;
+  }
   await offline.close();
   const enginePage = await browser.newPage();
   const engineErrors = [];

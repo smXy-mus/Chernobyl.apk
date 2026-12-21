@@ -591,8 +591,8 @@ export class World {
     block("woodland-utility-hut",-278,-232,12,9,3.2,brick,0);
     block("woodland-pump-house",-222,-268,16,12,4.1,pale,2);
     trees("woodland-dense-birch",-250,-245,92,67,61,"birch");
-    const stumpItems=[];for(let i=0;i<8;i++){const x=-310+(i%4)*38,z=-294+Math.floor(i/4)*82;stumpItems.push({x,y:.28,z});}
-    instanceBatch("woodland-stumps",new THREE.CylinderGeometry(.28,.38,.55,6),rust,stumpItems);
+    // Woodland stumps are sourced Poly Haven CC0 GLBs. Their eight reviewed
+    // placements are expanded from two decoded models by the streamed asset manifest.
     const powerPoleItems=[],powerCrossarms=[],powerWireItems=[];
     for(let i=0;i<6;i++){
       const z=-300+i*25,x=-318;

@@ -1,0 +1,86 @@
+# CHERNOBYL_FP — specification traceability
+
+**Source of truth:** the four verbatim prompts in `docs/specifications/prompt-1.md` … `prompt-4.md`, plus `prompt-2-addendum.md`. These files must not be rewritten to match implementation.
+
+**Baseline audited:** `main` at `f2cf86a871661c955d4cf4db796a99b2a3a12783` (2026-12-21).
+**Status meanings:** `NOT STARTED` = no implementation found; `IN PROGRESS` = partial or blocked; `IMPLEMENTED` = code/config exists but acceptance is not fully proven; `VERIFIED` = the stated check passed on the stated revision/environment; `FAILED` = known mismatch against the source requirement.
+
+> A source-code match is not a runtime verification. No Android-device performance or compatibility claim is implied by CI.
+
+## Part 1 — Android shell and build
+
+| ID | Requirement | Current evidence / location | Status | Gap / acceptance check |
+|---|---|---|---|---|
+| AND-01 | Native Android shell with one WebView Activity loading bundled HTML | `MainActivity.java`, `app/src/main/assets/index.html`, `docs/ARCHITECTURE.md` | IMPLEMENTED | Confirm current Android build and install on device. |
+| AND-02 | Landscape-only immersive app; lifecycle/back handling | Manifest and MainActivity; WebView lifecycle module | IMPLEMENTED | Physical pause/resume, rotation/recreation and Back acceptance still required. |
+| AND-03 | WebGL2 detection and readable fallback | Boot/error screen and renderer context creation | IMPLEMENTED | Verify on actual Android System WebView/GPU. |
+| AND-04 | compile/target 34, min 24, Java 17, arm64 + armeabi-v7a; no NDK | Gradle files and README toolchain | IMPLEMENTED | Android build workflow for current HEAD is still running at audit time. |
+| AND-05 | Manifest has no INTERNET or unnecessary permissions | `AndroidManifest.xml` has no INTERNET permission | VERIFIED | This intentionally constrains remote first-launch downloading; see DEC-01. |
+| AND-06 | Termux and PC build instructions are reproducible | README and build docs | IMPLEMENTED | Re-run from clean Termux and Windows environments. |
+
+## Part 2 — sourced assets and presentation
+
+| ID | Requirement | Current evidence / location | Status | Gap / acceptance check |
+|---|---|---|---|---|
+| AST-01 | Use real open asset packs for primary models/textures, not procedural substitutes | ambientCG KTX2 sets and Poly Haven GLB candidates exist; `world.js` still constructs much of the district procedurally | FAILED | Replace primary environment geometry/material stand-ins with reviewed pack assets; procedural use limited to small details/sky. |
+| AST-02 | Exact source, file, version pin, license, author and attribution per asset | `assets/manifest/asset-sources.json`, `runtime-assets.json`, `ASSET_MANIFEST.md`, `CREDITS.md` | IN PROGRESS | Audit every shipped asset back to exact source file/version; current ambientCG source URLs/checksums are stronger than a commit-pinned immutable source for every pack. |
+| AST-03 | PBR channels from packs; KTX2/Basis runtime textures | 13 ambientCG packs / 39 KTX2 maps documented; color, normal and roughness channels present | IMPLEMENTED | AO/displacement where supplied and useful are not yet shown as packaged runtime channels; verify all target texture sets. |
+| AST-04 | glTF/GLB pack models, LODs and mobile budgets | Poly Haven GLBs and many project GLTF files exist | IN PROGRESS | Several project-authored/generated GLTF props are not open-pack source assets; confirm provenance, triangle counts, LOD and decoder use for each shipped model. |
+| AST-05 | Licensed recorded SFX from Freesound CC0/CC-BY; no synthesized core effects | Current audio docs describe original synthesized ambience/footsteps/radio/creaks; no verified Freesound recording set is documented | FAILED | Acquire and verify actual recordings, exact file pages, creators and licenses; add CC-BY attribution. |
+| AST-06 | Music from OpenGameArt/FMA under CC0/CC-BY | No shipped licensed music set is documented | NOT STARTED | Select, verify, compress and credit music or explicitly keep music disabled until sourced. |
+| AST-07 | OGG Vorbis, mono positional effects, trim/normalize, stream long ambience | OGG ambience files and conversion pipeline exist | IN PROGRESS | Confirm every positional effect is mono and normalized; current source content is not yet a full licensed SFX library. |
+| AST-08 | Real asset inventory at required breadth; credits and exact download commands | Asset catalog, source manifest, scripts and credits exist; runtime content is narrower than the full candidate catalog | IN PROGRESS | Reconcile source candidates vs enabled/shipped files; complete per-file manifest and final pack audit. |
+| AST-09 | PBR lighting/readability: IBL, shadows/contact AO, fog/dust, light accents | Generated gradient environment, fog, dust, contact shadow and light accents exist in renderer/world | IMPLEMENTED | Visual quality needs scene review on target hardware; avoid claiming final art quality from code presence. |
+
+## Part 3 — asset loader, integrity and offline
+
+| ID | Requirement | Current evidence / location | Status | Gap / acceptance check |
+|---|---|---|---|---|
+| OFF-01 | Manifest records id/URL/type/format/size/hash/required and zones | `manifest.js`, `runtime-assets.json` | IMPLEMENTED | CI validates manifest structure and packaged file hashes. |
+| OFF-02 | Queue concurrency, timeout, retries and progress/ETA | `asset-manager.js` implements two workers, 20 s timeout, three attempts and progress | IMPLEMENTED | Browser scenario suite is the acceptance gate. |
+| OFF-03 | IndexedDB primary binary cache, Cache API fallback | `asset-manager.js` | IMPLEMENTED | Test storage denial/quota and Android WebView persistence. |
+| OFF-04 | Hash validation and selective repair | SHA-256 checks and per-file cache handling in asset manager | IMPLEMENTED | Verify corrupted/missing file recovery in browser scenarios and physical WebView. |
+| OFF-05 | Zone-based lazy loading and release | `preloadZone`, `releaseZone`, world zone streaming | IMPLEMENTED | Profile peak memory and transition hitches on target device. |
+| OFF-06 | Empty-cache/no-network readable recovery screen | Retry/error UI exists; production Android is local-bundle/offline-only | IN PROGRESS | Explicitly reconcile remote-first-download requirement with no-INTERNET manifest; see DEC-01. |
+| OFF-07 | Subsequent launch has zero network requests | Android WebView blocks network and runtime assets are intended to be APK-bundled | IMPLEMENTED | Physical-device request trace still required; browser downloader tests are not proof for Android. |
+| OFF-08 | Debug offline simulation and cache/manifest diagnostics | Debug settings expose simulated offline and cache clearing | IMPLEMENTED | Verify toggle covers every fetch path and is represented in automated test results. |
+| OFF-09 | Warn on oversized cache and keep low-RAM budgets | Asset estimate/progress UI and size policy docs exist | IN PROGRESS | Verify actual total enabled bytes per zone and peak RAM; do not treat 1 GiB ceiling as a target. |
+
+## Part 4 — renderer, world, player, input, saves and tests
+
+| ID | Requirement | Current evidence / location | Status | Gap / acceptance check |
+|---|---|---|---|---|
+| ENG-01 | Three.js WebGL2, ACES, sRGB and generated gradient IBL | `core/renderer.js` | IMPLEMENTED | Browser WebGL2 smoke and Android GPU check. |
+| ENG-02 | Pixel-ratio setting and hard caps: 1.2 M Low / 2.0 M Medium+High | `core/quality.js` caps are currently 921,600 / 921,600 / 2,073,600; no user pixel-ratio setting is read | FAILED | Implement explicit setting and requested caps while preserving approved 1280×720 Low/Medium and 1920×1080 High output constraints; resolve 1080p (2,073,600 pixels) vs 2.0 M exact cap in DEC-02. |
+| ENG-03 | Presets alter only listed quality dimensions; near geometry stays detailed | Preset object controls render scale, shadows, LOD, particles, texture scale and post | IN PROGRESS | Audit every preset-dependent branch; verify close LOD geometry does not degrade. |
+| ENG-04 | ACES, sRGB, fog, gradient IBL; optional pack HDRI | ACES/sRGB/gradient PMREM and fog exist; no enabled HDRI is documented | IN PROGRESS | Optional HDRI path is not yet demonstrated; retain generated sky fallback. |
+| ENG-05 | One fullscreen pass with vignette/grade/grain; no bloom/SSAO | One fullscreen pass exists on High; no bloom/SSAO found in renderer | IMPLEMENTED | Confirm no hidden second post pass in runtime graph. |
+| ENG-06 | One directional light, PCFSoft, 1024 map, shadow camera follows player | Current renderer uses `PCFShadowMap`; preset map sizes are 512/1024/2048 and Low disables shadows | FAILED | Switch to required PCFSoft behavior and reconcile exact map-size policy; verify shadow camera fit follows player. |
+| ENG-07 | Three LOD tiers with distance hysteresis and frustum culling | LOD groups and enter/exit thresholds exist; Three.js object frustum culling is default | IMPLEMENTED | Test thresholds at boundaries and verify no LOD popping. |
+| ENG-08 | Instancing for vegetation/props and billboards beyond 25 m | Instanced meshes and billboard vegetation exist | IN PROGRESS | Verify billboard distance is actually gated at 25 m; current source creates a billboard batch but distance activation needs an explicit acceptance test. |
+| ENG-09 | Object pooling, geometry/texture cache, no update-loop allocations | Pools, geometry cache and shared textures exist | IN PROGRESS | Profile allocations in all hot update paths; source presence alone does not prove zero allocations. |
+| ENG-10 | AABB/sphere collision with spatial-grid broadphase | AABB/sphere colliders and spatial grid candidate buffer exist | IMPLEMENTED | Test overlapping collider edge cases, slopes, stairs and vertical landing. |
+| ENG-11 | Window/projector/fire/anomaly lights, dust/fog and contrast | World/environment systems include local lights, fog/dust and emissive accents | IN PROGRESS | Scene-level review and performance profile needed. |
+| ENG-12 | First-person camera only, FOV 75–85°, height 1.65–1.75 m | Player camera and settings implement these ranges | IMPLEMENTED | Verify touch/desktop camera and interaction framing. |
+| ENG-13 | Hands/weapon model, sway, aim, crouch and optional motion effects | Temporary geometric weapon/hand, viewmodel bridge, sway, aim, crouch and reduce-motion settings exist | IN PROGRESS | Weapon/hands are placeholders, not final authored rigged assets. |
+| ENG-14 | Fixed 30–60 Hz physics, render interpolation, gravity/jump/crouch | Fixed 60 Hz loop and player interpolation/physics exist | IMPLEMENTED | Validate movement determinism and pause/resume timing. |
+| ENG-15 | Ladders and slopes | AABB landing and ramps exist; dedicated ladder traversal and slope handling are not confirmed | IN PROGRESS | Add deterministic ramp/stair/ladder tests and behavior where absent. |
+| ENG-16 | Touch joystick + right-side actions; true multitouch | Pointer-captured joystick and action buttons exist | IMPLEMENTED | Verify simultaneous joystick/look/action input on physical Android touch panel. |
+| ENG-17 | Desktop WASD + mouse pointer lock, sensitivity and inversion | Input module implements keyboard, pointer lock, sensitivity and inversion | IMPLEMENTED | Browser smoke plus desktop manual acceptance. |
+| ENG-18 | Save player, position, health, radiation, inventory, quests, story and time | Save snapshots and game-state integration exist | IMPLEMENTED | Verify migration and round-trip for every field. |
+| ENG-19 | Three manual slots plus overwriteable auto; metadata and confirmed delete | Save manager implements three manual slots, auto, date/location/time/completion display and confirmation | IMPLEMENTED | Test all slots, empty slots, corruption and deletion. |
+| ENG-20 | Autosave every 30 s, on location change, and quick save | 30 s autosave and quick save exist | IN PROGRESS | Location-change autosave is not yet evidenced in the audited integration path. |
+| ENG-21 | In-build autotest: scenes/assets/spawn/save/audio report, PASS/FAIL on screen and console | In-app test overlay checks scene, zone, asset, spawn, save, viewmodel and audio volume; long-press hotspot exists | IN PROGRESS | Full scene progression and all volume channels need acceptance coverage; current checks are a smoke suite, not a complete gameplay test. |
+| ENG-22 | Integrate modules through the main asset HTML entry | `assets/index.html` loads game shell; `game.js` imports engine entry | IMPLEMENTED | Verify actual startup, controls, pause/resume and error recovery in browser + APK. |
+
+## Verification record
+
+| Check | Revision / run | Result | Scope |
+|---|---|---|---|
+| Asset validation workflow | `f2cf86a`, run #1882 | VERIFIED / success | Manifest/source validation, engine module/system smoke tests, project contracts, syntax and browser asset tests as defined in `.github/workflows/asset-validation.yml`. |
+| Android APK build workflow | `f2cf86a`, run #1696 | IN PROGRESS at audit time | Do not claim APK build success until completed. |
+| Physical Android acceptance | Redmi 12 / Android WebView / Mali-G52 | NOT RUN in this audit | FPS, RAM, thermal stability, touch latency, storage persistence and actual APK offline behavior remain unverified. |
+
+## Working rule
+
+Before changing a requirement-bearing file, read the corresponding original prompt and this matrix. Update the row and verification record only after the relevant test passes. Never promote `IMPLEMENTED` to `VERIFIED` based solely on code inspection.

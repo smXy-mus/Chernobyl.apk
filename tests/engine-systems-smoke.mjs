@@ -74,6 +74,7 @@ assert.equal(QUALITY_PRESETS.low.shadows,false,"Low must not render dynamic shad
 assert.equal(QUALITY_PRESETS.low.postEffects,false,"Low must not run a full-screen post pass");
 assert.equal(QUALITY_PRESETS.medium.postEffects,false,"Medium must not run a full-screen post pass");
 assert.equal(QUALITY_PRESETS.high.shadowMap,2048,"High shadow map must be 2048");
+assert.equal(QUALITY_PRESETS.high.antialias,false,"High mobile preset must keep MSAA disabled");
 assert.equal(QUALITY_PRESETS.low.maxWidth,1280,"Low render width must target 720p");
 assert.equal(QUALITY_PRESETS.low.maxHeight,720,"Low render height must target 720p");
 assert.equal(QUALITY_PRESETS.low.textureMaxDimension,1280,"Low texture cap must target 720p assets");

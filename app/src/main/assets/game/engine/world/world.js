@@ -21,13 +21,13 @@ function surfaceTexture(color){
   SURFACE_TEXTURES.set(key,texture);return texture;
 }
 function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,map:surfaceTexture(color),roughness,metalness:0.02});}
-function transformCollider(node,meta,parentMatrix=null){
+function transformCollider(node,meta,parentMatrix=null,idSuffix=""){
   node.updateWorldMatrix(true,false);
   const matrix=parentMatrix?parentMatrix.clone().multiply(node.matrixWorld):node.matrixWorld;
   if(meta.type==="sphere"&&Array.isArray(meta.center)){
     const center=new THREE.Vector3().fromArray(meta.center).applyMatrix4(matrix);
     const scale=new THREE.Vector3();matrix.decompose(new THREE.Vector3(),new THREE.Quaternion(),scale);
-    return {type:"sphere",center:center.toArray(),radius:(Number(meta.radius)||.5)*Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z)),id:node.uuid};
+    return {type:"sphere",center:center.toArray(),radius:(Number(meta.radius)||.5)*Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z)),id:node.uuid+idSuffix};
   }
   if(meta.type==="aabb"&&Array.isArray(meta.min)&&Array.isArray(meta.max)){
     const min=new THREE.Vector3(Infinity,Infinity,Infinity),max=new THREE.Vector3(-Infinity,-Infinity,-Infinity),point=new THREE.Vector3();
@@ -1291,7 +1291,7 @@ export class World {
               gltf.scene.traverse(node=>{
                 const collider=node.userData&&node.userData.collider;if(!collider)return;
                 for(let placementIndex=0;placementIndex<transforms.length;placementIndex++){
-                  const transformed=transformCollider(node,collider,transforms[placementIndex].matrix);
+                  const transformed=transformCollider(node,collider,transforms[placementIndex].matrix,":instance-"+placementIndex);
                   if(transformed)zone.colliders.push(this.addCollider(transformed));
                 }
               });

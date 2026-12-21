@@ -31,6 +31,8 @@ const { SaveManager } = await import("../app/src/main/assets/game/engine/save/sa
 const { EnvironmentalInteractions } = await import("../app/src/main/assets/game/engine/environmental-interactions.js");
 const { WebGLContextLifecycle } = await import("../app/src/main/assets/game/engine/core/webgl-lifecycle.js");
 const { QUALITY_PRESETS, getRenderSize } = await import("../app/src/main/assets/game/engine/core/quality.js");
+const engineSource = await readFile(new URL("../app/src/main/assets/game/engine/index.js", import.meta.url), "utf8");
+assert.match(engineSource, /shadowMap\.autoUpdate\s*=\s*false/, "mobile engine must avoid refreshing shadow maps on every rendered frame");
 class FakeCanvas {
   constructor(){this.listeners=new Map();}
   addEventListener(type,listener){if(!this.listeners.has(type))this.listeners.set(type,new Set());this.listeners.get(type).add(listener);}

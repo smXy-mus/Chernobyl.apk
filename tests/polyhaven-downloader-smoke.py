@@ -75,6 +75,24 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-test-") as temp:
     if "SOURCE_REVISION_CANDIDATE" not in source:
         raise AssertionError("downloader must expose verified source revision candidates in CI logs")
 
+    # Refreshing upstream provenance must preserve reviewed instance transforms.
+    reviewed_instances = [
+        {"position": [-300, 0, -240], "rotation": [0, 1.2, 0], "scale": [.02, .02, .02]},
+        {"position": [-210, 0, -290], "rotation": [0, 2.4, 0], "scale": [.02, .02, .02]},
+    ]
+    merged = MODULE.merge_model_metadata(
+        {"instances": reviewed_instances, "rotation": [0, .4, 0], "customReview": "keep"},
+        {"id": "shrub_02", "zone": "zone-woodland", "target": "woodland-shrubs", "position": [-235, 0, -240]},
+        .022468, "Rico Cilliers", "a" * 40, "b" * 32,
+        "source/model.glb", "https://cdn.polyhaven.com/model.glb",
+    )
+    if merged.get("instances") != reviewed_instances or merged.get("rotation") != [0, .4, 0]:
+        raise AssertionError("Poly Haven re-import discarded reviewed runtime placements")
+    if merged.get("customReview") != "keep":
+        raise AssertionError("Poly Haven metadata refresh discarded unrelated review metadata")
+    if merged.get("sourceRevision") != "a" * 40 or merged.get("sourceFileMD5") != "b" * 32:
+        raise AssertionError("Poly Haven provenance fields were not refreshed")
+
     # Reject ZIP path traversal before extracting any archive content.
     import zipfile
     archive_path = root / "unsafe.zip"

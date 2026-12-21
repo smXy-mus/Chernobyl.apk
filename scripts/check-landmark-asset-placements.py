@@ -353,4 +353,5 @@ require(near(float(board_rotation[1]), math.pi, 1e-4),
 fence_fp = footprint("village-yard-picket-fence-run", 8.0, .08)
 require(fence_fp[2] > 210.5 and fence_fp[3] < 241.5,
         "picket fence run intrudes into a fenced garden or house row")
-\nprint("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")
+
+print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

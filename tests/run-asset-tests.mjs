@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
 const base = "http://127.0.0.1:8765";
-const scenarios = ["cache", "idb", "memory", "shared-zones", "init-busy", "quota", "retry", "timeout", "version", "offline-first", "size", "clear-cache", "network", "memory-retry", "reinit-zone-reset", "corrupt-cache", "package-budget", "bundled-file", "required-only"];
+const scenarios = ["cache", "idb", "memory", "shared-zones", "init-busy", "quota", "retry", "timeout", "version", "offline-first", "size", "clear-cache", "network", "memory-retry", "zone-release-inflight", "reinit-zone-reset", "corrupt-cache", "package-budget", "bundled-file", "required-only"];
 let failures = 0;
 try {
   for (const mode of scenarios) {

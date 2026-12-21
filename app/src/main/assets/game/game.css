@@ -204,7 +204,7 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 @media (max-height:520px) {
   #joystick { width: 94px; height: 94px; }
   #stick { width: 42px; height: 42px; margin: -21px; }
-  #touch-controls { width: min(204px,52vw); grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
+  #touch-controls { width: min(224px,52vw); grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
   #touch-controls button { min-height: 48px; }
   #touch-controls button svg { width: 19px; height: 19px; }
 }

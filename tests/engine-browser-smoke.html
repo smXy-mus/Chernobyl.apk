@@ -127,6 +127,14 @@ try{
   if(engine.audio.available){if(!engine.audio.startAmbience())throw new Error("Procedural ambience did not start");if(!engine.audio.getState().ambienceActive)throw new Error("Procedural ambience state missing");if(!engine.audio.playInteraction(true))throw new Error("Interaction sound did not schedule");if(!engine.audio.playQuestComplete())throw new Error("Quest completion sound did not schedule");if(!engine.audio.playFootstep())throw new Error("Footstep sound did not schedule");if(!engine.audio.playRadioStatic())throw new Error("Radio static sound did not schedule");if(!engine.audio.playDistantCreak())throw new Error("Distant creak sound did not schedule");}
   engine.saves.save("slot1","Browser smoke");
   if(!engine.saves.load("slot1"))throw new Error("Save slot round-trip failed");
+  const renderedObjects=new Map();
+  engine.scene.traverse(object=>{
+    if(!object.geometry||!object.material||typeof object.onBeforeRender!=="function")return;
+    const original=object.onBeforeRender;
+    object.onBeforeRender=function(...args){renderedObjects.set(this.uuid,this.name||this.type);return original.apply(this,args);};
+  });
+  engine.renderContext.render(engine.scene,engine.camera,performance.now());
+  if(engine.renderer.info.render.calls>200)console.warn("[DRAW CALL BREAKDOWN] "+Array.from(renderedObjects.values()).join(" | "));
   const report=await engine.tests.run();
   if(report.failed)throw new Error("In-app auto-test failed: "+report.results.filter(x=>!x.ok).map(x=>x.name+":"+x.detail).join("; "));
   const startZone=engine.world.zones.get("zone-start");

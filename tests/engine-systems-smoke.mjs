@@ -499,10 +499,15 @@ const placementTemplate=new THREE.Group();
 placementTemplate.userData.collider={type:"aabb",min:[-.5,0,-.5],max:[.5,2,.5]};
 const placementSource=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x777777}));
 placementSource.name="batch-source";placementSource.position.set(0,1,0);placementTemplate.add(placementSource);
-const placementTestTexture=new THREE.Texture();
-let placementTextureDisposed=false;
+const placementTestTexture=new THREE.Texture(),fallbackTestTexture=new THREE.Texture();
+let placementTextureDisposed=false,fallbackTextureDisposed=false;
 placementTestTexture.addEventListener("dispose",()=>{placementTextureDisposed=true;});
-const placementRuntime={loadGLB:async()=>({scene:placementTemplate}),loadKTX2:async()=>placementTestTexture,releaseZone:()=>placementTestTexture.dispose()};
+fallbackTestTexture.addEventListener("dispose",()=>{fallbackTextureDisposed=true;});
+const placementRuntime={
+  loadGLB:async()=>({scene:placementTemplate}),
+  loadKTX2:async id=>id==="fallback-facade-texture"?fallbackTestTexture:placementTestTexture,
+  releaseZone:zoneId=>(zoneId==="fallback-placement-zone"?fallbackTestTexture:placementTestTexture).dispose()
+};
 const placementWorld=new World({
   scene:placementScene,renderer:{},assetRuntime:placementRuntime,
   manifest:{assets:[{
@@ -512,7 +517,13 @@ const placementWorld=new World({
       {position:[20,0,0],rotation:[0,Math.PI/2,0]},
       {position:[30,0,0],scale:[2,2,2]}
     ]
-  } ,{id:"facade-test-texture",url:"textures/facade-test.ktx2",type:"texture",target:"repeated-facade-kit",slot:"map",colorSpace:"srgb"}],zones:[{id:"facade-placement-zone",assets:["repeated-facade-kit","facade-test-texture"]}]},
+  } ,{id:"facade-test-texture",url:"textures/facade-test.ktx2",type:"texture",target:"repeated-facade-kit",slot:"map",colorSpace:"srgb"},
+    {id:"fallback-facade-kit",url:"models/fallback-facade-kit.gltf",type:"model",target:"fallback-facade-kit",position:[40,0,0]},
+    {id:"fallback-facade-texture",url:"textures/fallback-facade.ktx2",type:"texture",target:"fallback-facade-kit",slot:"map",colorSpace:"srgb"}],
+    zones:[
+      {id:"facade-placement-zone",assets:["repeated-facade-kit","facade-test-texture"]},
+      {id:"fallback-placement-zone",assets:["fallback-facade-kit","fallback-facade-texture"]}
+    ]},
   quality:{id:"low",farLod:42,particles:.45,textureScale:.5}
 });
 const placementCollidersBefore=placementWorld.colliders.length;
@@ -544,6 +555,19 @@ assert.equal(facadeInstances.material,placementSource.material,"zone release mus
 assert.ok(placementTextureDisposed,"zone release must release the decoded facade texture through the runtime");
 assert.equal(placementWorld.colliders.length,placementCollidersBefore,"zone release must remove all batched collision proxies without clearing static world colliders");
 assert.equal(placementScene.getObjectByName(facadeInstances.name),undefined,"zone release must remove batched facade instances");
+const fallbackCollidersBefore=placementWorld.colliders.length;
+const fallbackZone=await placementWorld.loadZone("fallback-placement-zone");
+const fallbackRoot=fallbackZone.objects[0],fallbackChild=fallbackRoot.getObjectByName("batch-source");
+assert.ok(fallbackChild,"non-batched GLTF clone must retain its source mesh");
+assert.equal(fallbackChild.material.map,fallbackTestTexture,
+             "texture overrides must reach child meshes inside cloned GLTF assets");
+placementWorld.releaseZone("fallback-placement-zone");
+assert.equal(fallbackChild.material,placementSource.material,
+             "zone release must restore original materials on cloned GLTF children");
+assert.ok(fallbackTextureDisposed,"zone release must dispose the cloned GLTF texture");
+assert.equal(placementWorld.colliders.length,fallbackCollidersBefore,
+             "fallback GLTF zone release must remove its collision proxy");
+
 const runtimePlacementManifest=JSON.parse(await readFile(new URL("../assets/manifest/runtime-assets.json",import.meta.url),"utf8"));
 const sourceAssetManifest=JSON.parse(await readFile(new URL("../assets/manifest/asset-sources.json",import.meta.url),"utf8"));
 const expectedManifestVersion=Math.max(runtimePlacementManifest.version,sourceAssetManifest.version);

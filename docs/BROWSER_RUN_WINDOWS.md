@@ -62,7 +62,7 @@ http://localhost:8000/
 ## Если игра не открывается
 
 - **404 для `game/game.js` или `manifest.js`:** сервер запущен не из `app\\src\\main\\assets`. Останови его, перейди в нужную папку и запусти снова.
-- **404 для `three.module.js` или модулей в `lib/three`:** вернись в корень репозитория и повтори ` .\\scripts\\download-three-addons.ps1` (без пробела после обратной кавычки/перед точкой: команда должна быть `.\\scripts\\download-three-addons.ps1`).
+- **404 для `three.module.js` или модулей в `lib/three`:** вернись в корень репозитория и повтори команду `.\\scripts\\download-three-addons.ps1` без начального пробела, то есть: `.\\scripts\\download-three-addons.ps1`.
 - **Ошибка манифеста или отсутствующих моделей:** из корня репозитория повтори:
   ```powershell
   py scripts\\build-original-assets.py --models-only

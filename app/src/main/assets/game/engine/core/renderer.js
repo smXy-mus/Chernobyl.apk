@@ -8,11 +8,11 @@ function makeSkyEnvironment(renderer) {
   const tex=new THREE.DataTexture(data,w,h,THREE.RGBAFormat);tex.mapping=THREE.EquirectangularReflectionMapping;tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
   const pmrem=new THREE.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();const env=pmrem.fromEquirectangular(tex).texture;pmrem.dispose();return {background:tex,environment:env,dispose:()=>{tex.dispose();env.dispose();}};
 }
-export function createRenderer(canvas,presetId="low") {
+export function createRenderer(canvas,presetId="low",pixelRatioSetting=1) {
   const quality=getQuality(presetId);
   const renderer=new THREE.WebGLRenderer({canvas,context:canvas.getContext("webgl2",{alpha:false,antialias:quality.antialias,powerPreference:"low-power"}),antialias:quality.antialias,alpha:false,depth:true,stencil:false,powerPreference:"low-power",preserveDrawingBuffer:false});
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-  renderer.shadowMap.enabled=quality.shadows;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.info.autoReset=false;
+  renderer.shadowMap.enabled=quality.shadows;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.info.autoReset=false;
   const sky=makeSkyEnvironment(renderer);
   // Allocate the full-screen post pipeline only on High; Low/Medium render directly.
   const postScene=quality.postEffects?new THREE.Scene():null;
@@ -25,7 +25,7 @@ export function createRenderer(canvas,presetId="low") {
   function resize(){
     const w=window.innerWidth,h=window.innerHeight;
     const dpr=window.devicePixelRatio||1;
-    const size=getRenderSize(w,h,presetId,dpr);
+    const size=getRenderSize(w,h,presetId,dpr,pixelRatioSetting);
     renderer.setPixelRatio(1);
     renderer.setSize(size.width,size.height,false);
     canvas.style.width=w+"px";canvas.style.height=h+"px";

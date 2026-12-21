@@ -152,6 +152,34 @@ for placement in nine_storey:
 require(z_counts == {-52: 4, -55: 4, -98: 4, -100: 4},
         "nine-storey facade panels must cover all four central residential slabs")
 
+# PBR maps must resolve against the authored GLTF material-node aliases.
+ASSETS_BY_ID = {asset["id"]: asset for asset in DATA.get("assets", [])}
+def texture_targets(asset_id: str) -> set[str]:
+    asset = ASSETS_BY_ID.get(asset_id, {})
+    return set(asset.get("targets", [])) | ({asset["target"]} if asset.get("target") else set())
+
+require({"dirty-concrete", "faded-cream"} <= texture_targets("surface-plaster001-color"),
+        "plaster color map must cover the concrete and faded-cream facade materials")
+require({"oxidized-steel"} <= texture_targets("surface-rust001-color"),
+        "rust color map must cover the oxidized-steel facade material")
+require({"concrete"} <= texture_targets("surface-concrete038-color"),
+        "concrete color map must cover the tower concrete material")
+
+def gltf_node_names(relative_path: str) -> set[str]:
+    path = ROOT / "app/src/main/assets" / relative_path
+    model = json.loads(path.read_text(encoding="utf-8"))
+    return {node.get("name", "") for node in model.get("nodes", [])}
+
+require({"dirty-concrete", "glass-dull", "oxidized-steel"} <=
+        gltf_node_names("models/environment/residential-nine-storey-balcony-grid.gltf"),
+        "nine-storey facade material aliases changed")
+require({"dirty-concrete", "faded-cream", "oxidized-steel"} <=
+        gltf_node_names("models/environment/residential-nine-storey-corner-balcony-pack.gltf"),
+        "corner facade material aliases changed")
+require({"concrete", "dirty-concrete", "glass-dull"} <=
+        gltf_node_names("models/environment/sixteen-storey-tower-facade-grid.gltf"),
+        "tower facade material aliases changed")
+
 zone_counts = {}
 for path, count in EXPECTED.items():
     zone = LOCAL[path].get("zone", "global")

@@ -205,7 +205,9 @@ fakeDocument.visibilityState="visible";
 joystickTarget.dispatch("pointerdown",{pointerId:7,clientX:100,clientY:50});
 fakeWindow.dispatch("pagehide");
 assert.equal(touchInput.sample().moveX,0,"pagehide must release joystick movement before page suspension");
+sprintTarget.dispatch("pointerdown",{pointerId:8});
 touchInput.dispose();
+assert.equal(touchInput.sample().sprint,false,"disposing input must release held controls before listeners are removed");
 console.log("Touch input pointer lifecycle and focus-loss reset: PASS");
 
 const decodedAudioIds = [];

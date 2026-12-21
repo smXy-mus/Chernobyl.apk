@@ -54,10 +54,10 @@ for item in manifest.get("assets", []):
 
 if errors:
     raise SystemExit("Third-party source URL audit failed:\n- " + "\n- ".join(errors))
-if not checked_ambientcg or not checked_polyhaven:
+if len(checked_ambientcg) != 22 or len(checked_polyhaven) != 21:
     raise SystemExit(
-        f"Third-party source audit unexpectedly incomplete: "
-        f"{len(checked_ambientcg)} ambientCG source IDs, {len(checked_polyhaven)} Poly Haven models"
+        f"Third-party source audit incomplete: expected 22 ambientCG source IDs and "
+        f"21 Poly Haven models, got {len(checked_ambientcg)} and {len(checked_polyhaven)}"
     )
 print(
     f"Third-party source URL audit: PASS — "

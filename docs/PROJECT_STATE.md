@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Audited code revision:** `97ebe7633a88ded6029502e764657038d335737a` (2026-12-21); latest engine-test revision: `97ebe76`
+**Latest fully validated code revision:** `5d2b202599e4a6596ecdc81a0d45161df91bc7a1` (2026-12-21); **current branch head:** `308431dce00f154991e4c75e53ef0ca1ead4a4a0` (source-revision lock update awaiting CI).
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`
@@ -66,9 +66,9 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 
 ## CI at audit time
 
-- Asset validation: run `50870409737` completed successfully on `97ebe7633a88ded6029502e764657038d335737a`; its validation job checked the bundled offline manifest, file integrity, embedded glTF/GLB resources, texture targets, engine systems, browser offline relaunch and WebGL2 integration.
-- Android APK build: run `50870409933` completed successfully on the same revision `97ebe7633a88ded6029502e764657038d335737a`.
-- The committed static catalog reports 197 files and 15 Poly Haven GLBs. Both Android APK and asset-validation workflows download six more pinned Poly Haven GLBs and include them in the generated build manifest/APK. All 21 models are now mandatory; a new import audit verifies their GLB headers, CC0 provenance, upstream source-file MD5/URL/variant and reviewed placement before packaging.
+- Asset validation: run `50882087947` completed successfully on `5d2b202599e4a6596ecdc81a0d45161df91bc7a1`; all manifest/source checks, JavaScript checks and browser integration scenarios passed, including in-flight shared-zone release, reinitialization and offline relaunch.
+- Android APK build: run `50881828936` completed its Debug and Release APK build and uploaded artifact `chernobyl-android-apks` (244,484,710 bytes) on `c38b8f22e48e91c1741dc508ec80a94c1edb68cf`. The Android build for `5d2b202` is still running; the current source-lock commit `308431d` has new CI runs pending.
+- The committed static catalog reports 197 files (107 embedded glTF, 15 committed Poly Haven GLB, 66 KTX2 maps and 9 OGG ambience files). CI downloads six additional Poly Haven GLBs, so its APK contains 203 catalogued asset files. All 21 selected Poly Haven models are mandatory and now have immutable `files_hash` source-revision pins; the import audit also checks GLB headers, CC0 provenance, source-file MD5/URL/variant and reviewed placement.
 - Physical Android performance/compatibility acceptance has not been run.
 - No physical Android benchmark is claimed.
 
@@ -77,7 +77,7 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 - `scripts/download-polyhaven-models.py` now writes downloads to a staging file, verifies the staged output, copies it beside the destination and uses `os.replace` for atomic publication.
 - A failed or interrupted upstream download no longer deletes an already verified model from the working tree.
 - `tests/polyhaven-downloader-smoke.py` covers failed publication preserving the previous file, successful atomic replacement, mandatory 21-model inventory and ZIP path-traversal rejection.
-- `scripts/check-polyhaven-imports.py` audits all 21 downloaded GLBs and their provenance/placement metadata; both Linux workflows run it before manifest generation.
+- `scripts/check-polyhaven-imports.py` audits all 21 GLBs and their provenance/placement metadata; both Linux workflows run it before manifest generation. The downloader now locks all 21 models to exact immutable Poly Haven `files_hash` revisions, captured from a successful CI import and promoted into `PINNED_FILES_HASH`; the smoke test requires a complete 21/21 lock.
 - The runtime manifest builder and generated catalog preserve upstream source-file MD5, exact selected variant path and source URL for every imported Poly Haven model.
 - The streamed model loader now accepts a list of per-asset instance transforms. It decodes each GLB once, clones only the Object3D hierarchy, shares geometry/material resources, and removes all placements when the zone unloads.
 - Woodland primitive stump cylinders were removed. Two sourced Poly Haven stump GLBs now provide eight placements; the sourced shrub GLB provides six placements in the woodland understory. Placement counts are emitted in the generated catalog.

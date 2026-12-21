@@ -167,6 +167,34 @@ require_roof_part("energetik-long-facade-extension", "roof-coping", 8.3)
 require_roof_part("jupiter-factory-window-and-stairwell-pack", "roof-parapet", 11.16)
 require_roof_part("residential-nine-storey-corner-balcony-pack", "roof-parapet", 24.8)
 
+# The archival Hotel Polissya roof sign reads ГОТЕЛЬ ПОЛІССЯ. Keep the
+# complete Cyrillic wording legible between the four structural uprights.
+hotel_sign_id = "hotel-polissya-rooftop-sign-frame"
+require_position(hotel_sign_id, (55.0, 12.2, -21.82), tolerance=0.01)
+require_zone(hotel_sign_id, "zone-start")
+hotel_sign = ASSETS[hotel_sign_id]
+require(hotel_sign.get("target") == "hotel-roof-sign-panel",
+        "Hotel Polissya sign frame target metadata is incorrect")
+hotel_sign_parts = hotel_sign["parts"]
+hotel_sign_names = [part["name"] for part in hotel_sign_parts]
+hotel_sign_letters = [name for name in hotel_sign_names if name.startswith("letter-")]
+expected_letter_blocks = sum(
+    bit == "1"
+    for character in "ГОТЕЛЬ ПОЛІССЯ"
+    if character != " "
+    for row in MODULE.PIXEL_FONT[character]
+    for bit in row
+)
+require(len(hotel_sign_letters) == expected_letter_blocks,
+        "Hotel Polissya rooftop sign must spell the complete ГОТЕЛЬ ПОЛІССЯ wording")
+uprights = [part for part in hotel_sign_parts if part["name"].startswith("sign-upright-")]
+require(len(uprights) == 4 and
+        [round(float(part["translation"][0]), 2) for part in uprights] ==
+        [-6.6, -4.2, 4.2, 6.6],
+        "Hotel Polissya sign uprights must frame, not obscure, the lettering")
+require(all(part["material"] in MODULE.MATS for part in hotel_sign_parts),
+        "Hotel Polissya rooftop sign references an undefined material")
+
 # Avangard's entry kit is a separate, static exterior assembly placed beyond the
 # southern edge of the oval; it must not overlap the field or the existing terrace.
 stadium_gate = "avangard-stadium-entry-gate-kit"

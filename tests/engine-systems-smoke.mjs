@@ -33,6 +33,8 @@ const { WebGLContextLifecycle } = await import("../app/src/main/assets/game/engi
 const { QUALITY_PRESETS, getRenderSize } = await import("../app/src/main/assets/game/engine/core/quality.js");
 const engineSource = await readFile(new URL("../app/src/main/assets/game/engine/index.js", import.meta.url), "utf8");
 assert.match(engineSource, /shadowMap\.autoUpdate\s*=\s*false/, "mobile engine must avoid refreshing shadow maps on every rendered frame");
+assert.match(engineSource, /shadowCameraInitialized=false/, "WebGL context restoration must invalidate the cached shadow-camera position");
+assert.match(engineSource, /shadowMap\.needsUpdate=this\.quality\.shadows/, "WebGL context restoration must request one fresh shadow map when shadows are enabled");
 assert.match(engineSource, /const interval=this\.player\.sprinting/, "footstep cadence must follow actual sprint eligibility rather than the raw sprint input");
 const interactionSource = await readFile(new URL("../app/src/main/assets/game/engine/environmental-interactions.js", import.meta.url), "utf8");
 assert.match(interactionSource, /this\.interactionCandidates=\[/, "interaction target candidates should be cached instead of allocated every update");
@@ -118,6 +120,8 @@ assert.equal(world.updateShadowCamera(shadowFocus,shadowDirection),false,"statio
 assert.equal(shadowRenderer.shadowMap.needsUpdate,false,"stationary shadow camera dirtied the shadow map");
 assert.equal(world.updateShadowCamera(new THREE.Vector3(2.5,3,4),shadowDirection),true,"shadow camera must refresh after meaningful player movement");
 assert.equal(shadowRenderer.shadowMap.needsUpdate,true,"moved shadow camera did not request a fresh shadow map");
+shadowRenderer.shadowMap.needsUpdate=false;world.shadowCameraInitialized=false;
+assert.equal(world.updateShadowCamera(new THREE.Vector3(2.5,3,4),shadowDirection),true,"context restoration must force one shadow-camera refresh even when the player is stationary");
 const lodProbe=new THREE.Group();
 lodProbe.position.set(0,0,0);
 lodProbe.userData.level=0;

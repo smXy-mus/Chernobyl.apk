@@ -44,6 +44,7 @@ assert.match(engineSource, /shadowMap\.needsUpdate=this\.quality\.shadows/, "Web
 assert.match(engineSource, /const interval=this\.player\.sprinting/, "footstep cadence must follow actual sprint eligibility rather than the raw sprint input");
 assert.match(engineSource, /interactionPromptTimer<this\.interactionPromptInterval/, "interaction prompt target scans must be throttled independently of the 60 Hz simulation");
 assert.match(engineSource, /lastStaminaHudPercent/, "stamina HUD must avoid redundant DOM writes when its displayed percentage is unchanged");
+assert.match(engineSource, /this\.player\.stamina\/this\.player\.maxStamina\*100\)\.toFixed\(1\)/, "stamina HUD must preserve its original one-decimal display precision");
 assert.match(engineSource, /zoneDefinitions=new Map/, "active zone definitions should be indexed once rather than linearly searched on every simulation tick");
 
 const interactionSource = await readFile(new URL("../app/src/main/assets/game/engine/environmental-interactions.js", import.meta.url), "utf8");

@@ -104,17 +104,17 @@ export class CombatSystem {
     if(this.disposed||this.gameState.health<=0||this.reloadLeft>0||this.cooldown>0)return false;
     const data=WEAPONS[this.weaponId],ammo=this.weapons[this.weaponId];if(ammo.mag<=0){this.audio?.playInteraction(false);return false;}
     ammo.mag--;this.cooldown=data.rate;this.stats.shots++;this.camera.getWorldDirection(this.direction);this.origin.setFromMatrixPosition(this.camera.matrixWorld);
-    let hitAny=false;
+    let hitAny=false,hitEnemyType="stalker";
     for(let pellet=0;pellet<data.pellets;pellet++){
       this.tmp2.copy(this.direction);if(!this.player.aiming){this.tmp2.x+=rand(-data.spread,data.spread);this.tmp2.y+=rand(-data.spread,data.spread);this.tmp2.normalize();}
       this.raycaster.set(this.origin,this.tmp2);this.raycaster.far=data.range;const meshes=[];
       for(const e of this.enemies)if(e.hp>0)meshes.push(e.body,e.head);
       const hits=this.raycaster.intersectObjects(meshes,false);if(!hits.length)continue;
       const root=hits[0].object.userData.enemyRoot,enemy=this.enemies.find(e=>e.group===root);if(!enemy||enemy.hp<=0)continue;
-      enemy.hp=Math.max(0,enemy.hp-data.damage);enemy.alert=true;enemy.stun=Math.max(enemy.stun,.12);if(this.elapsed-enemy.lastVocalAt>.32){this.audio?.playEnemyReact?.(enemy.type,enemy.hp<=0);enemy.lastVocalAt=this.elapsed;}this.stats.hits++;hitAny=true;this.hitMarkerValue=.12;this.ui.hitMarker?.();
+      enemy.hp=Math.max(0,enemy.hp-data.damage);enemy.alert=true;enemy.stun=Math.max(enemy.stun,.12);if(this.elapsed-enemy.lastVocalAt>.32){this.audio?.playEnemyReact?.(enemy.type,enemy.hp<=0);enemy.lastVocalAt=this.elapsed;}this.stats.hits++;hitAny=true;hitEnemyType=enemy.type;this.hitMarkerValue=.12;this.ui.hitMarker?.();
       if(enemy.hp===0){enemy.dead=true;this.audio?.playEnemyDeath?.(enemy.type);this.stats.kills++;this.killMarkerValue=.25;this.ui.killMarker?.();}
     }
-    if(hitAny)this.audio?.playEnemyImpact?.(this.enemies.find(e=>e.hp>0&&e.alert)?.type||"stalker");
+    if(hitAny)this.audio?.playEnemyImpact?.(hitEnemyType);
     this.shakeValue=Math.min(1,this.shakeValue+data.recoil);this.weaponKick=Math.min(.18,(this.weaponKick||0)+data.recoil);this.audio?.playWeaponShot?.(this.weaponId);this._updateHud();return true;
   }
   reload(){if(this.disposed||this.reloadLeft>0)return false;const a=this.weapons[this.weaponId],d=WEAPONS[this.weaponId],need=d.magSize-a.mag;if(need<=0||a.reserve<=0)return false;this.reloadLeft=d.reload;this._reloadPending=Math.min(need,a.reserve);this.audio?.playReload?.(this.weaponId);this._updateHud();return true;}

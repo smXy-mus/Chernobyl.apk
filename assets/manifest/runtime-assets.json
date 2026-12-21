@@ -1,5 +1,5 @@
 {
-  "version": 56,
+  "version": 57,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -14,12 +14,11 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
         "zone-industrial",
+        "zone-woodland",
         "zone-village",
-        "zone-railway",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-railway"
       ],
       "target": "lenin-avenue",
       "targets": [
@@ -97,12 +96,11 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
         "zone-industrial",
+        "zone-woodland",
         "zone-village",
-        "zone-railway",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-railway"
       ],
       "target": "lenin-avenue",
       "targets": [
@@ -180,12 +178,11 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
         "zone-industrial",
+        "zone-woodland",
         "zone-village",
-        "zone-railway",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-railway"
       ],
       "target": "lenin-avenue",
       "targets": [
@@ -353,9 +350,8 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-village",
       "zones": [
-        "zone-start",
         "zone-village",
         "zone-industrial",
         "zone-railway"
@@ -426,9 +422,8 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-village",
       "zones": [
-        "zone-start",
         "zone-village",
         "zone-industrial",
         "zone-railway"
@@ -499,9 +494,8 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-village",
       "zones": [
-        "zone-start",
         "zone-village",
         "zone-industrial",
         "zone-railway"
@@ -914,15 +908,12 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "global",
       "zones": [
-        "zone-start",
-        "zone-village",
+        "global",
         "zone-industrial",
-        "zone-railway",
-        "zone-drainage",
-        "zone-estate",
-        "global"
+        "zone-village",
+        "zone-estate"
       ],
       "target": "pripyat-ground",
       "targets": [
@@ -970,15 +961,12 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "global",
       "zones": [
-        "zone-start",
-        "zone-village",
+        "global",
         "zone-industrial",
-        "zone-railway",
-        "zone-drainage",
-        "zone-estate",
-        "global"
+        "zone-village",
+        "zone-estate"
       ],
       "target": "pripyat-ground",
       "targets": [
@@ -1026,15 +1014,12 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "global",
       "zones": [
-        "zone-start",
-        "zone-village",
+        "global",
         "zone-industrial",
-        "zone-railway",
-        "zone-drainage",
-        "zone-estate",
-        "global"
+        "zone-village",
+        "zone-estate"
       ],
       "target": "pripyat-ground",
       "targets": [
@@ -1175,9 +1160,8 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-woodland",
       "zones": [
-        "zone-start",
         "zone-woodland"
       ],
       "target": "woodland-clearing",
@@ -1207,9 +1191,8 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-woodland",
       "zones": [
-        "zone-start",
         "zone-woodland"
       ],
       "target": "woodland-clearing",
@@ -1239,9 +1222,8 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-woodland",
       "zones": [
-        "zone-start",
         "zone-woodland"
       ],
       "target": "woodland-clearing",
@@ -1381,8 +1363,8 @@
         "zone-start",
         "zone-woodland",
         "zone-village",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-drainage"
       ],
       "target": "fairground-path",
       "targets": [
@@ -1438,8 +1420,8 @@
         "zone-start",
         "zone-woodland",
         "zone-village",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-drainage"
       ],
       "target": "fairground-path",
       "targets": [
@@ -1495,8 +1477,8 @@
         "zone-start",
         "zone-woodland",
         "zone-village",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-drainage"
       ],
       "target": "fairground-path",
       "targets": [
@@ -1550,8 +1532,8 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
-        "zone-railway"
+        "zone-railway",
+        "zone-woodland"
       ],
       "target": "lamp-post",
       "targets": [
@@ -1595,8 +1577,8 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
-        "zone-railway"
+        "zone-railway",
+        "zone-woodland"
       ],
       "target": "lamp-post",
       "targets": [
@@ -1640,8 +1622,8 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
-        "zone-railway"
+        "zone-railway",
+        "zone-woodland"
       ],
       "target": "lamp-post",
       "targets": [
@@ -2603,9 +2585,8 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-drainage",
       "zones": [
-        "zone-start",
         "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
@@ -2635,9 +2616,8 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-drainage",
       "zones": [
-        "zone-start",
         "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
@@ -2667,9 +2647,8 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-drainage",
       "zones": [
-        "zone-start",
         "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
@@ -2701,9 +2680,7 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start",
-        "zone-railway",
-        "zone-estate"
+        "zone-start"
       ],
       "target": "bench-seat",
       "targets": [
@@ -2738,9 +2715,7 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start",
-        "zone-railway",
-        "zone-estate"
+        "zone-start"
       ],
       "target": "bench-seat",
       "targets": [
@@ -2775,9 +2750,7 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start",
-        "zone-railway",
-        "zone-estate"
+        "zone-start"
       ],
       "target": "bench-seat",
       "targets": [
@@ -2810,10 +2783,10 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-estate",
+      "zone": "zone-railway",
       "zones": [
-        "zone-estate",
-        "zone-railway"
+        "zone-railway",
+        "zone-estate"
       ],
       "target": "outer-estate-bus-shelter-bench",
       "targets": [
@@ -2848,10 +2821,10 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-estate",
+      "zone": "zone-railway",
       "zones": [
-        "zone-estate",
-        "zone-railway"
+        "zone-railway",
+        "zone-estate"
       ],
       "target": "outer-estate-bus-shelter-bench",
       "targets": [
@@ -2886,10 +2859,10 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-estate",
+      "zone": "zone-railway",
       "zones": [
-        "zone-estate",
-        "zone-railway"
+        "zone-railway",
+        "zone-estate"
       ],
       "target": "outer-estate-bus-shelter-bench",
       "targets": [

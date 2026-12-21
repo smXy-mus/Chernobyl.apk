@@ -356,6 +356,31 @@ for asset_id, expected in village_asset_specs.items():
                 "mesh" in gltf["nodes"][index] for index in child_indices),
             f"{asset_id}: collision root does not parent every material mesh")
 
+    geometry_bounds = []
+    for child_index in child_indices:
+        mesh_index = gltf["nodes"][child_index]["mesh"]
+        require(0 <= mesh_index < len(gltf.get("meshes", [])),
+                f"{asset_id}: collision child references a missing mesh")
+        for primitive in gltf["meshes"][mesh_index].get("primitives", []):
+            accessor_index = primitive.get("attributes", {}).get("POSITION")
+            require(isinstance(accessor_index, int) and
+                    0 <= accessor_index < len(gltf.get("accessors", [])),
+                    f"{asset_id}: mesh has no valid POSITION accessor")
+            accessor = gltf["accessors"][accessor_index]
+            require(len(accessor.get("min", [])) == 3 and len(accessor.get("max", [])) == 3,
+                    f"{asset_id}: POSITION accessor has no 3D bounds")
+            geometry_bounds.append((accessor["min"], accessor["max"]))
+    require(bool(geometry_bounds), f"{asset_id}: no geometry bounds found")
+    for axis in range(3):
+        geometry_min = min(float(bounds[0][axis]) for bounds in geometry_bounds)
+        geometry_max = max(float(bounds[1][axis]) for bounds in geometry_bounds)
+        lower_margin = geometry_min - float(collider["min"][axis])
+        upper_margin = float(collider["max"][axis]) - geometry_max
+        require(lower_margin >= -0.015 and upper_margin >= -0.015,
+                f"{asset_id}: collider does not enclose generated geometry on axis {axis}")
+        require(lower_margin <= 0.50 and upper_margin <= 0.50,
+                f"{asset_id}: collider is excessively loose on axis {axis}")
+
 
 # Check the rural cluster against the actual village layout: the first garden plot
 # is centred at (-304, 202), the second at (-268, 202), and the cross-lane is z=170.

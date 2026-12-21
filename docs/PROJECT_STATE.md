@@ -93,7 +93,7 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 - `scripts/check-polyhaven-imports.py` audits all 21 GLBs and their provenance/placement metadata; both Linux workflows run it before manifest generation. The downloader now locks all 21 models to exact immutable Poly Haven `files_hash` revisions, captured from a successful CI import and promoted into `PINNED_FILES_HASH`; the smoke test requires a complete 21/21 lock.
 - The runtime manifest builder and generated catalog preserve upstream source-file MD5, exact selected variant path and source URL for every imported Poly Haven model.
 - The streamed model loader now accepts a list of per-asset instance transforms. It decodes each GLB once, clones only the Object3D hierarchy, shares geometry/material resources, and removes all placements when the zone unloads.
-- Woodland primitive stump cylinders were removed. Two sourced Poly Haven stump GLBs now provide eight placements; the sourced shrub GLB provides six placements in the woodland understory. Placement counts are emitted in the generated catalog.
+- Woodland primitive stump cylinders were removed. The current placement pass expands five sourced Poly Haven GLBs into 34 shared-geometry instances: 12 shrubs, 8 stumps, 5 deadfall logs, 5 dry-branch piles and 4 additional dead-branch clusters. `scripts/check-woodland-model-placements.py` validates zone bounds and clearances from the service track, hut, pump house and power-line corridor; the check is wired into Asset Validation. This pass changes transforms only, not the number of bundled model files. CI for this revision is pending; procedural living birch/poplar canopy remains a major gap.
 
 ## Next engineering order
 

@@ -651,7 +651,7 @@ ASSETS = {
     "school-corridor-door": {
         "zone": "zone-estate", "target": "outer-estate-school",
         "description": "Worn painted school corridor door with inset panel and handle.",
-        "collider": {"type": "aabb", "min": [-0.64, 0.0, -0.09], "max": [0.64, 2.24, 0.16]},
+        "collider": {"type": "aabb", "min": [-0.64, -0.05, -0.09], "max": [0.64, 2.24, 0.16]},
         "parts": [
             part("door-leaf", "faded-green-paint", [0, 1.05, 0], [1.0, 2.1, .12]),
             part("upper-panel", "faded-cream", [0, 1.52, .075], [.68, .68, .035]),

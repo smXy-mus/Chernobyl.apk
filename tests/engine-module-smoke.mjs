@@ -259,6 +259,7 @@ audioRuntime.clearDecodedAudio(audioCacheContext);
 console.log("AudioBuffer decode deduplication, failure retry and context cleanup: PASS");
 
 const decodedAudioIds = [];
+const clearedAudioContexts = [];
 const createdSources = [];
 class FakeAudioContext {
   constructor() { this.currentTime = 0; this.sampleRate = 22050; this.state = "running"; this.destination = {}; }
@@ -276,7 +277,7 @@ class FakeAudioContext {
 globalThis.window = {
   AudioContext: FakeAudioContext,
   setTimeout(callback) { callback(); return 1; },
-  AssetRuntime: { async decodeAudio(id) { decodedAudioIds.push(id); return { id }; } }
+  AssetRuntime: { async decodeAudio(id) { decodedAudioIds.push(id); return { id }; }, clearDecodedAudio(context) { clearedAudioContexts.push(context); return true; } }
 };
 const mixer = new AudioMixer();
 mixer.ambienceActive = true;
@@ -296,5 +297,7 @@ assert.deepEqual([...new Set(decodedAudioIds)].sort(), [
 ].sort(), "every district ambience asset must be addressable");
 assert.equal(mixer.zoneAmbienceNodes.length, 0, "zone-start should fade out district-only ambience");
 assert.ok(createdSources.length >= 10, "zone changes did not create the expected ambient audio layers");
+const disposedAudioContext=mixer.context;
 mixer.dispose();
+assert.deepEqual(clearedAudioContexts,[disposedAudioContext],"disposing the mixer must release its AudioContext decoded-buffer cache");
 console.log("District ambience asset routing and crossfade lifecycle: PASS");

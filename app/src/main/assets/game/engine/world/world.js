@@ -1162,7 +1162,7 @@ export class World {
     }
   }
   updateShadowCamera(position,direction){
-    this.sun.position.set(position.x- direction.x*13,position.y+18,position.z-direction.z*13);this.sun.target.position.set(position.x,position.y,position.z-8);this.sun.target.updateMatrixWorld();this.sun.shadow.camera.position.copy(this.sun.position);this.sun.shadow.camera.lookAt(this.sun.target.position);this.sun.shadow.camera.updateProjectionMatrix();
+    this.sun.position.set(position.x- direction.x*13,position.y+18,position.z-direction.z*13);this.sun.target.position.set(position.x,position.y,position.z-8);this.sun.target.updateMatrixWorld();this.sun.shadow.camera.position.copy(this.sun.position);this.sun.shadow.camera.lookAt(this.sun.target.position);this.sun.shadow.camera.updateProjectionMatrix();if(this.renderer&&this.renderer.shadowMap)this.renderer.shadowMap.needsUpdate=true;
   }
   updateZoneStreaming(position){
     const definitions=this.manifest.zones||[],desired=new Set();

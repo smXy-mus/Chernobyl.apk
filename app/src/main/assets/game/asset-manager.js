@@ -383,9 +383,23 @@
     manifest = global.ASSET_MANIFEST || { version: 1, assets: [], zones: [] };
     if (!Array.isArray(manifest.assets)) manifest.assets = [];
     if (db && typeof db.close === "function") { try { db.close(); } catch (_) {} }
-    // A fresh init is a fresh runtime session: do not let zone references from
-    // the previous session keep decoded binary blobs alive indefinitely.
-    memory.clear(); memoryBytes = 0; activeZones.clear();
+    // A fresh init starts at zone-start. Preserve only global/start-zone RAM
+    // entries for same-version retry; discard references owned by departed zones.
+    if (initializedVersion !== null && initializedVersion !== manifest.version) {
+      memory.clear(); memoryBytes = 0;
+    }
+    activeZones.clear();
+    activeZones.add("zone-start");
+    memory.forEach(function (item, key) {
+      if (!item.zones) return;
+      item.zones.forEach(function (zone) {
+        if (zone !== "global" && zone !== "zone-start") item.zones.delete(zone);
+      });
+      if (!item.zones.size) {
+        memory.delete(key);
+        memoryBytes -= item.size;
+      }
+    });
     cacheApi = null; db = null;
     records.clear();
     manifest.assets.forEach(function (a) { records.set(a.id, a); });

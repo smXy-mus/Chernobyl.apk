@@ -65,7 +65,7 @@
     ] } : mode === "shared-zones" ? { version: 1, assets: [{
       id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
       size: bytes.length, checksum: checksum, required: true, enabled: true,
-      zone: "zone-start", zones: ["zone-start", "zone-woodland"]
+      zone: "zone-start", zones: ["zone-start", "zone-woodland", "zone-industrial"]
     }] } : mode === "bundled-file" ? { version: 1, assets: [{
       id: "packaged-file", url: "models/packaged.gltf", type: "model", format: "gltf",
       size: bytes.length, checksum: checksum, required: true, enabled: true, bundled: true, zone: "zone-start"
@@ -117,11 +117,13 @@
       check(new TextDecoder().decode(sharedCached) === "asset-test-v1",
         "shared asset was evicted while another zone still referenced it.");
       await AssetManager.preloadZone("zone-start");
+      await AssetManager.get("scenario-file", "zone-industrial");
       AssetManager.releaseZone("zone-woodland");
+      AssetManager.releaseZone("zone-start");
       var reloadedCached = await AssetManager.get("scenario-file");
       check(new TextDecoder().decode(reloadedCached) === "asset-test-v1",
-        "re-entering a zone did not reacquire its shared RAM asset reference.");
-      AssetManager.releaseZone("zone-start");
+        "zone-aware get did not reacquire its shared RAM asset reference.");
+      AssetManager.releaseZone("zone-industrial");
       var releasedMiss = false;
       try { await AssetManager.get("scenario-file"); } catch (e) { releasedMiss = e.code === "OFFLINE_MISS"; }
       check(releasedMiss, "shared asset remained in RAM after its final active zone released it.");

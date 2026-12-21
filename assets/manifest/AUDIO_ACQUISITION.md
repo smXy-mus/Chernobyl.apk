@@ -25,3 +25,20 @@ This file tracks verified-license candidates for the remaining audio gaps. **The
 ## Current fallback
 
 The engine already has procedural footsteps, radio static, distant creaks, and fire crackle. These candidate recordings are intended to replace or layer over the procedural fallback after import; the fallback must remain available if optional audio files fail to load.
+
+
+## Additional verified public-domain environment recordings (2026-12-21)
+
+These two Wikimedia Commons recordings were checked against their individual file pages. They are acquisition candidates only; neither is bundled or added to the runtime manifest yet.
+
+| Proposed filename | Use | Source / author | License | Source format and size | Acquisition status |
+|---|---|---|---|---|---|
+| `forest-crows-wind-ambience.ogg` | Woodland ambience layer; crows, insects, trees and wind; review noise floor before use | [20090610 0 ambience.ogg](https://commons.wikimedia.org/wiki/File:20090610_0_ambience.ogg) — nille | Public domain dedication by author (PDSounds) | OGG Vorbis, 2:03, 3,467,115 bytes, 225 kbps | File page and public-domain statement verified; direct original: https://upload.wikimedia.org/wikipedia/commons/0/0a/20090610_0_ambience.ogg |
+| `rain-thunder-field-ambience.ogg` | Weather ambience layer; contains rain, thunder and incidental walking/steps; NOT a clean footsteps Foley source | [Rain thunder steps.ogg](https://commons.wikimedia.org/wiki/File:Rain_thunder_steps.ogg) — ezwa | Public domain dedication by author (PDSounds) | OGG Vorbis, 1:30, 1.19 MB, 110 kbps, mono | File page and public-domain statement verified; direct original: https://upload.wikimedia.org/wikipedia/commons/0/09/Rain_thunder_steps.ogg |
+
+### Selection notes
+
+- The forest recording description explicitly notes noticeable recording noise. Listen and inspect its spectrum before accepting it; reject it if the noise floor is distracting after normal playback-level adjustment.
+- The rain/thunder recording is a mixed environmental take. Do not relabel it as isolated footsteps or use it as the sole rain loop without checking for loop seams and thunder transients.
+- Keep both disabled as candidates until downloaded from the original Wikimedia file URL, locally auditioned, converted to the project's mono OGG runtime convention where appropriate, SHA-256 hashed, and passed by asset validation.
+- Source page metadata and license statements are the authority; a file extension or Commons category alone is not proof of a license.

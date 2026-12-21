@@ -1645,10 +1645,10 @@ PLACEMENTS = {
 "residential-nine-storey-corner-balcony-pack": {"position": [49.1, 0.0, -61.0], "rotation": [0.0, math.pi / 2.0, 0.0]},
 "pripyat-central-square-street-furniture-pack": {"position": [75.0, 0.0, -31.0]},
 "village-yard-picket-fence-run": {"position": [-282.0, 0.0, 226.0]},
-"village-outdoor-masonry-stove": {"position": [-294.0, 0.0, 194.0]},
-"village-cellar-entry-hatch": {"position": [-267.0, 0.0, 213.0]},
-"village-garden-tool-rack": {"position": [-257.0, 0.0, 223.0]},
-"village-roadside-route-board": {"position": [-236.0, 0.0, 205.0]},
+"village-outdoor-masonry-stove": {"position": [-311.0, 0.0, 197.0]},
+"village-cellar-entry-hatch": {"position": [-268.0, 0.0, 202.0]},
+"village-garden-tool-rack": {"position": [-300.8, 0.0, 202.0]},
+"village-roadside-route-board": {"position": [-240.0, 0.0, 177.0], "rotation": [0.0, math.pi, 0.0]},
 }
 
 def cube_geometry():

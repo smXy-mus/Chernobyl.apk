@@ -1182,12 +1182,14 @@ export class World {
     this.zones.set(zoneId,zone);
     try{
       if(window.AssetManager)await window.AssetManager.preloadZone(zoneId);
+      if(this.zones.get(zoneId)!==zone)return zone;
       for(const id of zoneDef.assets||[]){
         const asset=(this.manifest.assets||[]).find(a=>a.id===id);if(!asset)continue;
         try{
         const selectedId=asset.variants&&asset.variants[this.quality.id]?asset.variants[this.quality.id]:id;
         if(asset.type==="model"&&this.runtime){
           const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});
+          if(this.zones.get(zoneId)!==zone)return zone;
           // Models may define one transform or a reviewed set of placements. Geometry
           // and materials are shared by Object3D clones; the decoded source is released
           // once with its zone, avoiding repeated GLB decoding for vegetation clusters.
@@ -1196,7 +1198,9 @@ export class World {
             ?asset.instances:[{position:asset.position,rotation:asset.rotation,scale:asset.scale}];
           for(let instanceIndex=0;instanceIndex<placements.length;instanceIndex++){
             const transform=placements[instanceIndex]||{};
-            const root=instanceIndex===0?gltf.scene:gltf.scene.clone(true);
+            // Keep the decoded GLTF scene as an immutable resource template. Each zone
+            // gets its own Object3D roots while geometry/material resources stay shared.
+            const root=gltf.scene.clone(true);
             const position=Array.isArray(transform.position)&&transform.position.length===3?transform.position:[0,0,0];
             const rotation=Array.isArray(transform.rotation)&&transform.rotation.length===3?transform.rotation:[0,0,0];
             const scale=Array.isArray(transform.scale)&&transform.scale.length===3?transform.scale:
@@ -1217,6 +1221,7 @@ export class World {
         }
         if(asset.type==="texture"&&this.runtime){
           const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId,this.quality.textureMaxDimension||2048);
+          if(this.zones.get(zoneId)!==zone)return zone;
           if(asset.colorSpace==="srgb")texture.colorSpace=THREE.SRGBColorSpace;
           if(Array.isArray(asset.repeat)&&asset.repeat.length===2){
             texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
@@ -1228,14 +1233,19 @@ export class World {
         if(asset.type==="hdri"){
           try{
             const module=await import("../../../lib/three/addons/loaders/RGBELoader.js");
-            const bytes=await window.AssetManager.get(selectedId),url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
+            if(this.zones.get(zoneId)!==zone)return zone;
+            const bytes=await window.AssetManager.get(selectedId);
+            if(this.zones.get(zoneId)!==zone)return zone;
+            const url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
             let hdr;
             try{hdr=await new module.RGBELoader().setDataType(THREE.HalfFloatType).loadAsync(url);}finally{URL.revokeObjectURL(url);}
+            if(this.zones.get(zoneId)!==zone){hdr.dispose();return zone;}
             const pmrem=new THREE.PMREMGenerator(this.renderer),env=pmrem.fromEquirectangular(hdr).texture;
             this.scene.environment=env;hdr.dispose();pmrem.dispose();zone.hdri=env;
           }catch(e){console.warn("[World] optional HDRI unavailable; generated sky remains active.",e);}
         }
         }catch(assetError){
+          if(this.zones.get(zoneId)!==zone)return zone;
           const detail="Ресурс "+asset.id+" ("+asset.url+"): "+(assetError&&assetError.message||String(assetError));
           if(asset.required===true)throw new Error("Обязательный ресурс не загружен. "+detail);
           zone.warnings.push({id:asset.id,message:detail});
@@ -1256,7 +1266,7 @@ export class World {
         }
       }
       zone.loaded=true;this.activeZone=zoneId;return zone;
-    }catch(e){this.releaseZone(zoneId);throw e;}
+    }catch(e){if(this.zones.get(zoneId)===zone)this.releaseZone(zoneId);throw e;}
   }
   releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}if(zone.materialOverrides){for(let i=zone.materialOverrides.length-1;i>=0;i--){const override=zone.materialOverrides[i];if(override.node.material===override.applied)override.node.material=override.original;const applied=Array.isArray(override.applied)?override.applied:[override.applied];for(const material of applied)if(material&&typeof material.dispose==="function")material.dispose();}}if(zone.colliders&&zone.colliders.length){const removed=new Set(zone.colliders);this.colliders=this.colliders.filter(c=>!removed.has(c));this._rebuildGrid();}if(zone.hdri){if(this.scene.environment===zone.hdri)this.scene.environment=this.defaultEnvironment;zone.hdri.dispose();}if(zone.textureIds)for(let i=0;i<zone.textureIds.length;i++)this.textureCache.delete(zone.textureIds[i]);this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}
   update(dt,player){this.elapsed+=dt;this.zoneStreamTimer+=dt;if(this.zoneStreamTimer>=.75){this.zoneStreamTimer=0;this.updateZoneStreaming(player.position);}if(this.contactShadow)this.contactShadow.position.set(player.position.x,player.position.y+.012,player.position.z);if(this.fireLight)this.fireLight.intensity=1.05+Math.sin(this.elapsed*8)*.16+Math.sin(this.elapsed*17)*.07;this.updateLOD(player.camera.position,this.quality.farLod||68);if(this.quality.shadows)this.updateShadowCamera(player.camera.position,player.forward);if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}

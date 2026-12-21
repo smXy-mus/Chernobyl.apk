@@ -27,6 +27,9 @@ const THREE = await import("../app/src/main/assets/lib/three.module.js");
 const { World } = await import("../app/src/main/assets/game/engine/world/world.js");
 const { DiscoveryManager } = await import("../app/src/main/assets/game/engine/world/discovery-manager.js");
 const { Player } = await import("../app/src/main/assets/game/engine/player/player.js");
+const playerSource = await readFile(new URL("../app/src/main/assets/game/engine/player/player.js", import.meta.url), "utf8");
+assert.doesNotMatch(playerSource, /this\.forward\.set\(-Math\.sin\(this\.yaw\)\*Math\.cos\(this\.pitch\)/, "player update must not calculate a pitch-dependent forward vector that is immediately overwritten");
+
 const { SaveManager } = await import("../app/src/main/assets/game/engine/save/save.js");
 const { EnvironmentalInteractions } = await import("../app/src/main/assets/game/engine/environmental-interactions.js");
 const { WebGLContextLifecycle } = await import("../app/src/main/assets/game/engine/core/webgl-lifecycle.js");
@@ -41,6 +44,8 @@ assert.match(engineSource, /shadowMap\.needsUpdate=this\.quality\.shadows/, "Web
 assert.match(engineSource, /const interval=this\.player\.sprinting/, "footstep cadence must follow actual sprint eligibility rather than the raw sprint input");
 assert.match(engineSource, /interactionPromptTimer<this\.interactionPromptInterval/, "interaction prompt target scans must be throttled independently of the 60 Hz simulation");
 assert.match(engineSource, /lastStaminaHudPercent/, "stamina HUD must avoid redundant DOM writes when its displayed percentage is unchanged");
+assert.match(engineSource, /zoneDefinitions=new Map/, "active zone definitions should be indexed once rather than linearly searched on every simulation tick");
+
 const interactionSource = await readFile(new URL("../app/src/main/assets/game/engine/environmental-interactions.js", import.meta.url), "utf8");
 assert.match(interactionSource, /this\.interactionCandidates=\[/, "interaction target candidates should be cached instead of allocated every update");
 assert.match(interactionSource, /getCollisionCandidates\?this\.world\.getCollisionCandidates/, "interaction line-of-sight must use the world collision broadphase");

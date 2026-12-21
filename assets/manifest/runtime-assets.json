@@ -1,5 +1,5 @@
 {
-  "version": 51,
+  "version": 54,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -2634,9 +2634,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -252,
+        -270,
         0,
-        242
+        250
       ]
     },
     "models/environment/village-yard-gate.gltf": {
@@ -2647,9 +2647,14 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -238,
+        -313,
         0,
-        228
+        202
+      ],
+      "rotation": [
+        0,
+        1.5707963267948966,
+        0
       ]
     },
     "models/environment/industrial-drum-stack.gltf": {
@@ -2751,9 +2756,14 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -244,
+        -259,
         0,
-        236
+        202
+      ],
+      "rotation": [
+        0,
+        1.5707963267948966,
+        0
       ]
     },
     "models/environment/village-woodpile.gltf": {
@@ -2764,9 +2774,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -258,
+        -272,
         0,
-        246
+        254
       ]
     },
     "models/environment/village-wash-tub.gltf": {
@@ -2777,9 +2787,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -250,
+        -235,
         0,
-        230
+        250
       ]
     },
     "models/environment/woodland-stump-cluster.gltf": {
@@ -2829,7 +2839,7 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        248,
+        256,
         0,
         -254
       ]
@@ -3013,9 +3023,9 @@
         -370
       ],
       "scale": [
-        0.08449,
-        0.08449,
-        0.08449
+        0.8449,
+        0.8449,
+        0.8449
       ],
       "license": "CC0-1.0",
       "author": "Ethan Place",
@@ -3031,9 +3041,9 @@
         -370
       ],
       "scale": [
-        0.135957,
-        0.135957,
-        0.135957
+        0.85,
+        0.85,
+        0.85
       ],
       "license": "CC0-1.0",
       "author": "Ethan Place",
@@ -3049,9 +3059,9 @@
         -370
       ],
       "scale": [
-        0.039586,
-        0.039586,
-        0.039586
+        0.39586,
+        0.39586,
+        0.39586
       ],
       "license": "CC0-1.0",
       "author": "Jake Mobley",
@@ -3062,14 +3072,14 @@
       "zone": "zone-village",
       "target": "village-yard-furniture",
       "position": [
-        -252,
+        -255,
         0,
         238
       ],
       "scale": [
-        0.102291,
-        0.102291,
-        0.102291
+        1.02291,
+        1.02291,
+        1.02291
       ],
       "license": "CC0-1.0",
       "author": "Kuutti Siitonen",
@@ -3085,9 +3095,9 @@
         -240
       ],
       "scale": [
-        0.022468,
-        0.022468,
-        0.022468
+        0.22468,
+        0.22468,
+        0.22468
       ],
       "license": "CC0-1.0",
       "author": "Rico Cilliers",
@@ -3103,9 +3113,9 @@
         -235
       ],
       "scale": [
-        0.100609,
-        0.100609,
-        0.100609
+        1.00609,
+        1.00609,
+        1.00609
       ],
       "license": "CC0-1.0",
       "author": "Rob Tuytel",
@@ -3121,9 +3131,9 @@
         -255
       ],
       "scale": [
-        0.098574,
-        0.098574,
-        0.098574
+        0.98574,
+        0.98574,
+        0.98574
       ],
       "license": "CC0-1.0",
       "author": "Rob Tuytel",
@@ -3139,9 +3149,9 @@
         -252
       ],
       "scale": [
-        0.141667,
-        0.141667,
-        0.141667
+        1.41667,
+        1.41667,
+        1.41667
       ],
       "license": "CC0-1.0",
       "author": "MP",
@@ -3157,9 +3167,9 @@
         -18
       ],
       "scale": [
-        0.048729,
-        0.048729,
-        0.048729
+        0.48729,
+        0.48729,
+        0.48729
       ],
       "license": "CC0-1.0",
       "author": "GurJas Studios",
@@ -3175,9 +3185,9 @@
         -24
       ],
       "scale": [
-        0.041475,
-        0.041475,
-        0.041475
+        0.41475,
+        0.41475,
+        0.41475
       ],
       "license": "CC0-1.0",
       "author": "Stuart Attenborrow",
@@ -3193,9 +3203,9 @@
         -372
       ],
       "scale": [
-        0.131553,
-        0.131553,
-        0.131553
+        1.31553,
+        1.31553,
+        1.31553
       ],
       "license": "CC0-1.0",
       "author": "Ulan Cabanilla",
@@ -3206,14 +3216,14 @@
       "zone": "zone-village",
       "target": "village-yard-storage",
       "position": [
-        -246,
+        -244,
         0,
         242
       ],
       "scale": [
-        0.147057,
-        0.147057,
-        0.147057
+        1.47057,
+        1.47057,
+        1.47057
       ],
       "license": "CC0-1.0",
       "author": "PierreB3D",
@@ -3476,9 +3486,9 @@
         -248
       ],
       "scale": [
-        0.078662,
-        0.078662,
-        0.078662
+        0.78662,
+        0.78662,
+        0.78662
       ],
       "license": "CC0-1.0",
       "author": "Rob Tuytel",
@@ -3494,9 +3504,9 @@
         -257
       ],
       "scale": [
-        0.100065,
-        0.100065,
-        0.100065
+        1.00065,
+        1.00065,
+        1.00065
       ],
       "license": "CC0-1.0",
       "author": "Rico Cilliers",
@@ -3512,9 +3522,9 @@
         -246
       ],
       "scale": [
-        0.148167,
-        0.148167,
-        0.148167
+        1.48167,
+        1.48167,
+        1.48167
       ],
       "license": "CC0-1.0",
       "author": "Greg Zaal, Jenelle van Heerden",

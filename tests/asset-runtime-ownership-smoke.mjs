@@ -40,7 +40,7 @@ const document = {
     { bufferView: 0, byteOffset: 0, componentType: 5126, count: 3, type: "VEC3", min: [0, 0, 0], max: [1, 1, 0] },
     { bufferView: 0, byteOffset: 12, componentType: 5126, count: 3, type: "VEC3" },
     { bufferView: 1, componentType: 5123, count: 3, type: "SCALAR" },
-    { bufferView: 2, componentType: 5126, count: 3, type: "VEC3" }
+    { bufferView: 2, componentType: 5126, count: 3, type: "VEC3", min: [0, 0, 0], max: [0, 0.25, 0] }
   ],
   meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1 }, indices: 2, targets: [{ POSITION: 3 }] }] }],
   nodes: [{ mesh: 0, name: "ownership-test-triangle" }],

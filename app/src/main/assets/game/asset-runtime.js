@@ -104,14 +104,17 @@
   }
 
   function loadKTX2(id, renderer, zoneId, maxDimension) {
-    var zone = zoneId || "global";
+    var zone = zoneId || "global", startedAt = epoch(zone);
     if (decodedTextures.has(id)) {
       decodedTextures.get(id).zones.add(zone);
       return Promise.resolve(decodedTextures.get(id).texture);
     }
     if (textureLoads.has(id)) {
       textureLoadZones.get(id).add(zone);
-      return textureLoads.get(id);
+      return textureLoads.get(id).then(function (texture) {
+        if (epoch(zone) !== startedAt) throw new Error("Зона выгружена во время декодирования текстуры: " + zone);
+        return texture;
+      });
     }
     textureLoadZones.set(id, new Set([zone]));
     var task = Promise.all([getKTX2Loader(renderer), global.AssetManager.get(id)]).then(function (parts) {
@@ -138,7 +141,10 @@
     textureLoads.set(id, task);
     task.then(function () { textureLoads.delete(id); textureLoadZones.delete(id); },
       function () { textureLoads.delete(id); textureLoadZones.delete(id); });
-    return task;
+    return task.then(function (texture) {
+      if (epoch(zone) !== startedAt) throw new Error("Зона выгружена во время декодирования текстуры: " + zone);
+      return texture;
+    });
   }
 
   function requiresKTX2(data) {

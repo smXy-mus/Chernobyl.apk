@@ -236,6 +236,9 @@ assert.equal(world.colliders.some(collider=>collider.id===streamedShedColliderId
 assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),false,
              "village shed collider remained active after its zone was released");
 assert.ok(world.powerPlant&&world.powerPlant.name==="chernobyl-npp-distant-silhouette","distant Chernobyl plant landmark missing");
+const nppGround=world.powerPlant.getObjectByName("chernobyl-npp-distant-ground");
+assert.ok(nppGround&&nppGround.geometry.parameters.width===300&&nppGround.geometry.parameters.height===280,
+          "distant NPP landmark must have a ground patch beyond the central 900 m plane");
 assert.ok(world.powerPlant.position.x>450&&world.powerPlant.position.z>500,"plant skyline must sit south-east beyond the cargo quay footprint");
 const reactorShell=world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement");
 assert.ok(reactorShell&&reactorShell.geometry.attributes.position.count>0,"Unit 4 confinement silhouette geometry missing");
@@ -627,4 +630,5 @@ assert.ok(stairBench.every(item=>item.position[2]<-315&&item.position[2]>-329),
           "apartment stairwell props must be inside the outer-estate residential slab");
 placementWorld.dispose();
 player.dispose();world.dispose();
+assert.equal(scene.getObjectByName("chernobyl-npp-distant-ground"),undefined,"world disposal must remove the remote NPP ground patch");
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, KTX2 material overrides and optional-asset startup fallback: PASS");

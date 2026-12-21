@@ -82,6 +82,7 @@ Keep procedural audio only for the narrow permitted cases (ambient music bed and
 - Poly Haven [Island Tree 03](https://polyhaven.com/a/island_tree_03) is CC0, but is also about 5 million triangles and about 348 MB.
 - Poly Haven [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) is CC0, but the published scene is about 8 million triangles and about 957 MB.
 - The reviewed Kenney Nature Kit trees are lightweight, but their flat/simple geometry is not suitable as the main close-range leafy canopy for this project's visual target.
+- Poly Haven [Shrub 03](https://polyhaven.com/a/shrub_03) is a plausible shrub candidate: the source page lists 17K triangles, a 15.67 MB download, CC0 and LODs. It is not admitted yet because the exact glTF variant/revision, downloaded bytes, materials/alpha behavior and in-game fit have not been checked.
 
 **Resolution**
 Do not import these high-poly tree scenes unchanged, and do not use the very low-detail pack trees as the main near-player canopy merely to increase the asset count. Keep them as rejected candidates until a verified lower-cost LOD/decimation pipeline and a visual review demonstrate that the exported GLB meets mobile memory, download and silhouette budgets. The existing procedural birch/poplar canopy remains a known temporary non-compliant blockout and must be replaced with sourced, reviewed vegetation assets.

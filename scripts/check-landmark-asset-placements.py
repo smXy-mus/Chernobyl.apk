@@ -269,4 +269,48 @@ require(float(hut_parts["hut-window-reveal-top-0"]["translation"][2]) <
         float(hut_parts["hut-window-0"]["translation"][2]),
         "Woodland hut window reveal must remain behind the glass")
 
-print("Landmark asset anchors, roofline details, Avangard gate and School No.1 court and village shed roof and woodland hut, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")
+
+# The expanded village yard receives a coherent rural prop cluster. Guard both
+# the streaming zone and the distinctive geometry so a future generator edit
+# cannot silently replace these pieces with empty placeholders.
+village_asset_specs = {
+    "village-yard-picket-fence-run": {
+        "position": (-282.0, 0.0, 226.0),
+        "parts": {"fence-post-0", "fence-post-8", "fence-top-rail-0",
+                  "fence-bottom-rail-7", "fence-picket-0", "fence-picket-30"},
+    },
+    "village-outdoor-masonry-stove": {
+        "position": (-294.0, 0.0, 194.0),
+        "parts": {"masonry-body", "firebox-shadow", "cooktop-slab",
+                  "chimney-stack", "chimney-cap"},
+    },
+    "village-cellar-entry-hatch": {
+        "position": (-267.0, 0.0, 213.0),
+        "parts": {"left-retaining-cheek", "right-retaining-cheek",
+                  "left-hatch-door", "right-hatch-door", "front-step"},
+    },
+    "village-garden-tool-rack": {
+        "position": (-257.0, 0.0, 223.0),
+        "parts": {"rack-top-rail", "tool-handle-0", "shovel-blade",
+                  "rake-head", "fork-head"},
+    },
+    "village-roadside-route-board": {
+        "position": (-236.0, 0.0, 205.0),
+        "parts": {"left-sign-post", "right-sign-post", "sign-backboard",
+                  "sign-face", "rain-cap"},
+    },
+}
+for asset_id, expected in village_asset_specs.items():
+    require(asset_id in ASSETS, f"village prop {asset_id} is missing")
+    require_zone(asset_id, "zone-village")
+    require_position(asset_id, expected["position"], tolerance=0.01)
+    parts = ASSETS[asset_id]["parts"]
+    part_names = {part["name"] for part in parts}
+    missing = expected["parts"] - part_names
+    require(not missing, f"{asset_id}: missing geometry parts {sorted(missing)}")
+    require(all(part["material"] in MODULE.MATS for part in parts),
+            f"{asset_id}: references an undefined material")
+    require(len(parts) >= len(expected["parts"]),
+            f"{asset_id}: geometry definition is unexpectedly sparse")
+
+print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

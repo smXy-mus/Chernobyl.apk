@@ -114,6 +114,7 @@ export class AudioMixer {
     return this._noiseBurst(.17,260,.105,"lowpass");
   }
   playRadioStatic(){return this._noiseBurst(.72,1450,.075,"bandpass");}
+  playFireCrackle(){if(!this.available)return false;const low=this._noiseBurst(.045,1050,.022,"bandpass");const high=this._noiseBurst(.028,3200,.018,"highpass");return low||high;}
   playDistantCreak(){
     if(!this.available)return false;
     try{

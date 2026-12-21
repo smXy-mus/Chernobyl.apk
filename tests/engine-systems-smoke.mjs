@@ -526,6 +526,7 @@ placementWorld.releaseZone("facade-placement-zone");
 assert.equal(placementWorld.colliders.length,0,"zone release must remove all batched collision proxies");
 assert.equal(placementScene.getObjectByName(facadeInstances.name),null,"zone release must remove batched facade instances");
 const runtimePlacementManifest=JSON.parse(await readFile(new URL("../assets/manifest/runtime-assets.json",import.meta.url),"utf8"));
+assert.equal(runtimePlacementManifest.version,53,"runtime placement manifest version drifted");
 const facadeMetadata=runtimePlacementManifest.localAssets;
 for(const [path,count] of [
   ["models/environment/residential-balcony-stack-kit.gltf",16],
@@ -536,11 +537,60 @@ for(const [path,count] of [
   ["models/environment/park-trash-bin.gltf",8],
   ["models/environment/bus-stop-shelter.gltf",4],
   ["models/environment/soviet-road-sign.gltf",6],
-  ["models/environment/street-bollard.gltf",18]
+  ["models/environment/street-bollard.gltf",18],
+  ["models/environment/woodland-dead-shrub.gltf",10],
+  ["models/environment/woodland-stump-cluster.gltf",8],
+  ["models/environment/utility-pole.gltf",6],
+  ["models/environment/woodland-concrete-culvert.gltf",3],
+  ["models/environment/electrical-transformer.gltf",2],
+  ["models/environment/industrial-pipe-rack.gltf",4],
+  ["models/environment/wooden-pallet.gltf",8],
+  ["models/environment/broken-fence-panel.gltf",6],
+  ["models/environment/industrial-cable-reel.gltf",5],
+  ["models/environment/industrial-drum-stack.gltf",5],
+  ["models/environment/industrial-valve-assembly.gltf",4],
+  ["models/environment/industrial-damaged-cabinet.gltf",4],
+  ["models/environment/industrial-concrete-pipe.gltf",6],
+  ["models/environment/industrial-steel-drum.gltf",11],
+  ["models/environment/village-fence-gate.gltf",12],
+  ["models/environment/village-yard-gate.gltf",6],
+  ["models/environment/village-well.gltf",4],
+  ["models/environment/village-woodpile.gltf",6],
+  ["models/environment/village-wash-tub.gltf",6],
+  ["models/environment/village-yard-shed-kit.gltf",3],
+  ["models/environment/railway-signal.gltf",5],
+  ["models/environment/railway-platform-shelter.gltf",3],
+  ["models/environment/railway-platform-bench.gltf",5],
+  ["models/environment/railway-crossing-barrier.gltf",4],
+  ["models/environment/railway-trackside-cabinet.gltf",4],
+  ["models/environment/railway-platform-clock.gltf",3],
+  ["models/environment/drainage-grate.gltf",5],
+  ["models/environment/drainage-ladder.gltf",4],
+  ["models/environment/drainage-concrete-steps.gltf",4],
+  ["models/environment/drainage-bank-ladder.gltf",4],
+  ["models/environment/riverside-reed-cluster.gltf",5],
+  ["models/environment/school-desk.gltf",6],
+  ["models/environment/classroom-chair.gltf",6],
+  ["models/environment/school-locker.gltf",5],
+  ["models/environment/school-blackboard.gltf",2],
+  ["models/environment/school-corridor-door.gltf",3],
+  ["models/environment/school-wall-radiator.gltf",3],
+  ["models/environment/school-coat-hooks.gltf",3],
+  ["models/environment/stair-handrail.gltf",4],
+  ["models/environment/stairwell-window-frame.gltf",4],
+  ["models/environment/apartment-stairwell-bench.gltf",2],
+  ["models/environment/apartment-stairwell-mail-slot.gltf",4],
+  ["models/environment/apartment-balcony-railing.gltf",11]
 ]){
   assert.equal(facadeMetadata[path]?.batchInstances,true,path+" must use batched static instances");
   assert.equal(facadeMetadata[path]?.placements?.length,count,path+" placement count drifted");
 }
+const schoolDesks=facadeMetadata["models/environment/school-desk.gltf"].placements;
+assert.ok(schoolDesks.every(item=>item.position[2]<-400&&item.position[2]>-421),
+          "school desks must be inside the outer-estate school footprint, not floating on the boulevard");
+const stairBench=facadeMetadata["models/environment/apartment-stairwell-bench.gltf"].placements;
+assert.ok(stairBench.every(item=>item.position[2]<-315&&item.position[2]>-329),
+          "apartment stairwell props must be inside the outer-estate residential slab");
 placementWorld.dispose();
 player.dispose();world.dispose();
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, KTX2 material overrides and optional-asset startup fallback: PASS");

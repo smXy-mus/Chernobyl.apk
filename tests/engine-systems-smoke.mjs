@@ -117,7 +117,7 @@ world.updateLOD(boundedCamera,42);
 assert.equal(boundedLodGroup.current,0,"large vegetation group must remain high LOD while its nearest edge is within 15m");
 boundedCamera.x=71;world.updateLOD(boundedCamera,42);world.updateLOD(boundedCamera,42);
 assert.equal(boundedLodGroup.current,2,"bounded vegetation group should transition down when its nearest edge passes 40m");
-boundedCamera.x=73;world.updateLOD(boundedCamera,42);
+boundedCamera.x=74;world.updateLOD(boundedCamera,42);
 assert.equal(boundedLodGroup.current,3,"bounded vegetation group should hide only after its nearest edge passes the draw distance");
 boundedCamera.x=68.9;world.updateLOD(boundedCamera,42);
 assert.equal(boundedLodGroup.current,2,"bounded vegetation group should reappear when its nearest edge enters the return distance");

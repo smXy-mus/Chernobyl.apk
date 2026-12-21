@@ -569,6 +569,18 @@ solid_prop_specs = {
         "parts": {"pipe-horizontal", "flange-left", "flange-right", "valve-body",
                   "valve-stem", "valve-wheel", "support-left", "support-right"},
     },
+    "apartment-door-frame": {
+        "zone": "zone-start", "position": (-5.0, 0.0, -12.0),
+        "parts": {"door-leaf", "frame-left", "frame-right", "frame-top", "handle"},
+    },
+    "stair-handrail": {
+        "zone": "zone-estate", "position": (15.0, 0.0, -360.0),
+        "parts": {"upright-left", "upright-right", "top-rail", "lower-rail"},
+    },
+    "woodland-stump-cluster": {
+        "zone": "zone-woodland", "position": (-272.0, 0.0, -250.0),
+        "parts": {"stump-a", "stump-b", "branch-a", "branch-b"},
+    },
     "park-bench-broken": {
         "zone": "zone-start", "position": (5.0, 0.0, -32.0),
         "parts": {"seat-left", "seat-right", "back", "leg-left", "leg-right"},

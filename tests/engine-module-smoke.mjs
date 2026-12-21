@@ -289,6 +289,10 @@ globalThis.window = {
 };
 const mixer = new AudioMixer();
 mixer.ambienceActive = true;
+const fireCrackleCalls=[];
+mixer._noiseBurst=(duration,cutoff,volume,type)=>{fireCrackleCalls.push({duration,cutoff,volume,type});return true;};
+assert.equal(mixer.playFireCrackle(),true,"fire crackle effect should schedule");
+assert.equal(fireCrackleCalls.length,2,"fire crackle should layer low and high transient noise");
 for (const zone of ["zone-woodland", "zone-industrial", "zone-village", "zone-railway", "zone-drainage", "zone-estate", "zone-start"]) {
   assert.equal(await mixer.setAmbienceZone(zone), true, zone + " ambience transition failed");
   assert.equal(mixer.ambienceZone, zone, zone + " was not selected");

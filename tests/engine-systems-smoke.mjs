@@ -535,7 +535,7 @@ const sourceAssetManifest=JSON.parse(await readFile(new URL("../assets/manifest/
 const expectedManifestVersion=Math.max(runtimePlacementManifest.version,sourceAssetManifest.version);
 assert.ok(runtimePlacementManifest.version>=53,"runtime placement manifest version drifted");
 const generatedManifestSource=await readFile(new URL("../app/src/main/assets/manifest.js",import.meta.url),"utf8");
-const generatedManifest=JSON.parse(generatedManifestSource.replace(/^.*?window\\.ASSET_MANIFEST\\s*=\\s*/s,"").replace(/;\\s*$/,""));
+const generatedManifest=JSON.parse(generatedManifestSource.replace(/^.*?window\.ASSET_MANIFEST\s*=\s*/s,"").replace(/;\s*$/,""));
 assert.equal(generatedManifest.version,expectedManifestVersion,"generated app manifest must use the highest source/runtime manifest version");
 const facadeMetadata=runtimePlacementManifest.localAssets;
 for(const [path,count] of [

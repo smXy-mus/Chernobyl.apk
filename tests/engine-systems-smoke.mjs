@@ -599,6 +599,15 @@ assert.ok(rustTargets.includes("oxidized-steel"),
           "rust PBR maps must target the authored balcony and steel facade material");
 assert.ok(concreteTargets.includes("concrete"),
           "concrete PBR maps must target the sixteen-storey tower concrete material");
+const scopedPlaster=generatedManifest.assets.find(asset=>asset.id==="surface-plaster001-color")?.targetsByZone||{};
+const scopedConcrete=generatedManifest.assets.find(asset=>asset.id==="surface-concrete043b-color")?.targetsByZone||{};
+assert.ok(scopedPlaster["zone-start"]?.includes("dirty-concrete")&&scopedPlaster["zone-estate"]?.includes("outer-estate-slab-0-shell"),
+          "plaster PBR overrides must be scoped to the zone that owns each facade");
+assert.ok(scopedConcrete.global?.includes("pripyat-ground")&&!scopedConcrete["zone-start"],
+          "the global ground texture must stay in the always-loaded zone, not a streamed district");
+const globalManifestZone=generatedManifest.zones.find(zone=>zone.id==="global");
+assert.ok(globalManifestZone?.assets.includes("surface-concrete043b-color"),
+          "the global world ground PBR map must be included in the global zone");
 const facadeMetadata=runtimePlacementManifest.localAssets;
 for(const [path,count] of [
   ["models/environment/residential-balcony-stack-kit.gltf",16],

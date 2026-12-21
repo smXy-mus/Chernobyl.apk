@@ -682,7 +682,7 @@ ASSETS = {
     "village-yard-shed-kit": {
         "zone": "zone-village", "target": "village-house-0",
         "description": "Weathered rural plank shed with a split sheet-metal roof, detailed door and window hardware, gutter, downpipe and banded rain barrel; static exterior scenery.",
-        "collider": {"type": "aabb", "min": [-2.42, 0.0, -2.14], "max": [3.20, 3.27, 2.26]},
+        "collider": {"type": "aabb", "min": [-2.42, 0.0, -2.20], "max": [3.20, 3.27, 2.26]},
         "parts": [
             part("shed-floor", "dirty-concrete", [0, .12, 0], [4.8, .24, 3.8]),
             part("shed-rear-wall", "weathered-wood", [0, 1.35, -1.78], [4.5, 2.5, .16]),

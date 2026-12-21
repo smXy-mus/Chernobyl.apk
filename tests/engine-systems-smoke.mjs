@@ -188,8 +188,9 @@ world.manifest={
 };
 const streamedWheelZone=await world.loadZone("zone-start");
 assert.equal(streamedWheelZone.loaded,true,"central zone did not finish loading the Ferris wheel asset");
-assert.deepEqual(streamedWheelGroup.position.toArray(),[21,0,-48],"Ferris wheel GLTF did not receive its manifest position");
-assert.equal(streamedWheelGroup.userData.runtimeAssetUrl,"models/environment/pripyat-ferris-wheel-landmark-kit.gltf","Ferris wheel did not enter the offline model runtime");
+const streamedWheelObject=streamedWheelZone.objects[0];
+assert.deepEqual(streamedWheelObject.position.toArray(),[21,0,-48],"Ferris wheel GLTF clone did not receive its manifest position");
+assert.equal(streamedWheelObject.userData.runtimeAssetUrl,"models/environment/pripyat-ferris-wheel-landmark-kit.gltf","Ferris wheel did not enter the offline model runtime");
 world.releaseZone("zone-start");
 const streamedShedId="village-yard-shed-kit";
 const streamedShedGroup=new THREE.Group();
@@ -215,7 +216,8 @@ assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),false,
              "shed collision must be owned by the streamed GLTF, not a duplicate static box");
 const streamedShedZone=await world.loadZone("zone-village");
 assert.equal(streamedShedZone.loaded,true,"village shed zone did not finish loading");
-assert.deepEqual(streamedShedGroup.position.toArray(),[-306,0,202],"village shed GLTF did not receive its manifest position");
+const streamedShedObject=streamedShedZone.objects[0];
+assert.deepEqual(streamedShedObject.position.toArray(),[-306,0,202],"village shed GLTF clone did not receive its manifest position");
 assert.equal(world.colliders.length,collidersBeforeShed+1,"GLTF AABB collider was not registered from node userData");
 assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),true,
              "streamed village shed GLTF collider must block player traversal");

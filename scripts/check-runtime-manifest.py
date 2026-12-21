@@ -192,7 +192,67 @@ def validate_glb(path):
         for node in scene.get("nodes", []):
             if not (0 <= int(node) < len(nodes)):
                 raise SystemExit(f"GLB scene references an invalid node: {path}")
-    return len(nodes)
+    return document
+
+
+def validate_polyhaven_physical_scale(url, metadata, document):
+    """Reject GLB props that are miniature or oversized in the game's metre units."""
+    position_indices = {
+        primitive.get("attributes", {}).get("POSITION")
+        for mesh in document.get("meshes", [])
+        for primitive in mesh.get("primitives", [])
+        if isinstance(primitive.get("attributes", {}).get("POSITION"), int)
+    }
+    accessors = [
+        document.get("accessors", [])[index]
+        for index in sorted(position_indices)
+        if 0 <= index < len(document.get("accessors", [])) and
+        document["accessors"][index].get("type") == "VEC3" and
+        isinstance(document["accessors"][index].get("min"), list) and
+        len(document["accessors"][index]["min"]) == 3 and
+        isinstance(document["accessors"][index].get("max"), list) and
+        len(document["accessors"][index]["max"]) == 3
+    ]
+    if not accessors:
+        raise SystemExit(f"Poly Haven GLB has no measurable POSITION bounds: {url}")
+    scale = metadata.get("scale", 1.0)
+    scale = scale if isinstance(scale, list) else [scale] * 3
+    if len(scale) != 3:
+        raise SystemExit(f"Poly Haven GLB has invalid 3D scale: {url}")
+    lower_bounds = [
+        min(float(accessor["min"][axis]) for accessor in accessors)
+        for axis in range(3)
+    ]
+    upper_bounds = [
+        max(float(accessor["max"][axis]) for accessor in accessors)
+        for axis in range(3)
+    ]
+    dimensions = [
+        (upper_bounds[axis] - lower_bounds[axis]) * float(scale[axis])
+        for axis in range(3)
+    ]
+    largest = max(dimensions)
+    if not 0.30 <= largest <= 3.0:
+        raise SystemExit(
+            f"Poly Haven model has implausible physical size {largest:.3f} m "
+            f"(dimensions {[round(value, 3) for value in dimensions]}): {url}"
+        )
+    if url.endswith(("plastic_monobloc_chair_01.glb", "plastic_crate_01.glb")):
+        position = metadata.get("position")
+        if not isinstance(position, list) or len(position) != 3:
+            raise SystemExit(f"Village roadside prop lacks a 3D position: {url}")
+        world_min_x = float(position[0]) + lower_bounds[0] * float(scale[0])
+        world_max_x = float(position[0]) + upper_bounds[0] * float(scale[0])
+        world_min_z = float(position[2]) + lower_bounds[2] * float(scale[2])
+        world_max_z = float(position[2]) + upper_bounds[2] * float(scale[2])
+        lane = (-253.0, -247.0, 162.5, 307.5)
+        if (world_min_x < lane[1] and world_max_x > lane[0] and
+                world_min_z < lane[3] and world_max_z > lane[2]):
+            raise SystemExit(
+                f"Village prop blocks the 6 m main lane after scale/placement: {url} "
+                f"[{world_min_x:.2f}, {world_max_x:.2f}, {world_min_z:.2f}, {world_max_z:.2f}]"
+            )
+    print(f"Physical scale: {url} -> {[round(value, 2) for value in dimensions]} m")
 
 
 def main():
@@ -302,8 +362,13 @@ def main():
                 stats = gltf_complexity(path)
                 model_complexity.append((item["id"], stats))
         elif item.get("format") == "glb":
-            node_count = validate_glb(path)
+            document = validate_glb(path)
+            node_count = len(document.get("nodes", []))
             print(f"Validated GLB: {item['id']} ({node_count} nodes; embedded resources only)")
+            if relative.as_posix().startswith("models/polyhaven/"):
+                validate_polyhaven_physical_scale(relative.as_posix(),
+                                                  local_metadata.get(relative.as_posix(), {}),
+                                                  document)
     model_stats_by_id = {
         asset_id: stats for asset_id, stats in model_complexity
     }

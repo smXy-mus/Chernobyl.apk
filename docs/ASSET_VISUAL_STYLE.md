@@ -1,0 +1,46 @@
+# CHERNOBYL_FP — visual asset direction and source screening
+
+**Visual target:** grounded, weathered, overcast Eastern-European exclusion-zone realism, using the user's S.T.A.L.K.E.R.-style reference image as an art-direction cue. This is a material, lighting and environment target—not a request to reproduce another game's protected assets.
+
+## Visual acceptance profile
+
+- **Palette:** low-saturation olive, dirty concrete gray, oxidized brown, faded paint and cold overcast sky. Avoid clean saturated greens and bright toy-like materials.
+- **Ground:** broken/dark asphalt, damp soil, muddy tracks, puddles and wet concrete. Wetness must come from the selected PBR maps/material response and scene lighting, not a flat blue tint.
+- **Vegetation:** varied deciduous silhouettes, slender pale trunks where appropriate, irregular branch/canopy profiles, dead branches, scrub and sparse dry grass. Avoid repeated identical rounded crowns.
+- **Architecture:** aged plaster, exposed concrete, stained masonry, oxidized steel, faded paint, dusty/broken glazing and weathered timber.
+- **Atmosphere:** overcast diffuse light, restrained fog, distant atmospheric falloff, localized practical lights and readable near-field contrast.
+- **Mobile budget:** source GLB, exact file revision, byte size, triangle count, material/texture count and LOD availability must be recorded before admission. Reuse decoded geometry/materials for instances. Do not accept a high-poly source unchanged merely because it looks realistic.
+- **Close-range quality:** preserve detailed near-player geometry and texture response across quality presets; reduce far detail through the existing LOD/visibility system, not by making all nearby objects crude.
+
+## New ambientCG texture candidates
+
+All four pages identify CC0 PBR materials. These are **research candidates only**: no archive has been downloaded in this pass, no exact byte size/SHA-256 has been measured locally, no KTX2 output exists, and none is enabled or counted in the runtime catalog.
+
+| Role | Source page | Proposed 1K archive URL | Published 1K JPG archive size | Why it fits | State |
+|---|---|---|---:|---|---|
+| Dark rain-wet asphalt | [Asphalt 025 C](https://ambientcg.com/view?id=Asphalt025C) | https://ambientcg.com/get?file=Asphalt025C_1K-JPG.zip | about 8 MB | Explicitly tagged Asphalt / Dark / Rain / Wet; useful for road and parking-lot surfaces | Candidate; inspect map channels and visual scale |
+| Damp muddy ground | [Ground 025](https://ambientcg.com/view?id=Ground025) | https://ambientcg.com/get?file=Ground025_1K-JPG.zip | about 9 MB | Explicitly tagged Brown / Clay / Dirt / Mud / Wet; suitable for forest tracks and disturbed soil | Candidate; inspect tiling and wetness |
+| Detailed tree bark | [Bark 014](https://ambientcg.com/view?id=Bark014) | https://ambientcg.com/get?file=Bark014_1K-JPG.zip | about 8 MB | Photogrammetry bark surface with tree/forest tags; candidate for close trunk materials | Candidate; inspect scale and channel completeness |
+| Mossy bark / organic surface | [Bark 016](https://ambientcg.com/view?id=Bark016) | https://ambientcg.com/get?file=Bark016_1K-JPG.zip | about 9 MB | Newer mossy surface useful for damp, aged woodland details | Candidate; confirm the actual map set and whether it is bark-appropriate |
+
+Source pages list rounded archive sizes; these are not measured file sizes. The source pages state ambientCG materials are CC0. Keep the source page, archive URL, creator/license metadata, measured bytes and SHA-256 in the final source registry after download.
+
+## Rejected / not admitted model leads
+
+- Current Poly Haven leafy tree scenes screened in DEC-06 are not admitted unchanged because their published triangle counts and archive sizes exceed the intended mobile budget.
+- Lightweight low-poly tree listings found outside the source allowlist in Part 2/addendum are not admitted, even where a listing claims CC0. Do not bypass the project's approved source policy to fill the tree count.
+- A source-page claim or search snippet is not a substitute for downloading, inspecting the actual GLB, checking the license, measuring triangles/materials/textures and viewing the silhouette in the game.
+
+## Admission checklist
+
+1. Source is one of the approved Part 2/addendum sources and the license is verified on the source page.
+2. Exact downloadable file and immutable revision/version are known.
+3. Downloaded bytes, SHA-256, archive contents and final runtime output are measured.
+4. For models: GLB validity, triangle count, dimensions, material/texture count, alpha usage, LODs and Android memory impact are checked.
+5. For textures: matching color/normal/roughness/AO channels are checked; 1K/2K resolution is selected for the actual camera distance; output is converted to KTX2 and size/hash are recorded.
+6. Asset is placed on a named world mesh/zone, visually reviewed against the target profile, then added to the generated manifest/catalog.
+7. CI source/provenance/catalog checks pass. Only then can the asset be called admitted or shipped.
+
+## Scope note
+
+This document does not authorize weapon or weapon-model work. The asset effort remains focused on vegetation, ground, buildings, weathering, props, materials, lighting and ambient environment.

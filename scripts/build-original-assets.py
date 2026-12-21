@@ -468,6 +468,7 @@ ASSETS = {
     "drainage-ladder": {
         "zone": "zone-drainage", "target": "drainage-maintenance-ladders",
         "description": "Fixed maintenance ladder section for the concrete drainage channel, static scenery.",
+        "collider": {"type": "aabb", "min": [-0.465, 0.0, -0.05], "max": [0.465, 2.70, 0.05]},
         "parts": [
             part("rail-left", "oxidized-steel", [-.42, 1.35, 0], [.09, 2.7, .10]),
             part("rail-right", "oxidized-steel", [.42, 1.35, 0], [.09, 2.7, .10]),
@@ -821,6 +822,7 @@ ASSETS = {
     "woodland-concrete-culvert": {
         "zone": "zone-woodland", "target": "woodland-drainage-culverts",
         "description": "Short concrete drainage culvert mouth with dark recessed opening.",
+        "collider": {"type": "aabb", "min": [-1.125, -0.01, -0.23], "max": [1.125, 1.57, 0.39]},
         "parts": [
             part("outer-ring", "concrete", [0,.72,0], [2.1,1.45,.42]),
             part("opening", "dark-rubber", [0,.66,.23], [1.25,1.05,.05]),
@@ -967,6 +969,7 @@ ASSETS = {
     "drainage-bank-ladder": {
         "zone": "zone-drainage", "target": "drainage-maintenance-ladders",
         "description": "Second fixed maintenance ladder segment with concrete wall anchors.",
+        "collider": {"type": "aabb", "min": [-0.51, 0.0, -0.23], "max": [0.51, 2.50, 0.05]},
         "parts": [
             part("rail-left", "oxidized-steel", [-.38,1.25,0], [.08,2.5,.10]),
             part("rail-right", "oxidized-steel", [.38,1.25,0], [.08,2.5,.10]),
@@ -1309,6 +1312,7 @@ ASSETS = {
     "meteor-hydrofoil-static-display": {
         "zone": "zone-drainage", "target": "pripyat-riverport-waterfront",
         "description": "Static low-poly Soviet-era Meteor hydrofoil silhouette as a riverside navigation landmark; non-interactive scenery.",
+        "collider": {"type": "aabb", "min": [-8.0, -0.72, -1.75], "max": [8.10, 2.96, 1.75]},
         "parts": [
             part("hydrofoil-hull", "river-water-dark", [0, 1.05, 0], [16.0, 1.25, 3.5]),
             part("bow-upper", "faded-cream", [6.2, 1.55, 0], [3.4, .62, 2.75], rotation_y=0.16),

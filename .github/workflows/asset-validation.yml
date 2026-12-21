@@ -39,6 +39,7 @@ jobs:
           node --experimental-default-type=module --input-type=module -e 'Promise.all([import("./app/src/main/assets/lib/three.module.js"),import("./app/src/main/assets/lib/three/addons/loaders/KTX2Loader.js"),import("./app/src/main/assets/lib/three/addons/loaders/GLTFLoader.js"),import("./app/src/main/assets/lib/three/addons/loaders/DRACOLoader.js"),import("./app/src/main/assets/lib/three/addons/loaders/RGBELoader.js"),import("./app/src/main/assets/lib/three/addons/libs/meshopt_decoder.module.js")]).then(()=>console.log("Three.js r160 and local addon imports: PASS"))'
           node --experimental-default-type=module tests/engine-module-smoke.mjs
           node --experimental-default-type=module tests/engine-systems-smoke.mjs
+          node --experimental-default-type=module tests/asset-runtime-ownership-smoke.mjs
           node --experimental-default-type=module tests/viewmodel-smoke.mjs
           node --experimental-default-type=module tests/quest-manager-smoke.mjs
       - name: Check Android and G88 runtime contracts
@@ -52,6 +53,7 @@ jobs:
           node --check tests/run-asset-tests.mjs
           node --check tests/engine-module-smoke.mjs
           node --check tests/engine-systems-smoke.mjs
+          node --check tests/asset-runtime-ownership-smoke.mjs
           node --check tests/quest-manager-smoke.mjs
       - name: Check download scripts
         run: |

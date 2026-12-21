@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import * as THREE from "../app/src/main/assets/lib/three.module.js";
+
+globalThis.ProgressEvent = class ProgressEvent extends Event {
+  constructor(type, init = {}) {
+    super(type);
+    this.lengthComputable = init.lengthComputable === true;
+    this.loaded = Number(init.loaded) || 0;
+    this.total = Number(init.total) || 0;
+  }
+};
+
+const positions = new Float32Array([
+  0, 0, 0,
+  1, 0, 0,
+  0, 1, 0
+]);
+const indices = new Uint16Array([0, 1, 2]);
+const binary = new Uint8Array(positions.byteLength + indices.byteLength);
+binary.set(new Uint8Array(positions.buffer), 0);
+binary.set(new Uint8Array(indices.buffer), positions.byteLength);
+const document = {
+  asset: { version: "2.0", generator: "CHERNOBYL asset-runtime ownership smoke test" },
+  buffers: [{
+    byteLength: binary.byteLength,
+    uri: "data:application/octet-stream;base64," + Buffer.from(binary).toString("base64")
+  }],
+  bufferViews: [
+    { buffer: 0, byteOffset: 0, byteLength: positions.byteLength, target: 34962 },
+    { buffer: 0, byteOffset: positions.byteLength, byteLength: indices.byteLength, target: 34963 }
+  ],
+  accessors: [
+    { bufferView: 0, componentType: 5126, count: 3, type: "VEC3", min: [0, 0, 0], max: [1, 1, 0] },
+    { bufferView: 1, componentType: 5123, count: 3, type: "SCALAR" }
+  ],
+  meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1 }] }],
+  nodes: [{ mesh: 0, name: "ownership-test-triangle" }],
+  scenes: [{ nodes: [0] }],
+  scene: 0
+};
+const modelBytes = new TextEncoder().encode(JSON.stringify(document)).buffer;
+
+let concurrentStarted;
+let releaseConcurrent;
+const concurrentGate = new Promise(resolve => { releaseConcurrent = resolve; });
+const concurrentRequestStarted = new Promise(resolve => { concurrentStarted = resolve; });
+let concurrentRequests = 0;
+let abandonedStarted;
+let releaseAbandoned;
+const abandonedGate = new Promise(resolve => { releaseAbandoned = resolve; });
+const abandonedRequestStarted = new Promise(resolve => { abandonedStarted = resolve; });
+
+globalThis.THREE = THREE;
+globalThis.window = {
+  THREE,
+  AssetManager: {
+    get(id) {
+      if (id === "concurrent-model") {
+        concurrentRequests++;
+        concurrentStarted();
+        return concurrentGate;
+      }
+      if (id === "abandoned-model") {
+        abandonedStarted();
+        return abandonedGate;
+      }
+      return Promise.resolve(modelBytes);
+    }
+  }
+};
+await import("../app/src/main/assets/game/asset-runtime.js");
+const runtime = window.AssetRuntime;
+assert.ok(runtime, "AssetRuntime did not register on window");
+
+function meshGeometry(gltf) {
+  let geometry = null;
+  gltf.scene.traverse(node => { if (node.isMesh) geometry = node.geometry; });
+  assert.ok(geometry, "synthetic GLTF did not produce a mesh geometry");
+  return geometry;
+}
+function meshMaterial(gltf) {
+  let material = null;
+  gltf.scene.traverse(node => { if (node.isMesh) material = node.material; });
+  assert.ok(material, "synthetic GLTF did not produce a mesh material");
+  return material;
+}
+
+// Cached model reuse must return a separate scene clone while keeping shared GPU
+// resources alive until the final zone releases its ownership.
+const zoneA = await runtime.loadGLB("shared-model", { zone: "zone-a" });
+const zoneB = await runtime.loadGLB("shared-model", { zone: "zone-b" });
+assert.notEqual(zoneA.scene, zoneB.scene, "each zone must receive its own scene graph");
+const sharedGeometry = meshGeometry(zoneA);
+assert.equal(meshGeometry(zoneB), sharedGeometry, "scene clones should share decoded geometry");
+const sharedMaterial = meshMaterial(zoneA);
+assert.equal(meshMaterial(zoneB), sharedMaterial, "scene clones should share decoded material");
+let sharedGeometryDisposals = 0, sharedMaterialDisposals = 0;
+sharedGeometry.addEventListener("dispose", () => { sharedGeometryDisposals++; });
+sharedMaterial.addEventListener("dispose", () => { sharedMaterialDisposals++; });
+assert.equal(runtime.getStats().modelCount, 1, "decoded model should be cached once");
+runtime.releaseZone("zone-a");
+assert.equal(sharedGeometryDisposals, 0, "releasing one zone disposed geometry still used by another zone");
+assert.equal(sharedMaterialDisposals, 0, "releasing one zone disposed material still used by another zone");
+assert.equal(runtime.getStats().modelCount, 1, "model cache was evicted before its final zone released it");
+runtime.releaseZone("zone-b");
+assert.equal(sharedGeometryDisposals, 1, "final zone release must dispose shared geometry exactly once");
+assert.equal(sharedMaterialDisposals, 1, "final zone release must dispose shared material exactly once");
+assert.equal(runtime.getStats().modelCount, 0, "final zone release must evict the decoded model");
+
+// Concurrent requests from two zones must share one decode, but return separate
+// scene graphs and retain the decoded resources for the surviving zone.
+const pendingA = runtime.loadGLB("concurrent-model", { zone: "concurrent-a" });
+await concurrentRequestStarted;
+const pendingB = runtime.loadGLB("concurrent-model", { zone: "concurrent-b" });
+runtime.releaseZone("concurrent-a");
+releaseConcurrent(modelBytes);
+const [resultA, resultB] = await Promise.allSettled([pendingA, pendingB]);
+assert.equal(concurrentRequests, 1, "concurrent zone requests decoded the same GLB more than once");
+assert.equal(resultA.status, "rejected", "a zone released during decode must not receive a stale model");
+assert.equal(resultB.status, "fulfilled", "the still-active zone must receive the decoded model");
+const concurrentGeometry = meshGeometry(resultB.value);
+const concurrentMaterial = meshMaterial(resultB.value);
+let concurrentGeometryDisposals = 0, concurrentMaterialDisposals = 0;
+concurrentGeometry.addEventListener("dispose", () => { concurrentGeometryDisposals++; });
+concurrentMaterial.addEventListener("dispose", () => { concurrentMaterialDisposals++; });
+runtime.releaseZone("concurrent-b");
+assert.equal(concurrentGeometryDisposals, 1, "surviving concurrent zone did not release its model geometry");
+assert.equal(concurrentMaterialDisposals, 1, "surviving concurrent zone did not release its model material");
+assert.equal(runtime.getStats().modelCount, 0, "concurrent model cache leaked after all owners released it");
+
+// If every requesting zone leaves while decoding is in flight, the decoded model
+// must be discarded instead of entering the cache without an owner.
+const beforeAbandoned = runtime.getStats().decodedBytes;
+const abandoned = runtime.loadGLB("abandoned-model", { zone: "abandoned-zone" });
+await abandonedRequestStarted;
+runtime.releaseZone("abandoned-zone");
+releaseAbandoned(modelBytes);
+await assert.rejects(abandoned, /Все зоны покинули ресурс во время декодирования модели/);
+assert.equal(runtime.getStats().modelCount, 0, "ownerless in-flight model was retained in the cache");
+assert.equal(runtime.getStats().decodedBytes, beforeAbandoned, "ownerless in-flight model leaked decoded memory");
+
+console.log("AssetRuntime shared GLTF ownership, concurrent zone loading, stale-request cancellation and final-owner disposal: PASS");

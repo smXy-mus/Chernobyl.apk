@@ -87,7 +87,6 @@ export class ViewModel {
     if(this.weaponId==="marksman"){
       this._cylinder(group,metal,.052,.052,.18,[0,H*1.12,-L*.42],seg,[0,0,Math.PI/2]);
       this._cylinder(group,dark,.043,.043,.012,[0,H*1.12,-L*.52],seg,[0,0,Math.PI/2]);
-      box(polymer,[.12,.08,.28],[0,H*.7,L*.02]);
     }else if(this.weaponId!=="pistol"){
       box(dark,[.055,.075,.09],[0,H*.95,-L*.2]);
     }

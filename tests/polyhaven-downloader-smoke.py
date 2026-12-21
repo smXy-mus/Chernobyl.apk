@@ -37,6 +37,28 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-test-") as temp:
     if staged.exists():
         raise AssertionError("staged model remained after successful publication")
 
+    # Simulate a failed copy: the previous model must remain and the hidden stage must be cleaned.
+    failed_stage = root / "failed-stage.glb"
+    failed_stage.write_bytes(b"verified replacement" * 16)
+    original_after_success = output.read_bytes()
+    real_copyfile = MODULE.shutil.copyfile
+    def fail_copy(_source, _destination):
+        raise OSError("simulated interrupted copy")
+    MODULE.shutil.copyfile = fail_copy
+    try:
+        try:
+            MODULE.publish_verified_output(failed_stage, output)
+        except OSError:
+            pass
+        else:
+            raise AssertionError("copy failure should abort publication")
+    finally:
+        MODULE.shutil.copyfile = real_copyfile
+    if output.read_bytes() != original_after_success:
+        raise AssertionError("copy failure modified the previously published model")
+    if (output.parent / ("." + output.name + ".staging")).exists():
+        raise AssertionError("hidden staging file was not cleaned after copy failure")
+
     # All 21 selected model definitions must be mandatory for a successful package build.
     expected_ids = {item["id"] for item in MODULE.ASSETS}
     if MODULE.REQUIRED_ASSET_IDS != expected_ids or len(expected_ids) != 21:

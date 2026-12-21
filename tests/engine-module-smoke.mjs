@@ -5,6 +5,9 @@ import { PerformanceMonitor } from "../app/src/main/assets/game/engine/core/perf
 const assetRuntimeSource=await readFile(new URL("../app/src/main/assets/game/asset-runtime.js",import.meta.url),"utf8");
 const ktxLoadSource=assetRuntimeSource.slice(assetRuntimeSource.indexOf("function loadKTX2("),assetRuntimeSource.indexOf("function requiresKTX2("));
 assert.ok((ktxLoadSource.match(/epoch\(zone\) !== startedAt/g)||[]).length>=2,"every in-flight KTX2 requester must reject after its owning zone is released");
+const engineSource=await readFile(new URL("../app/src/main/assets/game/engine/index.js",import.meta.url),"utf8");
+assert.match(engineSource,/renderHz:30/,"G88 render pacing must cap every quality preset at 30 FPS");
+assert.doesNotMatch(engineSource,/renderHz:this\.settings\.quality==="high"\?60/,"high quality must not request 60 FPS on the Helio G88 target");
 const autotestSource=await readFile(new URL("../app/src/main/assets/game/engine/test/auto-test.js",import.meta.url),"utf8");
 assert.match(autotestSource,/renderer-pixel-budget/,"in-game autotest must validate the active render target against its preset");
 assert.match(autotestSource,/draw-call-budget/,"in-game autotest must report the 200 draw-call budget when a valid sample exists");

@@ -46,7 +46,7 @@ These boundaries are implemented across the game modules under `app/src/main/ass
 
 ## 4. Rendering budget for Helio G88 / Mali-G52 MP2
 
-The target is 20–30 FPS in ordinary scenes and 15–25 FPS in demanding scenes; these are targets, not measured guarantees. Runtime memory remains 350–450 MiB maximum, including WebView overhead.
+The render loop is capped at 30 FPS on every quality preset. The target is 20–30 FPS in ordinary scenes and 15–25 FPS in demanding scenes; these are targets, not measured guarantees. Runtime memory remains 350–450 MiB maximum, including WebView overhead.
 
 Approved render output dimensions:
 - Low: 1280×720 (720p).

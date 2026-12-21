@@ -102,7 +102,8 @@ try{
   engine._restore(environmentCheckpoint);
   if(!engine.environment.glassBroken||!engine.environment.signToppled||!engine.environment.doorOpen||!engine.environment.cabinetOpen||!engine.environment.alleyLightOn)throw new Error("Environmental interaction states did not survive engine save/restore");
   await new Promise(resolve=>setTimeout(resolve,700));
-  console.warn("[INITIAL DRAW CALL BREAKDOWN] calls="+engine.renderer.info.render.calls+" · "+Array.from(initialRenderedObjects.values()).join(" | "));
+  const initialDrawSummary="initial calls="+engine.renderer.info.render.calls+" · "+Array.from(initialRenderedObjects.values()).join(" | ");
+  console.warn("[INITIAL DRAW CALL BREAKDOWN] "+initialDrawSummary);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   engine.pause();
   const pauseCheckpoint=engine.saves.load("auto");
@@ -136,7 +137,7 @@ try{
   engine.saves.save("slot1","Browser smoke");
   if(!engine.saves.load("slot1"))throw new Error("Save slot round-trip failed");
   const report=await engine.tests.run();
-  if(report.failed)throw new Error("In-app auto-test failed: "+report.results.filter(x=>!x.ok).map(x=>x.name+":"+x.detail).join("; "));
+  if(report.failed)throw new Error("In-app auto-test failed: "+report.results.filter(x=>!x.ok).map(x=>x.name+":"+x.detail).join("; ")+" · "+initialDrawSummary);
   const startZone=engine.world.zones.get("zone-start");
   if(!startZone||!startZone.loaded)throw new Error("Start zone did not complete loading");
   out.textContent="PASS: WebGL2 scene/post shaders, camera/weapon hierarchy, keyboard, touch joystick/buttons, saves, auto-test and zone lifecycle.";

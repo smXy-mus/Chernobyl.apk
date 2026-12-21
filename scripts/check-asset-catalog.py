@@ -77,6 +77,14 @@ for index, row in enumerate(rows, start=1):
     item = expected_by_url.get(filename)
     if item is None:
         continue
+    source_page = item.get("source", "")
+    if isinstance(source_page, str) and (
+        source_page.startswith("https://polyhaven.com/a/")
+        or source_page.startswith("https://ambientcg.com/view?id=")
+    ):
+        direct_url = item.get("sourceFileURL", "")
+        if not isinstance(direct_url, str) or not direct_url.startswith("https://"):
+            errors.append(f"{filename}: sourced third-party asset is missing its exact HTTPS source-file URL")
     expected_zones = ", ".join(
         str(zone) for zone in (item.get("zones") or [item.get("zone", "global")])
     )

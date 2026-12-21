@@ -23,7 +23,9 @@ $Gradle = Join-Path $GradleDir "bin\gradle.bat"
 Write-Host "Preparing local Three.js modules..."
 & (Join-Path $PSScriptRoot "download-three-addons.ps1")
 if ($LASTEXITCODE -ne 0) { throw "Three.js download failed." }
-& $Python (Join-Path $PSScriptRoot "build-original-assets.py") --models-only\nif ($LASTEXITCODE -ne 0) { throw "Original environment model generation failed." }\n& $Python (Join-Path $PSScriptRoot "build-asset-manifest.py")
+& $Python (Join-Path $PSScriptRoot "build-original-assets.py") --models-only
+if ($LASTEXITCODE -ne 0) { throw "Original environment model generation failed." }
+& $Python (Join-Path $PSScriptRoot "build-asset-manifest.py")
 if ($LASTEXITCODE -ne 0) { throw "Asset manifest generation failed." }
 & $Python (Join-Path $PSScriptRoot "check-runtime-manifest.py")
 if ($LASTEXITCODE -ne 0) { throw "Runtime asset validation failed." }

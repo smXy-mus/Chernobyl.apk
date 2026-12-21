@@ -383,9 +383,9 @@
     manifest = global.ASSET_MANIFEST || { version: 1, assets: [], zones: [] };
     if (!Array.isArray(manifest.assets)) manifest.assets = [];
     if (db && typeof db.close === "function") { try { db.close(); } catch (_) {} }
-    if (initializedVersion !== null && initializedVersion !== manifest.version) {
-      memory.clear(); memoryBytes = 0; activeZones.clear();
-    }
+    // A fresh init is a fresh runtime session: do not let zone references from
+    // the previous session keep decoded binary blobs alive indefinitely.
+    memory.clear(); memoryBytes = 0; activeZones.clear();
     cacheApi = null; db = null;
     records.clear();
     manifest.assets.forEach(function (a) { records.set(a.id, a); });

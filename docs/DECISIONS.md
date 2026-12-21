@@ -1,0 +1,71 @@
+# CHERNOBYL_FP — technical decisions and unresolved conflicts
+
+## DEC-01 — Remote first-run download vs Android manifest without INTERNET
+
+**Sources**
+- Part 1: Android manifest must not request INTERNET or unnecessary permissions.
+- Part 3 and Part 2 addendum: first launch downloads assets, stores them persistently, retries failed transfers and then runs offline.
+
+**Conflict**
+A WebView running inside an APK cannot fetch remote HTTP(S) assets if the Android application has no INTERNET permission. The current native shell also blocks WebView network loads. IndexedDB/Cache API can persist data but cannot create network access.
+
+**Current implementation**
+Runtime assets are packaged locally in the APK. The generic asset manager contains retry/download behavior for browser staging and test scenarios; production Android is configured offline-only.
+
+**Proposed default**
+Preserve the explicit Part 1 no-INTERNET rule and make the APK carry the required first-run asset set. Treat “first download” as acquisition/build-time packaging, not an Android runtime network transfer. If remote optional-content downloads are later desired, that requires an explicit change to Part 1 (permission, network security and privacy review), not a silent code change.
+
+**Status:** IN PROGRESS — decision needs explicit user confirmation before changing Android permissions or promising runtime downloads.
+
+## DEC-02 — Exact 2.0-million-pixel High cap vs 1920×1080
+
+**Sources**
+- Earlier persistent graphics requirement: High = 1920×1080; Medium/Low = 1280×720.
+- Part 4: Low cap 1.2 million; Medium and High cap 2.0 million.
+- Existing quality test asserts exact 1920×1080 for High.
+
+**Conflict**
+1920×1080 is 2,073,600 pixels, which exceeds a strict 2,000,000-pixel cap by 73,600 pixels.
+
+**Options to decide**
+- Preserve exact 1080p High and interpret 2.0 M as a rounded budget (actual cap 2,073,600); or
+- Enforce strict 2,000,000 and scale High slightly below 1080p.
+
+**Proposed default**
+Keep the explicitly requested 1920×1080 High target and record the cap as 2,073,600 (the exact pixel count), unless the user prefers strict 2,000,000. Low/Medium remain 1280×720 as previously specified.
+
+**Status:** IN PROGRESS — do not alter quality constants until resolved.
+
+## DEC-03 — Asset sourcing vs procedural world blockout
+
+**Sources**
+- Part 2 and its addendum: do not procedurally generate primary models/textures; use real open packs.
+- Part 4: allows procedural minor details and a code-generated gradient sky.
+- Existing world implementation still creates much of the playable district from procedural primitives and a procedural surface-noise texture.
+
+**Resolution**
+Primary building shells, street furniture, vegetation, props and PBR surface maps must be sourced from verified packs or reviewed original hand-authored assets with explicit provenance. Procedural geometry is restricted to small details, collision helpers, simple sky and effects. The existing procedural district is a temporary blockout, not final compliant content.
+
+**Status:** IN PROGRESS — replace blockout content progressively; do not call the asset phase complete while primary environment content remains procedural.
+
+## DEC-04 — Shadow policy across quality presets
+
+**Sources**
+- Part 4: one directional light, PCFSoft, 1024 shadow map, with presets permitted to change shadow-map size.
+- Existing code: Low disabled/512, Medium 1024, High 2048; renderer uses PCFShadowMap.
+
+**Resolution**
+One directional shadow-casting light remains the invariant. The filter must become PCFSoft. The per-preset shadow resolution must be made explicit and tested; do not assume the existing 2048 High setting is compliant merely because the preset allows a size change.
+
+**Status:** IN PROGRESS — fix renderer and update tests after the intended tier sizes are locked.
+
+## DEC-05 — Audio provenance
+
+**Sources**
+- Part 2 addendum requires pack-sourced main effects and no synthesized speech/core effects.
+- Current audio implementation includes original synthesized ambience/footstep/static/creak cues.
+
+**Resolution**
+Keep procedural audio only for the narrow permitted cases (ambient music bed and rare phantom accents). Replace primary environmental/interaction/footstep/combat effects with verified OGA/Freesound files under CC0 or CC-BY. Store per-file attribution and normalize/convert to OGG mono where positional.
+
+**Status:** IN PROGRESS — current soundscape is a placeholder, not a completed licensed audio set.

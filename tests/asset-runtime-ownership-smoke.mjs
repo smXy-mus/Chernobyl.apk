@@ -118,6 +118,16 @@ assert.equal(sharedMaterialDisposals, 1, "final zone release must dispose shared
 assert.equal(runtime.getStats().modelCount, 0, "final zone release must evict the decoded model");
 assert.equal(runtime.getStats().decodedBytes, 0, "final zone release must return the full interleaved and morph model byte estimate");
 
+// Cached resources must still reject a result if their requesting zone is
+// released synchronously before the Promise continuation receives the clone.
+await runtime.loadGLB("cached-stale-model", { zone: "cached-seed-zone" });
+const cachedStaleRequest = runtime.loadGLB("cached-stale-model", { zone: "cached-stale-zone" });
+runtime.releaseZone("cached-stale-zone");
+await assert.rejects(cachedStaleRequest, /Зона выгружена во время декодирования модели/);
+assert.equal(runtime.getStats().modelCount, 1, "rejecting a stale cached request must preserve the still-owned model");
+runtime.releaseZone("cached-seed-zone");
+assert.equal(runtime.getStats().modelCount, 0, "cached model should be evicted after its final owner releases it");
+
 // Concurrent requests from two zones must share one decode, but return separate
 // scene graphs and retain the decoded resources for the surviving zone.
 const pendingA = runtime.loadGLB("concurrent-model", { zone: "concurrent-a" });
@@ -174,4 +184,4 @@ assert.equal(materialDisposeCount, 1, "first material must be disposed once per 
 assert.equal(materialBDisposeCount, 1, "second material must be disposed once per scene");
 assert.equal(textureDisposeCount, 1, "texture shared by distinct materials must be disposed once per scene");
 
-console.log("AssetRuntime shared GLTF ownership, concurrent zone loading, stale-request cancellation, final-owner disposal and deduplicated scene disposal: PASS");
+console.log("AssetRuntime shared GLTF ownership, cached and in-flight stale-request cancellation, interleaved/morph memory accounting, final-owner disposal and deduplicated scene disposal: PASS");

@@ -167,7 +167,7 @@ export class GameEngine {
     this._notify("СЦЕНА АКТИВНА · "+this.location+" · "+this.quests.getObjective());
   }
   _update(dt){this.debugAccumulator+=dt;if(this.debugAccumulator>=.25){this.debugAccumulator=0;this._renderDebugStats();}const input=this.input.sample();if(this.debugOpen){this.input.reset();return;}this.player.update(dt,input,this.world);this.combatBridge.update(dt,input);this.viewModelBridge.update(dt,input);if(this.ui.staminaFill){
-      const percent=Math.round(this.player.stamina/this.player.maxStamina*100);
+      const percent=(this.player.stamina/this.player.maxStamina*100).toFixed(1);
       if(percent!==this.lastStaminaHudPercent){this.ui.staminaFill.style.width=percent+"%";this.lastStaminaHudPercent=percent;}
       const low=this.player.stamina<25;
       if(low!==this.lastStaminaHudLow){this.ui.staminaFill.classList.toggle("low",low);this.lastStaminaHudLow=low;}

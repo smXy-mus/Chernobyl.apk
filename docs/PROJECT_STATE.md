@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Latest fully validated code revision:** `5d2b202599e4a6596ecdc81a0d45161df91bc7a1` (2026-12-21); **current branch head:** `308431dce00f154991e4c75e53ef0ca1ead4a4a0` (source-revision lock update awaiting CI).
+**Latest fully validated code revision:** `5d2b202599e4a6596ecdc81a0d45161df91bc7a1` (2026-12-21); **Poly Haven 21/21 source-lock revision awaiting CI:** `54d80923dcf6fa388e850b4e3c6287362b764c9c`.
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`

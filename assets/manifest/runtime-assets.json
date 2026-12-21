@@ -1,5 +1,5 @@
 {
-  "version": 53,
+  "version": 54,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3267,7 +3267,7 @@
           "position": [
             -208,
             0,
-            -316
+            -306
           ],
           "rotation": [
             0,

@@ -41,7 +41,7 @@ export class ViewModel {
     const metal=this._material(this.weaponId==="shotgun"?0x514638:0x303833,.42,.62);
     const dark=this._material(0x111713,.86,.08),polymer=this._material(this.weaponId==="shotgun"?0x5b4934:0x252d28,.92,.02);
     const worn=this._material(0x777767,.68,.34),rubber=this._material(0x171b18,.98,0);
-    const accent=this._material(0x454d42,.78,.12);
+    const accent=this._material(0x454d42,.78,.12),glove=this._material(0x292e29,.96,.01);
     const group=new THREE.Group();group.name="viewmodel-"+this.weaponId;this.pivot.add(group);
     const L=style.length,W=style.width,H=style.height;
     const box=(mat,size,pos,rot)=>this._box(group,mat,size,pos,rot);
@@ -93,6 +93,10 @@ export class ViewModel {
     }else if(this.weaponId!=="pistol"){
       box(dark,[.055,.075,.09],[0,H*.95,-L*.2]);
     }
+    // Compact gloves make the weapon feel held without a costly skinned rig.
+    const gloveGeo=this._geometry(new THREE.SphereGeometry(1,8,6));
+    const rightHand=new THREE.Mesh(gloveGeo,glove);rightHand.position.set(W*.82,-H*1.42,-L*.2);rightHand.scale.set(.075,.095,.105);rightHand.rotation.z=-.18;group.add(rightHand);
+    if(this.weaponId!=="pistol"){const support=new THREE.Mesh(gloveGeo,glove);support.position.set(-W*.48,-H*.58,-L*.63);support.scale.set(.085,.07,.12);support.rotation.x=.2;group.add(support);}
     this.weaponParts={group,magazine,style};
     this.equip=0;this.reloadActive=false;this.reloadClock=0;this.lastMag=null;
   }

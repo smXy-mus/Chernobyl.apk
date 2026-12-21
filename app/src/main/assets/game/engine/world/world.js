@@ -1145,7 +1145,7 @@ export class World {
     return landing;
   }
   updateLOD(cameraPosition,farDistance=68){
-    const midEnterSq=225,midExitSq=144,farEnterSq=1600,farExitSq=1369,maxDistance=Math.max(43,farDistance||68),maxDistanceSq=maxDistance*maxDistance,returnDistanceSq=(maxDistance-3)*(maxDistance-3);
+    const midEnterSq=225,midExitSq=144,farEnterSq=1600,farExitSq=1369,maxDistance=Math.max(43,farDistance||68),returnDistance=maxDistance-3,maxDistanceSq=maxDistance*maxDistance,returnDistanceSq=returnDistance*returnDistance;
     for(let i=0;i<this.lodObjects.length;i++){const obj=this.lodObjects[i],distanceSq=obj.position.distanceToSquared(cameraPosition),old=obj.userData.level;let next=old;
       if(old!==LOD_HIDDEN&&distanceSq>maxDistanceSq)next=LOD_HIDDEN;
       else if(old===LOD_HIDDEN&&distanceSq<returnDistanceSq)next=LOD_FAR;

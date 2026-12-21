@@ -62,9 +62,15 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 
 - Asset validation: run `50870409737` completed successfully on `97ebe7633a88ded6029502e764657038d335737a`; its validation job checked the bundled offline manifest, file integrity, embedded glTF/GLB resources, texture targets, engine systems, browser offline relaunch and WebGL2 integration.
 - Android APK build: run `50870409933` completed successfully on the same revision `97ebe7633a88ded6029502e764657038d335737a`.
-- The catalog currently reports 197 packaged files. The Poly Haven GLB count is 15 in both the generated catalog and the Git tree; a workflow log also contained a 21-GLB validation summary, so that summary is not used as the inventory source until reconciled.
+- The committed catalog reports 197 packaged files and 15 Poly Haven GLBs. The asset-validation workflow downloads six additional pinned Poly Haven GLBs into its temporary workspace, then validates 21 total; those six files are not committed or included in the APK package yet.
 - Physical Android performance/compatibility acceptance has not been run.
 - No physical Android benchmark is claimed.
+
+## Asset downloader hardening
+
+- `scripts/download-polyhaven-models.py` now writes downloads to a staging file, verifies the staged output, copies it beside the destination and uses `os.replace` for atomic publication.
+- A failed or interrupted upstream download no longer deletes an already verified model from the working tree.
+- `tests/polyhaven-downloader-smoke.py` covers failed publication preserving the previous file and successful atomic replacement; the asset-validation workflow runs this regression test. The latest run for the current code revision is pending, so this test is not yet marked verified.
 
 ## Next engineering order
 

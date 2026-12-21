@@ -117,3 +117,94 @@ body { color: #b7b9b1; font-family: Arial, sans-serif; user-select: none; touch-
 .release-build #debug-panel,
 .release-build #test-hotspot,
 .release-build #debug-settings { display:none !important; }
+
+
+/* Touch-first controls: large hit targets, recognizable inline icons and safe-area spacing. */
+#joystick {
+  width: 124px;
+  height: 124px;
+  border: 1px solid rgba(194,202,181,.42);
+  background: radial-gradient(circle,rgba(92,103,83,.18),rgba(12,17,13,.48));
+  box-shadow: 0 4px 18px rgba(0,0,0,.24), inset 0 0 0 7px rgba(180,190,166,.035);
+}
+#stick {
+  width: 52px;
+  height: 52px;
+  margin: -26px;
+  border: 1px solid rgba(222,226,209,.72);
+  background: radial-gradient(circle at 35% 30%,rgba(170,181,151,.72),rgba(76,88,70,.78));
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+#touch-controls {
+  right: max(12px,env(safe-area-inset-right));
+  bottom: max(14px,env(safe-area-inset-bottom));
+  width: min(216px,56vw);
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 7px;
+}
+#touch-controls button {
+  min-width: 0;
+  min-height: 62px;
+  padding: 6px 2px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid rgba(190,199,177,.38);
+  border-radius: 9px;
+  background: linear-gradient(155deg,rgba(34,43,34,.86),rgba(9,14,10,.86));
+  color: #d1d7c8;
+  box-shadow: 0 3px 9px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.045);
+  font-size: 8px;
+  letter-spacing: .04em;
+  line-height: 1.1;
+  touch-action: none;
+  user-select: none;
+}
+#touch-controls button svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#touch-controls .control-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#touch-controls button:active {
+  transform: scale(.96);
+  background: rgba(91,108,78,.9);
+  border-color: rgba(211,220,194,.72);
+}
+#touch-controls button[data-action="fire"] {
+  border-color: rgba(190,112,88,.72);
+  background: linear-gradient(155deg,rgba(91,42,32,.92),rgba(38,17,15,.92));
+  color: #ead1c7;
+}
+#touch-controls button[data-action="interact"] {
+  border-color: rgba(178,193,145,.72);
+  background: linear-gradient(155deg,rgba(67,82,53,.92),rgba(23,32,21,.92));
+  color: #e0e8d1;
+}
+#touch-controls button:focus-visible,
+#game-actions button:focus-visible {
+  outline: 2px solid #c3cba9;
+  outline-offset: 2px;
+}
+@media (max-height:520px) {
+  #joystick { width: 94px; height: 94px; }
+  #stick { width: 42px; height: 42px; margin: -21px; }
+  #touch-controls { width: min(204px,52vw); grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
+  #touch-controls button { min-height: 48px; }
+  #touch-controls button svg { width: 19px; height: 19px; }
+}

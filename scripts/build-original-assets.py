@@ -531,8 +531,8 @@ ASSETS = {
             part("canopy-post-b", "weathered-wood", [.78, 1.45, -.55], [.12, 1.7, .12]),
             part("canopy-post-c", "weathered-wood", [-.78, 1.45, .55], [.12, 1.7, .12]),
             part("canopy-post-d", "weathered-wood", [.78, 1.45, .55], [.12, 1.7, .12]),
-            part("canopy-roof-left", "weathered-wood", [-.50, 2.48, 0], [1.12, .14, 1.82], rotation_z=.36),
-            part("canopy-roof-right", "weathered-wood", [.50, 2.48, 0], [1.12, .14, 1.82], rotation_z=-.36),
+            part("canopy-roof-left", "weathered-wood", [.407, 2.495, 0], [1.12, .14, 1.82], rotation_z=.36),
+            part("canopy-roof-right", "weathered-wood", [-.407, 2.495, 0], [1.12, .14, 1.82], rotation_z=-.36),
             part("canopy-ridge-cap", "oxidized-steel", [0, 2.68, 0], [.18, .12, 1.92]),
             part("crossbar", "oxidized-steel", [0, 1.85, 0], [1.65, .10, .10]),
             part("winch-axle", "oxidized-steel", [0, 1.92, 0], [.12, .12, 1.72]),
@@ -547,8 +547,8 @@ ASSETS = {
             ])],
             part("canopy-front-fascia", "weathered-wood", [0, 2.30, .84], [2.12, .18, .12]),
             part("canopy-rear-fascia", "weathered-wood", [0, 2.30, -.84], [2.12, .18, .12]),
-            *[part(f"canopy-rafter-{i}", "weathered-wood", [x, 2.35, 0], [.10, .36, 1.72], rotation_z=angle)
-              for i,(x,angle) in enumerate([(-.72,.36),(.72,-.36)])],
+            *[part(f"canopy-rafter-{i}", "weathered-wood", [x, 2.451, 0], [.10, .36, 1.72], rotation_z=angle)
+              for i,(x,angle) in enumerate([(.153,.36),(-.153,-.36)])],
             *[part(f"canopy-roof-batten-{i}", "weathered-wood", [0, 2.53, -.60+i*.40], [2.02, .07, .08]) for i in range(4)],
         ],
     },

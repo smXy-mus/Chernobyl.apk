@@ -1220,7 +1220,7 @@ export class World {
       if(dx*dx+dz*dz<=radius*radius){
         desired.add(def.id);
         const current=this.zones.get(def.id);
-        if((!current||!current.loaded)&&!this.zoneLoading.has(def.id)&&this.zoneLoading.size===0){
+        if((!current||!current.loaded)&&!this.zoneLoading.has(def.id)&&Array.from(this.zoneLoading).filter(id=>id!=="global").length===0){
           this.zoneLoading.add(def.id);
           this.loadZone(def.id).catch(error=>console.warn("[World] streaming zone failed:",def.id,error)).finally(()=>this.zoneLoading.delete(def.id));
         }

@@ -188,6 +188,8 @@ world.manifest={
   assets:[{id:streamedShedId,type:"model",url:"models/environment/village-yard-shed-kit.gltf",position:[-306,0,202]}]
 };
 const collidersBeforeShed=world.colliders.length;
+assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),false,
+             "shed collision must be owned by the streamed GLTF, not a duplicate static box");
 const streamedShedZone=await world.loadZone("zone-village");
 assert.equal(streamedShedZone.loaded,true,"village shed zone did not finish loading");
 assert.deepEqual(streamedShedGroup.position.toArray(),[-306,0,202],"village shed GLTF did not receive its manifest position");

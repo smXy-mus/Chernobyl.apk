@@ -56,7 +56,7 @@ pacedLoop.stop();
 assert.equal(renderCount, 4, "30 Hz render pacing should render four times across the 100 ms sample");
 assert.equal(updateCount, 5, "render pacing must preserve the fixed 60 Hz simulation updates");
 const activeHtml = await readFile(new URL("../app/src/main/assets/index.html", import.meta.url), "utf8");
-const actionButtons = [...activeHtml.matchAll(/<button[^>]*data-action="([^"]+)"[^>]*>([\\s\\S]*?)<\\/button>/g)];
+const actionButtons = [...activeHtml.matchAll(/<button[^>]*data-action="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
 assert.equal(actionButtons.length, 10, "all ten touch actions must remain available");
 for (const [, action, markup] of actionButtons) {
   assert.ok(markup.includes("<svg"), action + " touch action is missing its icon");

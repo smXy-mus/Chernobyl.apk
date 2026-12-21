@@ -351,3 +351,10 @@ The first world area is now a reference-based central Pripyat district blockout 
 - [Engine architecture and verification limits](assets/manifest/ENGINE_ARCHITECTURE.md).
 
 The map references are used for layout and visual study only. The first level covers central Pripyat; the power-plant complex, Red Forest, Duga radar and rural villages remain separate future areas.
+
+## Windows and browser instructions
+
+- [Run CHERNOBYL_FP in a browser on Windows](docs/BROWSER_RUN_WINDOWS.md) — start the local HTTP server and play the HTML/JavaScript build in Chrome or Edge.
+- [Build the Android APK on Windows](docs/WINDOWS_BUILD.md) — use the portable PowerShell toolchain.
+- [Audio acquisition candidates and import requirements](assets/manifest/AUDIO_ACQUISITION.md) — verified sources, license notes, and validation gates; candidates are not bundled runtime files.
+- [Environment asset coverage audit](assets/manifest/ENVIRONMENT_ASSET_AUDIT.md) — current asset inventory, gaps, and candidate acceptance rules.

@@ -1294,6 +1294,7 @@ export class World {
               instances.frustumCulled=true;
               instances.userData.runtimeAssetUrl=assetPath;
               instances.userData.sourceMeshName=sourceMesh.name||"mesh";
+              instances.userData.assetTargets=[asset.id,asset.url,asset.target,sourceMesh.name].filter(Boolean);
               this.scene.add(instances);zone.objects.push(instances);
             }
             if(hasColliders){
@@ -1313,6 +1314,7 @@ export class World {
               model.scale.set(transform.scale[0],transform.scale[1],transform.scale[2]);
               model.name="bundled-model:"+assetPath+(transforms.length>1?":placement-"+placementIndex:"");
               model.userData.runtimeAssetUrl=assetPath;
+              model.userData.assetTargets=[asset.id,asset.url,asset.target].filter(Boolean);
               this.scene.add(model);zone.objects.push(model);model.updateMatrixWorld(true);
               model.traverse(node=>{
                 const collider=node.userData&&node.userData.collider;if(!collider)return;
@@ -1351,14 +1353,21 @@ export class World {
       for(let ti=0;ti<zone.textures.length;ti++){
         const entry=zone.textures[ti],targets=entry.targets.length?entry.targets:(entry.target?[entry.target]:[]);
         for(let targetIndex=0;targetIndex<targets.length;targetIndex++){
-          const node=this.scene.getObjectByName(targets[targetIndex]);if(!node||!node.material)continue;
-          const originalMaterial=node.material;
-          const originalMaterials=Array.isArray(originalMaterial)?originalMaterial:[originalMaterial];
-          const clonedMaterials=originalMaterials.map(material=>material&&typeof material.clone==="function"?material.clone():material);
-          const appliedMaterial=Array.isArray(originalMaterial)?clonedMaterials:clonedMaterials[0];
-          zone.materialOverrides.push({node:node,original:originalMaterial,applied:appliedMaterial});
-          node.material=appliedMaterial;
-          for(let mi=0;mi<clonedMaterials.length;mi++){if(!clonedMaterials[mi])continue;clonedMaterials[mi][entry.slot]=entry.texture;clonedMaterials[mi].needsUpdate=true;}
+          const targetName=targets[targetIndex],matchingNodes=new Set();
+          this.scene.traverse(node=>{
+            const aliases=node.userData&&node.userData.assetTargets;
+            if(node.name===targetName||(Array.isArray(aliases)&&aliases.includes(targetName)))matchingNodes.add(node);
+          });
+          for(const node of matchingNodes){
+            if(!node.material)continue;
+            const originalMaterial=node.material;
+            const originalMaterials=Array.isArray(originalMaterial)?originalMaterial:[originalMaterial];
+            const clonedMaterials=originalMaterials.map(material=>material&&typeof material.clone==="function"?material.clone():material);
+            const appliedMaterial=Array.isArray(originalMaterial)?clonedMaterials:clonedMaterials[0];
+            zone.materialOverrides.push({node:node,original:originalMaterial,applied:appliedMaterial});
+            node.material=appliedMaterial;
+            for(let mi=0;mi<clonedMaterials.length;mi++){if(!clonedMaterials[mi])continue;clonedMaterials[mi][entry.slot]=entry.texture;clonedMaterials[mi].needsUpdate=true;}
+          }
         }
       }
       zone.loaded=true;this.activeZone=zoneId;return zone;

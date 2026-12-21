@@ -242,6 +242,7 @@ assert.ok(world.powerPlant.getObjectByName("chernobyl-ventilation-stack"),"plant
 assert.ok(scene.getObjectByName("abandoned-playground"), "residential playground missing");
 assert.ok(scene.getObjectByName("courtyard-west-worn-paving"), "residential courtyard paving missing");
 assert.ok(scene.getObjectByName("soviet-sedan-fleet-bodies"), "parked Soviet-era car blockout missing");
+assert.ok(scene.getObjectByName("soviet-sedan-fleet-bodies").count>=11,"district connector parked vehicles are missing");
 assert.ok(scene.getObjectByName("avenue-lamp-poles"), "avenue street furniture missing");
 assert.ok(scene.getObjectByName("hotel-polissya-rainwater-pipes"), "apartment facade detail missing");
 assert.ok(!world.collides(new THREE.Vector3(0,0,4),.3,1.7), "spawn unexpectedly blocked");

@@ -195,7 +195,7 @@ export class World {
       batch.receiveShadow=batch.receiveShadow||source.receiveShadow;
     };
     this.scene.traverse(source=>{
-      if(source.type!=="Mesh"||!source.isInstancedMesh||source===this.billboardMesh||!source.geometry||!source.material||Array.isArray(source.material)||!source.count)return;
+      if(source.type!=="Mesh"||!source.isInstancedMesh||lodLevels.has(source)||source===this.billboardMesh||!source.geometry||!source.material||Array.isArray(source.material)||!source.count)return;
       if(Object.keys(source.userData||{}).length>0||source.name==="railway-track-beds"||source.name==="railway-rails")return;
       if(source.material.transparent||source.material.opacity<1||source.material.wireframe||source.material.clippingPlanes)return;
       let ancestor=source.parent,skip=false;

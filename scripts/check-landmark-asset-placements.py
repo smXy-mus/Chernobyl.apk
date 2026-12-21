@@ -403,7 +403,7 @@ village_footprints = {
     "village-well": footprint("village-well", 1.32, .90),
     "village-yard-gate": footprint("village-yard-gate", 1.85, .20),
     "village-fence-gate": footprint("village-fence-gate", 1.34, .12),
-    "village-woodpile": footprint("village-woodpile", 1.00, .20),
+    "village-woodpile": footprint("village-woodpile", 1.26, .20),
     "village-wash-tub": footprint("village-wash-tub", 1.02, .43),
 }
 for asset_id, fp in village_footprints.items():

@@ -131,8 +131,9 @@ export class CombatSystem {
   }
   _animateEnemy(e,dt,dist){
     e.phase+=dt*(e.speed*2.7);const moving=e.hp>0&&dist>.9?1:0;e.walkBlend+=(moving-e.walkBlend)*Math.min(1,dt*7);
-    const swing=Math.sin(e.phase)*.58*e.walkBlend,heavy=e.type==="brute" ? .65 : 1;
-    e.limbs.forEach(l=>{l.pivot.rotation.x=swing*(l.row===0?-1:1)*heavy;});
+    e.attackWindup=Math.max(0,(e.attackWindup||0)-dt);
+    const swing=Math.sin(e.phase)*.58*e.walkBlend,heavy=e.type==="brute" ? .65 : 1,attackPose=e.attackWindup>0?Math.sin((1-e.attackWindup/.24)*Math.PI):0;
+    e.limbs.forEach(l=>{l.pivot.rotation.x=swing*(l.row===0?-1:1)*heavy+(l.row===0?attackPose*.72:0);});
     e.body.rotation.z=Math.sin(e.phase*.5)*.035*e.walkBlend;e.head.rotation.y=Math.sin(e.phase*.35)*.12;
     if(e.stun>0){e.stun=Math.max(0,e.stun-dt);e.body.rotation.x=-.22;}
     else e.body.rotation.x=Math.sin(e.phase*.7)*.035;
@@ -153,7 +154,7 @@ export class CombatSystem {
       const dist=e.group.position.distanceTo(p);this._animateEnemy(e,step,dist);if(e.hp<=0){if(e.corpseTimer>12){this.scene.remove(e.group);e.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});this.enemies.splice(i,1);}continue;}
       this.tmp.subVectors(p,e.group.position);this.tmp.y=0;
       if(dist>54)continue;
-      if(dist<e.range){e.attackTimer-=step;if(e.attackTimer<=0){this.gameState.health=Math.max(0,this.gameState.health-e.damage);this.audio?.playEnemyAttack?.(e.type);e.attackTimer=e.attackCd;this.ui.hurt?.();if(this.gameState.health===0)this.ui.playerDied?.();}}
+      if(dist<e.range){e.attackTimer-=step;if(e.attackTimer<=0){this.gameState.health=Math.max(0,this.gameState.health-e.damage);this.audio?.playEnemyAttack?.(e.type);e.attackWindup=.24;e.attackTimer=e.attackCd;this.ui.hurt?.();if(this.gameState.health===0)this.ui.playerDied?.();}}
       else if(dist>.85){this.tmp.normalize();const speed=e.speed*(dist>16?1.12:1),nx=e.group.position.x+this.tmp.x*speed*step,nz=e.group.position.z+this.tmp.z*speed*step;if(!this.world?.collides?.({x:nx,y:0,z:nz},.38*ENEMY_TYPES[e.type].scale,1.7*ENEMY_TYPES[e.type].scale))e.group.position.set(nx,e.group.position.y,nz);}
       e.group.lookAt(p.x,e.group.position.y,p.z);
     }

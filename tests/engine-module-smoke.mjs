@@ -43,8 +43,8 @@ for (const [id, dimensions] of Object.entries(expected)) {
 const worldSource = await readFile(new URL("../app/src/main/assets/game/engine/world/world.js", import.meta.url), "utf8");
 assert.match(worldSource, /lodUpdateInterval\s*=\s*\.15/, "world LOD should be throttled to a bounded update cadence");
 assert.match(worldSource, /shadowUpdateInterval\s*=\s*\.05/, "shadow camera tracking should remain responsive at 20 Hz");
-assert.match(worldSource, /lodUpdateInterval\s*=\s*\.15/, "world LOD should be throttled to a bounded update cadence");
-assert.match(worldSource, /shadowUpdateInterval\s*=\s*\.05/, "shadow camera tracking should remain responsive at 20 Hz");
+assert.match(worldSource, /lodUpdateTimer\s*>=\s*this\.lodUpdateInterval/, "LOD timer must gate per-frame scene traversal");
+assert.match(worldSource, /shadowUpdateTimer\s*>=\s*this\.shadowUpdateInterval/, "shadow timer must gate shadow-camera updates");
 assert.match(worldSource, /distanceToSquared\(cameraPosition\)/, "LOD distance checks should avoid square-root calculations");
 assert.match(worldSource, /distance<nearestMissingDistance/, "streaming should select the closest missing district first");
 assert.match(worldSource, /Load the closest missing district first/, "streaming must document its single-flight memory policy");

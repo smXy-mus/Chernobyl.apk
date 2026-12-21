@@ -15,6 +15,7 @@ export class PerformanceMonitor {
     if(this.lastSample===null){this.lastSample=now;this.frames=0;return;}
     this.frames++;
     const elapsed=now-this.lastSample;
+    if(elapsed>2000){this.lastSample=now;this.frames=0;return;}
     if(elapsed<500)return;
     const info=this.renderer.info,size=this.renderContext.getSize(),memory=performance.memory;
     this.stats.fps=this.frames*1000/elapsed;

@@ -598,6 +598,15 @@ for(const [path,count] of [
   assert.equal(generatedAsset?.batchInstances,true,path+" batch flag was not copied into generated app manifest");
   assert.equal(generatedAsset?.placements?.length,count,path+" placements were not copied into generated app manifest");
 }
+const nineStoreyFacade=JSON.parse(await readFile(new URL("../app/src/main/assets/models/environment/residential-nine-storey-balcony-grid.gltf",import.meta.url),"utf8"));
+const nineStoreyHeight=Math.max(...nineStoreyFacade.accessors.filter(accessor=>accessor.max?.length===3).map(accessor=>accessor.max[1]));
+assert.ok(nineStoreyHeight>=24&&nineStoreyHeight<=25,"nine-storey facade kit must retain human-scale 24–25 m height");
+const fiveStoreyFacade=JSON.parse(await readFile(new URL("../app/src/main/assets/models/environment/residential-balcony-stack-kit.gltf",import.meta.url),"utf8"));
+const fiveStoreyHeight=Math.max(...fiveStoreyFacade.accessors.filter(accessor=>accessor.max?.length===3).map(accessor=>accessor.max[1]));
+assert.ok(fiveStoreyHeight>=13&&fiveStoreyHeight<=14,"five-storey facade kit must retain human-scale 13–14 m height");
+const towerFacade=JSON.parse(await readFile(new URL("../app/src/main/assets/models/environment/sixteen-storey-tower-facade-grid.gltf",import.meta.url),"utf8"));
+const towerFacadeHeight=Math.max(...towerFacade.accessors.filter(accessor=>accessor.max?.length===3).map(accessor=>accessor.max[1]));
+assert.ok(towerFacadeHeight>=43&&towerFacadeHeight<=45,"sixteen-storey facade kit must retain human-scale 43–45 m height");
 const schoolDesks=facadeMetadata["models/environment/school-desk.gltf"].placements;
 assert.ok(schoolDesks.every(item=>item.position[2]<-400&&item.position[2]>-421),
           "school desks must be inside the outer-estate school footprint, not floating on the boulevard");

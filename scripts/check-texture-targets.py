@@ -13,6 +13,7 @@ MODELS = ROOT / "app/src/main/assets/models"
 APP = ROOT / "app/src/main/assets"
 SOURCE_MANIFEST = ROOT / "assets/manifest/asset-sources.json"
 RUNTIME_MANIFEST = ROOT / "assets/manifest/runtime-assets.json"
+DOWNLOAD_SCRIPT = ROOT / "scripts/download-selected-textures.sh"
 
 
 def glb_node_names(path):
@@ -68,6 +69,18 @@ for item in source_data.get("assets", []):
         source_packs[pack] = item
 
 selected_packs = set(selection)
+download_script = DOWNLOAD_SCRIPT.read_text(encoding="utf-8")
+download_match = re.search(r"PACKS=\\(([^)]*)\\)", download_script, re.S)
+if not download_match:
+    raise SystemExit("Canonical texture downloader PACKS list is missing")
+downloaded_by_script = set(download_match.group(1).split())
+if downloaded_by_script != selected_packs:
+    raise SystemExit(
+        "Texture downloader/converter selection mismatch; "
+        f"downloader-only={sorted(downloaded_by_script - selected_packs)}; "
+        f"converter-only={sorted(selected_packs - downloaded_by_script)}"
+    )
+
 downloaded_packs = {
     pack for pack, item in source_packs.items()
     if item.get("sourceDownloaded") is True

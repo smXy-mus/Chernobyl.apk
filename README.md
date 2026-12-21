@@ -6,7 +6,7 @@ Offline Android first-person 3D game foundation. Native shell: Java + Android We
 
 Target device: Redmi 12 4G, MediaTek Helio G88 / Mali-G52 MP2, 4 GB physical RAM. Keep the whole-game process target at 350–450 MB; this is a design budget, not a measured result.
 
-- Internal framebuffer is calculated from the real WebView window size, never upscaled by devicePixelRatio above 1: Low max 640×360, Medium max 720×405, High max 960×540; CSS stretches it to the display.
+- Internal framebuffer is calculated from the real WebView window size, never upscaled by devicePixelRatio above 1. Preset caps follow the project requirement: Low and Medium max 1280×720 (720p), High max 1920×1080 (1080p); the actual buffer is fitted to the WebView viewport and CSS stretches it to the display.
 - Frame pacing target: 20–30 FPS in ordinary scenes and 15–25 FPS in heavier scenes; these are design targets, not measured results. Actual performance depends on thermal state, WebView and GPU drivers.
 - Whole-process runtime memory target: 350–450 MB; must be measured on-device.
 - Dynamic shadow-casting lights: maximum 1; disabled in the initial Low profile.

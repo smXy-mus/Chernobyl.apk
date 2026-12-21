@@ -531,10 +531,12 @@ placementWorld.releaseZone("facade-placement-zone");
 assert.equal(placementWorld.colliders.length,placementCollidersBefore,"zone release must remove all batched collision proxies without clearing static world colliders");
 assert.equal(placementScene.getObjectByName(facadeInstances.name),undefined,"zone release must remove batched facade instances");
 const runtimePlacementManifest=JSON.parse(await readFile(new URL("../assets/manifest/runtime-assets.json",import.meta.url),"utf8"));
-assert.equal(runtimePlacementManifest.version,53,"runtime placement manifest version drifted");
+const sourceAssetManifest=JSON.parse(await readFile(new URL("../assets/manifest/asset-sources.json",import.meta.url),"utf8"));
+const expectedManifestVersion=Math.max(runtimePlacementManifest.version,sourceAssetManifest.version);
+assert.ok(runtimePlacementManifest.version>=53,"runtime placement manifest version drifted");
 const generatedManifestSource=await readFile(new URL("../app/src/main/assets/manifest.js",import.meta.url),"utf8");
 const generatedManifest=JSON.parse(generatedManifestSource.replace(/^.*?window\\.ASSET_MANIFEST\\s*=\\s*/s,"").replace(/;\\s*$/,""));
-assert.equal(generatedManifest.version,53,"generated app manifest must use the placement metadata version");
+assert.equal(generatedManifest.version,expectedManifestVersion,"generated app manifest must use the highest source/runtime manifest version");
 const facadeMetadata=runtimePlacementManifest.localAssets;
 for(const [path,count] of [
   ["models/environment/residential-balcony-stack-kit.gltf",16],

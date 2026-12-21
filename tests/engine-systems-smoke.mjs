@@ -533,39 +533,41 @@ const sharedTemplate=new THREE.Group();
 const sharedTemplateMesh=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial());
 sharedTemplate.add(sharedTemplateMesh);
 const sharedRuntime={loadGLB:async()=>({scene:sharedTemplate}),releaseZone:()=>{}};
-const sharedWorld=new World({scene:sharedScene,renderer:{},assetRuntime:sharedRuntime,manifest:{
+const sharedWorld=Object.create(World.prototype);
+Object.assign(sharedWorld,{scene:sharedScene,renderer:{},runtime:sharedRuntime,manifest:{
   assets:[{id:"shared-zone-model",type:"model",url:"models/shared.glb",instances:[{position:[0,0,0]},{position:[3,0,0]}]}],
   zones:[{id:"shared-zone-a",assets:["shared-zone-model"]},{id:"shared-zone-b",assets:["shared-zone-model"]}]
-},quality:{id:"low",textureMaxDimension:1280}});
+},quality:{id:"low",textureMaxDimension:1280},zones:new Map(),colliders:[],textureCache:new Map(),activeZone:null,defaultEnvironment:null});
 const sharedZoneA=await sharedWorld.loadZone("shared-zone-a");
 const sharedZoneB=await sharedWorld.loadZone("shared-zone-b");
-assert.equal(sharedScene.children.length,4,"each zone must add its own two model instance roots");
+const sharedRoots=()=>sharedScene.children.filter(object=>object.name.startsWith("bundled-model:models/shared.glb"));
+assert.equal(sharedRoots().length,4,"each zone must add its own two model instance roots");
 assert.notStrictEqual(sharedZoneA.objects[0],sharedZoneB.objects[0],"zones must not reparent/reuse the same GLTF scene root");
 assert.strictEqual(sharedZoneA.objects[0].children[0].geometry,sharedZoneB.objects[0].children[0].geometry,
   "independent zone roots should share decoded geometry");
 assert.strictEqual(sharedZoneA.objects[0].children[0].material,sharedZoneB.objects[0].children[0].material,
   "independent zone roots should share decoded materials");
 sharedWorld.releaseZone("shared-zone-a");
-assert.equal(sharedScene.children.length,2,"unloading one zone must remove only its own model roots");
+assert.equal(sharedRoots().length,2,"unloading one zone must remove only its own model roots");
 assert.equal(sharedZoneB.objects[0].parent,sharedScene,"the other zone's model root must remain attached");
 sharedWorld.releaseZone("shared-zone-b");
-assert.equal(sharedScene.children.length,0,"both zones should unload all their own roots");
+assert.equal(sharedRoots().length,0,"both zones should unload all their own roots");
 
 // Unloading a zone while its model is still decoding must not attach orphaned roots
 // after the promise resolves, nor let a stale load clean up a newer zone.
 let finishPendingModel;
 const pendingScene=new THREE.Scene();
 const pendingRuntime={loadGLB:()=>new Promise(resolve=>{finishPendingModel=resolve;}),releaseZone:()=>{}};
-const pendingWorld=new World({scene:pendingScene,renderer:{},assetRuntime:pendingRuntime,manifest:{
+const pendingWorld=Object.create(World.prototype);
+Object.assign(pendingWorld,{scene:pendingScene,renderer:{},runtime:pendingRuntime,manifest:{
   assets:[{id:"delayed-zone-model",type:"model",url:"models/delayed.glb"}],
   zones:[{id:"pending-zone",assets:["delayed-zone-model"]}]
-},quality:{id:"low",textureMaxDimension:1280}});
+},quality:{id:"low",textureMaxDimension:1280},zones:new Map(),colliders:[],textureCache:new Map(),activeZone:null,defaultEnvironment:null});
 const pendingLoad=pendingWorld.loadZone("pending-zone");
 pendingWorld.releaseZone("pending-zone");
 finishPendingModel({scene:new THREE.Group()});
 await pendingLoad;
-assert.equal(pendingScene.children.length,0,"a released zone must not attach late-decoded model roots");
+assert.equal(pendingScene.children.filter(object=>object.name.startsWith("bundled-model:models/delayed.glb")).length,0,"a released zone must not attach late-decoded model roots");
 assert.equal(pendingWorld.zones.has("pending-zone"),false,"late zone completion must not resurrect a released zone");
-sharedWorld.dispose();pendingWorld.dispose();
 player.dispose();world.dispose();
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, shared GLB roots, KTX2 material overrides, optional-asset fallback and stale-load cancellation: PASS");

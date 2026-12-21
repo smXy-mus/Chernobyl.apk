@@ -172,7 +172,11 @@
     var old = memory.get(asset.id);
     if (old) { memory.delete(asset.id); memoryBytes -= old.size; }
     if (blob.size <= MAX_RAM_BYTES) {
-      memory.set(asset.id, { blob: blob, size: blob.size, zone: asset.zone || "global" });
+      var zoneIds = Array.isArray(asset.zones) ? asset.zones.slice() : [];
+      var primaryZone = asset.zone || asset.zoneId;
+      if (primaryZone && zoneIds.indexOf(primaryZone) < 0) zoneIds.push(primaryZone);
+      if (!zoneIds.length) zoneIds.push("global");
+      memory.set(asset.id, { blob: blob, size: blob.size, zones: new Set(zoneIds) });
       memoryBytes += blob.size;
       while (memoryBytes > MAX_RAM_BYTES && memory.size) {
         var firstKey = memory.keys().next().value;
@@ -480,7 +484,12 @@
   }
   function releaseZone(id) {
     memory.forEach(function (item, key) {
-      if (item.zone === id) { memory.delete(key); memoryBytes -= item.size; }
+      if (item.zones) {
+        item.zones.delete(id);
+        if (!item.zones.size) { memory.delete(key); memoryBytes -= item.size; }
+      } else if (item.zone === id) {
+        memory.delete(key); memoryBytes -= item.size;
+      }
     });
   }
   function clearCache() {

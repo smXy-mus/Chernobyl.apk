@@ -183,6 +183,9 @@ def main():
                     raise RuntimeError(f"{asset_id}: download size mismatch")
                 expected_md5 = str(record.get("md5", "")).lower()
                 actual_md5 = hashlib.md5(payload).hexdigest()
+                if len(actual_files_hash) != 40 or any(char not in "0123456789abcdef" for char in actual_files_hash):
+                    raise RuntimeError(f"{asset_id}: missing or invalid immutable Poly Haven source revision")
+                print(f"SOURCE_REVISION_CANDIDATE {asset_id} {actual_files_hash}")
                 if expected_md5 and actual_md5 != expected_md5:
                     raise RuntimeError(f"{asset_id}: API MD5 mismatch")
                 downloaded = temp / f"{asset_id}.source"

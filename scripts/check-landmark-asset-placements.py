@@ -280,22 +280,22 @@ village_asset_specs = {
                   "fence-bottom-rail-7", "fence-picket-0", "fence-picket-30"},
     },
     "village-outdoor-masonry-stove": {
-        "position": (-294.0, 0.0, 194.0),
+        "position": (-311.0, 0.0, 197.0),
         "parts": {"masonry-body", "firebox-shadow", "cooktop-slab",
                   "chimney-stack", "chimney-cap"},
     },
     "village-cellar-entry-hatch": {
-        "position": (-267.0, 0.0, 213.0),
+        "position": (-268.0, 0.0, 202.0),
         "parts": {"left-retaining-cheek", "right-retaining-cheek",
                   "left-hatch-door", "right-hatch-door", "front-step"},
     },
     "village-garden-tool-rack": {
-        "position": (-257.0, 0.0, 223.0),
+        "position": (-300.8, 0.0, 202.0),
         "parts": {"rack-top-rail", "tool-handle-0", "shovel-blade",
                   "rake-head", "fork-head"},
     },
     "village-roadside-route-board": {
-        "position": (-236.0, 0.0, 205.0),
+        "position": (-240.0, 0.0, 177.0),
         "parts": {"left-sign-post", "right-sign-post", "sign-backboard",
                   "sign-face", "rain-cap"},
     },
@@ -313,4 +313,42 @@ for asset_id, expected in village_asset_specs.items():
     require(len(parts) >= len(expected["parts"]),
             f"{asset_id}: geometry definition is unexpectedly sparse")
 
-print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")
+
+# Check the rural cluster against the actual village layout: the first garden plot
+# is centred at (-304, 202), the second at (-268, 202), and the cross-lane is z=170.
+# These footprint checks prevent props from landing on fences, the shed, house walls,
+# or the paved lane even when their centre coordinates remain in the streaming zone.
+def footprint(asset_id, half_x, half_z):
+    x, _, z = position(asset_id)
+    return (x-half_x, x+half_x, z-half_z, z+half_z)
+
+def disjoint(a, b, label):
+    require(a[1] <= b[0] or b[1] <= a[0] or a[3] <= b[2] or b[3] <= a[2],
+            label)
+
+stove_fp = footprint("village-outdoor-masonry-stove", 0.93, 0.68)
+shed_fp = (-308.5, -302.8, 199.8, 204.2)
+disjoint(stove_fp, shed_fp, "outdoor stove overlaps the existing garden shed")
+first_plot = (-313.0, -295.0, 193.5, 210.5)
+second_plot = (-277.0, -259.0, 193.5, 210.5)
+for asset_id, expected_plot, half_x, half_z in (
+    ("village-outdoor-masonry-stove", first_plot, .93, .68),
+    ("village-garden-tool-rack", first_plot, 1.10, .08),
+    ("village-cellar-entry-hatch", second_plot, 1.33, 1.08),
+):
+    fp = footprint(asset_id, half_x, half_z)
+    require(fp[0] >= expected_plot[0] and fp[1] <= expected_plot[1] and
+            fp[2] >= expected_plot[2] and fp[3] <= expected_plot[3],
+            f"{asset_id}: footprint crosses its garden plot boundary")
+# The roadside board is placed south of the east-west cross-lane, outside its 5 m width.
+board_fp = footprint("village-roadside-route-board", 1.28, .18)
+require(board_fp[2] > 172.5 and -247.0 <= position("village-roadside-route-board")[0] <= -233.0,
+        "route board is not safely beside the village cross-lane")
+board_rotation = PLACEMENTS["village-roadside-route-board"].get("rotation", (0,0,0))
+require(near(float(board_rotation[1]), math.pi, 1e-4),
+        "route board must face back toward the cross-lane")
+# The long picket run remains in the open gap between the first and second garden rows.
+fence_fp = footprint("village-yard-picket-fence-run", 8.0, .08)
+require(fence_fp[2] > 210.5 and fence_fp[3] < 241.5,
+        "picket fence run intrudes into a fenced garden or house row")
+\nprint("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

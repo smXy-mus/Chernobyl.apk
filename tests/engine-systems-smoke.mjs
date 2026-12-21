@@ -594,13 +594,16 @@ assert.equal(globalGroundMesh.material.map,globalTestTexture,
 placementWorld.releaseZone("global");
 assert.equal(globalGroundMesh.material,originalGlobalGroundMaterial,"global zone release must restore the original ground material");
 assert.ok(globalTextureDisposed,"the global ground texture must be released through the runtime");
-let globalZoneRequested=false;
+placementWorld.manifest.zones.push({id:"zone-start",center:[0,0,0],radius:230,assets:[]});
+let globalZoneRequested=false,spatialZoneRequested=false;
 placementWorld.loadZone=async zoneId=>{
   if(zoneId==="global")globalZoneRequested=true;
+  if(zoneId==="zone-start")spatialZoneRequested=true;
   return {id:zoneId,loaded:true};
 };
 placementWorld.updateZoneStreaming(new THREE.Vector3(0,0,0));
 assert.ok(globalZoneRequested,"the world streamer must load global assets even though the global zone has no spatial center");
+assert.ok(spatialZoneRequested,"global asset loading must not block the first spatial district from streaming concurrently");
 assert.equal(placementWorld.colliders.length,fallbackCollidersBefore,
              "fallback GLTF zone release must remove its collision proxy");
 

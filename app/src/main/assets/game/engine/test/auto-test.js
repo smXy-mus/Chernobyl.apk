@@ -1,6 +1,6 @@
 export class AutoTest {
-  constructor({world,player,saveManager,viewModelBridge=null,assetManager=window.AssetManager,audioState=()=>({})}){
-    this.world=world;this.player=player;this.saves=saveManager;this.viewModelBridge=viewModelBridge;this.assets=assetManager;this.audioState=audioState;
+  constructor({world,player,saveManager,viewModelBridge=null,assetManager=window.AssetManager,audioState=()=>({}),quality=null,renderSize=()=>null,performanceStats=()=>null}){
+    this.world=world;this.player=player;this.saves=saveManager;this.viewModelBridge=viewModelBridge;this.assets=assetManager;this.audioState=audioState;this.quality=quality;this.renderSize=renderSize;this.performanceStats=performanceStats;
     this.results=[];this.overlay=null;this.hotspot=null;this.holdTimer=0;this.hotspotHandlers=null;this._installHotspot();
   }
   _installHotspot(){
@@ -15,6 +15,15 @@ export class AutoTest {
   _skip(name,detail){this.results.push({name,ok:true,skip:true,detail:String(detail||"")});console.info("[CHERNOBYL TEST] SKIP · "+name+" · "+detail);}
   async run(){
     this.results.length=0;
+    const renderSize=this.renderSize();
+    if(this.quality&&renderSize){
+      const withinBudget=renderSize.width>0&&renderSize.height>0&&renderSize.width<=this.quality.maxWidth&&renderSize.height<=this.quality.maxHeight&&renderSize.width*renderSize.height<=this.quality.maxPixels;
+      this._record("renderer-pixel-budget",withinBudget,renderSize.width+"×"+renderSize.height+" · max "+this.quality.maxWidth+"×"+this.quality.maxHeight);
+    }else this._skip("renderer-pixel-budget","Render target metrics are not attached.");
+    const performance=this.performanceStats()||{};
+    if(Number.isFinite(performance.fps)&&performance.fps>0&&Number.isFinite(performance.drawCalls)){
+      this._record("draw-call-budget",performance.drawCalls<=200,"draw calls "+performance.drawCalls+" / 200 · "+performance.fps.toFixed(1)+" FPS");
+    }else this._skip("draw-call-budget","Wait for a valid renderer performance sample.");
     this._record("scene",!!(this.world&&this.world.scene&&this.world.scene.isScene),"Three.js scene available");
     const zoneDefs=this.world.manifest&&this.world.manifest.zones||[];
     const populatedZone=zoneDefs.find(zone=>Array.isArray(zone.assets)&&zone.assets.length>0);

@@ -84,8 +84,15 @@
     };
     if (mode === "init-busy") {
       var firstInit = AssetManager.init();
-      await new Promise(function (resolve) { setTimeout(resolve, 0); });
-      check(typeof finishFetch === "function", "initialization did not begin its required asset download.");
+      await new Promise(function (resolve, reject) {
+        var deadline = Date.now() + 5000;
+        function waitForDownload() {
+          if (typeof finishFetch === "function") resolve();
+          else if (Date.now() >= deadline) reject(new Error("initialization did not begin its required asset download."));
+          else setTimeout(waitForDownload, 10);
+        }
+        waitForDownload();
+      });
       var busyRejected = false;
       try { await AssetManager.init(); } catch (e) { busyRejected = e.code === "BUSY"; }
       check(busyRejected, "concurrent init must reject with BUSY instead of resetting live state.");

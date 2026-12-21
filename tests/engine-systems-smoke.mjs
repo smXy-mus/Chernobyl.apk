@@ -99,8 +99,17 @@ const shadowRenderer={shadowMap:{needsUpdate:false}};
 const world = new World({scene,renderer:shadowRenderer,assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
 assert.ok(world.staticBatchStats&&world.staticBatchStats.batches>0,"static procedural meshes were not batched");
 assert.ok(world.staticBatchStats.sourceMeshes>=world.staticBatchStats.batches*2,"static batching did not combine multiple source meshes");
-assert.ok(world.staticInstanceStats&&world.staticInstanceStats.batches>0,"static InstancedMesh geometry was not batched");
-assert.ok(world.staticInstanceStats.expandedInstances>0,"static instance transforms were not preserved in merged geometry");
+const roadsideGrass=world.scene.getObjectByName("roadside-grass");
+assert.ok(roadsideGrass?.isInstancedMesh,"roadside grass must remain a single InstancedMesh per zone");
+const mergedStaticInstances=world.scene.children.filter(object=>object.name.startsWith("static-instances-"));
+assert.ok(mergedStaticInstances.every(object=>object.isInstancedMesh),"static instance consolidation must preserve InstancedMesh rendering");
+assert.ok(world.staticInstanceStats&&world.staticInstanceStats.mergedMeshes>=0,"static instance consolidation must report its work");
+
+assert.ok(roadsideGrass.count>0,"roadside grass lost its repeated instances");
+const instancedObjects=[];
+world.scene.traverse(object=>{if(object.isInstancedMesh)instancedObjects.push(object);});
+assert.ok(instancedObjects.length>0,"world lost all InstancedMesh environment assets");
+assert.ok(instancedObjects.every(object=>object.parent),"static geometry batching detached an instanced environment asset");
 assert.ok(world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement")?.geometry?.attributes?.position?.count>0,"reactor confinement source geometry was lost during batching");
 
 assert.ok(world.interactables.length>0&&world.interactables.every(object=>object.parent&&object.geometry),"static batching detached or replaced quest interactables");
@@ -677,5 +686,51 @@ world.releaseZone("optional-fail-zone");
 world.runtime={loadGLB:async()=>{throw new Error("simulated mandatory model failure");},releaseZone:()=>{}};
 world.manifest={assets:[{id:"mandatory-model",type:"model",url:"models/mandatory.gltf",required:true}],zones:[{id:"mandatory-fail-zone",assets:["mandatory-model"]}]};
 await assert.rejects(world.loadZone("mandatory-fail-zone"),/mandatory-model.*simulated mandatory model failure/,"mandatory asset failure must remain fatal and identify the file");
+// Repeated environment assets must remain InstancedMesh objects. Instancing
+// is the memory-efficient path required for grass, trees and repeated props;
+// flattening every instance into cloned geometry multiplies vertex storage.
+{
+  const batchScene=new THREE.Scene();
+  const grassGeometry=new THREE.ConeGeometry(.13,.62,3);
+  const grassMaterial=new THREE.MeshBasicMaterial();
+  const grass=new THREE.InstancedMesh(grassGeometry,grassMaterial,3);
+  grass.name="zone-grass";
+  grass.count=3;
+  grass.setMatrixAt(0,new THREE.Matrix4().makeTranslation(1,0,0));
+  grass.setMatrixAt(1,new THREE.Matrix4().makeTranslation(2,0,0));
+  grass.setMatrixAt(2,new THREE.Matrix4().makeTranslation(3,0,0));
+  batchScene.add(grass);
+  const secondGrass=new THREE.InstancedMesh(grassGeometry,grassMaterial,2);
+  secondGrass.position.set(4,0,0);
+  secondGrass.setMatrixAt(0,new THREE.Matrix4().makeTranslation(0,0,0));
+  secondGrass.setMatrixAt(1,new THREE.Matrix4().makeTranslation(0,0,2));
+  secondGrass.instanceMatrix.needsUpdate=true;
+  batchScene.add(secondGrass);
+  const batchWorld=Object.create(World.prototype);
+  Object.assign(batchWorld,{scene:batchScene,interactables:[],lodGroups:[],powerPlant:null,contactShadow:null,geometryCache:new Map(),staticBatchObjects:[],billboardMesh:null,instanced:[]});
+  batchWorld._mergeStaticGeometry();
+  batchWorld._mergeStaticInstancing();
+  const combined=batchScene.children.find(object=>object.name.startsWith("static-instances-"));
+  assert.ok(combined?.isInstancedMesh,"compatible repeated meshes must merge into an InstancedMesh");
+  assert.equal(combined.count,5,"static instance consolidation must preserve every instance");
+  assert.equal(combined.geometry,grassGeometry,"static instance consolidation must retain canonical geometry");
+  assert.equal(batchWorld.staticInstanceStats.mergedMeshes,2,"static instance consolidation must report both source meshes");
+  assert.equal(batchWorld.staticInstanceStats.mergedInstances,5,"static instance consolidation must report every instance");
+  assert.equal(batchScene.getObjectByName("zone-grass")?.isObject3D,true,"named source objects must remain addressable as lightweight placeholders");
+  assert.equal(batchWorld.staticBatchStats.sourceMeshes,0,"instanced assets must not enter ordinary geometry batches");
+
+}
+// LOD props start with exactly one visible level; mid/far must not be drawn
+// before the first distance transition.
+{
+  const lodWorld=Object.create(World.prototype);
+  Object.assign(lodWorld,{scene:new THREE.Scene(),geometryCache:new Map(),textureCache:new Map(),lodObjects:[],lodGroups:[],interactables:[],staticBatchObjects:[],quality:{id:"low",farLod:68}});
+  lodWorld._addLODProp([0,0,-8]);
+  const prop=lodWorld.lodObjects[0],levels=prop.userData.levels;
+  assert.equal(levels.length,3,"LOD prop must have high/mid/far levels");
+  assert.deepEqual(levels.map(level=>level.visible),[true,false,false],"LOD prop must render only its high-detail level at spawn");
+  lodWorld.updateLOD(new THREE.Vector3(0,0,-8),68);
+  assert.deepEqual(levels.map(level=>level.visible),[true,false,false],"near LOD update must not reveal hidden levels");
+}
 player.dispose();world.dispose();
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, KTX2 material overrides and optional-asset startup fallback: PASS");

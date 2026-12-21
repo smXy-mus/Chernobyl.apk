@@ -3,6 +3,7 @@ import { mergeGeometries } from "../../../lib/three/addons/utils/BufferGeometryU
 const V3=new THREE.Vector3(),BOX=new THREE.Box3(),SPHERE=new THREE.Sphere();
 const LOD_HIGH=0,LOD_MID=1,LOD_FAR=2,LOD_HIDDEN=3;
 const SURFACE_TEXTURES=new Map();
+const SURFACE_MATERIALS=new Map();
 function surfaceTexture(color){
   const key=Number(color).toString(16);
   if(SURFACE_TEXTURES.has(key))return SURFACE_TEXTURES.get(key);
@@ -21,7 +22,13 @@ function surfaceTexture(color){
   texture.generateMipmaps=true;texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;
   SURFACE_TEXTURES.set(key,texture);return texture;
 }
-function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,map:surfaceTexture(color),roughness,metalness:0.02});}
+function makeMaterial(color,roughness=1){
+  const key=Number(color).toString(16)+":"+roughness;
+  if(SURFACE_MATERIALS.has(key))return SURFACE_MATERIALS.get(key);
+  const material=new THREE.MeshStandardMaterial({color,map:surfaceTexture(color),roughness,metalness:0.02});
+  SURFACE_MATERIALS.set(key,material);
+  return material;
+}
 function transformCollider(node,meta){
   node.updateWorldMatrix(true,false);
   const matrix=node.matrixWorld;
@@ -66,7 +73,7 @@ export class World {
     this._buildExpandedDistricts();
     this.powerPlant=this._buildDistantPowerPlant();
     this._mergeStaticGeometry();
-    this._mergeStaticInstances();
+    this._mergeStaticInstancing();
   }
   _mergeStaticGeometry(){
     // Static procedural meshes are merged by spatial cell + material. This keeps
@@ -150,94 +157,91 @@ export class World {
     this.staticBatchStats={sourceMeshes:sourceCount,batches:mergedCount,candidates:candidates.length};
     console.info("[World] static geometry batching:",sourceCount,"meshes →",mergedCount,"spatial/material batches");
   }
-  _mergeStaticInstances(){
-    // Expand static instance transforms into spatially batched geometry. This
-    // preserves every prop placement while avoiding one draw call per InstancedMesh.
-    // Animated billboards and per-district vegetation LOD groups stay instanced.
+  _mergeStaticInstancing(){
+    // Combine compatible static InstancedMeshes into larger InstancedMeshes.
+    // Repeated assets remain instanced; only their per-zone draw submissions
+    // are consolidated. LOD-controlled and animated billboard meshes stay separate.
     this.scene.updateMatrixWorld(true);
     const lodLevels=new Set();
     for(const group of this.lodGroups)for(const level of group.levels)lodLevels.add(level);
-    const batches=new Map(),sources=[],materialVariants=new Map();
-    const localMatrix=new THREE.Matrix4(),worldMatrix=new THREE.Matrix4(),instanceColor=new THREE.Color();
-    const addGeometry=(source,index)=>{
-      const geometry=source.geometry.clone();
-      source.getMatrixAt(index,localMatrix);
-      worldMatrix.multiplyMatrices(source.matrixWorld,localMatrix);
-      geometry.applyMatrix4(worldMatrix);
-      if(source.instanceColor){
-        const count=geometry.attributes.position.count;
-        const colors=new Float32Array(count*3);
-        source.getColorAt(index,instanceColor);
-        const base=geometry.attributes.color;
-        for(let vertex=0;vertex<count;vertex++){
-          const offset=vertex*3;
-          colors[offset]=instanceColor.r*(base?base.getX(vertex):1);
-          colors[offset+1]=instanceColor.g*(base?base.getY(vertex):1);
-          colors[offset+2]=instanceColor.b*(base?base.getZ(vertex):1);
-        }
-        geometry.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
-      }
-      geometry.computeBoundingSphere();
-      const center=geometry.boundingSphere.center;
-      const cellX=Math.floor(center.x/192),cellZ=Math.floor(center.z/192);
-      let material=source.material;
-      if(source.instanceColor){
-        let variant=materialVariants.get(material.uuid);
-        if(!variant){variant=material.clone();variant.vertexColors=true;variant.needsUpdate=true;materialVariants.set(material.uuid,variant);}
-        material=variant;
-      }
-      const signature=Object.keys(geometry.attributes).sort().map(name=>{
+    const groups=new Map(),sources=[],geometryUse=new Map(),removedUse=new Map();
+    const cachedGeometry=new Set(this.geometryCache.values());
+    this.scene.traverse(object=>{if(object.isInstancedMesh&&object.geometry)geometryUse.set(object.geometry,(geometryUse.get(object.geometry)||0)+1);});
+    const cellSize=192;
+    const signatureFor=geometry=>{
+      const parameters=geometry.parameters?JSON.stringify(geometry.parameters):"unique:"+geometry.uuid;
+      const attributes=Object.keys(geometry.attributes||{}).sort().map(name=>{
         const attribute=geometry.attributes[name];
-        return name+":"+attribute.itemSize+":"+attribute.normalized+":"+attribute.array.constructor.name;
-      }).join(",")+(geometry.index?"|indexed":"|unindexed");
-      const key=cellX+":"+cellZ+":"+material.uuid+":"+signature+":"+source.renderOrder;
-      let batch=batches.get(key);
-      if(!batch){batch={cellX,cellZ,material,renderOrder:source.renderOrder,geometries:[],castShadow:false,receiveShadow:false};batches.set(key,batch);}
-      batch.geometries.push(geometry);
-      batch.castShadow=batch.castShadow||source.castShadow;
-      batch.receiveShadow=batch.receiveShadow||source.receiveShadow;
+        return name+":"+attribute.itemSize+":"+attribute.count+":"+attribute.normalized;
+      }).join(",");
+      return geometry.type+"|"+parameters+"|"+attributes+"|"+(geometry.index?geometry.index.count:0);
     };
-    this.scene.traverse(source=>{
-      if(source.type!=="Mesh"||!source.isInstancedMesh||lodLevels.has(source)||source===this.billboardMesh||!source.geometry||!source.material||Array.isArray(source.material)||!source.count)return;
-      if(Object.keys(source.userData||{}).length>0||source.name==="railway-track-beds"||source.name==="railway-rails")return;
-      let owner=source.parent;while(owner&&owner!==this.scene){if(owner===this.powerPlant)return;owner=owner.parent;}
-      if(source.material.transparent||source.material.opacity<1||source.material.wireframe||source.material.clippingPlanes)return;
-      let ancestor=source.parent,skip=false;
+    this.scene.traverse(mesh=>{
+      if(!mesh.isInstancedMesh||mesh===this.billboardMesh||!mesh.visible||mesh.count<=0||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
+      if(mesh.material.transparent||mesh.material.opacity<1||mesh.material.clippingPlanes)return;
+      if(mesh.name==="roadside-grass"||mesh.name==="vegetation-billboards"||mesh.userData?.dynamic)return;
+      if(lodLevels.has(mesh)||this.interactables.includes(mesh))return;
+      let ancestor=mesh.parent,skip=false;
       while(ancestor&&ancestor!==this.scene){
-        if(!ancestor.visible||ancestor.userData?.levels||lodLevels.has(ancestor)){skip=true;break;}
+        if(!ancestor.visible||ancestor.userData?.levels){skip=true;break;}
         ancestor=ancestor.parent;
       }
-      if(skip||!source.visible)return;
-      source.updateWorldMatrix(true,false);
-      sources.push(source);
+      if(skip)return;
+      const key=signatureFor(mesh.geometry)+"|"+mesh.material.uuid+"|"+(mesh.instanceColor?"color":"plain")+"|"+(mesh.castShadow?1:0)+(mesh.receiveShadow?1:0)+"|r"+mesh.renderOrder+"|l"+mesh.layers.mask;
+      const center=mesh.getWorldPosition(new THREE.Vector3());
+      const cellX=Math.floor(center.x/cellSize),cellZ=Math.floor(center.z/cellSize);
+      const groupKey=cellX+":"+cellZ+":"+key;
+      let group=groups.get(groupKey);
+      if(!group){group={cellX,cellZ,geometry:mesh.geometry,material:mesh.material,hasColor:!!mesh.instanceColor,castShadow:mesh.castShadow,receiveShadow:mesh.receiveShadow,items:[],count:0};groups.set(groupKey,group);}
+      group.items.push(mesh);group.count+=mesh.count;sources.push(mesh);
     });
-    let expandedInstances=0,mergedBatches=0;
-    for(const source of sources){
-      for(let index=0;index<source.count;index++){addGeometry(source,index);expandedInstances++;}
-    }
-    for(const batch of batches.values()){
-      let geometry=null;
-      if(batch.geometries.length===1)geometry=batch.geometries[0];
-      else{
-        try{geometry=mergeGeometries(batch.geometries,false);}catch(error){console.warn("[World] instance geometry batch merge failed",error);}
-      }
-      if(!geometry){
-        for(const part of batch.geometries){
-          const mesh=new THREE.Mesh(part,batch.material);
-          mesh.name="static-instance-fallback-"+batch.cellX+"-"+batch.cellZ;
-          mesh.castShadow=batch.castShadow;mesh.receiveShadow=batch.receiveShadow;part.computeBoundingSphere();this.scene.add(mesh);this.staticBatchObjects.push({mesh,center:part.boundingSphere.center.clone(),radius:part.boundingSphere.radius});
+    const removedGeometries=new Set();
+    let mergedGroups=0,mergedMeshes=0,mergedInstances=0;
+    for(const group of groups.values()){
+      if(group.items.length<2)continue;
+      const merged=new THREE.InstancedMesh(group.geometry,group.material,group.count);
+      merged.name="static-instances-"+group.cellX+"-"+group.cellZ+"-"+(++mergedGroups);
+      merged.castShadow=group.castShadow;merged.receiveShadow=group.receiveShadow;
+      merged.renderOrder=group.items[0].renderOrder;merged.layers.mask=group.items[0].layers.mask;
+      merged.frustumCulled=true;
+      if(group.hasColor)merged.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(group.count*3),3);
+      const worldMatrix=new THREE.Matrix4(),localMatrix=new THREE.Matrix4(),color=new THREE.Color();
+      let offset=0;
+      for(const source of group.items){
+        source.updateWorldMatrix(true,false);
+        for(let i=0;i<source.count;i++){
+          source.getMatrixAt(i,localMatrix);
+          worldMatrix.multiplyMatrices(source.matrixWorld,localMatrix);
+          merged.setMatrixAt(offset,worldMatrix);
+          if(group.hasColor){
+            if(source.instanceColor){
+              color.fromArray(source.instanceColor.array,i*3);
+            }else color.setRGB(1,1,1);
+            merged.setColorAt(offset,color);
+          }
+          offset++;
         }
-        continue;
+        const parent=source.parent;
+        const placeholder=new THREE.Object3D();
+        placeholder.name=source.name;
+        placeholder.position.copy(source.position);
+        placeholder.quaternion.copy(source.quaternion);
+        placeholder.scale.copy(source.scale);
+        placeholder.userData=source.userData;
+        if(parent){parent.remove(source);parent.add(placeholder);}
+        removedUse.set(source.geometry,(removedUse.get(source.geometry)||0)+1);
+        mergedMeshes++;
       }
-      const mesh=new THREE.Mesh(geometry,batch.material);
-      mesh.name="static-instance-batch-"+batch.cellX+"-"+batch.cellZ+"-"+(++mergedBatches);
-      mesh.castShadow=batch.castShadow;mesh.receiveShadow=batch.receiveShadow;
-      mesh.renderOrder=batch.renderOrder;mesh.frustumCulled=true;geometry.computeBoundingSphere();this.scene.add(mesh);this.staticBatchObjects.push({mesh,center:geometry.boundingSphere.center.clone(),radius:geometry.boundingSphere.radius});
-      if(batch.geometries.length>1)batch.geometries.forEach(part=>part.dispose());
+      merged.count=offset;merged.instanceMatrix.needsUpdate=true;
+      if(merged.instanceColor)merged.instanceColor.needsUpdate=true;
+      this.scene.add(merged);this.instanced.push(merged);
+      mergedInstances+=offset;
+      for(const source of group.items)if(source.geometry!==group.geometry)removedGeometries.add(source.geometry);
     }
-    for(const source of sources)source.visible=false;
-    this.staticInstanceStats={sourceMeshes:sources.length,expandedInstances, batches:mergedBatches};
-    console.info("[World] static instance batching:",sources.length,"InstancedMesh objects /",expandedInstances,"instances →",mergedBatches,"batches");
+    removedGeometries.forEach(geometry=>{if(!cachedGeometry.has(geometry)&&geometryUse.get(geometry)===removedUse.get(geometry))geometry.dispose();});
+    this.instanced=this.instanced.filter(mesh=>!!mesh.parent);
+    this.staticInstanceStats={sourceMeshes:sources.length,mergedMeshes,mergedGroups,mergedInstances};
+    console.info("[World] static instancing:",mergedMeshes,"meshes →",mergedGroups,"instanced batches ·",mergedInstances,"instances");
   }
   getGeometry(key,factory){if(!this.geometryCache.has(key))this.geometryCache.set(key,factory());return this.geometryCache.get(key);}
   getSurfaceAt(x,z){
@@ -1277,6 +1281,9 @@ export class World {
     const high=new THREE.Mesh(this.getGeometry("lod-high",()=>new THREE.BoxGeometry(1.8,1.5,1.4,3,2,3)),makeMaterial(0x77766b));high.castShadow=true;
     const mid=new THREE.Mesh(this.getGeometry("lod-mid",()=>new THREE.BoxGeometry(1.8,1.5,1.4)),makeMaterial(0x77766b));
     const far=new THREE.Mesh(this.getGeometry("lod-far",()=>new THREE.PlaneGeometry(1.8,1.5)),new THREE.MeshBasicMaterial({color:0x77766b,side:THREE.DoubleSide}));
+    // Only the high-detail level is visible at spawn. Without these explicit
+    // flags all three child meshes render until the first LOD transition.
+    mid.visible=false;far.visible=false;
     group.add(high,mid,far);group.userData.level=LOD_HIGH;group.userData.levels=[high,mid,far];this.scene.add(group);this.lodObjects.push(group);
   }
   addCollider(collider){
@@ -1470,5 +1477,5 @@ export class World {
   }
   releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}if(zone.materialOverrides){for(let i=zone.materialOverrides.length-1;i>=0;i--){const override=zone.materialOverrides[i];if(override.node.material===override.applied)override.node.material=override.original;const applied=Array.isArray(override.applied)?override.applied:[override.applied];for(const material of applied)if(material&&typeof material.dispose==="function")material.dispose();}}if(zone.colliders&&zone.colliders.length){const removed=new Set(zone.colliders);this.colliders=this.colliders.filter(c=>!removed.has(c));this._rebuildGrid();}if(zone.hdri){if(this.scene.environment===zone.hdri)this.scene.environment=this.defaultEnvironment;zone.hdri.dispose();}if(zone.textureIds)for(let i=0;i<zone.textureIds.length;i++)this.textureCache.delete(zone.textureIds[i]);this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}
   update(dt,player){this.elapsed+=dt;this.zoneStreamTimer+=dt;if(this.zoneStreamTimer>=.75){this.zoneStreamTimer%=.75;this.updateZoneStreaming(player.position);}if(this.contactShadow)this.contactShadow.position.set(player.position.x,player.position.y+.012,player.position.z);if(this.fireLight)this.fireLight.intensity=1.05+Math.sin(this.elapsed*8)*.16+Math.sin(this.elapsed*17)*.07;this.lodUpdateTimer+=dt;if(this.lodUpdateTimer>=this.lodUpdateInterval){this.lodUpdateTimer%=this.lodUpdateInterval;this.updateLOD(player.camera.position,this.quality.farLod||68);}if(this.quality.shadows){this.shadowUpdateTimer+=dt;if(this.shadowUpdateTimer>=this.shadowUpdateInterval){this.shadowUpdateTimer%=this.shadowUpdateInterval;this.updateShadowCamera(player.camera.position,player.forward);}}if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}
-  dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);if(this.powerPlant)this.scene.remove(this.powerPlant);if(this.contactShadow){this.scene.remove(this.contactShadow);this.contactShadow.geometry.dispose();this.contactShadow.material.dispose();}if(this.contactShadowTexture)this.contactShadowTexture.dispose();const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;this.geometryCache.clear();this.textureCache.clear();SURFACE_TEXTURES.forEach(texture=>texture.dispose());SURFACE_TEXTURES.clear();}
+  dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);if(this.powerPlant)this.scene.remove(this.powerPlant);if(this.contactShadow){this.scene.remove(this.contactShadow);this.contactShadow.geometry.dispose();this.contactShadow.material.dispose();}if(this.contactShadowTexture)this.contactShadowTexture.dispose();const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;this.geometryCache.clear();this.textureCache.clear();SURFACE_MATERIALS.clear();SURFACE_TEXTURES.forEach(texture=>texture.dispose());SURFACE_TEXTURES.clear();}
 }

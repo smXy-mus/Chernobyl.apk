@@ -39,7 +39,7 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 
 ## Visual asset direction
 
-- `docs/ASSET_VISUAL_STYLE.md` records the user's muted, overcast S.T.A.L.K.E.R.-style environmental target and four ambientCG CC0 page-level candidates for wet asphalt, muddy ground, tree bark and mossy bark. These are not downloaded, hashed, converted or counted as shipped; the existing tree-canopy source gap remains open.
+- `docs/ASSET_VISUAL_STYLE.md` records the user's muted, overcast S.T.A.L.K.E.R.-style environmental target and four ambientCG CC0 page-level candidates for wet asphalt, muddy ground, tree bark and mossy bark, plus a Poly Haven Shrub 03 page-level vegetation candidate (17K triangles, 15.67 MB, LODs listed). None is downloaded, hashed, converted or counted as shipped; the existing tree-canopy source gap remains open.
 
 ## Audio asset research
 

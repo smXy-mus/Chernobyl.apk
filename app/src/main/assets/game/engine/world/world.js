@@ -237,6 +237,7 @@ export class World {
       for(const source of group.items)if(source.geometry!==group.geometry)removedGeometries.add(source.geometry);
     }
     removedGeometries.forEach(geometry=>{if(!cachedGeometry.has(geometry)&&geometryUse.get(geometry)===removedUse.get(geometry))geometry.dispose();});
+    this.instanced=this.instanced.filter(mesh=>!!mesh.parent);
     this.staticInstanceStats={sourceMeshes:sources.length,mergedMeshes,mergedGroups,mergedInstances};
     console.info("[World] static instancing:",mergedMeshes,"meshes →",mergedGroups,"instanced batches ·",mergedInstances,"instances");
   }

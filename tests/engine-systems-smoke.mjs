@@ -89,7 +89,7 @@ const billboardMatrix=new THREE.Matrix4(),billboardPosition=new THREE.Vector3(),
 world.billboardMesh.getMatrixAt(0,billboardMatrix);billboardMatrix.decompose(billboardPosition,billboardRotation,billboardScale);
 assert.equal(billboardPosition.y,-1000,"billboards inside 25m must stay hidden");
 world.billboardMesh.getMatrixAt(7,billboardMatrix);billboardMatrix.decompose(billboardPosition,billboardRotation,billboardScale);
-assert.equal(billboardPosition.y,.6,"billboards beyond 25m must be enabled");
+assert.ok(Math.abs(billboardPosition.y-.6)<1e-5,"billboards beyond 25m must be enabled");
 const lodProbe=new THREE.Group();
 lodProbe.position.set(0,0,0);
 lodProbe.userData.level=0;

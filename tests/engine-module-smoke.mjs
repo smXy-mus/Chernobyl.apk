@@ -116,6 +116,12 @@ for (const [id, dimensions] of Object.entries(expected)) {
   const size = getRenderSize(1920,1080,id,2);
   assert.deepEqual([size.width,size.height],dimensions,id+" render target does not match the approved resolution");
 }
+for (const [id, dimensions] of Object.entries(expected)) {
+  for (const [viewportWidth,viewportHeight,dpr] of [[915,412,2.75],[854,393,3],[1280,720,1],[1920,1080,2]]) {
+    const size=getRenderSize(viewportWidth,viewportHeight,id,dpr);
+    assert.deepEqual([size.width,size.height],dimensions,id+" must keep its exact preset framebuffer for every viewport and DPR");
+  }
+}
 const worldSource = await readFile(new URL("../app/src/main/assets/game/engine/world/world.js", import.meta.url), "utf8");
 assert.match(worldSource, /lodUpdateInterval\s*=\s*\.15/, "world LOD should be throttled to a bounded update cadence");
 assert.match(worldSource, /shadowUpdateInterval\s*=\s*\.05/, "shadow camera tracking should remain responsive at 20 Hz");

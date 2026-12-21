@@ -153,8 +153,10 @@ Drainage maintenance grates, ladders and steps were moved onto the concrete bank
 
 The distant Unit 4 / New Safe Confinement silhouette now has a dedicated 300×280 m ground patch at the remote site. It overlaps the edge of the 900×900 m Pripyat ground plane so the landmark is not placed over an ungrounded void. World disposal explicitly releases the detached landmark group's geometries and materials, including the ground patch.
 
-The completed repeated-placement migration is recorded in runtime manifest version 57 so existing IndexedDB/Cache API entries are invalidated and refreshed with the corrected transforms.
+The completed repeated-placement migration is recorded in runtime manifest version 58 so existing IndexedDB/Cache API entries are invalidated and refreshed with the corrected transforms.
 
 The residential facade GLTF materials now receive existing PBR surface maps by stable source-material aliases: plaster on `dirty-concrete` and `faded-cream`, rust on `oxidized-steel`, and concrete on the tower's `concrete` material. The world loader resolves those aliases on both InstancedMesh batches and cloned GLTF meshes, so the detail kits retain their intended aged surfaces instead of falling back to flat embedded colors.
 
 PBR texture targets are now zone-scoped. Shared textures may be cached across districts, but each material override is applied only to the zone that owns its target. The central ground plane's concrete PBR maps are assigned to the always-loaded global zone, while district surfaces use their respective streamed-zone mappings. This avoids cross-zone material restoration conflicts when leaving one district while another remains loaded.
+
+Runtime manifest v58 normalizes each texture's flat target list and zone membership to its explicit targetsByZone map. Textures are only loaded by streamed zones that actually use their targets; the always-on global zone owns the central ground PBR maps.

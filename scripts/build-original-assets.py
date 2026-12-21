@@ -1676,7 +1676,6 @@ PLACEMENTS = {
 "woodland-stump-cluster": {"position": [-272.0, 0.0, -250.0]},
 "woodland-dead-shrub": {"position": [-232.0, 0.0, -258.0]},
 "woodland-concrete-culvert": {"position": [-244.0, 0.0, -224.0]},
-"industrial-damaged-cabinet": {"position": [248.0, 0.0, -254.0]},
 "industrial-concrete-pipe": {"position": [278.0, 0.0, -246.0]},
 "industrial-steel-drum": {"position": [260.0, 0.0, -270.0]},
 "railway-trackside-cabinet": {"position": [258.0, 0.0, 242.0]},

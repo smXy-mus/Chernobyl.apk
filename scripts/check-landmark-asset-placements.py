@@ -382,6 +382,45 @@ for asset_id, expected in village_asset_specs.items():
                 f"{asset_id}: collider is excessively loose on axis {axis}")
 
 
+# Detail regression checks for the legacy village props that were repositioned.
+well_parts = {part["name"]: part for part in ASSETS["village-well"]["parts"]}
+require(near(float(well_parts["canopy-roof-left"]["rotationZ"]), .36, 1e-4) and
+        near(float(well_parts["canopy-roof-right"]["rotationZ"]), -.36, 1e-4),
+        "village well canopy must retain a symmetrical pitched roof")
+require(all(name in well_parts for name in
+            ("well-ring-back", "well-ring-left", "well-ring-right", "well-bucket-body",
+             "well-bucket-handle", "well-rope", "canopy-ridge-cap")),
+        "village well is missing its open ring, bucket, rope or ridge detail")
+require(near(float(well_parts["well-bucket-body"]["translation"][1]), .55, .01) and
+        near(float(well_parts["winch-axle"]["scale"][0]), 1.65, .01),
+        "village well bucket or winch axle has drifted from the shaft")
+
+yard_gate_parts = [part["name"] for part in ASSETS["village-yard-gate"]["parts"]]
+fence_gate_parts = [part["name"] for part in ASSETS["village-fence-gate"]["parts"]]
+require(sum(name.startswith("gate-hinge-strap-") for name in yard_gate_parts) == 4 and
+        "gate-drop-bolt" in yard_gate_parts and "gate-centre-latch" in yard_gate_parts,
+        "double-leaf yard gate is missing its hinge or latch hardware")
+require({"hinge-upper-strap", "hinge-lower-strap", "gate-latch-loop", "gate-latch-pin"}
+        <= set(fence_gate_parts),
+        "timber garden gate is missing its hinge or latch detail")
+
+woodpile_parts = ASSETS["village-woodpile"]["parts"]
+woodpile_logs = [part for part in woodpile_parts if part["name"].startswith("log-")
+                 and not part["name"].startswith("log-end-grain-")]
+require(len(woodpile_logs) == 9 and
+        all(near(float(part["translation"][0]), 0.0, .001) and
+            near(float(part["scale"][0]), 1.15, .001) for part in woodpile_logs),
+        "firewood stack must contain nine parallel full-length logs")
+require(sum(part["name"].startswith("log-end-grain-") for part in woodpile_parts) == 18,
+        "firewood stack must expose both ends of all nine logs")
+
+tub_parts = {part["name"]: part for part in ASSETS["village-wash-tub"]["parts"]}
+require(sum(name.startswith("washboard-rib-") for name in tub_parts) == 6 and
+        "washboard-board" in tub_parts and "soap-block" in tub_parts,
+        "wash tub is missing washboard ribs or soap detail")
+require(near(float(tub_parts["washboard-board"]["rotationZ"]), -.22, 1e-4),
+        "washboard must retain its leaning angle")
+
 # Check the rural cluster against the actual village layout: the first garden plot
 # is centred at (-304, 202), the second at (-268, 202), and the cross-lane is z=170.
 # These footprint checks prevent props from landing on fences, the shed, house walls,

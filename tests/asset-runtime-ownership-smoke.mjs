@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import * as THREE from "../app/src/main/assets/lib/three.module.js";
 
+globalThis.ProgressEvent = class ProgressEvent extends Event {
+  constructor(type, init = {}) {
+    super(type);
+    this.lengthComputable = init.lengthComputable === true;
+    this.loaded = Number(init.loaded) || 0;
+    this.total = Number(init.total) || 0;
+  }
+};
+
 const positions = new Float32Array([
   0, 0, 0,
   1, 0, 0,

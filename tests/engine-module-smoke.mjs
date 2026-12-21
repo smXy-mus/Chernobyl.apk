@@ -228,6 +228,35 @@ touchInput.dispose();
 assert.equal(touchInput.sample().sprint,false,"disposing input must release held controls before listeners are removed");
 console.log("Touch input pointer lifecycle and focus-loss reset: PASS");
 
+const audioRuntime=globalThis.window.AssetRuntime;
+let audioDecodeCalls=0,audioAssetReads=0,failFirstDecode=true;
+globalThis.window.AssetManager={async get(){audioAssetReads++;return new Uint8Array([1,2,3,4]).buffer;}};
+const audioCacheContext={
+  async decodeAudioData(bytes){
+    audioDecodeCalls++;
+    assert.equal(bytes.byteLength,4,"audio decoder must receive its own buffer copy");
+    if(failFirstDecode){failFirstDecode=false;throw new Error("synthetic decode failure");}
+    return {decoded:audioDecodeCalls};
+  }
+};
+await assert.rejects(audioRuntime.decodeAudio("audio-cache-retry",audioCacheContext),/synthetic decode failure/,
+  "failed audio decode should surface its original cause");
+const [cachedAudioA,cachedAudioB]=await Promise.all([
+  audioRuntime.decodeAudio("audio-cache-retry",audioCacheContext),
+  audioRuntime.decodeAudio("audio-cache-retry",audioCacheContext)
+]);
+assert.equal(cachedAudioA,cachedAudioB,"concurrent audio requests must share one decoded AudioBuffer");
+assert.equal(audioDecodeCalls,2,"failed decode should be retried once and concurrent requests should decode only once");
+assert.equal(audioAssetReads,2,"concurrent requests should share the asset read as well as the decode");
+assert.equal(audioRuntime.getAudioCacheStats(audioCacheContext).bufferCount,1,"decoded audio cache stats are incorrect");
+assert.equal(audioRuntime.clearDecodedAudio(audioCacheContext),true,"audio cache should clear for a disposed AudioContext");
+assert.equal(audioRuntime.getAudioCacheStats(audioCacheContext).bufferCount,0,"cleared AudioContext retained decoded audio");
+const redecodedAudio=await audioRuntime.decodeAudio("audio-cache-retry",audioCacheContext);
+assert.notEqual(redecodedAudio,cachedAudioA,"cleared audio cache should decode a fresh buffer");
+assert.equal(audioDecodeCalls,3,"cleared audio cache should not reuse the previous AudioBuffer");
+audioRuntime.clearDecodedAudio(audioCacheContext);
+console.log("AudioBuffer decode deduplication, failure retry and context cleanup: PASS");
+
 const decodedAudioIds = [];
 const createdSources = [];
 class FakeAudioContext {

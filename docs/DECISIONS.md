@@ -68,7 +68,7 @@ One directional shadow-casting light remains the invariant. Renderer now uses PC
 **Resolution**
 Keep procedural audio only for the narrow permitted cases (ambient music bed and rare phantom accents). Replace primary environmental/interaction/footstep/combat effects with verified OGA/Freesound files under CC0 or CC-BY. Store per-file attribution and normalize/convert to OGG mono where positional.
 
-**Status:** IN PROGRESS — current soundscape is a placeholder, not a completed licensed audio set.
+**Status:** IN PROGRESS — current soundscape is a placeholder, not a completed licensed audio set. Four CC0 Freesound page-level candidates are recorded in `docs/ASSET_AUDIO_CANDIDATES.md`; none is accepted until its actual binary, checksum, conversion and runtime use are verified.
 
 ## DEC-06 — Mobile vegetation asset admission gate
 

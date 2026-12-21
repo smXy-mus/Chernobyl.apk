@@ -500,7 +500,9 @@ placementTemplate.userData.collider={type:"aabb",min:[-.5,0,-.5],max:[.5,2,.5]};
 const placementSource=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x777777}));
 placementSource.name="batch-source";placementSource.position.set(0,1,0);placementTemplate.add(placementSource);
 const placementTestTexture=new THREE.Texture();
-const placementRuntime={loadGLB:async()=>({scene:placementTemplate}),loadKTX2:async()=>placementTestTexture,releaseZone:()=>{}};
+let placementTextureDisposed=false;
+placementTestTexture.addEventListener("dispose",()=>{placementTextureDisposed=true;});
+const placementRuntime={loadGLB:async()=>({scene:placementTemplate}),loadKTX2:async()=>placementTestTexture,releaseZone:()=>placementTestTexture.dispose()};
 const placementWorld=new World({
   scene:placementScene,renderer:{},assetRuntime:placementRuntime,
   manifest:{assets:[{
@@ -539,6 +541,7 @@ thirdInstanceMatrix.decompose(new THREE.Vector3(),new THREE.Quaternion(),thirdIn
 assert.deepEqual(thirdInstanceScale.toArray(),[2,2,2],"per-placement scale must be applied before batching");
 placementWorld.releaseZone("facade-placement-zone");
 assert.equal(facadeInstances.material,placementSource.material,"zone release must restore the original batched GLTF material");
+assert.ok(placementTextureDisposed,"zone release must release the decoded facade texture through the runtime");
 assert.equal(placementWorld.colliders.length,placementCollidersBefore,"zone release must remove all batched collision proxies without clearing static world colliders");
 assert.equal(placementScene.getObjectByName(facadeInstances.name),undefined,"zone release must remove batched facade instances");
 const runtimePlacementManifest=JSON.parse(await readFile(new URL("../assets/manifest/runtime-assets.json",import.meta.url),"utf8"));

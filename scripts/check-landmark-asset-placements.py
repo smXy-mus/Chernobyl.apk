@@ -361,10 +361,17 @@ for asset_id, expected in village_asset_specs.items():
     actual_collider = collision_root.get("extras", {}).get("collider")
     require(actual_collider == collider, f"{asset_id}: GLTF collider differs from placement specification")
     child_indices = collision_root.get("children", [])
-    require(len(child_indices) == len({part["material"] for part in parts}) and
+    expected_materials = {part["material"] for part in parts}
+    expected_child_indices = {
+        index for index, node in enumerate(gltf.get("nodes", []))
+        if node.get("name") in expected_materials and "mesh" in node
+    }
+    require(len(expected_child_indices) == len(expected_materials) and
+            len(child_indices) == len(expected_child_indices) and
+            set(child_indices) == expected_child_indices and
             all(0 <= index < len(gltf.get("nodes", [])) and
                 "mesh" in gltf["nodes"][index] for index in child_indices),
-            f"{asset_id}: collision root does not parent every material mesh")
+            f"{asset_id}: collision root does not parent every distinct material mesh")
 
     geometry_bounds = []
     for child_index in child_indices:
@@ -393,6 +400,132 @@ for asset_id, expected in village_asset_specs.items():
         require(lower_margin <= 0.50 and upper_margin <= 0.50,
                 f"{asset_id}: collider is excessively loose on axis {axis}")
 
+
+# Large static props must block traversal where their full AABB is a safe fit.
+# Open shelters and open-frame play equipment are deliberately excluded because a
+# single AABB would seal off their walk-through space.
+solid_prop_specs = {
+    "concrete-road-barrier": {
+        "zone": "zone-start", "position": (4.0, 0.0, -24.0),
+        "parts": {"barrier-body", "base-foot", "reflector-left", "reflector-right"},
+    },
+    "industrial-damaged-cabinet": {
+        "zone": "zone-industrial", "position": (248.0, 0.0, -254.0),
+        "parts": {"cabinet-body", "front-panel", "side-panel", "base", "warning-plate"},
+    },
+    "industrial-concrete-pipe": {
+        "zone": "zone-industrial", "position": (278.0, 0.0, -246.0),
+        "parts": {"pipe-shell", "inner-dark", "rim"},
+    },
+    "water-pump-unit": {
+        "zone": "zone-woodland", "position": (-256.0, 0.0, -246.0),
+        "parts": {"concrete-base", "pump-body", "motor-cap", "pipe-left",
+                  "pipe-up", "pipe-right", "control-box"},
+    },
+    "electrical-transformer": {
+        "zone": "zone-woodland", "position": (-238.0, 0.0, -256.0),
+        "parts": {"plinth", "cabinet", "front-door", "top-cover",
+                  "insulator-a", "insulator-b", "insulator-c"},
+    },
+    "park-trash-bin": {
+        "zone": "zone-start", "position": (15.0, 0.0, -9.0),
+        "parts": {"bin-body", "bin-rim", "bin-lid", "leg-a", "leg-b", "leg-c", "leg-d"},
+    },
+    "industrial-cable-reel": {
+        "zone": "zone-industrial", "position": (264.0, 0.0, -260.0),
+        "parts": {"axle", "left-drum", "right-drum", "wound-cable", "support-left",
+                  "support-right", "barrel-rib-0", "barrel-rib-1", "barrel-rib-2",
+                  "barrel-rib-3"},
+    },
+    "street-bollard": {
+        "zone": "zone-start", "position": (-15.0, 0.0, -20.0),
+        "parts": {"concrete-post", "paint-band", "base"},
+    },
+    "playground-slide": {
+        "zone": "zone-start", "position": (-22.0, 0.0, -18.0),
+        "parts": {"left-leg", "right-leg", "platform", "ladder-left",
+                  "ladder-right", "slide-chute", "side-rail-left", "side-rail-right"},
+    },
+    "park-fountain": {
+        "zone": "zone-start", "position": (0.0, 0.0, -42.0),
+        "parts": {"basin-base", "basin-rim", "inner-bowl", "pedestal", "top-bowl", "finial"},
+    },
+    "industrial-drum-stack": {
+        "zone": "zone-industrial", "position": (274.0, 0.0, -258.0),
+        "parts": {"drum-a-body", "drum-a-top", "drum-b-body", "drum-b-top",
+                  "drum-c-body", "drum-c-top", "drum-d-body", "drum-d-top"},
+    },
+    "industrial-valve-assembly": {
+        "zone": "zone-industrial", "position": (242.0, 0.0, -238.0),
+        "parts": {"pipe-horizontal", "flange-left", "flange-right", "valve-body",
+                  "valve-stem", "valve-wheel", "support-left", "support-right"},
+    },
+    "park-bench-broken": {
+        "zone": "zone-start", "position": (5.0, 0.0, -32.0),
+        "parts": {"seat-left", "seat-right", "back", "leg-left", "leg-right"},
+    },
+}
+for asset_id, expected in solid_prop_specs.items():
+    require(asset_id in ASSETS, f"solid prop {asset_id} is missing")
+    require_zone(asset_id, expected["zone"])
+    require_position(asset_id, expected["position"], tolerance=0.01)
+    parts = ASSETS[asset_id]["parts"]
+    part_names = {part["name"] for part in parts}
+    missing = expected["parts"] - part_names
+    require(not missing, f"{asset_id}: missing geometry parts {sorted(missing)}")
+    require(all(part["material"] in MODULE.MATS for part in parts),
+            f"{asset_id}: references an undefined material")
+    collider = ASSETS[asset_id].get("collider")
+    require(isinstance(collider, dict) and collider.get("type") == "aabb" and
+            len(collider.get("min", [])) == 3 and len(collider.get("max", [])) == 3 and
+            all(float(collider["min"][axis]) < float(collider["max"][axis]) for axis in range(3)),
+            f"{asset_id}: missing or invalid AABB collision metadata")
+    gltf_path = ROOT / "app/src/main/assets/models/environment" / f"{asset_id}.gltf"
+    require(gltf_path.is_file(), f"{asset_id}: generated GLTF is missing")
+    gltf = json.loads(gltf_path.read_text(encoding="utf-8"))
+    root = next((node for node in gltf.get("nodes", [])
+                 if node.get("name") == f"{asset_id}-collision-root"), None)
+    require(root is not None, f"{asset_id}: generated GLTF collision root is missing")
+    require(root.get("extras", {}).get("collider") == collider,
+            f"{asset_id}: generated GLTF collider differs from generator metadata")
+    children = root.get("children", [])
+    expected_materials = {part["material"] for part in parts}
+    expected_children = {
+        index for index, node in enumerate(gltf.get("nodes", []))
+        if node.get("name") in expected_materials and "mesh" in node
+    }
+    require(len(expected_children) == len(expected_materials) and
+            len(children) == len(expected_children) and
+            set(children) == expected_children and
+            all(0 <= index < len(gltf.get("nodes", [])) and
+                "mesh" in gltf["nodes"][index] for index in children),
+            f"{asset_id}: collision root does not parent every distinct material mesh")
+    bounds = []
+    for child in children:
+        mesh_index = gltf["nodes"][child]["mesh"]
+        require(0 <= mesh_index < len(gltf.get("meshes", [])),
+                f"{asset_id}: collision child references a missing mesh")
+        for primitive in gltf["meshes"][mesh_index].get("primitives", []):
+            accessor_index = primitive.get("attributes", {}).get("POSITION")
+            require(isinstance(accessor_index, int) and
+                    0 <= accessor_index < len(gltf.get("accessors", [])),
+                    f"{asset_id}: mesh has no valid POSITION accessor")
+            accessor = gltf["accessors"][accessor_index]
+            require(len(accessor.get("min", [])) == 3 and len(accessor.get("max", [])) == 3,
+                    f"{asset_id}: POSITION accessor has no 3D bounds")
+            bounds.append((accessor["min"], accessor["max"]))
+    require(bool(bounds), f"{asset_id}: no generated mesh bounds found")
+    for axis in range(3):
+        geometry_min = min(float(bound[0][axis]) for bound in bounds)
+        geometry_max = max(float(bound[1][axis]) for bound in bounds)
+        lower_margin = geometry_min - float(collider["min"][axis])
+        upper_margin = float(collider["max"][axis]) - geometry_max
+        require(lower_margin >= -0.001 and upper_margin >= -0.001,
+                f"{asset_id}: AABB does not enclose generated mesh bounds on axis {axis} "
+                f"({geometry_min:.4f}..{geometry_max:.4f} vs "
+                f"{float(collider['min'][axis]):.4f}..{float(collider['max'][axis]):.4f})")
+        require(lower_margin <= 0.50 and upper_margin <= 0.50,
+                f"{asset_id}: AABB has excessive slack on axis {axis}")
 
 # Detail regression checks for the legacy village props that were repositioned.
 well_parts = {part["name"]: part for part in ASSETS["village-well"]["parts"]}

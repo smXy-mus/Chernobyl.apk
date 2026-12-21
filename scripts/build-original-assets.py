@@ -206,6 +206,7 @@ ASSETS = {
     "concrete-road-barrier": {
         "zone": "zone-start", "target": "roadside-concrete-barriers",
         "description": "Heavy weathered roadside concrete barrier with faded reflective panels.",
+        "collider": {"type": "aabb", "min": [-1.325, 0.0, -0.41], "max": [1.325, 0.96, 0.41]},
         "parts": [
             part("barrier-body", "concrete", [0, .48, 0], [2.4, .96, .62]),
             part("base-foot", "dirty-concrete", [0, .12, 0], [2.65, .24, .82]),
@@ -239,6 +240,7 @@ ASSETS = {
     "water-pump-unit": {
         "zone": "zone-woodland", "target": "woodland-pump-house-interior",
         "description": "Small abandoned water-pump assembly with motor housing, base and pipe sections.",
+        "collider": {"type": "aabb", "min": [-1.10, 0.0, -0.55], "max": [0.97, 1.56, 0.56]},
         "parts": [
             part("concrete-base", "concrete", [0, .18, 0], [1.8, .36, 1.0]),
             part("pump-body", "oxidized-steel", [0, .78, 0], [.78, .82, .72]),
@@ -252,6 +254,7 @@ ASSETS = {
     "electrical-transformer": {
         "zone": "zone-woodland", "target": "woodland-utility-transformer",
         "description": "Compact outdoor electrical transformer cabinet with insulator blocks and concrete plinth.",
+        "collider": {"type": "aabb", "min": [-0.70, 0.0, -0.53], "max": [0.70, 2.10, 0.53]},
         "parts": [
             part("plinth", "concrete", [0, .16, 0], [1.4, .32, 1.05]),
             part("cabinet", "faded-green-paint", [0, 1.02, 0], [1.12, 1.45, .82]),
@@ -285,6 +288,7 @@ ASSETS = {
     "park-trash-bin": {
         "zone": "zone-start", "target": "pripyat-park-furniture",
         "description": "Old public-park waste bin with metal body, rim and four short supports.",
+        "collider": {"type": "aabb", "min": [-0.36, 0.0, -0.37], "max": [0.36, 1.27, 0.37]},
         "parts": [
             part("bin-body", "faded-green-paint", [0, .62, 0], [.62, 1.0, .56]),
             part("bin-rim", "oxidized-steel", [0, 1.14, 0], [.68, .10, .62]),
@@ -400,8 +404,11 @@ ASSETS = {
     "industrial-cable-reel": {
         "zone": "zone-industrial", "target": "industrial-yard-cable-reels",
         "description": "Large weathered timber-and-steel cable reel, static industrial yard scenery.",
+        "collider": {"type": "aabb", "min": [-1.23, 0.0, -0.83], "max": [1.23, 1.33, 0.83]},
         "parts": [
             part("axle", "oxidized-steel", [0, .72, 0], [.22, .22, 1.65]),
+            part("support-left", "weathered-wood", [-.62, .055, 0], [.34, .11, .82]),
+            part("support-right", "weathered-wood", [.62, .055, 0], [.34, .11, .82]),
             part("left-drum", "weathered-wood", [-.62, .72, 0], [1.22, 1.22, .14]),
             part("right-drum", "weathered-wood", [.62, .72, 0], [1.22, 1.22, .14]),
             *[part(f"barrel-rib-{i}", "weathered-wood", [(-.62 if i%2==0 else .62), .72, -.48 + (i//2)*.32], [.10, 1.08, .10]) for i in range(4)],
@@ -445,6 +452,7 @@ ASSETS = {
     "street-bollard": {
         "zone": "zone-start", "target": "pripyat-street-bollards",
         "description": "Short weathered concrete pedestrian bollard with faded paint band.",
+        "collider": {"type": "aabb", "min": [-0.29, 0.0, -0.29], "max": [0.29, 0.96, 0.29]},
         "parts": [
             part("concrete-post", "concrete", [0, .48, 0], [.42, .96, .42]),
             part("paint-band", "faded-cream", [0, .72, .215], [.34, .18, .025]),
@@ -477,6 +485,7 @@ ASSETS = {
     "playground-slide": {
         "zone": "zone-start", "target": "pripyat-park-playground",
         "description": "Weathered Soviet-era park slide with ladder, raised platform and sloped chute.",
+        "collider": {"type": "aabb", "min": [-0.675, -0.01, -1.075], "max": [0.675, 1.32, 1.455]},
         "parts": [
             part("left-leg", "oxidized-steel", [-.55, .65, -.55], [.10, 1.3, .10]),
             part("right-leg", "oxidized-steel", [.55, .65, -.55], [.10, 1.3, .10]),
@@ -508,6 +517,7 @@ ASSETS = {
     "park-fountain": {
         "zone": "zone-start", "target": "pripyat-park-fountain",
         "description": "Dry circular concrete park fountain with a low basin and central pedestal.",
+        "collider": {"type": "aabb", "min": [-2.05, 0.0, -2.05], "max": [2.05, 2.10, 2.05]},
         "parts": [
             part("basin-base", "dirty-concrete", [0, .18, 0], [3.8, .36, 3.8]),
             part("basin-rim", "concrete", [0, .48, 0], [4.1, .22, 4.1]),
@@ -579,6 +589,7 @@ ASSETS = {
     "industrial-drum-stack": {
         "zone": "zone-industrial", "target": "industrial-yard-drums",
         "description": "Static cluster of weathered industrial storage drums with muted painted steel.",
+        "collider": {"type": "aabb", "min": [-1.10, 0.0, -1.15], "max": [1.19, 2.29, 0.37]},
         "parts": [
             part("drum-a-body", "oxidized-steel", [-.72, .55, 0], [.72, 1.1, .72]),
             part("drum-a-top", "faded-green-paint", [-.72, 1.12, 0], [.74, .08, .74]),
@@ -593,6 +604,7 @@ ASSETS = {
     "industrial-valve-assembly": {
         "zone": "zone-industrial", "target": "industrial-pipe-valves",
         "description": "Non-interactive static pipe valve and flanged pipe assembly for industrial scenery.",
+        "collider": {"type": "aabb", "min": [-1.40, 0.0, -0.41], "max": [1.40, 2.14, 0.41]},
         "parts": [
             part("pipe-horizontal", "oxidized-steel", [0, .72, 0], [2.8, .24, .24]),
             part("flange-left", "faded-green-paint", [-.95, .72, 0], [.18, .72, .72]),
@@ -812,6 +824,7 @@ ASSETS = {
     "industrial-damaged-cabinet": {
         "zone": "zone-industrial", "target": "industrial-yard-electrical-cabinets",
         "description": "Abandoned industrial electrical cabinet with ajar-looking panel geometry.",
+        "collider": {"type": "aabb", "min": [-0.63, 0.0, -0.44], "max": [0.63, 1.90, 0.44]},
         "parts": [
             part("cabinet-body", "faded-green-paint", [0,.95,0], [1.1,1.9,.72]),
             part("front-panel", "oxidized-steel", [0,.95,.38], [.88,1.58,.06]),
@@ -823,6 +836,7 @@ ASSETS = {
     "industrial-concrete-pipe": {
         "zone": "zone-industrial", "target": "industrial-yard-pipes",
         "description": "Large weathered concrete pipe section stored in an industrial yard.",
+        "collider": {"type": "aabb", "min": [-1.225, 0.05, -0.55], "max": [1.225, 1.19, 0.65]},
         "parts": [
             part("pipe-shell", "concrete", [0,.62,0], [2.4,1.1,1.1]),
             part("inner-dark", "dark-rubber", [0,.62,.56], [1.75,.76,.04]),
@@ -911,6 +925,7 @@ ASSETS = {
     "park-bench-broken": {
         "zone": "zone-start", "target": "pripyat-park-furniture",
         "description": "Damaged public park bench with missing and uneven timber slats.",
+        "collider": {"type": "aabb", "min": [-0.90, 0.0, -0.23], "max": [0.90, 1.30, 0.23]},
         "parts": [
             part("seat-left", "weathered-wood", [-.42,.58,0], [.95,.12,.42]),
             part("seat-right", "weathered-wood", [.62,.58,0], [.52,.12,.42]),

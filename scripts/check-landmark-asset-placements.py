@@ -433,8 +433,9 @@ solid_prop_specs = {
     },
     "industrial-cable-reel": {
         "zone": "zone-industrial", "position": (264.0, 0.0, -260.0),
-        "parts": {"axle", "left-drum", "right-drum", "wound-cable",
-                  "barrel-rib-0", "barrel-rib-1", "barrel-rib-2", "barrel-rib-3"},
+        "parts": {"axle", "left-drum", "right-drum", "wound-cable", "support-left",
+                  "support-right", "barrel-rib-0", "barrel-rib-1", "barrel-rib-2",
+                  "barrel-rib-3"},
     },
     "street-bollard": {
         "zone": "zone-start", "position": (-15.0, 0.0, -20.0),
@@ -519,7 +520,7 @@ for asset_id, expected in solid_prop_specs.items():
         geometry_max = max(float(bound[1][axis]) for bound in bounds)
         lower_margin = geometry_min - float(collider["min"][axis])
         upper_margin = float(collider["max"][axis]) - geometry_max
-        require(lower_margin >= -0.015 and upper_margin >= -0.015,
+        require(lower_margin >= -0.001 and upper_margin >= -0.001,
                 f"{asset_id}: AABB does not enclose generated mesh bounds on axis {axis} "
                 f"({geometry_min:.4f}..{geometry_max:.4f} vs "
                 f"{float(collider['min'][axis]):.4f}..{float(collider['max'][axis]):.4f})")

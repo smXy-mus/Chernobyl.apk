@@ -1315,6 +1315,9 @@ export class World {
               model.name="bundled-model:"+assetPath+(transforms.length>1?":placement-"+placementIndex:"");
               model.userData.runtimeAssetUrl=assetPath;
               model.userData.assetTargets=[asset.id,asset.url,asset.target].filter(Boolean);
+              model.traverse(node=>{
+                if(node.isMesh)node.userData.assetTargets=[asset.id,asset.url,asset.target,node.name].filter(Boolean);
+              });
               this.scene.add(model);zone.objects.push(model);model.updateMatrixWorld(true);
               model.traverse(node=>{
                 const collider=node.userData&&node.userData.collider;if(!collider)return;

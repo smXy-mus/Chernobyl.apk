@@ -696,7 +696,7 @@ ASSETS = {
     "village-woodpile": {
         "zone": "zone-village", "target": "village-yard-storage",
         "description": "Stack of rough cut firewood logs with uneven ends, steel cradle supports and a short weathered cover board.",
-        "collider": {"type": "aabb", "min": [-1.00, 0.0, -0.20], "max": [1.00, 0.98, 0.20]},
+        "collider": {"type": "aabb", "min": [-1.26, 0.0, -0.20], "max": [1.26, 0.98, 0.20]},
         "parts": [
             *[part(f"log-{i}", "weathered-wood", [-.65+(i%3)*.65, .18+(i//3)*.28, 0], [1.15, .22, .22]) for i in range(9)],
             part("support-left", "oxidized-steel", [-.8, .28, 0], [.10, .56, .28]),

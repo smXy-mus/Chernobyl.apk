@@ -98,3 +98,8 @@ The runtime placement metadata now expands the existing five Poly Haven woodland
 The new `scripts/check-woodland-model-placements.py` audit verifies exact instance counts, zone assignment, finite transforms, clearing footprint, streaming radius, service-track clearance, utility-hut/pump-house clearance, power-line corridor clearance and duplicate coordinates. It is wired into Asset Validation before runtime manifest generation.
 
 **Important limitation:** these are placement/manifest changes only. They reuse the existing five downloaded Poly Haven GLBs; no new model has been acquired, no new mesh variety is claimed, and the procedural living birch/poplar canopy remains a separate outstanding replacement task. CI must pass before these placements are considered verified.
+## Industrial yard prop placement pass — 2026-12-22
+
+The existing Poly Haven `old_tyre.glb` now expands into four shared-geometry placements in the east-side industrial staging area. The placement audit checks the zone radius, yard staging bounds, clearance from the north/south service road, all four workshop footprints, three storage tanks and the perimeter fence buffers.
+
+The check is implemented in `scripts/check-industrial-model-placements.py` and runs in Asset Validation alongside the woodland placement audit. This is a transform-only change: no new model binary or geometry is claimed. CI and an in-engine visual review remain outstanding.

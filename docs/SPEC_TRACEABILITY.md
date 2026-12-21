@@ -2,7 +2,7 @@
 
 **Source of truth:** the four verbatim prompts in `docs/specifications/prompt-1.md` … `prompt-4.md`, plus `prompt-2-addendum.md`. These files must not be rewritten to match implementation.
 
-**Baseline audited:** `main` at `f2cf86a871661c955d4cf4db796a99b2a3a12783` (2026-12-21).
+**Baseline audited:** `main` at `803e3338fd0b85c9fcfcc731781ff814934cba7d` (2026-12-21).
 **Status meanings:** `NOT STARTED` = no implementation found; `IN PROGRESS` = partial or blocked; `IMPLEMENTED` = code/config exists but acceptance is not fully proven; `VERIFIED` = the stated check passed on the stated revision/environment; `FAILED` = known mismatch against the source requirement.
 
 > A source-code match is not a runtime verification. No Android-device performance or compatibility claim is implied by CI.
@@ -55,10 +55,10 @@
 | ENG-03 | Presets alter only listed quality dimensions; near geometry stays detailed | Preset object controls render scale, shadows, LOD, particles, texture scale and post | IN PROGRESS | Audit every preset-dependent branch; verify close LOD geometry does not degrade. |
 | ENG-04 | ACES, sRGB, fog, gradient IBL; optional pack HDRI | ACES/sRGB/gradient PMREM and fog exist; no enabled HDRI is documented | IN PROGRESS | Optional HDRI path is not yet demonstrated; retain generated sky fallback. |
 | ENG-05 | One fullscreen pass with vignette/grade/grain; no bloom/SSAO | One fullscreen pass exists on High; no bloom/SSAO found in renderer | IMPLEMENTED | Confirm no hidden second post pass in runtime graph. |
-| ENG-06 | One directional light, PCFSoft, 1024 map, shadow camera follows player | One directional light exists; `World.updateShadowCamera` follows player position/direction; renderer now uses `PCFSoftShadowMap`; preset map sizes remain 512/1024/2048 and Low disables shadows | IN PROGRESS | PCFSoft change is committed; align tier map sizes with the approved 1024 policy and add a shadow-camera tracking regression test. CI for this patch is pending. |
+| ENG-06 | One directional light, PCFSoft, 1024 map, shadow camera follows player | One directional light; `PCFSoftShadowMap`; Medium/High 1024 maps; Low shadows disabled; player-following shadow camera | VERIFIED | Engine systems smoke test asserts shadow-camera tracking; asset-validation run #1908 passed on `803e333`. |
 | ENG-07 | Three LOD tiers with distance hysteresis and frustum culling | LOD groups and enter/exit thresholds exist; Three.js object frustum culling is default | IMPLEMENTED | Test thresholds at boundaries and verify no LOD popping. |
-| ENG-08 | Instancing for vegetation/props and billboards beyond 25 m | Instanced meshes exist; `World.update` hides the billboard instances inside 25 m and enables them beyond that threshold | IMPLEMENTED | Add a regression assertion for the 25 m boundary and visually verify billboard transitions. |
-| ENG-09 | Object pooling, geometry/texture cache, no update-loop allocations | Pools, geometry cache and shared textures exist | IN PROGRESS | Profile allocations in all hot update paths; source presence alone does not prove zero allocations. |
+| ENG-08 | Instancing for vegetation/props and billboards beyond 25 m | Instanced meshes; `World.update` hides billboard instances inside 25 m and enables them beyond that threshold | VERIFIED | Engine systems smoke test checks one inside-25m and one beyond-25m instance; run #1908 passed. |
+| ENG-09 | Object pooling, geometry/texture cache, no update-loop allocations | Pools/caches exist; zone-streaming Set and interaction-prompt scratch vectors are reused instead of allocated in the hot update path | IN PROGRESS | Continue auditing other update subsystems and profile allocations; no-allocation guarantee is not yet measured. |
 | ENG-10 | AABB/sphere collision with spatial-grid broadphase | AABB/sphere colliders and spatial grid candidate buffer exist | IMPLEMENTED | Test overlapping collider edge cases, slopes, stairs and vertical landing. |
 | ENG-11 | Window/projector/fire/anomaly lights, dust/fog and contrast | World/environment systems include local lights, fog/dust and emissive accents | IN PROGRESS | Scene-level review and performance profile needed. |
 | ENG-12 | First-person camera only, FOV 75–85°, height 1.65–1.75 m | Player camera and settings implement these ranges | IMPLEMENTED | Verify touch/desktop camera and interaction framing. |
@@ -77,8 +77,8 @@
 
 | Check | Revision / run | Result | Scope |
 |---|---|---|---|
-| Asset validation workflow | `f2cf86a`, run #1882 | VERIFIED / success | Manifest/source validation, engine module/system smoke tests, project contracts, syntax and browser asset tests as defined in `.github/workflows/asset-validation.yml`. |
-| Android APK build workflow | `f2cf86a`, run #1696 | IN PROGRESS at audit time | Do not claim APK build success until completed. |
+| Asset validation workflow | `803e333`, run #1908 | VERIFIED / success | Manifest/source validation, engine module/system smoke tests, project contracts, syntax and browser asset tests as defined in `.github/workflows/asset-validation.yml`. |
+| Android APK build workflow | `803e333`, run #1722 | PENDING at audit time | Do not claim APK build success until completed. |
 | Physical Android acceptance | Redmi 12 / Android WebView / Mali-G52 | NOT RUN in this audit | FPS, RAM, thermal stability, touch latency, storage persistence and actual APK offline behavior remain unverified. |
 
 ## Working rule

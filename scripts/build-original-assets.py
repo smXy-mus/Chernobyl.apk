@@ -1534,7 +1534,7 @@ ASSETS = {
             part("rear-wall", "dirty-concrete", [0, .70, -.72], [2.2, 1.05, .24]),
             part("left-hatch-door", "weathered-wood", [-.52, 1.26, .12], [.96, .12, 1.40], -0.18),
             part("right-hatch-door", "weathered-wood", [.52, 1.26, .12], [.96, .12, 1.40], 0.18),
-            *[part(f"hinge-{i}", "oxidized-steel", [-.88+i*.88, 1.34, .18], [.12, .08, .58]) for i in range(4)],
+            *[part(f"hinge-{i}", "oxidized-steel", [-.90+i*.60, 1.34, .18], [.12, .08, .58]) for i in range(4)],
             part("front-step", "dirty-concrete", [0, .16, 1.28], [1.55, .28, .42]),
         ],
     },

@@ -70,7 +70,7 @@ for item in source_data.get("assets", []):
 
 selected_packs = set(selection)
 download_script = DOWNLOAD_SCRIPT.read_text(encoding="utf-8")
-download_match = re.search(r"PACKS=\\(([^)]*)\\)", download_script, re.S)
+download_match = re.search(r"PACKS=\(([^)]*)\)", download_script, re.S)
 if not download_match:
     raise SystemExit("Canonical texture downloader PACKS list is missing")
 downloaded_by_script = set(download_match.group(1).split())

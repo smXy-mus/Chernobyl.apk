@@ -248,7 +248,7 @@ def main():
         generated = by_url.get(url)
         if not generated or not generated.get("bundled"):
             raise SystemExit(f"localAssets entry is not bundled in generated manifest: {url}")
-        for key in ("required", "zone", "position", "rotation", "scale"):
+        for key in ("required", "zone", "position", "rotation", "scale", "sourceRevision"):
             if key in metadata and generated.get(key) != metadata[key]:
                 raise SystemExit(f"localAssets metadata mismatch for {url}: {key}")
         for key in ("position", "rotation"):
@@ -256,6 +256,8 @@ def main():
                 value = metadata[key]
                 if not isinstance(value, list) or len(value) != 3 or any(not isinstance(v, (int, float)) for v in value):
                     raise SystemExit(f"Invalid {key} transform for {url}")
+        if "sourceRevision" in metadata and not re.fullmatch(r"[a-f0-9]{40}", str(metadata["sourceRevision"]).lower()):
+            raise SystemExit(f"Invalid pinned source revision for {url}")
         if url.lower().endswith((".gltf", ".glb")):
             zone_id = metadata.get("zone")
             position = metadata.get("position")

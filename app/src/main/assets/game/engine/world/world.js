@@ -21,12 +21,12 @@ function surfaceTexture(color){
   SURFACE_TEXTURES.set(key,texture);return texture;
 }
 function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,map:surfaceTexture(color),roughness,metalness:0.02});}
-function transformCollider(node,meta){
+function transformCollider(node,meta,parentMatrix=null){
   node.updateWorldMatrix(true,false);
-  const matrix=node.matrixWorld;
+  const matrix=parentMatrix?parentMatrix.clone().multiply(node.matrixWorld):node.matrixWorld;
   if(meta.type==="sphere"&&Array.isArray(meta.center)){
     const center=new THREE.Vector3().fromArray(meta.center).applyMatrix4(matrix);
-    const scale=node.getWorldScale(new THREE.Vector3());
+    const scale=new THREE.Vector3();matrix.decompose(new THREE.Vector3(),new THREE.Quaternion(),scale);
     return {type:"sphere",center:center.toArray(),radius:(Number(meta.radius)||.5)*Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z)),id:node.uuid};
   }
   if(meta.type==="aabb"&&Array.isArray(meta.min)&&Array.isArray(meta.max)){
@@ -1273,7 +1273,7 @@ export class World {
             if(node.userData&&node.userData.collider)hasColliders=true;
             if(node.isMesh&&!node.isSkinnedMesh&&!node.morphTargetInfluences)sourceMeshes.push(node);
           });
-          const canBatch=asset.batchInstances===true&&transforms.length>1&&!hasColliders&&sourceMeshes.length>0;
+          const canBatch=asset.batchInstances===true&&transforms.length>1&&sourceMeshes.length>0;
           if(canBatch){
             for(const sourceMesh of sourceMeshes){
               const instances=new THREE.InstancedMesh(sourceMesh.geometry,sourceMesh.material,transforms.length);
@@ -1286,6 +1286,15 @@ export class World {
               instances.instanceMatrix.needsUpdate=true;
               instances.frustumCulled=true;
               this.scene.add(instances);zone.objects.push(instances);
+            }
+            if(hasColliders){
+              gltf.scene.traverse(node=>{
+                const collider=node.userData&&node.userData.collider;if(!collider)return;
+                for(let placementIndex=0;placementIndex<transforms.length;placementIndex++){
+                  const transformed=transformCollider(node,collider,transforms[placementIndex].matrix);
+                  if(transformed)zone.colliders.push(this.addCollider(transformed));
+                }
+              });
             }
           }else{
             for(let placementIndex=0;placementIndex<transforms.length;placementIndex++){

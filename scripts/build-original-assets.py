@@ -1669,6 +1669,8 @@ PLACEMENTS = {
 "village-fence-gate": {"position": [-259.0, 0.0, 202.0], "rotation": [0.0, math.pi / 2.0, 0.0]},
 "village-woodpile": {"position": [-272.0, 0.0, 254.0]},
 "village-wash-tub": {"position": [-235.0, 0.0, 250.0]},
+"plastic_monobloc_chair_01": {"position": [-255.0, 0.0, 238.0], "scale": [1.02291, 1.02291, 1.02291]},
+"plastic_crate_01": {"position": [-244.0, 0.0, 242.0], "scale": [1.47057, 1.47057, 1.47057]},
 "woodland-utility-hut-facade-kit": {"position": [-278.0, 0.0, -232.0]},
 "woodland-stump-cluster": {"position": [-272.0, 0.0, -250.0]},
 "woodland-dead-shrub": {"position": [-232.0, 0.0, -258.0]},
@@ -2048,6 +2050,7 @@ def main():
         candidates = [
             ROOT / "app/src/main/assets/models/props" / f"{asset_id}.gltf",
             MODEL_DIR / f"{asset_id}.gltf",
+            ROOT / "app/src/main/assets/models/polyhaven" / f"{asset_id}.glb",
         ]
         for model_path in candidates:
             if not model_path.is_file():

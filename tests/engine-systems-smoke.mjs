@@ -529,7 +529,7 @@ thirdInstanceMatrix.decompose(new THREE.Vector3(),new THREE.Quaternion(),thirdIn
 assert.deepEqual(thirdInstanceScale.toArray(),[2,2,2],"per-placement scale must be applied before batching");
 placementWorld.releaseZone("facade-placement-zone");
 assert.equal(placementWorld.colliders.length,placementCollidersBefore,"zone release must remove all batched collision proxies without clearing static world colliders");
-assert.equal(placementScene.getObjectByName(facadeInstances.name),null,"zone release must remove batched facade instances");
+assert.equal(placementScene.getObjectByName(facadeInstances.name),undefined,"zone release must remove batched facade instances");
 const runtimePlacementManifest=JSON.parse(await readFile(new URL("../assets/manifest/runtime-assets.json",import.meta.url),"utf8"));
 assert.equal(runtimePlacementManifest.version,53,"runtime placement manifest version drifted");
 const facadeMetadata=runtimePlacementManifest.localAssets;

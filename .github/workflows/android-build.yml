@@ -180,6 +180,18 @@ jobs:
       - name: Validate generated offline manifest and embedded glTF models
         run: python3 scripts/check-runtime-manifest.py
 
+      - name: Upload generated asset audit catalog
+        uses: actions/upload-artifact@v4
+        with:
+          name: chernobyl-asset-audit
+          if-no-files-found: error
+          path: |
+            assets/manifest/ASSET_CATALOG.md
+            assets/manifest/runtime-assets.json
+            assets/manifest/asset-sources.json
+            assets/manifest/ASSET_MANIFEST.md
+            app/src/main/assets/manifest.js
+
       - name: Verify Android and game project contracts
         run: bash scripts/check-project-contracts.sh
 

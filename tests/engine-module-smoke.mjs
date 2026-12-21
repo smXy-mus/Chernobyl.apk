@@ -25,6 +25,11 @@ assert.equal(requiresKTX2(glb),true,"GLB JSON chunk extension detection failed")
 // A cached GLB can be shared by multiple streaming zones. Releasing the first
 // requester must not dispose the model while another zone still owns it.
 globalThis.window.THREE=THREE;
+if(typeof globalThis.ProgressEvent==="undefined"){
+  globalThis.ProgressEvent=class ProgressEvent extends Event {
+    constructor(type,init={}){super(type);this.lengthComputable=!!init.lengthComputable;this.loaded=init.loaded||0;this.total=init.total||0;}
+  };
+}
 const triangleBuffer=new Float32Array([0,0,0,1,0,0,0,1,0]);
 const triangleBase64=Buffer.from(triangleBuffer.buffer).toString("base64");
 const sharedModelJson=new TextEncoder().encode(JSON.stringify({asset:{version:"2.0"},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],accessors:[{bufferView:0,componentType:5126,count:3,type:"VEC3",min:[0,0,0],max:[1,1,0]}],bufferViews:[{buffer:0,byteLength:36}],buffers:[{byteLength:36,uri:"data:application/octet-stream;base64,"+triangleBase64}]}));

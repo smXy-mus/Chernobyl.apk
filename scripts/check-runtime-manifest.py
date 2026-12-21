@@ -164,11 +164,21 @@ def validate_glb(path):
 
 def validate_polyhaven_physical_scale(url, metadata, document):
     """Reject GLB props that are miniature or oversized in the game's metre units."""
+    position_indices = {
+        primitive.get("attributes", {}).get("POSITION")
+        for mesh in document.get("meshes", [])
+        for primitive in mesh.get("primitives", [])
+        if isinstance(primitive.get("attributes", {}).get("POSITION"), int)
+    }
     accessors = [
-        accessor for accessor in document.get("accessors", [])
-        if accessor.get("type") == "VEC3" and
-        isinstance(accessor.get("min"), list) and len(accessor["min"]) == 3 and
-        isinstance(accessor.get("max"), list) and len(accessor["max"]) == 3
+        document.get("accessors", [])[index]
+        for index in sorted(position_indices)
+        if 0 <= index < len(document.get("accessors", [])) and
+        document["accessors"][index].get("type") == "VEC3" and
+        isinstance(document["accessors"][index].get("min"), list) and
+        len(document["accessors"][index]["min"]) == 3 and
+        isinstance(document["accessors"][index].get("max"), list) and
+        len(document["accessors"][index]["max"]) == 3
     ]
     if not accessors:
         raise SystemExit(f"Poly Haven GLB has no measurable POSITION bounds: {url}")

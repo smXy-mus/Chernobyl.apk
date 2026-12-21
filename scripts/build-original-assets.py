@@ -407,6 +407,8 @@ ASSETS = {
         "collider": {"type": "aabb", "min": [-1.23, 0.0, -0.83], "max": [1.23, 1.33, 0.83]},
         "parts": [
             part("axle", "oxidized-steel", [0, .72, 0], [.22, .22, 1.65]),
+            part("support-left", "weathered-wood", [-.62, .055, 0], [.34, .11, .82]),
+            part("support-right", "weathered-wood", [.62, .055, 0], [.34, .11, .82]),
             part("left-drum", "weathered-wood", [-.62, .72, 0], [1.22, 1.22, .14]),
             part("right-drum", "weathered-wood", [.62, .72, 0], [1.22, 1.22, .14]),
             *[part(f"barrel-rib-{i}", "weathered-wood", [(-.62 if i%2==0 else .62), .72, -.48 + (i//2)*.32], [.10, 1.08, .10]) for i in range(4)],
@@ -483,7 +485,7 @@ ASSETS = {
     "playground-slide": {
         "zone": "zone-start", "target": "pripyat-park-playground",
         "description": "Weathered Soviet-era park slide with ladder, raised platform and sloped chute.",
-        "collider": {"type": "aabb", "min": [-0.675, 0.0, -1.075], "max": [0.675, 1.32, 1.455]},
+        "collider": {"type": "aabb", "min": [-0.675, -0.01, -1.075], "max": [0.675, 1.32, 1.455]},
         "parts": [
             part("left-leg", "oxidized-steel", [-.55, .65, -.55], [.10, 1.3, .10]),
             part("right-leg", "oxidized-steel", [.55, .65, -.55], [.10, 1.3, .10]),
@@ -587,7 +589,7 @@ ASSETS = {
     "industrial-drum-stack": {
         "zone": "zone-industrial", "target": "industrial-yard-drums",
         "description": "Static cluster of weathered industrial storage drums with muted painted steel.",
-        "collider": {"type": "aabb", "min": [-1.08, 0.0, -1.15], "max": [1.19, 2.29, 0.37]},
+        "collider": {"type": "aabb", "min": [-1.10, 0.0, -1.15], "max": [1.19, 2.29, 0.37]},
         "parts": [
             part("drum-a-body", "oxidized-steel", [-.72, .55, 0], [.72, 1.1, .72]),
             part("drum-a-top", "faded-green-paint", [-.72, 1.12, 0], [.74, .08, .74]),

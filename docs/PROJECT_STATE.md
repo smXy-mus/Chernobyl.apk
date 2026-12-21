@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Audited revision:** `f2cf86a871661c955d4cf4db796a99b2a3a12783`
+**Audited revision:** `803e3338fd0b85c9fcfcc731781ff814934cba7d`
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`
@@ -35,9 +35,9 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 ## Confirmed strengths
 
 - Android manifest has no INTERNET permission; the native shell is designed around local APK resources.
-- Three.js r160 module graph, WebGL2 renderer, ACES/sRGB, generated gradient environment and a single optional fullscreen post pass exist.
+- Three.js r160 module graph, WebGL2 renderer, ACES/sRGB, generated gradient environment and a single optional fullscreen post pass exist. Saved pixel-ratio scaling is wired into the renderer; active shadows use PCFSoft at 1024 for Medium/High.
 - Fixed 60 Hz simulation with render interpolation exists.
-- World has three LOD tiers, hysteresis thresholds, instanced meshes, billboards, object pools, collision grid and AABB/sphere collider support.
+- World has three LOD tiers, hysteresis thresholds, instanced meshes, billboards (25 m activation), object pools, collision grid and AABB/sphere collider support. Zone streaming reuses its Set and interaction-prompt updates reuse scratch vectors.
 - Player has first-person camera, FOV/height settings, gravity, jump, crouch, movement sway and smooth interaction look.
 - Input has touch pointer capture, action buttons, keyboard controls and pointer lock.
 - Save manager has three manual slots, auto slot, 30-second autosave, quick save and confirmed deletion.
@@ -46,13 +46,13 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 
 ## Known conformance gaps
 
-1. The renderer uses `PCFShadowMap`, not the required `PCFSoftShadowMap`; current shadow sizes are 512/1024/2048 across presets.
+1. Shadow filtering and map size now match Part 4: PCFSoft, 1024 on Medium/High, Low shadows disabled; CI smoke tests verify shadow-camera tracking.
 2. Current framebuffer caps in `quality.js` are 921,600 / 921,600 / 2,073,600, not the Part 4 requested 1.2 M / 2.0 M / 2.0 M. The previously approved dimensions remain Low 1280×720, Medium 1280×720, High 1920×1080; the High resolution itself is 2,073,600 pixels and conflicts with a strict 2.0 M cap.
 3. No explicit user-controlled pixel-ratio setting is wired into settings.
 4. Most of the first playable district is still procedurally assembled geometry; Part 2 now explicitly requires real open-pack models/textures for primary content.
 5. The world still creates a procedural 64×64 surface-noise texture. That may remain only if treated as a minor detail layer, not a replacement for sourced PBR surfaces.
 6. Audio docs describe synthesized ambience, footsteps and radio/static/creak cues; the requested verified Freesound CC0/CC-BY main effects library is not complete. Licensed music is not yet integrated.
-7. Save integration shows a 30-second auto timer and quick save, but location-change autosave needs explicit verification.
+7. Save integration has a 30-second auto timer, quick save and location-change autosave through `setLocation`; add a dedicated regression test for the location-change trigger.
 8. The engine's smoke tests do not yet prove every requested movement case (stairs/slopes/ladders), all scene transitions, or all audio/asset failure cases.
 9. Physical Android testing remains necessary for actual FPS, RAM, thermals, WebView behavior, multitouch and offline persistence.
 
@@ -60,8 +60,8 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 
 ## CI at audit time
 
-- Asset validation for this revision: run #1882 completed successfully.
-- Android APK build for this revision: run #1696 was still in progress at the time of this snapshot.
+- Asset validation for this revision: run #1908 completed successfully (engine tests, source contracts, syntax and browser integration).
+- Android APK build for this revision: run #1722 was pending at the time of this snapshot.
 - No physical Android benchmark is claimed.
 
 ## Next engineering order

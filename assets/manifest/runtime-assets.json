@@ -1,5 +1,5 @@
 {
-  "version": 51,
+  "version": 52,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3091,7 +3091,111 @@
       ],
       "license": "CC0-1.0",
       "author": "Rico Cilliers",
-      "source": "Poly Haven CC0 model: https://polyhaven.com/a/shrub_02"
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/shrub_02",
+      "instances": [
+        {
+          "position": [
+            -306,
+            0,
+            -278
+          ],
+          "rotation": [
+            0,
+            0.2,
+            0
+          ],
+          "scale": [
+            0.022468,
+            0.022468,
+            0.022468
+          ]
+        },
+        {
+          "position": [
+            -292,
+            0,
+            -220
+          ],
+          "rotation": [
+            0,
+            1.1,
+            0
+          ],
+          "scale": [
+            0.022468,
+            0.022468,
+            0.022468
+          ]
+        },
+        {
+          "position": [
+            -258,
+            0,
+            -305
+          ],
+          "rotation": [
+            0,
+            2,
+            0
+          ],
+          "scale": [
+            0.024,
+            0.024,
+            0.024
+          ]
+        },
+        {
+          "position": [
+            -222,
+            0,
+            -286
+          ],
+          "rotation": [
+            0,
+            2.8,
+            0
+          ],
+          "scale": [
+            0.022468,
+            0.022468,
+            0.022468
+          ]
+        },
+        {
+          "position": [
+            -194,
+            0,
+            -250
+          ],
+          "rotation": [
+            0,
+            4,
+            0
+          ],
+          "scale": [
+            0.023,
+            0.023,
+            0.023
+          ]
+        },
+        {
+          "position": [
+            -224,
+            0,
+            -205
+          ],
+          "rotation": [
+            0,
+            5.1,
+            0
+          ],
+          "scale": [
+            0.022468,
+            0.022468,
+            0.022468
+          ]
+        }
+      ]
     },
     "models/polyhaven/tree_stump_01.glb": {
       "required": false,
@@ -3109,7 +3213,77 @@
       ],
       "license": "CC0-1.0",
       "author": "Rob Tuytel",
-      "source": "Poly Haven CC0 model: https://polyhaven.com/a/tree_stump_01"
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/tree_stump_01",
+      "instances": [
+        {
+          "position": [
+            -310,
+            0.28,
+            -294
+          ],
+          "rotation": [
+            0,
+            0.3,
+            0
+          ],
+          "scale": [
+            0.100609,
+            0.100609,
+            0.100609
+          ]
+        },
+        {
+          "position": [
+            -234,
+            0.28,
+            -294
+          ],
+          "rotation": [
+            0,
+            1.2,
+            0
+          ],
+          "scale": [
+            0.100609,
+            0.100609,
+            0.100609
+          ]
+        },
+        {
+          "position": [
+            -310,
+            0.28,
+            -212
+          ],
+          "rotation": [
+            0,
+            2.1,
+            0
+          ],
+          "scale": [
+            0.100609,
+            0.100609,
+            0.100609
+          ]
+        },
+        {
+          "position": [
+            -234,
+            0.28,
+            -212
+          ],
+          "rotation": [
+            0,
+            4.2,
+            0
+          ],
+          "scale": [
+            0.100609,
+            0.100609,
+            0.100609
+          ]
+        }
+      ]
     },
     "models/polyhaven/tree_stump_02.glb": {
       "required": false,
@@ -3127,7 +3301,77 @@
       ],
       "license": "CC0-1.0",
       "author": "Rob Tuytel",
-      "source": "Poly Haven CC0 model: https://polyhaven.com/a/tree_stump_02"
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/tree_stump_02",
+      "instances": [
+        {
+          "position": [
+            -272,
+            0.28,
+            -294
+          ],
+          "rotation": [
+            0,
+            0.8,
+            0
+          ],
+          "scale": [
+            0.098574,
+            0.098574,
+            0.098574
+          ]
+        },
+        {
+          "position": [
+            -196,
+            0.28,
+            -294
+          ],
+          "rotation": [
+            0,
+            2.7,
+            0
+          ],
+          "scale": [
+            0.098574,
+            0.098574,
+            0.098574
+          ]
+        },
+        {
+          "position": [
+            -272,
+            0.28,
+            -212
+          ],
+          "rotation": [
+            0,
+            3.4,
+            0
+          ],
+          "scale": [
+            0.098574,
+            0.098574,
+            0.098574
+          ]
+        },
+        {
+          "position": [
+            -196,
+            0.28,
+            -212
+          ],
+          "rotation": [
+            0,
+            5.3,
+            0
+          ],
+          "scale": [
+            0.098574,
+            0.098574,
+            0.098574
+          ]
+        }
+      ]
     },
     "models/polyhaven/old_tyre.glb": {
       "required": false,

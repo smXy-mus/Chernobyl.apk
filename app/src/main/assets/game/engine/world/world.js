@@ -78,7 +78,7 @@ export class World {
     for(const group of this.lodGroups)for(const level of group.levels)lodLevels.add(level);
     const batches=new Map(),geometryUse=new Map();
     this.scene.traverse(object=>{
-      if(object.type==="Mesh"&&object.geometry&&object.material){
+      if(object.type==="Mesh"&&!object.isInstancedMesh&&object.geometry&&object.material){
         geometryUse.set(object.geometry,(geometryUse.get(object.geometry)||0)+1);
       }
     });
@@ -86,7 +86,7 @@ export class World {
     let sourceCount=0,mergedCount=0;
     const candidates=[];
     this.scene.traverse(mesh=>{
-      if(mesh.type!=="Mesh"||mesh===this.contactShadow||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
+      if(mesh.type!=="Mesh"||mesh.isInstancedMesh||mesh===this.contactShadow||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
       if(interactive.has(mesh)||Object.keys(mesh.userData||{}).length>0||mesh.isSkinnedMesh||mesh.morphTargetInfluences)return;
       if(mesh.material.transparent||mesh.material.opacity<1||mesh.material.wireframe||mesh.material.clippingPlanes)return;
       let ancestor=mesh.parent,skip=false;

@@ -117,6 +117,7 @@
       check(new TextDecoder().decode(sharedCached) === "asset-test-v1",
         "shared asset was evicted while another zone still referenced it.");
       await AssetManager.preloadZone("zone-start");
+      await AssetManager.preloadZone("zone-woodland");
       await AssetManager.get("scenario-file", "zone-industrial");
       AssetManager.releaseZone("zone-woodland");
       AssetManager.releaseZone("zone-start");

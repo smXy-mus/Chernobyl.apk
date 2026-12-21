@@ -40,6 +40,7 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 ## Visual asset direction
 
 - `docs/ASSET_VISUAL_STYLE.md` records the user's muted, overcast S.T.A.L.K.E.R.-style environmental target and four ambientCG CC0 page-level candidates for wet asphalt, muddy ground, tree bark and mossy bark, plus a Poly Haven Shrub 03 page-level vegetation candidate (17K triangles, 15.67 MB, LODs listed). None is downloaded, hashed, converted or counted as shipped; the existing tree-canopy source gap remains open.
+- The latest unvalidated placement pass expands six existing Poly Haven woodland models into 34 instances and adds `scripts/check-woodland-model-placements.py` to Asset Validation. The placement script and manifest were checked against the clearing/road/building/power-line coordinates in this work cycle; the GitHub Actions run is still pending, and no new binary model was added.
 
 ## Audio asset research
 

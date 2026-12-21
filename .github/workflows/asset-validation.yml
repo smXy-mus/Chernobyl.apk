@@ -21,7 +21,7 @@ jobs:
           node-version: "22"
       - name: Validate manifest sources and generator
         run: |
-          python -m py_compile scripts/build-asset-manifest.py scripts/build-original-assets.py scripts/build-asset-catalog.py scripts/download-polyhaven-models.py scripts/check-polyhaven-imports.py scripts/check-landmark-asset-placements.py scripts/check-vegetation-reactor-visibility.py scripts/check-cargo-port-district.py scripts/check-asset-catalog.py
+          python -m py_compile scripts/build-asset-manifest.py scripts/build-original-assets.py scripts/build-asset-catalog.py scripts/download-polyhaven-models.py scripts/check-polyhaven-imports.py scripts/check-landmark-asset-placements.py scripts/check-vegetation-reactor-visibility.py scripts/check-cargo-port-district.py scripts/check-asset-catalog.py scripts/check-third-party-source-urls.py
           python scripts/check-vegetation-reactor-visibility.py
           python scripts/check-cargo-port-district.py
           python -m json.tool assets/manifest/asset-sources.json >/dev/null
@@ -34,6 +34,7 @@ jobs:
           python scripts/check-runtime-manifest.py
           python scripts/build-asset-catalog.py
           python scripts/check-asset-catalog.py
+          python scripts/check-third-party-source-urls.py
           python scripts/check-texture-targets.py
       - name: Fetch pinned Three.js runtime and validate local addons
         run: |

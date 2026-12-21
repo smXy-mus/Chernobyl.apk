@@ -81,3 +81,20 @@ Compared with the 22 bundled surface sets, the following ambientCG materials are
 ## Material audit result
 
 The present 22-set library is broad enough for core architecture and hard surfaces, but the file-name inventory confirms a gap in dedicated leaf-litter and damp forest-ground variations. The candidates above are intended to close that visual gap with a small number of measured additions, not to inflate the manifest.
+
+## Woodland model placement pass — 2026-12-22
+
+The runtime placement metadata now expands the existing five Poly Haven woodland source models into **34 shared-geometry instances** without adding new binary files:
+
+| Source model | Instances | Placement intent |
+|---|---:|---|
+| `shrub_02.glb` | 12 | Irregular understory clusters along the woodland clearing perimeter |
+| `tree_stump_01.glb` | 4 | Cut stumps distributed around the outer clearing |
+| `tree_stump_02.glb` | 4 | Second stump silhouette interleaved with the first set |
+| `dead_tree_trunk.glb` | 5 | Fallen deadwood logs at varied positions around the tree belt |
+| `dry_branches_medium_01.glb` | 5 | Dry branch piles in the understory |
+| `dead_quiver_branch_01.glb` | 4 | Additional irregular dead branch clusters |
+
+The new `scripts/check-woodland-model-placements.py` audit verifies exact instance counts, zone assignment, finite transforms, clearing footprint, streaming radius, service-track clearance, utility-hut/pump-house clearance, power-line corridor clearance and duplicate coordinates. It is wired into Asset Validation before runtime manifest generation.
+
+**Important limitation:** these are placement/manifest changes only. They reuse the existing five downloaded Poly Haven GLBs; no new model has been acquired, no new mesh variety is claimed, and the procedural living birch/poplar canopy remains a separate outstanding replacement task. CI must pass before these placements are considered verified.

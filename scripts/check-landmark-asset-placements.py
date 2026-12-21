@@ -312,6 +312,24 @@ for asset_id, expected in village_asset_specs.items():
             f"{asset_id}: references an undefined material")
     require(len(parts) >= len(expected["parts"]),
             f"{asset_id}: geometry definition is unexpectedly sparse")
+    collider = ASSETS[asset_id].get("collider")
+    require(isinstance(collider, dict) and set(collider) == {"min", "max"} and
+            len(collider["min"]) == 3 and len(collider["max"]) == 3 and
+            all(float(collider["min"][i]) < float(collider["max"][i]) for i in range(3)),
+            f"{asset_id}: missing or invalid collision bounds")
+    generated_model = ROOT / "app/src/main/assets/models/environment" / f"{asset_id}.gltf"
+    require(generated_model.is_file(), f"{asset_id}: generated GLTF is missing")
+    gltf = json.loads(generated_model.read_text(encoding="utf-8"))
+    collision_root = next((node for node in gltf.get("nodes", [])
+                           if node.get("name") == f"{asset_id}-collision-root"), None)
+    require(collision_root is not None, f"{asset_id}: GLTF collision root is missing")
+    actual_collider = collision_root.get("extras", {}).get("collider")
+    require(actual_collider == collider, f"{asset_id}: GLTF collider differs from placement specification")
+    child_indices = collision_root.get("children", [])
+    require(len(child_indices) == len(parts) and
+            all(0 <= index < len(gltf.get("nodes", [])) and
+                "mesh" in gltf["nodes"][index] for index in child_indices),
+            f"{asset_id}: collision root does not parent every material mesh")
 
 
 # Check the rural cluster against the actual village layout: the first garden plot

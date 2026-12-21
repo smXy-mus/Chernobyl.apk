@@ -73,6 +73,8 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 - `tests/polyhaven-downloader-smoke.py` covers failed publication preserving the previous file, successful atomic replacement, mandatory 21-model inventory and ZIP path-traversal rejection.
 - `scripts/check-polyhaven-imports.py` audits all 21 downloaded GLBs and their provenance/placement metadata; both Linux workflows run it before manifest generation.
 - The runtime manifest builder and generated catalog preserve upstream source-file MD5, exact selected variant path and source URL for every imported Poly Haven model.
+- The streamed model loader now accepts a list of per-asset instance transforms. It decodes each GLB once, clones only the Object3D hierarchy, shares geometry/material resources, and removes all placements when the zone unloads.
+- Woodland primitive stump cylinders were removed. Two sourced Poly Haven stump GLBs now provide eight placements; the sourced shrub GLB provides six placements in the woodland understory. Placement counts are emitted in the generated catalog.
 
 ## Next engineering order
 

@@ -1152,7 +1152,7 @@ export class World {
       else if(old===LOD_HIGH){if(distanceSq>midEnterSq)next=LOD_MID;}
       else if(old===LOD_MID){if(distanceSq<midExitSq)next=LOD_HIGH;else if(distanceSq>farEnterSq)next=LOD_FAR;}
       else if(old===LOD_FAR&&distanceSq<farExitSq)next=LOD_MID;
-      obj.userData.level=next;const levels=obj.userData.levels;for(let j=0;j<levels.length;j++)levels[j].visible=j===next;
+      if(next!==old){obj.userData.level=next;const levels=obj.userData.levels;for(let j=0;j<levels.length;j++){const visible=j===next;if(levels[j].visible!==visible)levels[j].visible=visible;}}
     }
     for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],distanceSq=group.center.distanceToSquared(cameraPosition),radius=group.radius||0,groupMidEnterSq=(15+radius)*(15+radius),groupMidExitSq=(12+radius)*(12+radius),groupFarEnterSq=(40+radius)*(40+radius),groupFarExitSq=(37+radius)*(37+radius),groupMaxDistanceSq=(maxDistance+radius)*(maxDistance+radius),groupReturnDistanceSq=(returnDistance+radius)*(returnDistance+radius);let next=group.current;
       if(next!==LOD_HIDDEN&&distanceSq>groupMaxDistanceSq)next=LOD_HIDDEN;
@@ -1160,7 +1160,7 @@ export class World {
       else if(next===LOD_HIGH&&distanceSq>groupMidEnterSq)next=LOD_MID;
       else if(next===LOD_MID){if(distanceSq<groupMidExitSq)next=LOD_HIGH;else if(distanceSq>groupFarEnterSq)next=LOD_FAR;}
       else if(next===LOD_FAR&&distanceSq<groupFarExitSq)next=LOD_MID;
-      group.current=next;for(let j=0;j<3;j++)group.levels[j].visible=j===next;
+      if(next!==group.current){group.current=next;for(let j=0;j<3;j++){const visible=j===next;if(group.levels[j].visible!==visible)group.levels[j].visible=visible;}}
     }
   }
   updateShadowCamera(position,direction){

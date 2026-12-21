@@ -1,7 +1,7 @@
 export class PerformanceMonitor {
   constructor({renderer,renderContext,element=null,enabled=false}){
     this.renderer=renderer;this.renderContext=renderContext;this.element=element;this.enabled=!!enabled;
-    this.lastSample=0;this.frames=0;this.lastWarning=0;
+    this.lastSample=null;this.frames=0;this.lastWarning=0;
     this.stats={fps:0,frameMs:0,drawCalls:0,triangles:0,geometries:0,textures:0,jsHeapBytes:null,width:0,height:0};
     this._display();
   }
@@ -12,8 +12,8 @@ export class PerformanceMonitor {
     if(!this.enabled)this.element.textContent="";
   }
   frame(now){
+    if(this.lastSample===null){this.lastSample=now;this.frames=0;return;}
     this.frames++;
-    if(!this.lastSample)this.lastSample=now;
     const elapsed=now-this.lastSample;
     if(elapsed<500)return;
     const info=this.renderer.info,size=this.renderContext.getSize(),memory=performance.memory;

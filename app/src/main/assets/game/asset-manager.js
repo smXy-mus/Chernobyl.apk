@@ -18,7 +18,7 @@
     errors: [], warning: ""
   };
   var options = { simulateOffline: false, onProgress: null };
-  var initialized = false, initializedVersion = null;
+  var initialized = false, initializing = false, initializedVersion = null;
 
   function error(code, message) {
     var e = new Error(message);
@@ -373,6 +373,10 @@
   }
   function totalAssetBytes() { return packagedBytes() + estimate(); }
   function init(opts) {
+    if (initializing || running || queue.length)
+      return Promise.reject(error("BUSY", "Дождитесь завершения текущей инициализации или загрузки ресурсов."));
+    initializing = true;
+    initialized = false;
     options = Object.assign(options, opts || {});
     manifest = global.ASSET_MANIFEST || { version: 1, assets: [], zones: [] };
     if (!Array.isArray(manifest.assets)) manifest.assets = [];
@@ -452,7 +456,10 @@
         return a.required && a.enabled !== false && (a.bundled || !!a.checksum) && (a.zone === "global" || a.zone === "zone-start" || Array.isArray(a.zones) && a.zones.includes("zone-start"));
       });
       return settleAll(required.map(enqueue)).catch(function () {});
-    }).then(function () { return AssetManager; });
+    }).then(function () { initializing = false; return AssetManager; }, function (cause) {
+      initializing = false;
+      throw cause;
+    });
   }
   function get(urlOrId) {
     if (!initialized) return Promise.reject(error("NOT_INIT", "AssetManager.init() ещё не вызван."));

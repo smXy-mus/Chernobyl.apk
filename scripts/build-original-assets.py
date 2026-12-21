@@ -218,7 +218,7 @@ ASSETS = {
     "soviet-road-sign": {
         "zone": "zone-start", "target": "pripyat-road-signage",
         "description": "Weathered rectangular roadside sign plate on a simple metal post; blank surface for later in-game lettering.",
-        "collider": {"type": "aabb", "min": [-0.625, 0.0, -0.05], "max": [0.625, 3.10, 0.066]},
+        "collider": {"type": "aabb", "min": [-0.625, 0.0, -0.17], "max": [0.625, 3.10, 0.17]},
         "parts": [
             part("sign-post", "oxidized-steel", [0, 1.55, 0], [.10, 3.1, .10]),
             part("sign-panel", "faded-green-paint", [0, 2.55, 0], [1.25, .72, .10]),

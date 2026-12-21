@@ -1245,23 +1245,63 @@ export class World {
         const selectedId=asset.variants&&asset.variants[this.quality.id]?asset.variants[this.quality.id]:id;
         if(asset.type==="model"&&this.runtime){
           const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});
-          // Original modular props are authored around a local origin; apply the
-          // explicit, versioned manifest transform so models do not stack at (0,0,0).
+          // A single GLTF may describe a reusable facade/prop kit. The manifest can
+          // provide multiple placements; batch static, collider-free kits into
+          // InstancedMesh objects so 20 facade modules cost one draw call per source mesh.
           const assetPath=String(asset.url).replace(/^\.\.\/app\/src\/main\/assets\//,"");
-          const position=Array.isArray(asset.position)&&asset.position.length===3?asset.position:[0,0,0];
-          const rotation=Array.isArray(asset.rotation)&&asset.rotation.length===3?asset.rotation:[0,0,0];
-          const scale=Array.isArray(asset.scale)&&asset.scale.length===3?asset.scale:
-            (Number.isFinite(Number(asset.scale))?[Number(asset.scale),Number(asset.scale),Number(asset.scale)]:[1,1,1]);
-          gltf.scene.position.set(Number(position[0])||0,Number(position[1])||0,Number(position[2])||0);
-          gltf.scene.rotation.set(Number(rotation[0])||0,Number(rotation[1])||0,Number(rotation[2])||0);
-          gltf.scene.scale.set(
-            Math.max(.001,Math.abs(Number(scale[0])||1)),
-            Math.max(.001,Math.abs(Number(scale[1])||1)),
-            Math.max(.001,Math.abs(Number(scale[2])||1))
-          );
-          gltf.scene.name="bundled-model:"+assetPath;gltf.scene.userData.runtimeAssetUrl=assetPath;this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
+          const placements=Array.isArray(asset.placements)&&asset.placements.length?asset.placements:[asset];
+          const readTransform=(placement)=>{
+            const position=Array.isArray(placement.position)&&placement.position.length===3?placement.position:
+              (Array.isArray(asset.position)&&asset.position.length===3?asset.position:[0,0,0]);
+            const rotation=Array.isArray(placement.rotation)&&placement.rotation.length===3?placement.rotation:
+              (Array.isArray(asset.rotation)&&asset.rotation.length===3?asset.rotation:[0,0,0]);
+            const rawScale=placement.scale!==undefined?placement.scale:asset.scale;
+            const scale=Array.isArray(rawScale)&&rawScale.length===3?rawScale:
+              (Number.isFinite(Number(rawScale))?[Number(rawScale),Number(rawScale),Number(rawScale)]:[1,1,1]);
+            const safeScale=scale.map(value=>Math.max(.001,Math.abs(Number(value)||1)));
+            const matrix=new THREE.Matrix4().compose(
+              new THREE.Vector3(Number(position[0])||0,Number(position[1])||0,Number(position[2])||0),
+              new THREE.Quaternion().setFromEuler(new THREE.Euler(Number(rotation[0])||0,Number(rotation[1])||0,Number(rotation[2])||0)),
+              new THREE.Vector3(safeScale[0],safeScale[1],safeScale[2])
+            );
+            return {position,rotation,scale:safeScale,matrix};
+          };
+          const transforms=placements.map(readTransform);
           gltf.scene.updateMatrixWorld(true);
-          gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;const transformed=transformCollider(node,c);if(transformed)zone.colliders.push(this.addCollider(transformed));});
+          let hasColliders=false,sourceMeshes=[];
+          gltf.scene.traverse(node=>{
+            if(node.userData&&node.userData.collider)hasColliders=true;
+            if(node.isMesh&&!node.isSkinnedMesh&&!node.morphTargetInfluences)sourceMeshes.push(node);
+          });
+          const canBatch=asset.batchInstances===true&&transforms.length>1&&!hasColliders&&sourceMeshes.length>0;
+          if(canBatch){
+            for(const sourceMesh of sourceMeshes){
+              const instances=new THREE.InstancedMesh(sourceMesh.geometry,sourceMesh.material,transforms.length);
+              instances.name="bundled-model:"+assetPath+":"+(sourceMesh.name||"mesh")+":instances";
+              instances.castShadow=sourceMesh.castShadow;instances.receiveShadow=sourceMesh.receiveShadow;
+              for(let placementIndex=0;placementIndex<transforms.length;placementIndex++){
+                const matrix=transforms[placementIndex].matrix.clone().multiply(sourceMesh.matrixWorld);
+                instances.setMatrixAt(placementIndex,matrix);
+              }
+              instances.instanceMatrix.needsUpdate=true;
+              instances.frustumCulled=true;
+              this.scene.add(instances);zone.objects.push(instances);
+            }
+          }else{
+            for(let placementIndex=0;placementIndex<transforms.length;placementIndex++){
+              const model=gltf.scene.clone(true),transform=transforms[placementIndex];
+              model.position.set(transform.position[0]||0,transform.position[1]||0,transform.position[2]||0);
+              model.rotation.set(transform.rotation[0]||0,transform.rotation[1]||0,transform.rotation[2]||0);
+              model.scale.set(transform.scale[0],transform.scale[1],transform.scale[2]);
+              model.name="bundled-model:"+assetPath+(transforms.length>1?":placement-"+placementIndex:"");
+              model.userData.runtimeAssetUrl=assetPath;
+              this.scene.add(model);zone.objects.push(model);model.updateMatrixWorld(true);
+              model.traverse(node=>{
+                const collider=node.userData&&node.userData.collider;if(!collider)return;
+                const transformed=transformCollider(node,collider);if(transformed)zone.colliders.push(this.addCollider(transformed));
+              });
+            }
+          }
         }
         if(asset.type==="texture"&&this.runtime){
           const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId,this.quality.textureMaxDimension||2048);

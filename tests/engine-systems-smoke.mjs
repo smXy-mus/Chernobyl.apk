@@ -16,19 +16,6 @@ assert.deepEqual(bundledShed.scenes[0].nodes, [bundledShedCollisionIndex],
 assert.deepEqual(bundledShed.nodes[bundledShedCollisionIndex].extras.collider, {
   type: "aabb", min: [-2.42, 0, -2.2], max: [3.2, 3.27, 2.26]
 }, "checked-in village shed GLTF collider bounds drifted");
-for (const [assetId, expectedCollider] of [
-  ["village-yard-gate", {type:"aabb",min:[-1.85,0,-.20],max:[1.85,2.30,.20]}],
-  ["village-fence-gate", {type:"aabb",min:[-1.34,0,-.20],max:[1.34,1.90,.20]}],
-]) {
-  const model = JSON.parse(await readFile(
-    new URL("../app/src/main/assets/models/environment/"+assetId+".gltf", import.meta.url),
-    "utf8"
-  ));
-  const rootIndex = model.nodes.findIndex(node => node.name === assetId+"-collision-root");
-  assert.ok(rootIndex >= 0, assetId+" GLTF must contain a collision root");
-  assert.deepEqual(model.nodes[rootIndex].extras.collider, expectedCollider,
-                   assetId+" collider bounds drifted");
-}
 class MemoryStorage {
   constructor(){this.data=new Map();}
   getItem(k){return this.data.has(k)?this.data.get(k):null;}

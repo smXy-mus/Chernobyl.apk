@@ -65,9 +65,10 @@ grep -q 'postEffects:false' "$QUALITY"
 grep -q 'shadowMap:2048' "$QUALITY"
 grep -q 'maxWidth:1280, maxHeight:720' "$QUALITY"
 grep -q 'maxWidth:1920, maxHeight:1080' "$QUALITY"
-grep -q 'getRenderSize(w,h,presetId,dpr)' "$RENDERER"
-grep -q 'THREE.PCFShadowMap' "$RENDERER"
-! grep -q 'THREE.PCFSoftShadowMap' "$RENDERER"
+grep -q 'getRenderSize(w,h,presetId,dpr,pixelRatioSetting)' "$RENDERER"
+grep -q 'THREE.PCFSoftShadowMap' "$RENDERER"
+grep -q 'pixelRatio:number(stored.pixelRatio,1,0.5,2)' app/src/main/assets/game/engine/index.js
+grep -q 'id="pixel-ratio"' app/src/main/assets/index.html
 grep -q 'function readBundled(asset)' app/src/main/assets/game/asset-manager.js
 grep -q 'a.required === true' app/src/main/assets/game/asset-manager.js
 grep -q 'optional asset skipped' app/src/main/assets/game/engine/world/world.js

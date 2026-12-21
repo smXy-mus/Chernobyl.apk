@@ -209,6 +209,6 @@ Generated from the current APK asset manifest. Every listed file is bundled loca
 | textures/surfaces/surface-wood078-roughness.ktx2 | texture / ktx2 | 872240 | fda20d8eaff7be2a8ec2a8160b02a0d19dffd79f1259bb1f236a2766d3955ec1 | zone-estate | CC0 | ambientCG | outer-estate-bus-shelter-bench ([source](https://ambientcg.com/view?id=Wood078)) |
 
 
-## Repeated world placements (runtime manifest v57)
+## Repeated world placements (runtime manifest v58)
 
 The 197 bundled files and 107.03 MiB payload above are unchanged by the district-density pass. Separately, 52 existing GLTF model kits now have 310 manifest placements across seven streamed zones. Repeated static placements share source geometry/materials through `InstancedMesh`; the placement count is not a count of additional files and does not multiply decoded model geometry in RAM. Per-instance collision proxies are expanded from the same transform records. See `PRIPYAT_WORLD_REFERENCES.md` and `check-district-placement-contract.py` for exact coverage and placement validation.

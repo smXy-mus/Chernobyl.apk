@@ -15,6 +15,29 @@ import { PerformanceMonitor } from "./core/performance.js";
 import { createCombatBridge } from "./combat-bridge.js";
 import { createViewModelBridge } from "./viewmodel-bridge.js";
 import { EnvironmentalInteractions } from "./environmental-interactions.js";
+
+const INTERACTION_WORLD_POINT = new THREE.Vector3();
+function findNearestInteractable(items, player, maxDistance = 2.8) {
+  let nearest = null;
+  let nearestDistanceSq = maxDistance * maxDistance;
+  const px = player.position.x, pz = player.position.z;
+  const fx = player.forward.x, fz = player.forward.z;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    item.getWorldPosition(INTERACTION_WORLD_POINT);
+    const dx = INTERACTION_WORLD_POINT.x - px;
+    const dz = INTERACTION_WORLD_POINT.z - pz;
+    const distanceSq = dx * dx + dz * dz;
+    if (distanceSq <= 1e-6 || distanceSq >= nearestDistanceSq) continue;
+    const distance = Math.sqrt(distanceSq);
+    if ((fx * dx + fz * dz) / distance > 0.35) {
+      nearest = item;
+      nearestDistanceSq = distanceSq;
+    }
+  }
+  return nearest;
+}
+
 function readSettings(){
   let stored={};try{stored=JSON.parse(localStorage.getItem("chernobyl-settings")||"{}")||{};}catch(_){}
   if(!stored||typeof stored!=="object"||Array.isArray(stored))stored={};
@@ -151,10 +174,10 @@ export class GameEngine {
   _updateInteractionPrompt(){
     const element=this.ui.interactionPrompt;if(!element)return;
     let prompt=this.environment.getPrompt(this.player);
-    if(!prompt){let nearest=null,dist=2.8;const point=new THREE.Vector3();for(const item of this.world.interactables||[]){item.getWorldPosition(point);const offset=point.clone().sub(this.player.position);offset.y=0;const d=offset.length();if(d<dist&&d>.001&&this.player.forward.dot(offset.normalize())>.35){nearest=item;dist=d;}}if(nearest)prompt="E · ОСМОТРЕТЬ";}
+    if(!prompt&&findNearestInteractable(this.world.interactables||[],this.player))prompt="E · ОСМОТРЕТЬ";
     if(prompt!==this.interactionPromptLast){element.textContent=prompt;element.classList.toggle("visible",!!prompt);this.interactionPromptLast=prompt;}
   }
-  _interact(){const now=performance.now();if(now-this.lastInteraction<300)return;this.lastInteraction=now;if(this.environment.interact(this.player))return;let nearest=null,dist=2.8;const worldPosition=new THREE.Vector3();const items=this.world.interactables||[];for(let i=0;i<items.length;i++){const item=items[i];item.getWorldPosition(worldPosition);const offset=worldPosition.clone().sub(this.player.position);offset.y=0;const d=offset.length();if(d<dist&&d>.001&&this.player.forward.dot(offset.normalize())>.35){dist=d;nearest=item;}}if(nearest){nearest.getWorldPosition(worldPosition);this.player.lookAt(worldPosition);const target=nearest.userData.questTarget||nearest.name;this.gameState.questFlags[nearest.userData.flag||target]=true;if(target==="field-note"&&!this.gameState.inventory.includes("Записка"))this.gameState.inventory.push("Записка");if(target==="bus-stop-timetable"&&!this.gameState.inventory.includes("Расписание"))this.gameState.inventory.push("Расписание");if(target==="radio-log"){if(!this.gameState.inventory.includes("Диктофонная запись"))this.gameState.inventory.push("Диктофонная запись");this.audio.playRadioStatic();}if(target==="hospital-register"&&!this.gameState.inventory.includes("Страница журнала"))this.gameState.inventory.push("Страница журнала");if(target==="cinema-poster"&&!this.gameState.inventory.includes("Афиша «Прометей»"))this.gameState.inventory.push("Афиша «Прометей»");if(target==="park-map"&&!this.gameState.inventory.includes("Схема парка"))this.gameState.inventory.push("Схема парка");this._renderInventory();const advanced=this.quests.onInteract(target);if(!advanced){this.audio.playInteraction(false);this._notify(nearest.userData.message||"Вы осмотрели объект.");}}else this._notify("Посмотрите на объект поблизости и подойдите ближе.");}
+  _interact(){const now=performance.now();if(now-this.lastInteraction<300)return;this.lastInteraction=now;if(this.environment.interact(this.player))return;const nearest=findNearestInteractable(this.world.interactables||[],this.player);if(nearest){nearest.getWorldPosition(INTERACTION_WORLD_POINT);this.player.lookAt(INTERACTION_WORLD_POINT);const target=nearest.userData.questTarget||nearest.name;this.gameState.questFlags[nearest.userData.flag||target]=true;if(target==="field-note"&&!this.gameState.inventory.includes("Записка"))this.gameState.inventory.push("Записка");if(target==="bus-stop-timetable"&&!this.gameState.inventory.includes("Расписание"))this.gameState.inventory.push("Расписание");if(target==="radio-log"){if(!this.gameState.inventory.includes("Диктофонная запись"))this.gameState.inventory.push("Диктофонная запись");this.audio.playRadioStatic();}if(target==="hospital-register"&&!this.gameState.inventory.includes("Страница журнала"))this.gameState.inventory.push("Страница журнала");if(target==="cinema-poster"&&!this.gameState.inventory.includes("Афиша «Прометей»"))this.gameState.inventory.push("Афиша «Прометей»");if(target==="park-map"&&!this.gameState.inventory.includes("Схема парка"))this.gameState.inventory.push("Схема парка");this._renderInventory();const advanced=this.quests.onInteract(target);if(!advanced){this.audio.playInteraction(false);this._notify(nearest.userData.message||"Вы осмотрели объект.");}}else this._notify("Посмотрите на объект поблизости и подойдите ближе.");}
   _render(alpha,now){this.player.interpolate(alpha);this.combatBridge.applyCameraShake(this.camera,1/60);this.renderContext.render(this.scene,this.camera,now);this.performanceMonitor.frame(now);}
   pause(){
     this.input.reset();

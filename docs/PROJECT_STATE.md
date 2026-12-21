@@ -44,6 +44,11 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 - An in-app autotest overlay and browser/Node smoke-test suites exist.
 - Generated packaged asset catalog lists 197 files: 107 embedded glTF models, 15 Poly Haven GLB models, 66 ambientCG KTX2 maps (22 PBR sets) and 9 mono OGG ambience files. This does not complete the recorded Freesound SFX or licensed music requirements.
 
+## Recent runtime lifecycle correction
+
+- GLB resources are now reference-counted by zone, including zones joining an in-flight decode. Releasing one zone no longer disposes shared geometry/materials still used by another zone; the resource is released after its final zone exits.
+- `tests/asset-runtime-lifecycle-smoke.mjs` exercises sequential cache reuse, concurrent zone requests, early zone cancellation, and final release. Asset Validation runs this regression test.
+
 ## Known conformance gaps
 
 1. Shadow filtering and map size now match Part 4: PCFSoft, 1024 on Medium/High, Low shadows disabled; CI smoke tests verify shadow-camera tracking.

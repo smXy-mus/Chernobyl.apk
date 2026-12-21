@@ -520,7 +520,7 @@ ASSETS = {
     "village-well": {
         "zone": "zone-village", "target": "village-yard-wells",
         "description": "Small rural concrete well with a weathered timber canopy, hand winch, rope, bucket, stone coping and exposed roof rafters.",
-        "collider": {"type": "aabb", "min": [-1.10, 0.0, -0.90], "max": [1.10, 2.55, 0.90]},
+        "collider": {"type": "aabb", "min": [-1.10, 0.0, -0.90], "max": [1.32, 2.60, 0.90]},
         "parts": [
             part("well-base", "dirty-concrete", [0, .18, 0], [1.65, .36, 1.65]),
             part("well-ring", "concrete", [0, .62, 0], [1.35, .65, 1.35]),
@@ -696,20 +696,20 @@ ASSETS = {
     "village-woodpile": {
         "zone": "zone-village", "target": "village-yard-storage",
         "description": "Stack of rough cut firewood logs with uneven ends, steel cradle supports and a short weathered cover board.",
-        "collider": {"type": "aabb", "min": [-0.90, 0.0, -0.20], "max": [0.90, 0.90, 0.20]},
+        "collider": {"type": "aabb", "min": [-1.00, 0.0, -0.20], "max": [1.00, 0.98, 0.20]},
         "parts": [
             *[part(f"log-{i}", "weathered-wood", [-.65+(i%3)*.65, .18+(i//3)*.28, 0], [1.15, .22, .22]) for i in range(9)],
             part("support-left", "oxidized-steel", [-.8, .28, 0], [.10, .56, .28]),
             part("support-right", "oxidized-steel", [.8, .28, 0], [.10, .56, .28]),
             part("top-weather-board", "weathered-wood", [0, .92, 0], [1.95, .08, .34]),
-            *[part(f"log-end-grain-{i}", "dirty-concrete", [x, y, .116], [.035, .12, .035])
-              for i,(x,y) in enumerate([(-.65,.18),(0,.18),(.65,.18),(-.65,.46),(0,.46),(.65,.46),(-.65,.74),(0,.74),(.65,.74)])],
+            *[part(f"log-end-grain-{i}", "dirty-concrete", [x, y, 0], [.025, .12, .12])
+              for i,(x,y) in enumerate([(end, level) for level in (.18,.46,.74) for center in (-.65,0,.65) for end in (center-.58,center+.58)])],
         ],
     },
     "village-wash-tub": {
         "zone": "zone-village", "target": "village-yard-furniture",
         "description": "Old galvanized wash tub with rolled rim, short legs, side handles, a leaning washboard and a worn soap block.",
-        "collider": {"type": "aabb", "min": [-0.55, 0.0, -0.43], "max": [0.55, 1.05, 0.43]},
+        "collider": {"type": "aabb", "min": [-0.60, 0.0, -0.43], "max": [1.02, 1.12, 0.43]},
         "parts": [
             part("basin", "oxidized-steel", [0, .48, 0], [.95, .62, .72]),
             part("rim", "faded-cream", [0, .82, 0], [1.02, .10, .78]),

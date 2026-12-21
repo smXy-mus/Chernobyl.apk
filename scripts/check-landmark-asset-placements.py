@@ -269,4 +269,107 @@ require(float(hut_parts["hut-window-reveal-top-0"]["translation"][2]) <
         float(hut_parts["hut-window-0"]["translation"][2]),
         "Woodland hut window reveal must remain behind the glass")
 
-print("Landmark asset anchors, roofline details, Avangard gate and School No.1 court and village shed roof and woodland hut, Cafe Pripyat geometry, Ferris wheel and streaming zones: PASS")
+
+# The expanded village yard receives a coherent rural prop cluster. Guard both
+# the streaming zone and the distinctive geometry so a future generator edit
+# cannot silently replace these pieces with empty placeholders.
+village_asset_specs = {
+    "village-yard-picket-fence-run": {
+        "position": (-282.0, 0.0, 226.0),
+        "parts": {"fence-post-0", "fence-post-8", "fence-top-rail-0",
+                  "fence-bottom-rail-7", "fence-picket-0", "fence-picket-30"},
+    },
+    "village-outdoor-masonry-stove": {
+        "position": (-311.0, 0.0, 197.0),
+        "parts": {"masonry-body", "firebox-shadow", "cooktop-slab",
+                  "chimney-stack", "chimney-cap"},
+    },
+    "village-cellar-entry-hatch": {
+        "position": (-268.0, 0.0, 202.0),
+        "parts": {"left-retaining-cheek", "right-retaining-cheek",
+                  "left-hatch-door", "right-hatch-door", "front-step"},
+    },
+    "village-garden-tool-rack": {
+        "position": (-306.0, 0.0, 204.4),
+        "parts": {"rack-top-rail", "tool-handle-0", "shovel-blade",
+                  "rake-head", "fork-head"},
+    },
+    "village-roadside-route-board": {
+        "position": (-240.0, 0.0, 177.0),
+        "parts": {"left-sign-post", "right-sign-post", "sign-backboard",
+                  "sign-face", "rain-cap"},
+    },
+}
+for asset_id, expected in village_asset_specs.items():
+    require(asset_id in ASSETS, f"village prop {asset_id} is missing")
+    require_zone(asset_id, "zone-village")
+    require_position(asset_id, expected["position"], tolerance=0.01)
+    parts = ASSETS[asset_id]["parts"]
+    part_names = {part["name"] for part in parts}
+    missing = expected["parts"] - part_names
+    require(not missing, f"{asset_id}: missing geometry parts {sorted(missing)}")
+    require(all(part["material"] in MODULE.MATS for part in parts),
+            f"{asset_id}: references an undefined material")
+    require(len(parts) >= len(expected["parts"]),
+            f"{asset_id}: geometry definition is unexpectedly sparse")
+    collider = ASSETS[asset_id].get("collider")
+    require(isinstance(collider, dict) and set(collider) == {"type", "min", "max"} and collider.get("type") == "aabb" and
+            len(collider["min"]) == 3 and len(collider["max"]) == 3 and
+            all(float(collider["min"][i]) < float(collider["max"][i]) for i in range(3)),
+            f"{asset_id}: missing or invalid collision bounds")
+    generated_model = ROOT / "app/src/main/assets/models/environment" / f"{asset_id}.gltf"
+    require(generated_model.is_file(), f"{asset_id}: generated GLTF is missing")
+    gltf = json.loads(generated_model.read_text(encoding="utf-8"))
+    collision_root = next((node for node in gltf.get("nodes", [])
+                           if node.get("name") == f"{asset_id}-collision-root"), None)
+    require(collision_root is not None, f"{asset_id}: GLTF collision root is missing")
+    actual_collider = collision_root.get("extras", {}).get("collider")
+    require(actual_collider == collider, f"{asset_id}: GLTF collider differs from placement specification")
+    child_indices = collision_root.get("children", [])
+    require(len(child_indices) == len({part["material"] for part in parts}) and
+            all(0 <= index < len(gltf.get("nodes", [])) and
+                "mesh" in gltf["nodes"][index] for index in child_indices),
+            f"{asset_id}: collision root does not parent every material mesh")
+
+
+# Check the rural cluster against the actual village layout: the first garden plot
+# is centred at (-304, 202), the second at (-268, 202), and the cross-lane is z=170.
+# These footprint checks prevent props from landing on fences, the shed, house walls,
+# or the paved lane even when their centre coordinates remain in the streaming zone.
+def footprint(asset_id, half_x, half_z):
+    x, _, z = position(asset_id)
+    return (x-half_x, x+half_x, z-half_z, z+half_z)
+
+def disjoint(a, b, label):
+    require(a[1] <= b[0] or b[1] <= a[0] or a[3] <= b[2] or b[3] <= a[2],
+            label)
+
+stove_fp = footprint("village-outdoor-masonry-stove", 1.03, 0.68)
+shed_fp = (-308.5, -302.8, 199.8, 204.2)
+disjoint(stove_fp, shed_fp, "outdoor stove overlaps the existing garden shed")
+rack_fp = footprint("village-garden-tool-rack", 1.10, .18)
+disjoint(rack_fp, shed_fp, "garden tool rack intersects the shed footprint")
+first_plot = (-313.0, -295.0, 193.5, 210.5)
+second_plot = (-277.0, -259.0, 193.5, 210.5)
+for asset_id, expected_plot, half_x, half_z in (
+    ("village-outdoor-masonry-stove", first_plot, 1.03, .68),
+    ("village-garden-tool-rack", first_plot, 1.10, .18),
+    ("village-cellar-entry-hatch", second_plot, 1.33, 1.50),
+):
+    fp = footprint(asset_id, half_x, half_z)
+    require(fp[0] >= expected_plot[0] and fp[1] <= expected_plot[1] and
+            fp[2] >= expected_plot[2] and fp[3] <= expected_plot[3],
+            f"{asset_id}: footprint crosses its garden plot boundary")
+# The roadside board is placed south of the east-west cross-lane, outside its 5 m width.
+board_fp = footprint("village-roadside-route-board", 1.28, .18)
+require(board_fp[2] > 172.5 and -247.0 <= position("village-roadside-route-board")[0] <= -233.0,
+        "route board is not safely beside the village cross-lane")
+board_rotation = PLACEMENTS["village-roadside-route-board"].get("rotation", (0,0,0))
+require(near(float(board_rotation[1]), math.pi, 1e-4),
+        "route board must face back toward the cross-lane")
+# The long picket run remains in the open gap between the first and second garden rows.
+fence_fp = footprint("village-yard-picket-fence-run", 8.0, .08)
+require(fence_fp[2] > 210.5 and fence_fp[3] < 241.5,
+        "picket fence run intrudes into a fenced garden or house row")
+
+print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

@@ -115,6 +115,7 @@ If sdkmanager cannot run on-device because the official Android command-line too
     cd Chernobyl.apk
     mkdir -p app/src/main/assets/lib app/src/main/assets/textures app/src/main/assets/models app/src/main/assets/audio
     bash scripts/download-three-addons.sh
+    python3 scripts/build-original-assets.py --models-only
     python3 scripts/build-asset-manifest.py
     test -s app/src/main/assets/lib/three.module.js && wc -c app/src/main/assets/lib/three.module.js
 
@@ -314,7 +315,7 @@ Important: source ZIPs are staging files, not runtime assets. Do not copy JPG/PN
 - `scripts/download-three-addons.sh` — downloads pinned Three.js r160 modules and local decoders before building.
 - `tests/asset-manager-offline.html` and `tests/run-asset-tests.mjs` — browser integration tests for cache fallbacks, quota, network interruption, offline-first startup, checksum/size failures, version changes and zone cache clearing.
 
-After cloning, download the pinned Three.js loaders once with `bash scripts/download-three-addons.sh`. After downloading source packs and converting only selected maps/models/audio into the runtime folders, run:
+After cloning, generate the project-authored environment models and their placement metadata before building the manifest. The same generation step is run by Android CI and the portable Windows build; it must not be skipped on a manual build. Run `python3 scripts/build-original-assets.py --models-only` first, then download the pinned Three.js loaders with `bash scripts/download-three-addons.sh`. After downloading source packs and converting only selected maps/models/audio into the runtime folders, rebuild the manifest with:
 
 ```sh
 python3 scripts/build-asset-manifest.py

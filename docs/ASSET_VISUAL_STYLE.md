@@ -25,6 +25,15 @@ All four pages identify CC0 PBR materials. These are **research candidates only*
 
 Source pages list rounded archive sizes; these are not measured file sizes. The source pages state ambientCG materials are CC0. Keep the source page, archive URL, creator/license metadata, measured bytes and SHA-256 in the final source registry after download.
 
+
+### Additional Poly Haven vegetation candidate
+
+| Role | Source page | Published download | Geometry / features | State |
+|---|---|---:|---|---|
+| Mid/near-range broadleaf shrub | [Shrub 03](https://polyhaven.com/a/shrub_03) | 15.67 MB | 17K triangles, 1.4 m wide, CC0, LODs listed, glTF available | Candidate; obtain and pin exact glTF variant/revision, inspect alpha/materials and test visual fit before import |
+
+This is a more plausible mobile screening lead than the previously rejected multi-million-triangle tree scenes, but 17K triangles per source instance is not automatically cheap when repeated. The importer must confirm the actual selected GLB variant and its byte size, and the world should instance shared geometry rather than duplicate decoded meshes. The candidate is not yet part of the 21-model pinned inventory.
+
 ## Rejected / not admitted model leads
 
 - Current Poly Haven leafy tree scenes screened in DEC-06 are not admitted unchanged because their published triangle counts and archive sizes exceed the intended mobile budget.

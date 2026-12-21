@@ -23,7 +23,7 @@ APP_ASSETS = ROOT / "app/src/main/assets"
 RUNTIME_FILE = ROOT / "assets/manifest/runtime-assets.json"
 USER_AGENT = "CHERNOBYL_FP/1.0 (https://github.com/smXy-mus/Chernobyl.apk; offline Android environment assets)"
 MAX_DOWNLOAD = 64 * 1024 * 1024
-MAX_MODEL_TRIANGLES = 18000
+MAX_MODEL_TRIANGLES = 20000
 SIMPLIFY_ERROR = 0.01
 
 # Verified Poly Haven model slugs (case-sensitive where the catalogue uses capitals).
@@ -121,7 +121,7 @@ def simplify_model(path, source_polycount):
     """Weld and simplify imported scenery before it enters the mobile asset budget."""
     if source_polycount <= MAX_MODEL_TRIANGLES:
         return
-    ratio = max(0.01, min(1.0, MAX_MODEL_TRIANGLES / float(source_polycount)))
+    ratio = max(0.01, min(1.0, (MAX_MODEL_TRIANGLES * 0.9) / float(source_polycount)))
     welded = path.with_name(path.stem + ".welded.glb")
     simplified = path.with_name(path.stem + ".simplified.glb")
     try:

@@ -73,6 +73,7 @@ export class World {
     this._buildExpandedDistricts();
     this.powerPlant=this._buildDistantPowerPlant();
     this._mergeStaticGeometry();
+    this._mergeStaticInstancing();
   }
   _mergeStaticGeometry(){
     // Static procedural meshes are merged by spatial cell + material. This keeps
@@ -155,6 +156,80 @@ export class World {
     }
     this.staticBatchStats={sourceMeshes:sourceCount,batches:mergedCount,candidates:candidates.length};
     console.info("[World] static geometry batching:",sourceCount,"meshes →",mergedCount,"spatial/material batches");
+  }
+  _mergeStaticInstancing(){
+    // Combine compatible static InstancedMeshes into larger InstancedMeshes.
+    // Repeated assets remain instanced; only their per-zone draw submissions
+    // are consolidated. LOD-controlled and animated billboard meshes stay separate.
+    this.scene.updateMatrixWorld(true);
+    const lodLevels=new Set();
+    for(const group of this.lodGroups)for(const level of group.levels)lodLevels.add(level);
+    const groups=new Map(),sources=[];
+    const cellSize=192;
+    const signatureFor=geometry=>{
+      const parameters=geometry.parameters?JSON.stringify(geometry.parameters):"";
+      const attributes=Object.keys(geometry.attributes||{}).sort().map(name=>{
+        const attribute=geometry.attributes[name];
+        return name+":"+attribute.itemSize+":"+attribute.count+":"+attribute.normalized;
+      }).join(",");
+      return geometry.type+"|"+parameters+"|"+attributes+"|"+(geometry.index?geometry.index.count:0);
+    };
+    this.scene.traverse(mesh=>{
+      if(!mesh.isInstancedMesh||mesh===this.billboardMesh||mesh.count<=0||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
+      if(mesh.name==="roadside-grass"||mesh.name==="vegetation-billboards"||mesh.userData?.dynamic)return;
+      if(lodLevels.has(mesh)||this.interactables.includes(mesh))return;
+      let ancestor=mesh.parent,skip=false;
+      while(ancestor&&ancestor!==this.scene){
+        if(ancestor.userData?.levels){skip=true;break;}
+        ancestor=ancestor.parent;
+      }
+      if(skip)return;
+      const key=signatureFor(mesh.geometry)+"|"+mesh.material.uuid+"|"+(mesh.instanceColor?"color":"plain")+"|"+(mesh.castShadow?1:0)+(mesh.receiveShadow?1:0);
+      const center=mesh.getWorldPosition(new THREE.Vector3());
+      const cellX=Math.floor(center.x/cellSize),cellZ=Math.floor(center.z/cellSize);
+      const groupKey=cellX+":"+cellZ+":"+key;
+      let group=groups.get(groupKey);
+      if(!group){group={cellX,cellZ,geometry:mesh.geometry,material:mesh.material,hasColor:!!mesh.instanceColor,castShadow:mesh.castShadow,receiveShadow:mesh.receiveShadow,items:[],count:0};groups.set(groupKey,group);}
+      group.items.push(mesh);group.count+=mesh.count;sources.push(mesh);
+    });
+    const removedGeometries=new Set();
+    let mergedGroups=0,mergedMeshes=0,mergedInstances=0;
+    for(const group of groups.values()){
+      if(group.items.length<2)continue;
+      const merged=new THREE.InstancedMesh(group.geometry,group.material,group.count);
+      merged.name="static-instances-"+group.cellX+"-"+group.cellZ+"-"+(++mergedGroups);
+      merged.castShadow=group.castShadow;merged.receiveShadow=group.receiveShadow;
+      merged.frustumCulled=true;
+      if(group.hasColor)merged.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(group.count*3),3);
+      const worldMatrix=new THREE.Matrix4(),localMatrix=new THREE.Matrix4(),color=new THREE.Color();
+      let offset=0;
+      for(const source of group.items){
+        source.updateWorldMatrix(true,false);
+        for(let i=0;i<source.count;i++){
+          source.getMatrixAt(i,localMatrix);
+          worldMatrix.multiplyMatrices(source.matrixWorld,localMatrix);
+          merged.setMatrixAt(offset,worldMatrix);
+          if(group.hasColor){
+            if(source.instanceColor){
+              color.fromArray(source.instanceColor.array,i*3);
+            }else color.setRGB(1,1,1);
+            merged.setColorAt(offset,color);
+          }
+          offset++;
+        }
+        const parent=source.parent;
+        if(parent)parent.remove(source);
+        mergedMeshes++;
+      }
+      merged.count=offset;merged.instanceMatrix.needsUpdate=true;
+      if(merged.instanceColor)merged.instanceColor.needsUpdate=true;
+      this.scene.add(merged);this.instanced.push(merged);
+      mergedInstances+=offset;
+      for(const source of group.items)if(source.geometry!==group.geometry)removedGeometries.add(source.geometry);
+    }
+    removedGeometries.forEach(geometry=>geometry.dispose());
+    this.staticInstanceStats={sourceMeshes:sources.length,mergedMeshes,mergedGroups,mergedInstances};
+    console.info("[World] static instancing:",mergedMeshes,"meshes →",mergedGroups,"instanced batches ·",mergedInstances,"instances");
   }
   getGeometry(key,factory){if(!this.geometryCache.has(key))this.geometryCache.set(key,factory());return this.geometryCache.get(key);}
   getSurfaceAt(x,z){

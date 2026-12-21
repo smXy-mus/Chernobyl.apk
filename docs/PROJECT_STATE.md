@@ -35,7 +35,7 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 ## Asset audit pipeline
 
 - Android CI generates the 13-column exact asset catalog from the packaged manifest, validates that every bundled URL appears exactly once with exact byte size and SHA-256, and uploads the catalog plus runtime/source manifests and generated app manifest as the `chernobyl-asset-audit` artifact.
-- The catalog checker is `scripts/check-asset-catalog.py`; it validates all 13 columns against the generated manifest, including exact sizes, SHA-256, upstream revision/MD5/variant and direct source-file URLs. `scripts/build-asset-manifest.py` maps converted ambientCG textures back to their exact source archive URLs; Poly Haven source URLs come from the pinned importer. The full 13-column comparison passed in Asset Validation and Android Build run `50891007221` / `50891007431` on `dfa44c2`. A follow-up check `scripts/check-third-party-source-urls.py` now independently cross-checks all 22 ambientCG source IDs against `asset-sources.json` and requires direct HTTPS URLs plus pinned revision/MD5 for all 21 Poly Haven models. The gate is wired into both Asset Validation and Android APK Build; its first CI result is pending.
+- The catalog checker is `scripts/check-asset-catalog.py`; it validates all 13 columns against the generated manifest, including exact sizes, SHA-256, upstream revision/MD5/variant and direct source-file URLs. `scripts/build-asset-manifest.py` maps converted ambientCG textures back to their exact source archive URLs; Poly Haven source URLs come from the pinned importer. The full 13-column comparison passed in Asset Validation and Android Build run `50891007221` / `50891007431` on `dfa44c2`. A follow-up check `scripts/check-third-party-source-urls.py` now independently cross-checks all 22 ambientCG source IDs against `asset-sources.json` and requires direct HTTPS URLs plus pinned revision/MD5 for all 21 Poly Haven models. The gate passed Asset Validation run `50901053968` on `5b6822fe9de32940ef422fe9eb54e86a62beddfb`, reporting 22 ambientCG IDs and 21 Poly Haven models. It is now also wired into Android APK Build and the stricter exact-count check is pending.
 
 ## Confirmed strengths
 
@@ -47,7 +47,7 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 - Input has touch pointer capture, action buttons, keyboard controls and pointer lock.
 - Save manager has three manual slots, auto slot, 30-second autosave, quick save and confirmed deletion.
 - An in-app autotest overlay and browser/Node smoke-test suites exist.
-- Generated packaged asset catalog lists 197 files: 107 embedded glTF models, 15 Poly Haven GLB models, 66 ambientCG KTX2 maps (22 PBR sets) and 9 mono OGG ambience files. This does not complete the recorded Freesound SFX or licensed music requirements.
+- The committed packaged asset catalog lists 197 files: 107 embedded glTF models, 15 Poly Haven GLB models, 66 ambientCG KTX2 maps (22 PBR sets) and 9 mono OGG ambience files. The CI-generated package catalog on run `50901053968` contained 208 files: 112 embedded glTF models, 21 Poly Haven GLBs, 66 KTX2 maps and 9 OGG files; CI generated five additional embedded models and downloaded six additional Poly Haven models. This does not complete the recorded Freesound SFX or licensed music requirements.
 
 ## Recent runtime lifecycle correction
 
@@ -73,7 +73,7 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 
 - Asset validation: run `50891007221` completed successfully on `dfa44c2febbeaa82def610aee60a6ab9f089b7d5`; 13-column catalog/source URL validation, all manifest/source checks, JavaScript checks and browser integration scenarios passed.
 - Android APK build: run `50891007431` completed Debug and Release APK builds on `dfa44c2febbeaa82def610aee60a6ab9f089b7d5` and uploaded `chernobyl-android-apks` (244,485,084 bytes) plus `chernobyl-asset-audit` (62,423 bytes).
-- The committed static catalog reports 197 files (107 embedded glTF, 15 committed Poly Haven GLB, 66 KTX2 maps and 9 OGG ambience files). CI downloads six additional Poly Haven GLBs, so its APK contains 203 catalogued asset files. All 21 selected Poly Haven models are mandatory and now have immutable `files_hash` source-revision pins; the import audit also checks GLB headers, CC0 provenance, source-file MD5/URL/variant and reviewed placement.
+- The committed static catalog reports 197 files (107 embedded glTF, 15 committed Poly Haven GLB, 66 KTX2 maps and 9 OGG ambience files). The validated CI-generated catalog reports 208 files (112 embedded glTF, 21 Poly Haven GLB, 66 KTX2 and 9 OGG); CI generation adds five embedded models and downloads six additional Poly Haven models. All 21 selected Poly Haven models are mandatory and now have immutable `files_hash` source-revision pins; the import audit also checks GLB headers, CC0 provenance, source-file MD5/URL/variant and reviewed placement.
 - Physical Android performance/compatibility acceptance has not been run.
 - No physical Android benchmark is claimed.
 

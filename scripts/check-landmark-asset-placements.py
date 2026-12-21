@@ -397,7 +397,7 @@ def disjoint(a, b, label):
 stove_fp = footprint("village-outdoor-masonry-stove", 1.03, 0.68)
 shed_fp = (-308.5, -302.8, 199.8, 204.2)
 disjoint(stove_fp, shed_fp, "outdoor stove overlaps the existing garden shed")
-rack_fp = footprint("village-garden-tool-rack", 1.10, .18)
+rack_fp = footprint("village-garden-tool-rack", 1.12, .18)
 disjoint(rack_fp, shed_fp, "garden tool rack intersects the shed footprint")
 first_plot = (-313.0, -295.0, 193.5, 210.5)
 second_plot = (-277.0, -259.0, 193.5, 210.5)

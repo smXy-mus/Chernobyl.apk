@@ -288,7 +288,7 @@ The native Java/WebView shell, local-only loading policy, lifecycle recovery, We
 
 ## Asset pipeline (Part 2)
 
-The current source shortlist and optimization rules are tracked in the repository. Current verified scope: 37 ambientCG 1K JPG source ZIP candidates plus five original, checksum-verified GLTF props in the APK. The ambientCG archives are not yet converted runtime textures; licensed field recordings and composed music are not yet included.
+The current source shortlist and optimization rules are tracked in the repository. The generated offline asset catalog currently verifies 197 packaged files: 122 models (107 GLTF + 15 GLB), nine mono OGG ambience loops, and 66 KTX2 maps from 22 ambientCG packs, totaling 107.03 MiB. The source manifest contains 41 ambientCG candidates; 22 have been converted into runtime texture packs and 19 remain unshipped. The download script stages the 37 selected 1K JPG archives outside the APK. Licensed field recordings and composed music are not yet included.
 
 - `assets/manifest/ASSET_MANIFEST.md` — 60-slot asset catalog, verified CC0 texture packs, Poly Haven source candidates, and audio/music acceptance criteria.
 - `assets/manifest/CREDITS.md` — ready-to-use credits text and attribution policy.

@@ -53,3 +53,11 @@ This is a more plausible mobile screening lead than the previously rejected mult
 ## Scope note
 
 This document does not authorize weapon or weapon-model work. The asset effort remains focused on vegetation, ground, buildings, weathering, props, materials, lighting and ambient environment.
+
+## Existing model placement pass
+
+The woodland placement pass now uses the existing six Poly Haven source models as 34 instances: 12 shrubs, 8 stumps, 5 deadfall logs, 5 dry-branch piles and 4 dead-branch clusters. The transforms are stored in `assets/manifest/runtime-assets.json`; decoded source geometry/materials are shared by the runtime's instance-clone path.
+
+Placement constraints are checked by `scripts/check-woodland-model-placements.py`: woodland zone/clearing bounds, streaming radius, the central service-track corridor, utility-hut and pump-house clearances, power-line corridor and duplicate coordinates. The test is included in Asset Validation.
+
+This is a placement-density and composition improvement, not new geometry acquisition. The six source GLBs remain the same; living canopy diversity and in-engine visual inspection are still outstanding. Do not count this as a verified visual-quality improvement until CI and a rendered scene review pass.

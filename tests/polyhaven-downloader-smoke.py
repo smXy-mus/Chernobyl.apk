@@ -71,6 +71,12 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-test-") as temp:
         raise AssertionError("the six enforced Poly Haven source-revision pins must reference selected models")
     if any(not re.fullmatch(r"[a-f0-9]{40}", value) for value in pins.values()):
         raise AssertionError("Poly Haven files_hash pins must be 40-character hexadecimal revisions")
+    if "SOURCE_REVISION_CANDIDATE" not in MODULE.__doc__:
+        # The downloader must emit revision candidates in CI logs so the remaining
+        # reviewed source revisions can be promoted into the immutable pin map.
+        source = SCRIPT.read_text(encoding="utf-8")
+        if "SOURCE_REVISION_CANDIDATE" not in source:
+            raise AssertionError("downloader must expose verified source revision candidates in CI logs")
 
     # Reject ZIP path traversal before extracting any archive content.
     import zipfile

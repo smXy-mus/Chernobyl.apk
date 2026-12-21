@@ -146,3 +146,5 @@ The central district also has repeated street lamps, benches, bins, bus shelters
 The outer-estate interior assets were previously positioned around z=-360 to -382, outside the school shell at z=-410 and the apartment slab at z=-322. School desks, chairs, lockers, blackboards, doors, radiators and coat hooks are now placed inside the school footprint. Apartment stairwell fixtures are now placed inside the central outer-estate slab; balcony railings are aligned with its front facade. The engine smoke test checks these coordinates to prevent the interior props drifting back onto the boulevard.
 
 Current placement inventory: 52 model assets with multi-placement metadata, 310 total model instances across seven streamed zones. This is a manifest placement count, not a claim that all 310 models are resident in RAM simultaneously; zone streaming still controls which zone is loaded.
+
+The two 30 m five-storey slabs use a uniform 0.98 scale for the four balcony-stack modules on each facade. Their combined width is 29.792 m, keeping the outer edges inside the 30 m building shells without stretching individual axes.

@@ -97,6 +97,11 @@ assert.ok(highSize.width*highSize.height<=QUALITY_PRESETS.high.maxPixels,"High e
 const scene = new THREE.Scene();
 const shadowRenderer={shadowMap:{needsUpdate:false}};
 const world = new World({scene,renderer:shadowRenderer,assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
+assert.ok(world.staticBatchStats&&world.staticBatchStats.batches>0,"static procedural meshes were not batched");
+assert.ok(world.staticBatchStats.sourceMeshes>=world.staticBatchStats.batches*2,"static batching did not combine multiple source meshes");
+assert.ok(world.interactables.length>0&&world.interactables.every(object=>object.parent&&object.geometry),"static batching detached or replaced quest interactables");
+assert.ok(world.scene.getObjectByName("hotel-polissya")?.isGroup,"static batching removed a named landmark root");
+
 
 // Collision-grid completeness: every collider whose XZ bounds overlap the
 // player's query footprint must be returned, including negative cell edges.

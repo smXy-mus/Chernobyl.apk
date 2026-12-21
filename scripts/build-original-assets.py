@@ -1659,6 +1659,7 @@ PLACEMENTS = {
 "village-yard-shed-kit": {"position": [-306.0, 0.0, 202.0]},
 "village-well": {"position": [-270.0, 0.0, 250.0]},
 "village-yard-gate": {"position": [-313.0, 0.0, 202.0], "rotation": [0.0, math.pi / 2.0, 0.0]},
+"industrial-damaged-cabinet": {"position": [256.0, 0.0, -254.0]},
 "industrial-drum-stack": {"position": [274.0, 0.0, -258.0]},
 "industrial-valve-assembly": {"position": [242.0, 0.0, -238.0]},
 "railway-crossing-barrier": {"position": [232.0, 0.0, 264.0]},

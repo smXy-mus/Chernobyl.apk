@@ -70,10 +70,14 @@ for item in source_data.get("assets", []):
 
 selected_packs = set(selection)
 download_script = DOWNLOAD_SCRIPT.read_text(encoding="utf-8")
-download_match = re.search(r"PACKS=\(([^)]*)\)", download_script, re.S)
-if not download_match:
-    raise SystemExit("Canonical texture downloader PACKS list is missing")
-downloaded_by_script = set(download_match.group(1).split())
+pack_line = next(
+    (line.strip() for line in download_script.splitlines()
+     if line.strip().startswith("PACKS=(")),
+    "",
+)
+if not pack_line.endswith(")") or not pack_line.startswith("PACKS=("):
+    raise SystemExit("Canonical texture downloader PACKS list is missing or malformed")
+downloaded_by_script = set(pack_line[len("PACKS=("):-1].split())
 if downloaded_by_script != selected_packs:
     raise SystemExit(
         "Texture downloader/converter selection mismatch; "

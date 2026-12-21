@@ -583,10 +583,16 @@ assert.equal(otherZoneInstance.material,placementSource.material,
 assert.equal(otherZone.materialOverrides.length,0,"unmapped zone targets must not create material overrides");
 placementWorld.releaseZone("other-placement-zone");
 assert.ok(unmappedTextureDisposed,"unmapped zone texture must still be released by the runtime");
+const globalGroundMesh=placementScene.getObjectByName("pripyat-ground");
+assert.ok(globalGroundMesh,"the central world ground must exist before the global texture zone loads");
+const originalGlobalGroundMaterial=globalGroundMesh.material;
 const globalTextureZone=await placementWorld.loadZone("global");
 assert.ok(globalTextureZone.loaded&&globalTextureZone.textures.length===1,
           "the global zone must load its ground PBR texture without a spatial center");
+assert.equal(globalGroundMesh.material.map,globalTestTexture,
+             "the always-on global ground PBR map must be applied to Pripyat ground");
 placementWorld.releaseZone("global");
+assert.equal(globalGroundMesh.material,originalGlobalGroundMaterial,"global zone release must restore the original ground material");
 assert.ok(globalTextureDisposed,"the global ground texture must be released through the runtime");
 let globalZoneRequested=false;
 placementWorld.loadZone=async zoneId=>{

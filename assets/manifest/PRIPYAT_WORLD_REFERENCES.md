@@ -150,3 +150,5 @@ Current placement inventory: 52 model assets with multi-placement metadata, 310 
 The two 30 m five-storey slabs use a uniform 0.98 scale for the four balcony-stack modules on each facade. Their combined width is 29.792 m, keeping the outer edges inside the 30 m building shells without stretching individual axes.
 
 Drainage maintenance grates, ladders and steps were moved onto the concrete bank strips at z=316 and z=354; the water channel occupies z=318..352, so these props no longer sit submerged in the middle of the channel. The placement contract now enforces those bank coordinates.
+
+The distant Unit 4 / New Safe Confinement silhouette now has a dedicated 300×280 m ground patch at the remote site. It overlaps the edge of the 900×900 m Pripyat ground plane so the landmark is not placed over an ungrounded void. World disposal explicitly releases the detached landmark group's geometries and materials, including the ground patch.

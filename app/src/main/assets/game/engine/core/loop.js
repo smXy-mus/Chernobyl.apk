@@ -1,7 +1,7 @@
 export class FixedLoop {
-  constructor({update,render,hz=60,renderHz=60,maxFrame=0.1,onError=null}){this.update=update;this.render=render;this.onError=onError;this.step=1/hz;const targetRenderHz=Number.isFinite(renderHz)?renderHz:60;this.renderStep=1/Math.max(1,Math.min(120,targetRenderHz));this.maxFrame=maxFrame;this.accumulator=0;this.previous=null;this.lastRender=null;this.raf=0;this.running=false;this.bound=this.frame.bind(this);}
+  constructor({update,render,hz=60,renderHz=60,maxFrame=0.1,onError=null}){this.update=update;this.render=render;this.onError=onError;this.step=1/hz;const targetRenderHz=Number.isFinite(renderHz)?renderHz:60;this.renderStep=1/Math.max(1,Math.min(120,targetRenderHz));this.maxFrame=maxFrame;this.accumulator=0;this.previous=null;this.lastRender=null;this.raf=null;this.running=false;this.bound=this.frame.bind(this);}
   start(){if(this.running)return;this.running=true;this.previous=null;this.lastRender=null;this.raf=requestAnimationFrame(this.bound);}
-  stop(){this.running=false;if(this.raf)cancelAnimationFrame(this.raf);this.raf=0;this.accumulator=0;this.previous=null;this.lastRender=null;}
+  stop(){this.running=false;if(this.raf!==null)cancelAnimationFrame(this.raf);this.raf=null;this.accumulator=0;this.previous=null;this.lastRender=null;}
   frame(now){
     if(!this.running)return;
     this.raf=requestAnimationFrame(this.bound);

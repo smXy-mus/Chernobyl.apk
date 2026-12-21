@@ -2,7 +2,8 @@
   "use strict";
   var ktxLoaderPromise = null, gltfLoaderPromise = null;
   var decodedTextures = new Map(), decodedModels = new Map();
-  var textureLoads = new Map(), textureLoadZones = new Map(), modelLoads = new Map(), modelLoadZones = new Map();
+  var textureLoads = new Map(), textureLoadZones = new Map(), modelLoads = new Map(), modelLoadZones = new Map(), zoneEpochs = new Map();
+  function epoch(zone) { return zoneEpochs.get(zone || "global") || 0; }
   var MAX_DECODED_BYTES = 160 * 1024 * 1024, decodedBytes = 0;
 
   function getKTX2Loader(renderer) {
@@ -171,16 +172,26 @@
     }
   }
 
+  function cloneModel(gltf) {
+    var clone = Object.assign({}, gltf);
+    clone.scene = gltf.scene.clone(true);
+    if (Array.isArray(gltf.animations)) clone.animations = gltf.animations.slice();
+    return clone;
+  }
+
   function loadGLB(id, options) {
     options = options || {};
-    var zone = options.zone || "global";
+    var zone = options.zone || "global", startedAt = epoch(zone);
     if (decodedModels.has(id)) {
       decodedModels.get(id).zones.add(zone);
-      return Promise.resolve(decodedModels.get(id).gltf);
+      return Promise.resolve(cloneModel(decodedModels.get(id).gltf));
     }
     if (modelLoads.has(id)) {
       modelLoadZones.get(id).add(zone);
-      return modelLoads.get(id);
+      return modelLoads.get(id).then(function (gltf) {
+        if (epoch(zone) !== startedAt) throw new Error("Зона выгружена во время декодирования модели: " + zone);
+        return cloneModel(gltf);
+      });
     }
     if (!gltfLoaderPromise) {
       gltfLoaderPromise = Promise.all([
@@ -229,7 +240,10 @@
     modelLoads.set(id, task);
     task.then(function () { modelLoads.delete(id); modelLoadZones.delete(id); },
       function () { modelLoads.delete(id); modelLoadZones.delete(id); });
-    return task;
+    return task.then(function (gltf) {
+      if (epoch(zone) !== startedAt) throw new Error("Зона выгружена во время декодирования модели: " + zone);
+      return cloneModel(gltf);
+    });
   }
 
   function decodeAudio(id, audioContext) {
@@ -263,6 +277,7 @@
 
   function releaseZone(zoneId) {
     var zone = zoneId || "global";
+    zoneEpochs.set(zone, epoch(zone) + 1);
     modelLoadZones.forEach(function (users) { users.delete(zone); });
     decodedModels.forEach(function (entry, id) {
       if (entry.zones.delete(zone) && !entry.zones.size) {

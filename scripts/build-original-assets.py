@@ -174,6 +174,7 @@ ASSETS = {
     "railway-signal": {
         "zone": "zone-railway", "target": "railway-signals",
         "description": "Low-poly railway signal mast with three weathered indicator lenses; visual scenery prop only.",
+        "collider": {"type": "aabb", "min": [-0.26, 0.0, -0.24], "max": [0.26, 3.80, 0.24]},
         "parts": [
             part("mast", "oxidized-steel", [0, 1.9, 0], [.12, 3.8, .12]),
             part("base", "dirty-concrete", [0, .18, 0], [.48, .36, .48]),
@@ -302,6 +303,7 @@ ASSETS = {
     "school-desk": {
         "zone": "zone-estate", "target": "school-classroom-furniture",
         "description": "Simple abandoned classroom desk with a worn wood top, steel legs and modesty panel.",
+        "collider": {"type": "aabb", "min": [-0.60, 0.0, -0.36], "max": [0.60, 0.88, 0.36]},
         "parts": [
             part("desk-top", "weathered-wood", [0, .82, 0], [1.2, .12, .72]),
             part("leg-front-left", "oxidized-steel", [-.48, .40, -.25], [.07, .8, .07]),
@@ -338,6 +340,7 @@ ASSETS = {
     "broken-fence-panel": {
         "zone": "zone-industrial", "target": "industrial-yard-fence",
         "description": "Weathered metal fence section with two posts and uneven horizontal rails.",
+        "collider": {"type": "aabb", "min": [-1.22, 0.0, -0.07], "max": [1.22, 1.90, 0.07]},
         "parts": [
             part("post-left", "oxidized-steel", [-1.15, .95, 0], [.14, 1.9, .14]),
             part("post-right", "oxidized-steel", [1.15, .95, 0], [.14, 1.9, .14]),
@@ -418,6 +421,7 @@ ASSETS = {
     "railway-platform-bench": {
         "zone": "zone-railway", "target": "railway-platform-furniture",
         "description": "Long weathered railway platform bench with faded timber slats and cast-metal legs.",
+        "collider": {"type": "aabb", "min": [-1.20, 0.0, -0.26], "max": [1.20, 1.44, 0.26]},
         "parts": [
             part("seat", "weathered-wood", [0, .62, 0], [2.4, .14, .52]),
             part("back", "weathered-wood", [0, 1.08, -.20], [2.4, .72, .12]),
@@ -429,6 +433,7 @@ ASSETS = {
     "school-locker": {
         "zone": "zone-estate", "target": "school-corridor-lockers",
         "description": "Tall faded school corridor locker cabinet with separate doors and small vents.",
+        "collider": {"type": "aabb", "min": [-0.56, 0.0, -0.323], "max": [0.56, 2.0, 0.323]},
         "parts": [
             part("cabinet", "faded-green-paint", [0, 1.0, 0], [1.05, 2.0, .55]),
             part("door-left", "oxidized-steel", [-.26, 1.0, .29], [.48, 1.86, .035]),
@@ -440,6 +445,7 @@ ASSETS = {
     "classroom-chair": {
         "zone": "zone-estate", "target": "school-classroom-furniture",
         "description": "Simple abandoned classroom chair with worn timber seat and backrest on a tubular steel frame.",
+        "collider": {"type": "aabb", "min": [-0.24, 0.0, -0.23], "max": [0.24, 1.19, 0.23]},
         "parts": [
             part("seat", "weathered-wood", [0, .48, 0], [.48, .10, .46]),
             part("backrest", "weathered-wood", [0, .88, -.18], [.48, .62, .10]),
@@ -645,6 +651,7 @@ ASSETS = {
     "school-corridor-door": {
         "zone": "zone-estate", "target": "outer-estate-school",
         "description": "Worn painted school corridor door with inset panel and handle.",
+        "collider": {"type": "aabb", "min": [-0.64, 0.0, -0.09], "max": [0.64, 2.24, 0.16]},
         "parts": [
             part("door-leaf", "faded-green-paint", [0, 1.05, 0], [1.0, 2.1, .12]),
             part("upper-panel", "faded-cream", [0, 1.52, .075], [.68, .68, .035]),
@@ -846,6 +853,7 @@ ASSETS = {
     "industrial-steel-drum": {
         "zone": "zone-industrial", "target": "industrial-yard-storage",
         "description": "Weathered closed industrial storage drum with rolled top and base rings.",
+        "collider": {"type": "aabb", "min": [-0.39, 0.0, -0.39], "max": [0.39, 1.32, 0.39]},
         "parts": [
             part("barrel", "oxidized-steel", [0,.62,0], [.72,1.24,.72]),
             part("top", "faded-green-paint", [0,1.27,0], [.74,.10,.74]),
@@ -856,6 +864,7 @@ ASSETS = {
     "railway-trackside-cabinet": {
         "zone": "zone-railway", "target": "railway-trackside-infrastructure",
         "description": "Small trackside signal control cabinet on a concrete plinth.",
+        "collider": {"type": "aabb", "min": [-0.48, 0.0, -0.36], "max": [0.48, 1.64, 0.36]},
         "parts": [
             part("plinth", "concrete", [0,.16,0], [.95,.32,.72]),
             part("cabinet", "faded-green-paint", [0,.92,0], [.78,1.25,.58]),
@@ -867,6 +876,7 @@ ASSETS = {
     "railway-platform-clock": {
         "zone": "zone-railway", "target": "railway-platform-details",
         "description": "Simple round station platform clock housing on a metal post.",
+        "collider": {"type": "aabb", "min": [-0.36, 0.0, -0.21], "max": [0.36, 3.21, 0.21]},
         "parts": [
             part("post", "oxidized-steel", [0,1.35,0], [.10,2.7,.10]),
             part("clock-case", "faded-green-paint", [0,2.85,0], [.72,.72,.22]),
@@ -905,6 +915,7 @@ ASSETS = {
     "apartment-stairwell-bench": {
         "zone": "zone-estate", "target": "apartment-stairwell-details",
         "description": "Narrow worn wooden bench for an apartment entrance landing.",
+        "collider": {"type": "aabb", "min": [-0.70, 0.0, -0.21], "max": [0.70, 1.08, 0.21]},
         "parts": [
             part("seat", "weathered-wood", [0,.48,0], [1.4,.12,.42]),
             part("support-left", "oxidized-steel", [-.52,.23,0], [.10,.46,.32]),

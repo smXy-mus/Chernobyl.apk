@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app/src/main/assets"
 LIMIT = 1024 * 1024 * 1024
+MAX_MODEL_TRIANGLES = 20000
+MAX_RESIDENT_MODEL_TRIANGLES = 220000
 COMPONENTS = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
 TYPE_WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 4, "MAT3": 9, "MAT4": 16}
 
@@ -87,9 +89,8 @@ def validate_gltf(path):
     return len(nodes)
 
 
-def gltf_complexity(path):
+def gltf_complexity(document):
     """Return geometry complexity from accessor metadata without decoding vertex buffers."""
-    document = json.loads(path.read_text(encoding="utf-8"))
     accessors = document.get("accessors", [])
     vertex_count = 0
     triangle_count = 0
@@ -192,7 +193,7 @@ def validate_glb(path):
         for node in scene.get("nodes", []):
             if not (0 <= int(node) < len(nodes)):
                 raise SystemExit(f"GLB scene references an invalid node: {path}")
-    return len(nodes)
+    return len(nodes), document
 
 
 def main():
@@ -299,11 +300,25 @@ def main():
             node_count = validate_gltf(path)
             print(f"Validated glTF: {item['id']} ({node_count} nodes)")
             if item.get("type") == "model":
-                stats = gltf_complexity(path)
+                document = json.loads(path.read_text(encoding="utf-8"))
+                stats = gltf_complexity(document)
+                if stats["triangles"] > MAX_MODEL_TRIANGLES:
+                    raise SystemExit(
+                        f"Model exceeds mobile triangle budget: {item['id']} "
+                        f"has {stats['triangles']:,} triangles; limit {MAX_MODEL_TRIANGLES:,}"
+                    )
                 model_complexity.append((item["id"], stats))
         elif item.get("format") == "glb":
-            node_count = validate_glb(path)
+            node_count, document = validate_glb(path)
             print(f"Validated GLB: {item['id']} ({node_count} nodes; embedded resources only)")
+            if item.get("type") == "model":
+                stats = gltf_complexity(document)
+                if stats["triangles"] > MAX_MODEL_TRIANGLES:
+                    raise SystemExit(
+                        f"Model exceeds mobile triangle budget: {item['id']} "
+                        f"has {stats['triangles']:,} triangles; limit {MAX_MODEL_TRIANGLES:,}"
+                    )
+                model_complexity.append((item["id"], stats))
     model_stats_by_id = {
         asset_id: stats for asset_id, stats in model_complexity
     }
@@ -311,7 +326,7 @@ def main():
         total_vertices = sum(stats["vertices"] for _, stats in model_complexity)
         total_triangles = sum(stats["triangles"] for _, stats in model_complexity)
         total_materials = sum(stats["materials"] for _, stats in model_complexity)
-        print(f"Model geometry audit: {len(model_complexity)} glTF models, "
+        print(f"Model geometry audit: {len(model_complexity)} glTF/GLB models, "
               f"{total_vertices:,} vertices, {total_triangles:,} triangles, "
               f"{total_materials:,} material slots (sum across files)")
         for asset_id, stats in sorted(model_complexity,
@@ -384,6 +399,12 @@ def main():
                 f"Overlapping streaming zones need {worst_bytes / 1048576:.1f} MiB "
                 f"at {worst_point} ({', '.join(worst_zones)}), above the "
                 f"{STREAMING_BUNDLE_BUDGET / 1048576:.0f} MiB resident bundle budget"
+            )
+        if worst_triangles > MAX_RESIDENT_MODEL_TRIANGLES:
+            raise SystemExit(
+                f"Overlapping streaming zones contain {worst_triangles:,} model triangles "
+                f"at {triangle_point} ({', '.join(triangle_zones)}), above the "
+                f"{MAX_RESIDENT_MODEL_TRIANGLES:,} resident geometry budget"
             )
         print(f"Peak overlapping-zone bundle: {worst_bytes / 1048576:.2f} MiB "
               f"at {worst_point} ({', '.join(worst_zones)}); "

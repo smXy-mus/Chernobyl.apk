@@ -44,15 +44,20 @@
       var geometry = node.geometry;
       if (geometry && !seen.has(geometry)) {
         seen.add(geometry);
-        Object.keys(geometry.attributes || {}).forEach(function (key) {
-          var attribute = geometry.attributes[key];
-          if (attribute && attribute.array && !seen.has(attribute.array)) {
-            seen.add(attribute.array); total += attribute.array.byteLength || 0;
+        function addAttributeBytes(attribute) {
+          var array = attribute && (attribute.array || attribute.data && attribute.data.array);
+          if (array && !seen.has(array)) {
+            seen.add(array);
+            total += array.byteLength || 0;
           }
-        });
-        if (geometry.index && geometry.index.array && !seen.has(geometry.index.array)) {
-          seen.add(geometry.index.array); total += geometry.index.array.byteLength || 0;
         }
+        Object.keys(geometry.attributes || {}).forEach(function (key) {
+          addAttributeBytes(geometry.attributes[key]);
+        });
+        Object.keys(geometry.morphAttributes || {}).forEach(function (key) {
+          (geometry.morphAttributes[key] || []).forEach(addAttributeBytes);
+        });
+        addAttributeBytes(geometry.index);
       }
       var materials = node.material ? (Array.isArray(node.material) ? node.material : [node.material]) : [];
       materials.forEach(function (material) {
@@ -106,8 +111,13 @@
   function loadKTX2(id, renderer, zoneId, maxDimension) {
     var zone = zoneId || "global", startedAt = epoch(zone);
     if (decodedTextures.has(id)) {
-      decodedTextures.get(id).zones.add(zone);
-      return Promise.resolve(decodedTextures.get(id).texture);
+      var cachedTexture = decodedTextures.get(id);
+      cachedTexture.zones.add(zone);
+      return Promise.resolve().then(function () {
+        if (epoch(zone) !== startedAt || decodedTextures.get(id) !== cachedTexture || !cachedTexture.zones.has(zone))
+          throw new Error("Зона выгружена во время декодирования текстуры: " + zone);
+        return cachedTexture.texture;
+      });
     }
     if (textureLoads.has(id)) {
       textureLoadZones.get(id).add(zone);
@@ -189,8 +199,13 @@
     options = options || {};
     var zone = options.zone || "global", startedAt = epoch(zone);
     if (decodedModels.has(id)) {
-      decodedModels.get(id).zones.add(zone);
-      return Promise.resolve(cloneModel(decodedModels.get(id).gltf));
+      var cachedModel = decodedModels.get(id);
+      cachedModel.zones.add(zone);
+      return Promise.resolve().then(function () {
+        if (epoch(zone) !== startedAt || decodedModels.get(id) !== cachedModel || !cachedModel.zones.has(zone))
+          throw new Error("Зона выгружена во время декодирования модели: " + zone);
+        return cloneModel(cachedModel.gltf);
+      });
     }
     if (modelLoads.has(id)) {
       modelLoadZones.get(id).add(zone);

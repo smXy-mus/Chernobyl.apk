@@ -10,15 +10,21 @@ globalThis.ProgressEvent = class ProgressEvent extends Event {
   }
 };
 
-const positions = new Float32Array([
-  0, 0, 0,
-  1, 0, 0,
-  0, 1, 0
+// POSITION and NORMAL share one interleaved GPU buffer (24-byte stride).
+// The runtime must count the backing InterleavedBuffer array once, not zero
+// bytes for InterleavedBufferAttribute.array (which is intentionally undefined).
+const interleaved = new Float32Array([
+  0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 1,
+  0, 1, 0, 0, 0, 1
 ]);
 const indices = new Uint16Array([0, 1, 2]);
-const binary = new Uint8Array(positions.byteLength + indices.byteLength);
-binary.set(new Uint8Array(positions.buffer), 0);
-binary.set(new Uint8Array(indices.buffer), positions.byteLength);
+const morphPositions = new Float32Array([0, 0, 0, 0, 0, 0.25, 0, 0, 0]);
+const morphOffset = interleaved.byteLength + indices.byteLength + 2; // preserve glTF's 4-byte accessor alignment
+const binary = new Uint8Array(morphOffset + morphPositions.byteLength);
+binary.set(new Uint8Array(interleaved.buffer), 0);
+binary.set(new Uint8Array(indices.buffer), interleaved.byteLength);
+binary.set(new Uint8Array(morphPositions.buffer), morphOffset);
 const document = {
   asset: { version: "2.0", generator: "CHERNOBYL asset-runtime ownership smoke test" },
   buffers: [{
@@ -26,14 +32,17 @@ const document = {
     uri: "data:application/octet-stream;base64," + Buffer.from(binary).toString("base64")
   }],
   bufferViews: [
-    { buffer: 0, byteOffset: 0, byteLength: positions.byteLength, target: 34962 },
-    { buffer: 0, byteOffset: positions.byteLength, byteLength: indices.byteLength, target: 34963 }
+    { buffer: 0, byteOffset: 0, byteLength: interleaved.byteLength, byteStride: 24, target: 34962 },
+    { buffer: 0, byteOffset: interleaved.byteLength, byteLength: indices.byteLength, target: 34963 },
+    { buffer: 0, byteOffset: morphOffset, byteLength: morphPositions.byteLength, target: 34962 }
   ],
   accessors: [
-    { bufferView: 0, componentType: 5126, count: 3, type: "VEC3", min: [0, 0, 0], max: [1, 1, 0] },
-    { bufferView: 1, componentType: 5123, count: 3, type: "SCALAR" }
+    { bufferView: 0, byteOffset: 0, componentType: 5126, count: 3, type: "VEC3", min: [0, 0, 0], max: [1, 1, 0] },
+    { bufferView: 0, byteOffset: 12, componentType: 5126, count: 3, type: "VEC3" },
+    { bufferView: 1, componentType: 5123, count: 3, type: "SCALAR" },
+    { bufferView: 2, componentType: 5126, count: 3, type: "VEC3", min: [0, 0, 0], max: [0, 0.25, 0] }
   ],
-  meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1 }] }],
+  meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1 }, indices: 2, targets: [{ POSITION: 3 }] }] }],
   nodes: [{ mesh: 0, name: "ownership-test-triangle" }],
   scenes: [{ nodes: [0] }],
   scene: 0
@@ -98,6 +107,7 @@ let sharedGeometryDisposals = 0, sharedMaterialDisposals = 0;
 sharedGeometry.addEventListener("dispose", () => { sharedGeometryDisposals++; });
 sharedMaterial.addEventListener("dispose", () => { sharedMaterialDisposals++; });
 assert.equal(runtime.getStats().modelCount, 1, "decoded model should be cached once");
+assert.equal(runtime.getStats().decodedBytes, interleaved.byteLength + indices.byteLength + morphPositions.byteLength, "interleaved vertex, index and morph-target buffers must all be counted exactly once");
 runtime.releaseZone("zone-a");
 assert.equal(sharedGeometryDisposals, 0, "releasing one zone disposed geometry still used by another zone");
 assert.equal(sharedMaterialDisposals, 0, "releasing one zone disposed material still used by another zone");
@@ -106,6 +116,17 @@ runtime.releaseZone("zone-b");
 assert.equal(sharedGeometryDisposals, 1, "final zone release must dispose shared geometry exactly once");
 assert.equal(sharedMaterialDisposals, 1, "final zone release must dispose shared material exactly once");
 assert.equal(runtime.getStats().modelCount, 0, "final zone release must evict the decoded model");
+assert.equal(runtime.getStats().decodedBytes, 0, "final zone release must return the full interleaved and morph model byte estimate");
+
+// Cached resources must still reject a result if their requesting zone is
+// released synchronously before the Promise continuation receives the clone.
+await runtime.loadGLB("cached-stale-model", { zone: "cached-seed-zone" });
+const cachedStaleRequest = runtime.loadGLB("cached-stale-model", { zone: "cached-stale-zone" });
+runtime.releaseZone("cached-stale-zone");
+await assert.rejects(cachedStaleRequest, /Зона выгружена во время декодирования модели/);
+assert.equal(runtime.getStats().modelCount, 1, "rejecting a stale cached request must preserve the still-owned model");
+runtime.releaseZone("cached-seed-zone");
+assert.equal(runtime.getStats().modelCount, 0, "cached model should be evicted after its final owner releases it");
 
 // Concurrent requests from two zones must share one decode, but return separate
 // scene graphs and retain the decoded resources for the surviving zone.
@@ -163,4 +184,4 @@ assert.equal(materialDisposeCount, 1, "first material must be disposed once per 
 assert.equal(materialBDisposeCount, 1, "second material must be disposed once per scene");
 assert.equal(textureDisposeCount, 1, "texture shared by distinct materials must be disposed once per scene");
 
-console.log("AssetRuntime shared GLTF ownership, concurrent zone loading, stale-request cancellation, final-owner disposal and deduplicated scene disposal: PASS");
+console.log("AssetRuntime shared GLTF ownership, cached and in-flight stale-request cancellation, interleaved/morph memory accounting, final-owner disposal and deduplicated scene disposal: PASS");

@@ -202,6 +202,9 @@ jobs:
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/release/app-release-unsigned.apk
+            assets/manifest/ASSET_CATALOG.md
+            assets/manifest.js
+            app/src/main/assets/manifest.js
 
   windows-setup-validation:
     runs-on: windows-2022
@@ -214,10 +217,16 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Set up Node.js for GLB optimization
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Validate native PowerShell asset setup
         shell: pwsh
         run: |
           .\scripts\download-three-addons.ps1
+          python scripts/download-polyhaven-models.py
           python scripts/build-original-assets.py --models-only
           python scripts/build-asset-manifest.py
           python scripts/check-runtime-manifest.py

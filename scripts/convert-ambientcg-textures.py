@@ -17,22 +17,22 @@ SOURCE_DIR = ROOT / "assets/source-textures"
 OUTPUT_DIR = ROOT / "app/src/main/assets/textures/surfaces"
 RUNTIME_FILE = ROOT / "assets/manifest/runtime-assets.json"
 
-# Keep the initial level's decoded texture set deliberately small.
+# Keep the selected 22-pack 1K texture tier explicit and reproducible; all maps are validated before packaging.
 SELECTION = {
     "Concrete043B": ("pripyat-ground", "surface-concrete043b-color", (16, 16)),
     "Asphalt001": ("lenin-avenue", "surface-asphalt001-color", (8, 8)),
-    "Plaster001": ("hotel-central-facade", "surface-plaster001-color", (2, 2)),
+    "Plaster001": ("woodland-utility-hut-shell", "surface-plaster001-color", (2, 2)),
     "Rust001": ("cabinet-body", "surface-rust001-color", (1, 1)),
     "Wood001": ("bench-seat", "surface-wood001-color", (1, 1)),
     "Metal001": ("lamp-post", "surface-metal001-color", (1, 1)),
-    "Bricks100": ("hotel-roof-penthouse", "surface-bricks100-color", (2, 2)),
+    "Bricks100": ("railway-depot-shell", "surface-bricks100-color", (2, 2)),
     "Ground111": ("fairground-path", "surface-ground111-color", (3, 3)),
     "Metal010": ("energetik-main-sign-panel", "surface-metal010-color", (1, 1)),
     "Ground012": ("woodland-clearing", "surface-ground012-color", (5, 5)),
     "PaintedMetal001": ("industrial-workshop-loading-doors", "surface-paintedmetal001-color", (2, 2)),
     "Concrete041B": ("drainage-concrete-banks", "surface-concrete041b-color", (4, 2)),
     "Wood078": ("outer-estate-bus-shelter-bench", "surface-wood078-color", (2, 2)),
-    "Concrete038": ("hotel-central-facade", "surface-concrete038-color", (3, 3)),
+    "Concrete038": ("concrete", "surface-concrete038-color", (3, 3)),
     "Concrete049": ("lenin-avenue", "surface-concrete049-color", (4, 4)),
     "Grass001": ("woodland-clearing", "surface-grass001-color", (6, 6)),
     "Moss002": ("hotel-central-facade", "surface-moss002-color", (2, 2)),

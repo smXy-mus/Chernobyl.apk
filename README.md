@@ -6,7 +6,7 @@ Offline Android first-person 3D game foundation. Native shell: Java + Android We
 
 Target device: Redmi 12 4G, MediaTek Helio G88 / Mali-G52 MP2, 4 GB physical RAM. Keep the whole-game process target at 350–450 MB; this is a design budget, not a measured result.
 
-- Internal framebuffer is calculated from the real WebView window size, never upscaled by devicePixelRatio above 1: Low max 640×360, Medium max 720×405, High max 960×540; CSS stretches it to the display.
+- Internal framebuffer is calculated from the real WebView window size, never upscaled by devicePixelRatio above 1. Preset caps follow the project requirement: Low and Medium max 1280×720 (720p), High max 1920×1080 (1080p); the actual buffer is fitted to the WebView viewport and CSS stretches it to the display.
 - Frame pacing target: 20–30 FPS in ordinary scenes and 15–25 FPS in heavier scenes; these are design targets, not measured results. Actual performance depends on thermal state, WebView and GPU drivers.
 - Whole-process runtime memory target: 350–450 MB; must be measured on-device.
 - Dynamic shadow-casting lights: maximum 1; disabled in the initial Low profile.
@@ -288,7 +288,7 @@ The native Java/WebView shell, local-only loading policy, lifecycle recovery, We
 
 ## Asset pipeline (Part 2)
 
-The current source shortlist and optimization rules are tracked in the repository. Current verified scope: 37 ambientCG 1K JPG source ZIP candidates plus five original, checksum-verified GLTF props in the APK. The ambientCG archives are not yet converted runtime textures; licensed field recordings and composed music are not yet included.
+The current source shortlist and optimization rules are tracked in the repository. The checked-in source snapshot contains 197 runtime files: 122 models (107 GLTF + 15 GLB), nine mono OGG ambience loops, and 66 KTX2 maps from 22 ambientCG packs, totaling 107.03 MiB. The clean Android/asset-validation build generates five additional village GLTF props, so the actual CI APK catalog contains 202 runtime files: 127 models (112 GLTF + 15 GLB), nine OGG loops, and 66 KTX2 maps, totaling 107.31 MiB. The source manifest contains 41 ambientCG candidates; 22 have been converted into runtime texture packs and 19 remain unshipped. The canonical download script stages the 22 selected 1K JPG archives outside the APK. Licensed field recordings and composed music are not yet included.
 
 - `assets/manifest/ASSET_MANIFEST.md` — 60-slot asset catalog, verified CC0 texture packs, Poly Haven source candidates, and audio/music acceptance criteria.
 - `assets/manifest/CREDITS.md` — ready-to-use credits text and attribution policy.

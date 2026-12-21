@@ -27,6 +27,7 @@ jobs:
           python scripts/check-district-placement-contract.py
           python -m json.tool assets/manifest/asset-sources.json >/dev/null
           python -m json.tool assets/manifest/runtime-assets.json >/dev/null
+          python scripts/download-polyhaven-models.py
           python scripts/build-original-assets.py --models-only
           python scripts/check-landmark-asset-placements.py
           python scripts/build-asset-manifest.py

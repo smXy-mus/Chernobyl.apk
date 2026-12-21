@@ -1542,7 +1542,7 @@ ASSETS = {
     "village-garden-tool-rack": {
         "zone": "zone-village", "target": "village-yard-garden-tools",
         "description": "Outdoor timber tool rack holding long-handled shovel, rake and fork silhouettes against a village shed wall.",
-        "collider": {"type": "aabb", "min": [-1.10, 0.0, -0.18], "max": [1.10, 2.0, 0.18]},
+        "collider": {"type": "aabb", "min": [-1.12, 0.0, -0.18], "max": [1.12, 2.0, 0.18]},
         "parts": [
             part("rack-left-post", "weathered-wood", [-1.05, 1.0, 0], [.12, 2.0, .12]),
             part("rack-right-post", "weathered-wood", [1.05, 1.0, 0], [.12, 2.0, .12]),

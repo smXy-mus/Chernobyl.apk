@@ -724,4 +724,53 @@ for asset_id, plot, boundary_x, half_z in (
             f"{asset_id}: rotated gate does not fit its garden side-fence opening")
 
 
+# Validate every generator-declared AABB collider, not only the village subset.
+# This keeps all generated collision roots and their baked geometry in sync.
+for asset_id, spec in ASSETS.items():
+    collider = spec.get("collider")
+    if collider is None:
+        continue
+    require(isinstance(collider, dict) and collider.get("type") == "aabb" and
+            len(collider.get("min", [])) == 3 and len(collider.get("max", [])) == 3 and
+            all(float(collider["min"][axis]) < float(collider["max"][axis]) for axis in range(3)),
+            f"{asset_id}: invalid generated AABB collider definition")
+    gltf_path = ROOT / "app/src/main/assets/models/environment" / f"{asset_id}.gltf"
+    require(gltf_path.is_file(), f"{asset_id}: collider model file is missing")
+    gltf = json.loads(gltf_path.read_text(encoding="utf-8"))
+    root = next((node for node in gltf.get("nodes", [])
+                 if node.get("name") == f"{asset_id}-collision-root"), None)
+    require(root is not None, f"{asset_id}: collision root is missing from generated GLTF")
+    require(root.get("extras", {}).get("collider") == collider,
+            f"{asset_id}: generated GLTF collider differs from ASSETS")
+    children = root.get("children", [])
+    materials = {part["material"] for part in spec["parts"]}
+    expected_children = {
+        index for index, node in enumerate(gltf.get("nodes", []))
+        if node.get("name") in materials and "mesh" in node
+    }
+    require(len(expected_children) == len(materials) and
+            set(children) == expected_children,
+            f"{asset_id}: collision root does not parent every merged material mesh")
+    geometry_bounds = []
+    for child_index in children:
+        mesh_index = gltf["nodes"][child_index]["mesh"]
+        require(0 <= mesh_index < len(gltf.get("meshes", [])),
+                f"{asset_id}: collision child references an invalid mesh")
+        for primitive in gltf["meshes"][mesh_index].get("primitives", []):
+            accessor_index = primitive.get("attributes", {}).get("POSITION")
+            require(isinstance(accessor_index, int) and
+                    0 <= accessor_index < len(gltf.get("accessors", [])),
+                    f"{asset_id}: collision mesh lacks POSITION bounds")
+            accessor = gltf["accessors"][accessor_index]
+            require(len(accessor.get("min", [])) == 3 and len(accessor.get("max", [])) == 3,
+                    f"{asset_id}: collision mesh has malformed POSITION bounds")
+            geometry_bounds.append((accessor["min"], accessor["max"]))
+    require(bool(geometry_bounds), f"{asset_id}: collider has no mesh geometry")
+    for axis in range(3):
+        geometry_min = min(float(bounds[0][axis]) for bounds in geometry_bounds)
+        geometry_max = max(float(bounds[1][axis]) for bounds in geometry_bounds)
+        require(float(collider["min"][axis]) <= geometry_min + .015 and
+                float(collider["max"][axis]) >= geometry_max - .015,
+                f"{asset_id}: AABB does not enclose generated geometry on axis {axis}")
+
 print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

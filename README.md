@@ -115,6 +115,7 @@ If sdkmanager cannot run on-device because the official Android command-line too
     cd Chernobyl.apk
     mkdir -p app/src/main/assets/lib app/src/main/assets/textures app/src/main/assets/models app/src/main/assets/audio
     bash scripts/download-three-addons.sh
+    python3 scripts/build-original-assets.py --models-only
     python3 scripts/build-asset-manifest.py
     test -s app/src/main/assets/lib/three.module.js && wc -c app/src/main/assets/lib/three.module.js
 

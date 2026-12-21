@@ -55,7 +55,7 @@ These models are compact blockout-quality modular props intended to replace repe
 - Default texture tier: 1K for repeated surfaces, 2K only for hero surfaces. No 4K in Low.
 - One shared material atlas where possible; use tiling/reuse, baked AO, no real-time shadow maps in Low.
 - No HDRI is enabled in the current scene. Keep code-generated dark overcast sky/fog until a measured need for IBL exists.
-- Models must be authored/decimated to the budgets below before shipping. Source model polygon counts are not runtime budgets.
+- Models must be authored/decimated to the budgets below before shipping. Imported GLTF/GLB assets are geometry-audited; each model is capped at 20,000 triangles, and the conservative sum for simultaneously resident overlapping zones is capped at 220,000 triangles. This is a resident-geometry ceiling, not a per-frame draw-call or FPS measurement.
 - Audio is mono OGG for positional effects; long ambience is streamed/looped. Keep music optional and compressed.
 
 ## Packaged textures — 22 verified ambientCG packs / 66 KTX2 maps

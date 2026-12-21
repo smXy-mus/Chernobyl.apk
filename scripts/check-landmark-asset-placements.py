@@ -313,7 +313,7 @@ for asset_id, expected in village_asset_specs.items():
     require(len(parts) >= len(expected["parts"]),
             f"{asset_id}: geometry definition is unexpectedly sparse")
     collider = ASSETS[asset_id].get("collider")
-    require(isinstance(collider, dict) and set(collider) == {"min", "max"} and
+    require(isinstance(collider, dict) and set(collider) == {"type", "min", "max"} and collider.get("type") == "aabb" and
             len(collider["min"]) == 3 and len(collider["max"]) == 3 and
             all(float(collider["min"][i]) < float(collider["max"][i]) for i in range(3)),
             f"{asset_id}: missing or invalid collision bounds")

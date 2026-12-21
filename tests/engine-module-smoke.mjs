@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { FixedLoop } from "../app/src/main/assets/game/engine/core/loop.js";
+import { PerformanceMonitor } from "../app/src/main/assets/game/engine/core/performance.js";
 import { QUALITY_PRESETS, getRenderSize } from "../app/src/main/assets/game/engine/core/quality.js";
 import { AudioMixer } from "../app/src/main/assets/game/engine/audio/audio-mixer.js";
 import { Input } from "../app/src/main/assets/game/engine/input/input.js";
@@ -141,6 +142,17 @@ assert.equal(zeroTimestampRenderCount,1,"zero-based RAF timestamps must not bypa
 zeroTimestampLoop.frame(34);
 assert.equal(zeroTimestampRenderCount,2,"zero-based RAF timestamps must resume rendering at the configured interval");
 zeroTimestampLoop.stop();
+const perfElement={hidden:false,textContent:""};
+const performanceProbe=new PerformanceMonitor({
+  renderer:{info:{render:{calls:12,triangles:2400},memory:{geometries:7,textures:3}}},
+  renderContext:{getSize:()=>({width:1280,height:720})},element:perfElement,enabled:true
+});
+performanceProbe.frame(0);
+for(let i=1;i<=30;i++)performanceProbe.frame(i*(500/30));
+assert.ok(Math.abs(performanceProbe.getStats().fps-60)<0.01,"performance monitor must handle a zero-based RAF timestamp without dropping its first sample interval");
+assert.ok(Math.abs(performanceProbe.getStats().frameMs-(1000/60))<0.01,"performance monitor frame time is incorrect after a zero-based start");
+assert.equal(performanceProbe.getStats().drawCalls,12,"performance monitor did not capture renderer draw calls");
+assert.match(perfElement.textContent,/1280×720/,"performance monitor did not display the active render dimensions");
 const activeHtml = await readFile(new URL("../app/src/main/assets/index.html", import.meta.url), "utf8");
 const actionButtons = [...activeHtml.matchAll(/<button[^>]*data-action="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
 assert.equal(actionButtons.length, 10, "all ten touch actions must remain available");
@@ -183,6 +195,16 @@ sprintTarget.dispatch("pointerdown",{pointerId:4});
 assert.equal(touchInput.sample().sprint,true,"sprint should remain active while its pointer is held");
 fakeWindow.dispatch("blur");
 assert.equal(touchInput.sample().sprint,false,"window blur must release held touch actions");
+joystickTarget.dispatch("pointerdown",{pointerId:5,clientX:100,clientY:50});
+sprintTarget.dispatch("pointerdown",{pointerId:6});
+fakeDocument.visibilityState="hidden";
+fakeDocument.dispatch("visibilitychange");
+assert.equal(touchInput.sample().moveX,0,"document becoming hidden must release joystick movement");
+assert.equal(touchInput.sample().sprint,false,"document becoming hidden must release held sprint");
+fakeDocument.visibilityState="visible";
+joystickTarget.dispatch("pointerdown",{pointerId:7,clientX:100,clientY:50});
+fakeWindow.dispatch("pagehide");
+assert.equal(touchInput.sample().moveX,0,"pagehide must release joystick movement before page suspension");
 touchInput.dispose();
 console.log("Touch input pointer lifecycle and focus-loss reset: PASS");
 

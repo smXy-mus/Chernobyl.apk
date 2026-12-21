@@ -78,6 +78,12 @@ function meshGeometry(gltf) {
   assert.ok(geometry, "synthetic GLTF did not produce a mesh geometry");
   return geometry;
 }
+function meshMaterial(gltf) {
+  let material = null;
+  gltf.scene.traverse(node => { if (node.isMesh) material = node.material; });
+  assert.ok(material, "synthetic GLTF did not produce a mesh material");
+  return material;
+}
 
 // Cached model reuse must return a separate scene clone while keeping shared GPU
 // resources alive until the final zone releases its ownership.
@@ -86,14 +92,19 @@ const zoneB = await runtime.loadGLB("shared-model", { zone: "zone-b" });
 assert.notEqual(zoneA.scene, zoneB.scene, "each zone must receive its own scene graph");
 const sharedGeometry = meshGeometry(zoneA);
 assert.equal(meshGeometry(zoneB), sharedGeometry, "scene clones should share decoded geometry");
-let sharedGeometryDisposals = 0;
+const sharedMaterial = meshMaterial(zoneA);
+assert.equal(meshMaterial(zoneB), sharedMaterial, "scene clones should share decoded material");
+let sharedGeometryDisposals = 0, sharedMaterialDisposals = 0;
 sharedGeometry.addEventListener("dispose", () => { sharedGeometryDisposals++; });
+sharedMaterial.addEventListener("dispose", () => { sharedMaterialDisposals++; });
 assert.equal(runtime.getStats().modelCount, 1, "decoded model should be cached once");
 runtime.releaseZone("zone-a");
 assert.equal(sharedGeometryDisposals, 0, "releasing one zone disposed geometry still used by another zone");
+assert.equal(sharedMaterialDisposals, 0, "releasing one zone disposed material still used by another zone");
 assert.equal(runtime.getStats().modelCount, 1, "model cache was evicted before its final zone released it");
 runtime.releaseZone("zone-b");
 assert.equal(sharedGeometryDisposals, 1, "final zone release must dispose shared geometry exactly once");
+assert.equal(sharedMaterialDisposals, 1, "final zone release must dispose shared material exactly once");
 assert.equal(runtime.getStats().modelCount, 0, "final zone release must evict the decoded model");
 
 // Concurrent requests from two zones must share one decode, but return separate
@@ -108,10 +119,13 @@ assert.equal(concurrentRequests, 1, "concurrent zone requests decoded the same G
 assert.equal(resultA.status, "rejected", "a zone released during decode must not receive a stale model");
 assert.equal(resultB.status, "fulfilled", "the still-active zone must receive the decoded model");
 const concurrentGeometry = meshGeometry(resultB.value);
-let concurrentGeometryDisposals = 0;
+const concurrentMaterial = meshMaterial(resultB.value);
+let concurrentGeometryDisposals = 0, concurrentMaterialDisposals = 0;
 concurrentGeometry.addEventListener("dispose", () => { concurrentGeometryDisposals++; });
+concurrentMaterial.addEventListener("dispose", () => { concurrentMaterialDisposals++; });
 runtime.releaseZone("concurrent-b");
-assert.equal(concurrentGeometryDisposals, 1, "surviving concurrent zone did not release its model resources");
+assert.equal(concurrentGeometryDisposals, 1, "surviving concurrent zone did not release its model geometry");
+assert.equal(concurrentMaterialDisposals, 1, "surviving concurrent zone did not release its model material");
 assert.equal(runtime.getStats().modelCount, 0, "concurrent model cache leaked after all owners released it");
 
 // If every requesting zone leaves while decoding is in flight, the decoded model

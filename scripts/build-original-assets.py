@@ -1647,7 +1647,7 @@ PLACEMENTS = {
 "village-yard-picket-fence-run": {"position": [-282.0, 0.0, 226.0]},
 "village-outdoor-masonry-stove": {"position": [-311.0, 0.0, 197.0]},
 "village-cellar-entry-hatch": {"position": [-268.0, 0.0, 202.0]},
-"village-garden-tool-rack": {"position": [-300.8, 0.0, 202.0]},
+"village-garden-tool-rack": {"position": [-306.0, 0.0, 204.4]},
 "village-roadside-route-board": {"position": [-240.0, 0.0, 177.0], "rotation": [0.0, math.pi, 0.0]},
 }
 

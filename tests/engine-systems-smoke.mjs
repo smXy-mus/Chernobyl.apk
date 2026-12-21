@@ -510,6 +510,10 @@ assert.equal(placementZone.objects.length,1,"one source GLTF mesh must become on
 const facadeInstances=placementZone.objects[0];
 assert.ok(facadeInstances.isInstancedMesh,"repeated static GLTF placements must use InstancedMesh");
 assert.equal(facadeInstances.count,3,"all manifest facade placements must be represented");
+assert.ok(facadeInstances.boundingSphere&&facadeInstances.boundingSphere.radius>10,
+          "batched facade bounds must include every distant instance for correct frustum culling");
+assert.equal(facadeInstances.userData.runtimeAssetUrl,"models/repeated-facade-kit.gltf",
+             "batched facade must retain its source asset URL for diagnostics");
 assert.equal(placementZone.colliders.length,3,"batched GLTF collision proxies must be transformed for every placement");
 assert.equal(new Set(placementZone.colliders.map(collider=>collider.id)).size,3,"each batched collider must receive a unique ID");
 assert.deepEqual(placementZone.colliders[0].min,[9.5,0,-.5],"first batched collider must follow its instance transform");

@@ -2,6 +2,7 @@
 """Validate the complete pinned Poly Haven import before manifest generation."""
 import importlib.util
 import json
+import math
 import re
 from pathlib import Path
 
@@ -13,6 +14,7 @@ SPEC.loader.exec_module(MODULE)
 
 RUNTIME = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
 LOCAL = RUNTIME.get("localAssets", {})
+ZONES = {item["id"]: item for item in RUNTIME.get("zones", [])}
 errors = []
 selected_ids = {spec["id"] for spec in MODULE.ASSETS}
 if set(MODULE.PINNED_FILES_HASH) != selected_ids:
@@ -53,10 +55,44 @@ for spec in MODULE.ASSETS:
         errors.append(f"{relative}: missing selected upstream variant path")
     if metadata.get("zone") != spec["zone"] or metadata.get("target") != spec["target"]:
         errors.append(f"{relative}: zone/target differs from the reviewed placement")
-    if not isinstance(metadata.get("position"), list) or len(metadata["position"]) != 3:
+    position = metadata.get("position")
+    scale = metadata.get("scale")
+    if not isinstance(position, list) or len(position) != 3 or not all(math.isfinite(float(v)) for v in position):
         errors.append(f"{relative}: invalid world placement")
-    if not isinstance(metadata.get("scale"), list) or len(metadata["scale"]) != 3:
+    if not isinstance(scale, list) or len(scale) != 3 or not all(math.isfinite(float(v)) and float(v) > 0 for v in scale):
         errors.append(f"{relative}: invalid normalized scale")
+
+    zone = ZONES.get(spec["zone"])
+    if not zone or not isinstance(zone.get("center"), list) or len(zone["center"]) != 3:
+        errors.append(f"{relative}: missing reviewed streaming-zone bounds")
+    elif isinstance(position, list) and len(position) == 3:
+        dx = float(position[0]) - float(zone["center"][0])
+        dz = float(position[2]) - float(zone["center"][2])
+        if math.hypot(dx, dz) >= float(zone.get("radius", 0)):
+            errors.append(f"{relative}: base placement lies outside {spec['zone']}")
+
+    instances = metadata.get("instances")
+    if instances is not None:
+        if not isinstance(instances, list) or not instances:
+            errors.append(f"{relative}: instances must be a non-empty array when present")
+        else:
+            for index, instance in enumerate(instances):
+                if not isinstance(instance, dict):
+                    errors.append(f"{relative}: instance {index} is not an object")
+                    continue
+                ipos, irot, iscale = instance.get("position"), instance.get("rotation"), instance.get("scale")
+                if not isinstance(ipos, list) or len(ipos) != 3 or not all(math.isfinite(float(v)) for v in ipos):
+                    errors.append(f"{relative}: instance {index} has invalid position")
+                    continue
+                if not isinstance(irot, list) or len(irot) != 3 or not all(math.isfinite(float(v)) for v in irot):
+                    errors.append(f"{relative}: instance {index} has invalid rotation")
+                if not isinstance(iscale, list) or len(iscale) != 3 or not all(math.isfinite(float(v)) and float(v) > 0 for v in iscale):
+                    errors.append(f"{relative}: instance {index} has invalid scale")
+                if zone:
+                    idx = float(ipos[0]) - float(zone["center"][0])
+                    idz = float(ipos[2]) - float(zone["center"][2])
+                    if math.hypot(idx, idz) >= float(zone.get("radius", 0)):
+                        errors.append(f"{relative}: instance {index} lies outside {spec['zone']}")
 
 if errors:
     raise SystemExit("Poly Haven import audit failed:\n- " + "\n- ".join(errors))

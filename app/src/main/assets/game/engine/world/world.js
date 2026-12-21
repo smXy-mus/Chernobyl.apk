@@ -157,7 +157,11 @@ export class World {
     this.scene.updateMatrixWorld(true);
     const lodLevels=new Set();
     for(const group of this.lodGroups)for(const level of group.levels)lodLevels.add(level);
-    const batches=new Map(),sources=[],materialVariants=new Map();
+    const batches=new Map(),sources=[],materialVariants=new Map(),geometryUse=new Map();
+    const cachedGeometry=new Set(this.geometryCache.values());
+    this.scene.traverse(object=>{
+      if(object.type==="Mesh"&&object.geometry)geometryUse.set(object.geometry,(geometryUse.get(object.geometry)||0)+1);
+    });
     const localMatrix=new THREE.Matrix4(),worldMatrix=new THREE.Matrix4(),instanceColor=new THREE.Color();
     const addGeometry=(source,index)=>{
       const geometry=source.geometry.clone();
@@ -235,7 +239,19 @@ export class World {
       mesh.renderOrder=batch.renderOrder;mesh.frustumCulled=true;geometry.computeBoundingSphere();this.scene.add(mesh);this.staticBatchObjects.push({mesh,center:geometry.boundingSphere.center.clone(),radius:geometry.boundingSphere.radius});
       if(batch.geometries.length>1)batch.geometries.forEach(part=>part.dispose());
     }
-    for(const source of sources)source.visible=false;
+    // Remove the replaced InstancedMesh objects instead of merely hiding them.
+    // InstancedMesh.dispose() releases its GPU instance buffers; shared source
+    // geometries are disposed only after their final scene owner has been removed.
+    const retiredGeometries=new Set();
+    for(const source of sources){
+      const geometry=source.geometry;
+      if(source.parent)source.parent.remove(source);
+      if(typeof source.dispose==="function")source.dispose();
+      const remaining=(geometryUse.get(geometry)||1)-1;
+      geometryUse.set(geometry,remaining);
+      if(remaining<=0&&!cachedGeometry.has(geometry))retiredGeometries.add(geometry);
+    }
+    retiredGeometries.forEach(geometry=>geometry.dispose());
     this.staticInstanceStats={sourceMeshes:sources.length,expandedInstances, batches:mergedBatches};
     console.info("[World] static instance batching:",sources.length,"InstancedMesh objects /",expandedInstances,"instances →",mergedBatches,"batches");
   }

@@ -466,6 +466,24 @@ solid_prop_specs = {
         "zone": "zone-industrial", "position": (260.0, 0.0, -270.0),
         "parts": {"barrel", "top", "bottom-ring", "top-rim"},
     },
+    "drainage-ladder": {
+        "zone": "zone-drainage", "position": (18.0, 0.0, 337.0),
+        "parts": {"rail-left", "rail-right", "rung-0", "rung-7"},
+    },
+    "drainage-bank-ladder": {
+        "zone": "zone-drainage", "position": (24.0, 0.0, 342.0),
+        "parts": {"rail-left", "rail-right", "rung-0", "rung-7",
+                  "anchor-left", "anchor-right"},
+    },
+    "woodland-concrete-culvert": {
+        "zone": "zone-woodland", "position": (-244.0, 0.0, -224.0),
+        "parts": {"outer-ring", "opening", "top-lip", "base"},
+    },
+    "meteor-hydrofoil-static-display": {
+        "zone": "zone-drainage", "position": (82.0, 0.0, 343.0),
+        "parts": {"hydrofoil-hull", "bow-upper", "stern-upper", "deck",
+                  "passenger-cabin", "hydrofoil-front-wing", "hydrofoil-rear-wing"},
+    },
     "water-pump-unit": {
         "zone": "zone-woodland", "position": (-256.0, 0.0, -246.0),
         "parts": {"concrete-base", "pump-body", "motor-cap", "pipe-left",

@@ -1,5 +1,5 @@
 {
-  "version": 51,
+  "version": 52,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3282,6 +3282,201 @@
         95,
         0,
         -26
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -34,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -26,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -18,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -10,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            11,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            19,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            27,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            35,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -76,
+            0,
+            -25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -68,
+            0,
+            -25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -60,
+            0,
+            -25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -52,
+            0,
+            -25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            83,
+            0,
+            -26
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            91,
+            0,
+            -26
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            99,
+            0,
+            -26
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            107,
+            0,
+            -26
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/school-entrance-facade-kit.gltf": {
@@ -3373,6 +3568,201 @@
         28,
         0,
         -55
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -40.5,
+            0,
+            -52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -31.1,
+            0,
+            -52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -21.7,
+            0,
+            -52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -12.3,
+            0,
+            -52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            13.9,
+            0,
+            -55
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            23.3,
+            0,
+            -55
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            32.7,
+            0,
+            -55
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            42.1,
+            0,
+            -55
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -39.2,
+            0,
+            -98
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -29.8,
+            0,
+            -98
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -20.4,
+            0,
+            -98
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -11,
+            0,
+            -98
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            13.9,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            23.3,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            32.7,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            42.1,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/school-long-window-bays.gltf": {
@@ -3692,6 +4082,57 @@
         0,
         1.5707963267948966,
         0
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            49.1,
+            0,
+            -61
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            -48.1,
+            0,
+            -58
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            47.1,
+            0,
+            -106
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            -44.1,
+            0,
+            -104
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        }
       ]
     },
     "models/environment/pripyat-central-square-street-furniture-pack.gltf": {

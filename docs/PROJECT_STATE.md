@@ -37,6 +37,10 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 - Android CI generates the 13-column exact asset catalog from the packaged manifest, validates that every bundled URL appears exactly once with exact byte size and SHA-256, and uploads the catalog plus runtime/source manifests and generated app manifest as the `chernobyl-asset-audit` artifact.
 - The catalog checker is `scripts/check-asset-catalog.py`; it validates all 13 columns against the generated manifest, including exact sizes, SHA-256, upstream revision/MD5/variant and direct source-file URLs. `scripts/build-asset-manifest.py` maps converted ambientCG textures back to their exact source archive URLs; Poly Haven source URLs come from the pinned importer. The full 13-column comparison passed in Asset Validation and Android Build run `50891007221` / `50891007431` on `dfa44c2`. A follow-up check `scripts/check-third-party-source-urls.py` now independently cross-checks all 22 ambientCG source IDs against `asset-sources.json` and requires direct HTTPS URLs plus pinned revision/MD5 for all 21 Poly Haven models. The gate passed Asset Validation run `50901053968` on `5b6822fe9de32940ef422fe9eb54e86a62beddfb`, reporting 22 ambientCG IDs and 21 Poly Haven models. It is now also wired into Android APK Build and the stricter exact-count check is pending.
 
+## Audio asset research
+
+- `docs/ASSET_AUDIO_CANDIDATES.md` records four CC0 Freesound page-level candidates for wind, gravel footsteps, metallic creak and industrial ambience. They are research candidates only: no binary has been downloaded, hashed, converted or admitted to the runtime catalog. AST-05 remains open until exact files and licenses are verified and the recordings are integrated.
+
 ## Confirmed strengths
 
 - Android manifest has no INTERNET permission; the native shell is designed around local APK resources.

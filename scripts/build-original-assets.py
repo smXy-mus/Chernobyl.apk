@@ -519,7 +519,8 @@ ASSETS = {
     },
     "village-well": {
         "zone": "zone-village", "target": "village-yard-wells",
-        "description": "Small rural concrete well with a simple weathered timber canopy.",
+        "description": "Small rural concrete well with a weathered timber canopy, hand winch, rope, bucket, stone coping and exposed roof rafters.",
+        "collider": {"type": "aabb", "min": [-1.10, 0.0, -0.90], "max": [1.10, 2.55, 0.90]},
         "parts": [
             part("well-base", "dirty-concrete", [0, .18, 0], [1.65, .36, 1.65]),
             part("well-ring", "concrete", [0, .62, 0], [1.35, .65, 1.35]),
@@ -529,11 +530,25 @@ ASSETS = {
             part("canopy-post-d", "weathered-wood", [.78, 1.45, .55], [.12, 1.7, .12]),
             part("canopy-roof", "weathered-wood", [0, 2.42, 0], [2.05, .18, 1.75]),
             part("crossbar", "oxidized-steel", [0, 1.85, 0], [1.65, .10, .10]),
+            part("winch-axle", "oxidized-steel", [0, 1.92, 0], [.12, .12, 1.72]),
+            part("winch-crank-arm", "oxidized-steel", [.91, 2.08, 0], [.10, .48, .10]),
+            part("winch-crank-grip", "weathered-wood", [1.08, 2.30, 0], [.42, .10, .10]),
+            part("well-rope", "weathered-wood", [0, 1.32, 0], [.035, 1.05, .035]),
+            part("well-bucket-body", "oxidized-steel", [0, .48, 0], [.38, .42, .38]),
+            part("well-bucket-handle", "oxidized-steel", [0, .72, 0], [.42, .045, .045]),
+            *[part(f"well-coping-stone-{i}", "dirty-concrete", pos, size) for i,(pos,size) in enumerate([
+                ((0, .99, -.49), (1.05, .13, .28)), ((0, .99, .49), (1.05, .13, .28)),
+                ((-.49, .99, 0), (.28, .13, .72)), ((.49, .99, 0), (.28, .13, .72)),
+            ])],
+            part("canopy-front-fascia", "weathered-wood", [0, 2.30, .84], [2.12, .18, .12]),
+            part("canopy-rear-fascia", "weathered-wood", [0, 2.30, -.84], [2.12, .18, .12]),
+            *[part(f"canopy-roof-batten-{i}", "weathered-wood", [0, 2.53, -.60+i*.40], [2.02, .07, .08]) for i in range(4)],
         ],
     },
     "village-yard-gate": {
         "zone": "zone-village", "target": "village-yard-fences",
-        "description": "Weathered rural double-leaf metal yard gate with concrete posts.",
+        "description": "Weathered rural double-leaf metal yard gate with concrete posts, visible strap hinges, central drop bolt and latch plate.",
+        "collider": {"type": "aabb", "min": [-1.85, 0.0, -0.20], "max": [1.85, 2.30, 0.20]},
         "parts": [
             part("post-left", "concrete", [-1.65, 1.15, 0], [.32, 2.3, .32]),
             part("post-right", "concrete", [1.65, 1.15, 0], [.32, 2.3, .32]),
@@ -545,6 +560,11 @@ ASSETS = {
             part("gate-right-bar-a", "oxidized-steel", [.38, 1.0, .08], [.055, 1.65, .055]),
             part("gate-right-bar-b", "oxidized-steel", [.78, 1.0, .08], [.055, 1.65, .055]),
             part("gate-right-bar-c", "oxidized-steel", [1.18, 1.0, .08], [.055, 1.65, .055]),
+            *[part(f"gate-hinge-strap-{side}-{level}", "oxidized-steel", [x, y, .12], [.62, .075, .045])
+              for side,x in enumerate((-1.42, 1.42)) for level,y in enumerate((.42, 1.58))],
+            part("gate-centre-latch", "oxidized-steel", [0, 1.02, .14], [.16, .46, .06]),
+            part("gate-drop-bolt", "oxidized-steel", [.18, .22, .14], [.06, .42, .06]),
+            part("gate-latch-plate", "faded-green-paint", [-.12, 1.02, .13], [.22, .34, .04]),
         ],
     },
     "industrial-drum-stack": {
@@ -637,12 +657,17 @@ ASSETS = {
 
     "village-fence-gate": {
         "zone": "zone-village", "target": "village-yard-fencing",
-        "description": "Weathered rural timber gate with uneven boards and simple hinges.",
+        "description": "Weathered rural timber gate with uneven boards, diagonal brace, iron strap hinges and a simple latch.",
+        "collider": {"type": "aabb", "min": [-1.34, 0.0, -0.12], "max": [1.34, 1.90, 0.12]},
         "parts": [
             part("post-left", "weathered-wood", [-1.25, .95, 0], [.16, 1.9, .18]),
             part("post-right", "weathered-wood", [1.25, .95, 0], [.16, 1.9, .18]),
             *[part(f"board-{i}", "weathered-wood", [-.9+i*.3, .88, 0], [.25, 1.55, .12]) for i in range(7)],
             part("cross-brace", "oxidized-steel", [0, .95, .09], [2.0, .10, .08]),
+            part("hinge-upper-strap", "oxidized-steel", [-.98, 1.42, .12], [.58, .08, .045]),
+            part("hinge-lower-strap", "oxidized-steel", [-.98, .42, .12], [.58, .08, .045]),
+            part("gate-latch-loop", "oxidized-steel", [.94, .94, .12], [.20, .20, .06]),
+            part("gate-latch-pin", "oxidized-steel", [1.03, .94, .16], [.07, .32, .06]),
         ],
     },
     "village-yard-shed-kit": {
@@ -670,20 +695,30 @@ ASSETS = {
     },
     "village-woodpile": {
         "zone": "zone-village", "target": "village-yard-storage",
-        "description": "Stack of rough cut firewood logs beside an abandoned rural house.",
+        "description": "Stack of rough cut firewood logs with uneven ends, steel cradle supports and a short weathered cover board.",
+        "collider": {"type": "aabb", "min": [-0.90, 0.0, -0.20], "max": [0.90, 0.90, 0.20]},
         "parts": [
             *[part(f"log-{i}", "weathered-wood", [-.65+(i%3)*.65, .18+(i//3)*.28, 0], [1.15, .22, .22]) for i in range(9)],
             part("support-left", "oxidized-steel", [-.8, .28, 0], [.10, .56, .28]),
             part("support-right", "oxidized-steel", [.8, .28, 0], [.10, .56, .28]),
+            part("top-weather-board", "weathered-wood", [0, .92, 0], [1.95, .08, .34]),
+            *[part(f"log-end-grain-{i}", "dirty-concrete", [x, y, .116], [.035, .12, .035])
+              for i,(x,y) in enumerate([(-.65,.18),(0,.18),(.65,.18),(-.65,.46),(0,.46),(.65,.46),(-.65,.74),(0,.74),(.65,.74)])],
         ],
     },
     "village-wash-tub": {
         "zone": "zone-village", "target": "village-yard-furniture",
-        "description": "Old galvanized wash tub with rolled rim and short legs.",
+        "description": "Old galvanized wash tub with rolled rim, short legs, side handles, a leaning washboard and a worn soap block.",
+        "collider": {"type": "aabb", "min": [-0.55, 0.0, -0.43], "max": [0.55, 1.05, 0.43]},
         "parts": [
             part("basin", "oxidized-steel", [0, .48, 0], [.95, .62, .72]),
             part("rim", "faded-cream", [0, .82, 0], [1.02, .10, .78]),
             *[part(f"leg-{i}", "oxidized-steel", [x,.16,z], [.07,.32,.07]) for i,(x,z) in enumerate([(-.34,-.24),(.34,-.24),(-.34,.24),(.34,.24)])],
+            part("handle-left", "oxidized-steel", [-.53, .58, 0], [.12, .12, .12]),
+            part("handle-right", "oxidized-steel", [.53, .58, 0], [.12, .12, .12]),
+            part("washboard-board", "weathered-wood", [.84, .64, .06], [.12, .92, .54], rotation_z=-.22),
+            *[part(f"washboard-rib-{i}", "weathered-wood", [.91, .30+i*.12, .06], [.035, .045, .48], rotation_z=-.22) for i in range(6)],
+            part("soap-block", "faded-cream", [-.20, .84, .02], [.16, .06, .12]),
         ],
     },
     "woodland-utility-hut-facade-kit": {

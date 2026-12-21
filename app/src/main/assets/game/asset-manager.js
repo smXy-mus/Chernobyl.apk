@@ -10,7 +10,7 @@
   var TIMEOUT_MS = 20000;
   var MAX_ATTEMPTS = 3;
   var manifest, db = null, cacheApi = null, storageMode = "none";
-  var memory = new Map(), memoryBytes = 0, queue = [], running = 0;
+  var memory = new Map(), memoryBytes = 0, activeZones = new Set(), queue = [], running = 0;
   var inFlight = new Map(), trackedAssets = new Set(), completedAssets = new Set();
   var records = new Map(), progress = {
     totalBytes: 0, loadedBytes: 0, totalFiles: 0, completedFiles: 0,
@@ -172,10 +172,12 @@
     var old = memory.get(asset.id);
     if (old) { memory.delete(asset.id); memoryBytes -= old.size; }
     if (blob.size <= MAX_RAM_BYTES) {
-      var zoneIds = Array.isArray(asset.zones) ? asset.zones.slice() : [];
+      var declaredZones = Array.isArray(asset.zones) ? asset.zones.slice() : [];
       var primaryZone = asset.zone || asset.zoneId;
-      if (primaryZone && zoneIds.indexOf(primaryZone) < 0) zoneIds.push(primaryZone);
-      if (!zoneIds.length) zoneIds.push("global");
+      if (primaryZone && declaredZones.indexOf(primaryZone) < 0) declaredZones.push(primaryZone);
+      var zoneIds = declaredZones.filter(function (zone) { return zone === "global" || activeZones.has(zone); });
+      if (!declaredZones.length) zoneIds.push("global");
+      if (!zoneIds.length) return;
       memory.set(asset.id, { blob: blob, size: blob.size, zones: new Set(zoneIds) });
       memoryBytes += blob.size;
       while (memoryBytes > MAX_RAM_BYTES && memory.size) {
@@ -382,7 +384,7 @@
     if (!Array.isArray(manifest.assets)) manifest.assets = [];
     if (db && typeof db.close === "function") { try { db.close(); } catch (_) {} }
     if (initializedVersion !== null && initializedVersion !== manifest.version) {
-      memory.clear(); memoryBytes = 0;
+      memory.clear(); memoryBytes = 0; activeZones.clear();
     }
     cacheApi = null; db = null;
     records.clear();
@@ -452,6 +454,7 @@
       initialized = true;
       initializedVersion = manifest.version;
       notify();
+      activeZones.add("zone-start");
       var required = manifest.assets.filter(function (a) {
         return a.required && a.enabled !== false && (a.bundled || !!a.checksum) && (a.zone === "global" || a.zone === "zone-start" || Array.isArray(a.zones) && a.zones.includes("zone-start"));
       });
@@ -470,6 +473,7 @@
     if (!asset) return Promise.reject(error("NOT_FOUND", "Ассет не найден в манифесте: " + urlOrId));
     if (asset.enabled === false) return Promise.reject(error("DISABLED", "Этот элемент — исходный архив, а не runtime-ассет: " + asset.id));
     trackAsset(asset);
+    if (zoneId) activeZones.add(zoneId);
     var cachedInRam = memory.get(asset.id);
     if (zoneId && cachedInRam && cachedInRam.zones) cachedInRam.zones.add(zoneId);
     notify();
@@ -477,12 +481,19 @@
     if (!zoneId) return task;
     return task.then(function (data) {
       var loadedInRam = memory.get(asset.id);
-      if (loadedInRam && loadedInRam.zones) loadedInRam.zones.add(zoneId);
+      if (loadedInRam && loadedInRam.zones) {
+        if (activeZones.has(zoneId)) loadedInRam.zones.add(zoneId);
+        else {
+          loadedInRam.zones.delete(zoneId);
+          if (!loadedInRam.zones.size) { memory.delete(asset.id); memoryBytes -= loadedInRam.size; }
+        }
+      }
       return data;
     });
   }
   function preloadZone(id) {
     if (!initialized) return Promise.reject(error("NOT_INIT", "AssetManager.init() ещё не вызван."));
+    activeZones.add(id);
     var list = manifest.assets.filter(function (a) {
       return (a.zone === id || a.zoneId === id || Array.isArray(a.zones) && a.zones.includes(id)) &&
         a.enabled !== false && a.required === true && !!a.checksum;
@@ -499,9 +510,20 @@
           "Не удалось загрузить обязательный ресурс " + asset.id + " (" + asset.url + "): " +
           (cause && cause.message || String(cause)));
       });
-    }));
+    })).then(function (results) {
+      memory.forEach(function (item, key) {
+        if (!item.zones) return;
+        if (activeZones.has(id)) item.zones.add(id);
+        else {
+          item.zones.delete(id);
+          if (!item.zones.size) { memory.delete(key); memoryBytes -= item.size; }
+        }
+      });
+      return results;
+    });
   }
   function releaseZone(id) {
+    activeZones.delete(id);
     memory.forEach(function (item, key) {
       if (item.zones) {
         item.zones.delete(id);

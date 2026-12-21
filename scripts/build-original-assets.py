@@ -534,8 +534,7 @@ ASSETS = {
             part("canopy-roof-left", "weathered-wood", [-.50, 2.48, 0], [1.12, .14, 1.82], rotation_z=.36),
             part("canopy-roof-right", "weathered-wood", [.50, 2.48, 0], [1.12, .14, 1.82], rotation_z=-.36),
             part("canopy-ridge-cap", "oxidized-steel", [0, 2.68, 0], [.18, .12, 1.92]),
-            part("crossbar", "oxidized-steel", [0, 1.85, 0], [1.65, .10, .10]),
-            part("winch-axle", "oxidized-steel", [0, 1.92, 0], [.12, .12, 1.72]),
+            part("winch-axle", "oxidized-steel", [0, 1.85, 0], [1.65, .10, .10]),
             part("winch-crank-arm", "oxidized-steel", [.91, 2.08, 0], [.10, .48, .10]),
             part("winch-crank-grip", "weathered-wood", [1.08, 2.30, 0], [.42, .10, .10]),
             part("well-rope", "weathered-wood", [0, 1.28, 0], [.035, 1.12, .035]),
@@ -706,14 +705,14 @@ ASSETS = {
     "village-woodpile": {
         "zone": "zone-village", "target": "village-yard-storage",
         "description": "Stack of rough cut firewood logs with uneven ends, steel cradle supports and a short weathered cover board.",
-        "collider": {"type": "aabb", "min": [-1.26, 0.0, -0.20], "max": [1.26, 0.98, 0.20]},
+        "collider": {"type": "aabb", "min": [-0.70, 0.0, -0.42], "max": [0.70, 0.98, 0.42]},
         "parts": [
-            *[part(f"log-{i}", "weathered-wood", [-.65+(i%3)*.65, .18+(i//3)*.28, 0], [1.15, .22, .22]) for i in range(9)],
-            part("support-left", "oxidized-steel", [-.8, .28, 0], [.10, .56, .28]),
-            part("support-right", "oxidized-steel", [.8, .28, 0], [.10, .56, .28]),
-            part("top-weather-board", "weathered-wood", [0, .92, 0], [1.95, .08, .34]),
-            *[part(f"log-end-grain-{i}", "dirty-concrete", [x, y, 0], [.025, .12, .12])
-              for i,(x,y) in enumerate([(end, level) for level in (.18,.46,.74) for center in (-.65,0,.65) for end in (center-.58,center+.58)])],
+            *[part(f"log-{i}", "weathered-wood", [0, .18+(i//3)*.28, -.22+(i%3)*.22], [1.15, .22, .22]) for i in range(9)],
+            part("support-left", "oxidized-steel", [-.58, .46, 0], [.10, .92, .72]),
+            part("support-right", "oxidized-steel", [.58, .46, 0], [.10, .92, .72]),
+            part("top-weather-board", "weathered-wood", [0, .92, 0], [1.35, .08, .82]),
+            *[part(f"log-end-grain-{i}", "weathered-wood", [x, y, z], [.025, .18, .18])
+              for i,(y,z,x) in enumerate([(level, depth, end) for level in (.18,.46,.74) for depth in (-.22,0,.22) for end in (-.58,.58)])],
         ],
     },
     "village-wash-tub": {

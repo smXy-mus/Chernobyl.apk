@@ -141,6 +141,56 @@ require(all(name in MODULE.MATS for name in wheel_materials),
 # centres/radii; otherwise the models can pass validation but never stream in-game.
 import json
 runtime_data = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
+runtime_local_assets = runtime_data.get("localAssets", {})
+# Compare generated environment models to the runtime metadata produced by the
+# same generator run. This catches stale transforms that source-only checks miss.
+for asset_id, spec in ASSETS.items():
+    relative = f"models/environment/{asset_id}.gltf"
+    metadata = runtime_local_assets.get(relative)
+    require(isinstance(metadata, dict),
+            f"{asset_id}: missing runtime localAssets metadata for {relative}")
+    require(metadata.get("zone") == spec["zone"] and
+            metadata.get("target") == spec["target"],
+            f"{asset_id}: runtime zone/target differs from generator metadata")
+    expected_transform = PLACEMENTS[asset_id]
+    for transform_key in ("position", "rotation", "scale"):
+        expected = expected_transform.get(transform_key)
+        actual = metadata.get(transform_key)
+        if expected is None:
+            require(actual is None,
+                    f"{asset_id}: stale runtime {transform_key} remains after generator transform removal")
+            continue
+        require(isinstance(actual, (list, tuple)) and len(actual) == len(expected) and
+                all(near(float(a), float(e), 1e-4) for a, e in zip(actual, expected)),
+                f"{asset_id}: runtime {transform_key} {actual} differs from generator {expected}")
+
+# First-wave props and downloaded Poly Haven props use the same placement table.
+for asset_id, expected_transform in PLACEMENTS.items():
+    if asset_id in ASSETS:
+        continue
+    candidates = (
+        ROOT / "app/src/main/assets/models/props" / f"{asset_id}.gltf",
+        ROOT / "app/src/main/assets/models/environment" / f"{asset_id}.gltf",
+        ROOT / "app/src/main/assets/models/polyhaven" / f"{asset_id}.glb",
+    )
+    model_path = next((path for path in candidates if path.is_file()), None)
+    if model_path is None:
+        continue
+    relative = model_path.relative_to(ROOT / "app/src/main/assets").as_posix()
+    metadata = runtime_local_assets.get(relative)
+    require(isinstance(metadata, dict),
+            f"{asset_id}: missing runtime localAssets metadata for {relative}")
+    for transform_key in ("position", "rotation", "scale"):
+        expected = expected_transform.get(transform_key)
+        actual = metadata.get(transform_key)
+        if expected is None:
+            require(actual is None,
+                    f"{asset_id}: stale runtime {transform_key} remains after generator transform removal")
+            continue
+        require(isinstance(actual, (list, tuple)) and len(actual) == len(expected) and
+                all(near(float(a), float(e), 1e-4) for a, e in zip(actual, expected)),
+                f"{asset_id}: runtime {transform_key} {actual} differs from generator {expected}")
+
 runtime_zones = {item["id"]: item for item in runtime_data.get("zones", [])}
 for zone_id, (center, radius) in MODULE.ZONE_LAYOUT.items():
     require(zone_id in runtime_zones, f"{zone_id}: missing runtime streaming definition")
@@ -316,12 +366,12 @@ village_asset_specs = {
                   "canopy-roof-right", "canopy-ridge-cap"},
     },
     "village-yard-gate": {
-        "position": (-238.0, 0.0, 228.0),
+        "position": (-313.0, 0.0, 202.0),
         "parts": {"post-left", "gate-left-frame", "gate-hinge-strap-0-0",
                   "gate-centre-latch", "gate-drop-bolt"},
     },
     "village-fence-gate": {
-        "position": (-244.0, 0.0, 236.0),
+        "position": (-259.0, 0.0, 202.0),
         "parts": {"post-left", "board-0", "cross-brace",
                   "hinge-upper-strap", "gate-latch-pin"},
     },
@@ -749,5 +799,24 @@ disjoint(village_footprints["village-well"], village_footprints["village-woodpil
          "village well and firewood stack overlap")
 disjoint(village_footprints["village-yard-gate"], village_footprints["village-fence-gate"],
          "two separate village gates overlap")
+# The gates are rotated onto the west/east side fences of two adjacent plots.
+for asset_id, plot, boundary_x, half_z in (
+    ("village-yard-gate", (-313.0, -295.0, 193.5, 210.5), -313.0, 1.85),
+    ("village-fence-gate", (-277.0, -259.0, 193.5, 210.5), -259.0, 1.34),
+):
+    x, _, z = position(asset_id)
+    rotation = PLACEMENTS[asset_id].get("rotation", (0.0, 0.0, 0.0))
+    require(near(x, boundary_x, .01) and
+            z-half_z >= plot[2] and z+half_z <= plot[3] and
+            len(rotation) == 3 and near(float(rotation[1]), math.pi/2.0, 1e-4),
+            f"{asset_id}: rotated gate does not fit its garden side-fence opening")
+
+require_position("plastic_monobloc_chair_01", (-255.0, 0.0, 238.0), .01)
+require_position("plastic_crate_01", (-244.0, 0.0, 242.0), .01)
+require_position("industrial-damaged-cabinet", (256.0, 0.0, -254.0), .01)
+cabinet_collider = ASSETS["industrial-damaged-cabinet"]["collider"]
+cabinet_position = position("industrial-damaged-cabinet")
+require(cabinet_position[0] + float(cabinet_collider["min"][0]) > 254.0,
+        "industrial damaged cabinet collider still intrudes into the 8 m yard road")
 
 print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

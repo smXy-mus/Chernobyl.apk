@@ -98,9 +98,23 @@ def safe_extract(zip_path, destination):
                 raise RuntimeError("Unsafe path in Poly Haven archive")
         archive.extractall(destination)
 
-def run_gltf_transform(source, output):
-    command = ["npx", "--yes", "@gltf-transform/cli@4.1.1", "copy", str(source), str(output)]
+def run_gltf_cli(arguments):
+    """Run the pinned glTF Transform CLI on POSIX and Windows runners."""
+    cli = shutil.which("gltf-transform") or shutil.which("gltf-transform.cmd")
+    if cli:
+        command = [cli, *arguments]
+    else:
+        npx = shutil.which("npx") or shutil.which("npx.cmd")
+        if not npx:
+            raise RuntimeError("Neither gltf-transform nor npx is available on PATH")
+        command = [npx, "--yes", "@gltf-transform/cli@4.1.1", *arguments]
+    if os.name == "nt" and command[0].lower().endswith((".cmd", ".bat")):
+        command = ["cmd", "/c", *command]
     subprocess.run(command, cwd=ROOT, check=True, timeout=240)
+
+
+def run_gltf_transform(source, output):
+    run_gltf_cli(["copy", str(source), str(output)])
 
 
 def simplify_model(path, source_polycount):
@@ -111,19 +125,12 @@ def simplify_model(path, source_polycount):
     welded = path.with_name(path.stem + ".welded.glb")
     simplified = path.with_name(path.stem + ".simplified.glb")
     try:
-        subprocess.run(
-            ["npx", "--yes", "@gltf-transform/cli@4.1.1", "weld", str(path), str(welded)],
-            cwd=ROOT, check=True, timeout=240,
-        )
-        subprocess.run(
-            [
-                "npx", "--yes", "@gltf-transform/cli@4.1.1", "simplify",
-                str(welded), str(simplified),
-                "--ratio", f"{ratio:.6f}",
-                "--error", f"{SIMPLIFY_ERROR:.6f}",
-            ],
-            cwd=ROOT, check=True, timeout=240,
-        )
+        run_gltf_cli(["weld", str(path), str(welded)])
+        run_gltf_cli([
+            "simplify", str(welded), str(simplified),
+            "--ratio", f"{ratio:.6f}",
+            "--error", f"{SIMPLIFY_ERROR:.6f}",
+        ])
         if not simplified.is_file() or simplified.stat().st_size < 128:
             raise RuntimeError("meshoptimizer produced an empty simplified GLB")
         shutil.move(str(simplified), str(path))

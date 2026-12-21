@@ -39,7 +39,7 @@ const [sharedModelA,sharedModelB]=await Promise.all([
   globalThis.window.AssetRuntime.loadGLB("shared-zone-model",{zone:"shared-zone-a"}),
   globalThis.window.AssetRuntime.loadGLB("shared-zone-model",{zone:"shared-zone-b"})
 ]);
-assert.equal(sharedModelA,sharedModelB,"concurrent zones did not share one decoded GLB");
+assert.notEqual(sharedModelA.scene,sharedModelB.scene,"concurrent zones must receive separate scene instances");
 assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,1,"shared GLB was not retained after decode");
 globalThis.window.AssetRuntime.releaseZone("shared-zone-a");
 assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,1,"releasing the first zone disposed a GLB still owned by a second zone");
@@ -51,8 +51,9 @@ const pendingModelA=globalThis.window.AssetRuntime.loadGLB("pending-shared-model
 globalThis.window.AssetRuntime.releaseZone("pending-zone-a");
 const pendingModelB=globalThis.window.AssetRuntime.loadGLB("pending-shared-model",{zone:"pending-zone-b"});
 resolvePendingModel(sharedModelBytes.slice(0));
-const [pendingAResult,pendingBResult]=await Promise.all([pendingModelA,pendingModelB]);
-assert.equal(pendingAResult,pendingBResult,"in-flight GLB request was not shared after its first zone released it");
+await assert.rejects(pendingModelA,/Зона выгружена во время декодирования модели/,"released requester should not receive a stale in-flight scene");
+const pendingBResult=await pendingModelB;
+assert.ok(pendingBResult&&pendingBResult.scene,"remaining zone did not receive the shared in-flight GLB");
 assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,1,"in-flight GLB was discarded despite a second active zone");
 globalThis.window.AssetRuntime.releaseZone("pending-zone-b");
 assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,0,"in-flight shared GLB was not released with its final zone");

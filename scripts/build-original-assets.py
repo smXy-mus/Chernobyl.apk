@@ -1452,6 +1452,74 @@ ASSETS = {
             part("mounting-post-right", "oxidized-steel", [1.0, -1.35, -.22], [.12, 1.4, .12]),
         ],
     },
+
+    "village-yard-picket-fence-run": {
+        "zone": "zone-village", "target": "village-yard-fence-line",
+        "description": "Long weathered rural timber fence run with uneven pickets, capped posts and two rails; static village yard scenery.",
+        "parts": [
+            *[part(f"fence-post-{i}", "weathered-wood", [-8.0+i*2.0, 0.95, 0], [.18, 1.9, .18]) for i in range(9)],
+            *[part(f"fence-top-rail-{i}", "weathered-wood", [-7.0+i*2.0, 1.42, 0], [1.95, .13, .14]) for i in range(8)],
+            *[part(f"fence-bottom-rail-{i}", "weathered-wood", [-7.0+i*2.0, .52, 0], [1.95, .12, .14]) for i in range(8)],
+            *[part(f"fence-picket-{i}", "faded-cream" if i % 5 == 0 else "weathered-wood", [-7.5+i*.5, .96, .02], [.10, 1.22-(.10 if i%3==0 else 0), .10]) for i in range(31)],
+        ],
+    },
+    "village-outdoor-masonry-stove": {
+        "zone": "zone-village", "target": "village-yard-outdoor-stove",
+        "description": "Small rural masonry cooking stove with firebox recess, broad top slab and weathered chimney stack; non-interactive scenery.",
+        "parts": [
+            part("stove-foundation", "dirty-concrete", [0, .16, 0], [1.85, .32, 1.35]),
+            part("masonry-body", "concrete", [0, .88, 0], [1.55, 1.35, 1.08]),
+            part("firebox-shadow", "dark-rubber", [0, .63, .552], [.72, .52, .035]),
+            part("firebox-lintel", "dirty-concrete", [0, .94, .59], [.94, .16, .16]),
+            part("cooktop-slab", "dirty-concrete", [0, 1.62, 0], [1.82, .18, 1.32]),
+            part("chimney-stack", "concrete", [.40, 2.20, -.18], [.42, 1.12, .42]),
+            part("chimney-cap", "dirty-concrete", [.40, 2.80, -.18], [.62, .14, .62]),
+            part("side-flue", "oxidized-steel", [.78, 1.98, -.18], [.48, .12, .12]),
+        ],
+    },
+    "village-cellar-entry-hatch": {
+        "zone": "zone-village", "target": "village-yard-cellar-entry",
+        "description": "Low concrete cellar entrance with sloped retaining cheeks, timber double hatch doors, iron strap hinges and two worn access steps.",
+        "parts": [
+            part("cellar-plinth", "dirty-concrete", [0, .18, 0], [2.65, .36, 2.15]),
+            part("left-retaining-cheek", "concrete", [-1.0, .70, .12], [.34, 1.05, 1.82]),
+            part("right-retaining-cheek", "concrete", [1.0, .70, .12], [.34, 1.05, 1.82]),
+            part("rear-wall", "dirty-concrete", [0, .70, -.72], [2.2, 1.05, .24]),
+            part("left-hatch-door", "weathered-wood", [-.52, 1.26, .12], [.96, .12, 1.40], -0.18),
+            part("right-hatch-door", "weathered-wood", [.52, 1.26, .12], [.96, .12, 1.40], 0.18),
+            *[part(f"hinge-{i}", "oxidized-steel", [-.88+i*.88, 1.34, .18], [.12, .08, .58]) for i in range(4)],
+            part("front-step", "dirty-concrete", [0, .16, 1.28], [1.55, .28, .42]),
+        ],
+    },
+    "village-garden-tool-rack": {
+        "zone": "zone-village", "target": "village-yard-garden-tools",
+        "description": "Outdoor timber tool rack holding long-handled shovel, rake and fork silhouettes against a village shed wall.",
+        "parts": [
+            part("rack-left-post", "weathered-wood", [-1.05, 1.0, 0], [.12, 2.0, .12]),
+            part("rack-right-post", "weathered-wood", [1.05, 1.0, 0], [.12, 2.0, .12]),
+            part("rack-top-rail", "weathered-wood", [0, 1.82, 0], [2.2, .14, .16]),
+            part("rack-bottom-rail", "weathered-wood", [0, .24, 0], [2.2, .14, .16]),
+            *[part(f"tool-handle-{i}", "weathered-wood", [-.68+i*.68, 1.02, .13], [.065, 1.52, .065], (i-1)*.045) for i in range(3)],
+            part("shovel-blade", "oxidized-steel", [-.68, .20, .13], [.32, .36, .08]),
+            *[part(f"rake-tine-{i}", "oxidized-steel", [.68-.16+i*.08, .25, .13], [.045, .28, .06]) for i in range(5)],
+            part("rake-head", "oxidized-steel", [.68, .40, .13], [.62, .08, .08]),
+            part("fork-head", "oxidized-steel", [0, .25, .13], [.32, .28, .07]),
+        ],
+    },
+    "village-roadside-route-board": {
+        "zone": "zone-village", "target": "village-roadside-signpost",
+        "description": "Weathered rural roadside information board on two timber posts with faded cream sign face and narrow metal rain cap; blank, no invented place names.",
+        "parts": [
+            part("left-sign-post", "weathered-wood", [-1.0, 1.55, 0], [.16, 3.1, .16]),
+            part("right-sign-post", "weathered-wood", [1.0, 1.55, 0], [.16, 3.1, .16]),
+            part("sign-backboard", "faded-green-paint", [0, 2.25, 0], [2.35, 1.05, .16]),
+            part("sign-face", "faded-cream", [0, 2.25, .095], [2.12, .82, .035]),
+            part("rain-cap", "oxidized-steel", [0, 2.86, 0], [2.55, .12, .34]),
+            part("lower-brace", "weathered-wood", [0, .62, -.02], [2.18, .12, .14]),
+            part("left-post-foot", "dirty-concrete", [-1.0, .12, 0], [.34, .24, .34]),
+            part("right-post-foot", "dirty-concrete", [1.0, .12, 0], [.34, .24, .34]),
+        ],
+    },
 }
 
 ZONE_LAYOUT = {
@@ -1576,6 +1644,11 @@ PLACEMENTS = {
 "school-yard-sports-court-kit": {"position": [31.5, 0.0, -410.0]},
 "residential-nine-storey-corner-balcony-pack": {"position": [49.1, 0.0, -61.0], "rotation": [0.0, math.pi / 2.0, 0.0]},
 "pripyat-central-square-street-furniture-pack": {"position": [75.0, 0.0, -31.0]},
+"village-yard-picket-fence-run": {"position": [-282.0, 0.0, 226.0]},
+"village-outdoor-masonry-stove": {"position": [-294.0, 0.0, 194.0]},
+"village-cellar-entry-hatch": {"position": [-267.0, 0.0, 213.0]},
+"village-garden-tool-rack": {"position": [-257.0, 0.0, 223.0]},
+"village-roadside-route-board": {"position": [-236.0, 0.0, 205.0]},
 }
 
 def cube_geometry():

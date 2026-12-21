@@ -3,12 +3,16 @@
 import ast
 import json
 import re
+from urllib.parse import parse_qs, urlparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONVERTER = ROOT / "scripts/convert-ambientcg-textures.py"
 WORLD = ROOT / "app/src/main/assets/game/engine/world/world.js"
 MODELS = ROOT / "app/src/main/assets/models"
+APP = ROOT / "app/src/main/assets"
+SOURCE_MANIFEST = ROOT / "assets/manifest/asset-sources.json"
+RUNTIME_MANIFEST = ROOT / "assets/manifest/runtime-assets.json"
 
 
 def glb_node_names(path):
@@ -49,6 +53,57 @@ for node in tree.body:
         break
 if not isinstance(selection, dict) or not selection:
     raise SystemExit("Texture converter SELECTION is missing or empty")
+
+# Keep the converter, source manifest and packaged runtime maps in lockstep.
+# This catches stale asset counts and prevents an unverified ZIP from silently
+# becoming a claimed source for a shipped material.
+source_data = json.loads(SOURCE_MANIFEST.read_text(encoding="utf-8"))
+source_packs = {}
+for item in source_data.get("assets", []):
+    if item.get("type") != "texture":
+        continue
+    filename = parse_qs(urlparse(item.get("url", "")).query).get("file", [""])[0]
+    pack = filename.removesuffix("_1K-JPG.zip")
+    if pack:
+        source_packs[pack] = item
+
+selected_packs = set(selection)
+downloaded_packs = {
+    pack for pack, item in source_packs.items()
+    if item.get("sourceDownloaded") is True
+    and item.get("sizeEstimated") is False
+    and re.fullmatch(r"[a-fA-F0-9]{64}", str(item.get("checksum", "")))
+}
+if selected_packs != downloaded_packs:
+    missing_sources = sorted(selected_packs - downloaded_packs)
+    unused_downloads = sorted(downloaded_packs - selected_packs)
+    raise SystemExit(
+        "Texture source/converter mismatch; "
+        f"selected without verified source={missing_sources}; "
+        f"verified but not converted={unused_downloads}"
+    )
+
+runtime_data = json.loads(RUNTIME_MANIFEST.read_text(encoding="utf-8"))
+runtime_assets = {
+    item.get("id"): item for item in runtime_data.get("assets", [])
+    if item.get("enabled", True)
+}
+expected_map_ids = set()
+for pack, (_target, color_id, _repeat) in selection.items():
+    base_id = color_id.rsplit("-", 1)[0]
+    expected_map_ids.update((color_id, base_id + "-normal", base_id + "-roughness"))
+for asset_id in sorted(expected_map_ids):
+    item = runtime_assets.get(asset_id)
+    if not item or item.get("type") != "texture" or item.get("format") != "ktx2":
+        raise SystemExit(f"Selected source pack is missing a bundled KTX2 runtime map: {asset_id}")
+    relative = Path(item.get("url", ""))
+    if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+        raise SystemExit(f"Unsafe KTX2 runtime path: {asset_id}")
+    local_file = APP / relative
+    if not local_file.is_file() or local_file.stat().st_size != int(item.get("size", -1)):
+        raise SystemExit(f"Selected KTX2 runtime file is missing or has a size mismatch: {asset_id}")
+if len(expected_map_ids) != len(selection) * 3:
+    raise SystemExit("Texture converter map IDs collide; expected exactly three distinct maps per pack")
 
 world = WORLD.read_text(encoding="utf-8")
 available_model_nodes = set()

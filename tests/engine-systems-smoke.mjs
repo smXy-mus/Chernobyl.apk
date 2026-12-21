@@ -487,6 +487,7 @@ world.manifest={assets:[{id:"mandatory-model",type:"model",url:"models/mandatory
 await assert.rejects(world.loadZone("mandatory-fail-zone"),/mandatory-model.*simulated mandatory model failure/,"mandatory asset failure must remain fatal and identify the file");
 const placementScene=new THREE.Scene();
 const placementTemplate=new THREE.Group();
+placementTemplate.userData.collider={type:"aabb",min:[-.5,0,-.5],max:[.5,2,.5]};
 const placementSource=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x777777}));
 placementSource.name="batch-source";placementSource.position.set(0,1,0);placementTemplate.add(placementSource);
 const placementRuntime={loadGLB:async()=>({scene:placementTemplate}),releaseZone:()=>{}};
@@ -507,6 +508,9 @@ assert.equal(placementZone.objects.length,1,"one source GLTF mesh must become on
 const facadeInstances=placementZone.objects[0];
 assert.ok(facadeInstances.isInstancedMesh,"repeated static GLTF placements must use InstancedMesh");
 assert.equal(facadeInstances.count,3,"all manifest facade placements must be represented");
+assert.equal(placementZone.colliders.length,3,"batched GLTF collision proxies must be transformed for every placement");
+assert.deepEqual(placementZone.colliders[0].min,[9.5,0,-.5],"first batched collider must follow its instance transform");
+assert.deepEqual(placementZone.colliders[1].min,[19.5,0,-.5],"second batched collider must follow its instance transform");
 const firstInstanceMatrix=new THREE.Matrix4().fromArray(Array.from(facadeInstances.instanceMatrix.array.slice(0,16)));
 const firstInstancePosition=new THREE.Vector3();
 firstInstanceMatrix.decompose(firstInstancePosition,new THREE.Quaternion(),new THREE.Vector3());
@@ -516,6 +520,7 @@ const thirdInstanceScale=new THREE.Vector3();
 thirdInstanceMatrix.decompose(new THREE.Vector3(),new THREE.Quaternion(),thirdInstanceScale);
 assert.deepEqual(thirdInstanceScale.toArray(),[2,2,2],"per-placement scale must be applied before batching");
 placementWorld.releaseZone("facade-placement-zone");
+assert.equal(placementWorld.colliders.length,0,"zone release must remove all batched collision proxies");
 assert.equal(placementScene.getObjectByName(facadeInstances.name),null,"zone release must remove batched facade instances");
 placementWorld.dispose();
 player.dispose();world.dispose();

@@ -508,6 +508,20 @@ solid_prop_specs = {
         "zone": "zone-start", "position": (-15.0, 0.0, -20.0),
         "parts": {"concrete-post", "paint-band", "base"},
     },
+    "soviet-road-sign": {
+        "zone": "zone-start", "position": (-8.0, 0.0, -28.0),
+        "parts": {"sign-post", "sign-panel", "sign-face", "post-foot"},
+    },
+    "wooden-pallet": {
+        "zone": "zone-industrial", "position": (255.0, 0.0, -264.0),
+        "parts": {"runner-left", "runner-mid", "runner-right",
+                  "deck-board-0", "deck-board-6"},
+    },
+    "concrete-planter": {
+        "zone": "zone-start", "position": (14.0, 0.0, -4.0),
+        "parts": {"planter-body", "soil", "dry-stem-0", "dry-stem-1",
+                  "dry-stem-2", "dry-stem-3"},
+    },
     "playground-slide": {
         "zone": "zone-start", "position": (-22.0, 0.0, -18.0),
         "parts": {"left-leg", "right-leg", "platform", "ladder-left",

@@ -1,5 +1,5 @@
 {
-  "version": 52,
+  "version": 53,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3062,7 +3062,7 @@
       "zone": "zone-village",
       "target": "village-yard-furniture",
       "position": [
-        -252,
+        -255,
         0,
         238
       ],
@@ -3206,7 +3206,7 @@
       "zone": "zone-village",
       "target": "village-yard-storage",
       "position": [
-        -246,
+        -244,
         0,
         242
       ],

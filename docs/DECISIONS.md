@@ -116,7 +116,7 @@ Reuse the existing six Poly Haven woodland GLBs as 34 streamed instances: 12 shr
 
 The first CI pass exposed that the Poly Haven downloader replaced the entire per-model metadata record and erased reviewed `instances`. The downloader now merges verified source fields into existing metadata, preserving reviewed transforms and unrelated review fields; `tests/polyhaven-downloader-smoke.py` covers this regression.
 
-**Status:** IN PROGRESS — manifest coordinates and the regression test are implemented; Asset Validation is rerunning. No new geometry binaries were added, and the living birch/poplar canopy replacement remains outstanding.
+**Status:** VERIFIED in Asset Validation run `50906886235` on revision `0e28a24b`; the same revision's Android APK Build run `50906886301` also succeeded. The Android workflow is now being extended to run the placement audits before packaging. No new geometry binaries were added, and the living birch/poplar canopy replacement remains outstanding.
 
 ## DEC-09 — Industrial yard debris placement
 

@@ -326,7 +326,7 @@ for asset_id, expected in village_asset_specs.items():
     actual_collider = collision_root.get("extras", {}).get("collider")
     require(actual_collider == collider, f"{asset_id}: GLTF collider differs from placement specification")
     child_indices = collision_root.get("children", [])
-    require(len(child_indices) == len(parts) and
+    require(len(child_indices) == len({part["material"] for part in parts}) and
             all(0 <= index < len(gltf.get("nodes", [])) and
                 "mesh" in gltf["nodes"][index] for index in child_indices),
             f"{asset_id}: collision root does not parent every material mesh")

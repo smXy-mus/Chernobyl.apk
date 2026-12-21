@@ -1354,7 +1354,7 @@ export class World {
         }
       }
       for(let ti=0;ti<zone.textures.length;ti++){
-        const entry=zone.textures[ti],targets=entry.targets.length?entry.targets:(entry.target?[entry.target]:[]);
+        const entry=zone.textures[ti],hasZoneTargets=entry.targetsByZone&&typeof entry.targetsByZone==="object",targets=hasZoneTargets?(Array.isArray(entry.targetsByZone[zoneId])?entry.targetsByZone[zoneId]:[]):(Array.isArray(entry.targets)&&entry.targets.length?entry.targets:(entry.target?[entry.target]:[]));
         for(let targetIndex=0;targetIndex<targets.length;targetIndex++){
           const targetName=targets[targetIndex],matchingNodes=new Set();
           this.scene.traverse(node=>{

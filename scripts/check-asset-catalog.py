@@ -61,20 +61,49 @@ if len(separator) != len(EXPECTED_HEADER) or any(
 rows = table[2:]  # Header followed by Markdown separator.
 errors = []
 seen = set()
+expected_by_url = {
+    item.get("url"): item
+    for item in manifest.get("assets", [])
+    if item.get("bundled") and item.get("enabled", True)
+}
 for index, row in enumerate(rows, start=1):
     if len(row) != len(EXPECTED_HEADER):
         errors.append(f"row {index}: expected 12 columns, got {len(row)}")
         continue
-    filename, fmt, size, digest, zones, placements, license_name, creator = row[:8]
+    filename, fmt, size, digest, zones, placements, license_name, creator, revision, source_md5, variant, purpose = row
     if not filename or filename in seen:
         errors.append(f"row {index}: empty or duplicate filename {filename!r}")
     seen.add(filename)
-    if not re.fullmatch(r"[0-9]+", size):
-        errors.append(f"{filename}: exact byte size is missing or invalid")
-    if not re.fullmatch(r"[a-fA-F0-9]{64}", digest):
-        errors.append(f"{filename}: SHA-256 is missing or invalid")
-    if not fmt or not zones or not license_name or not creator:
-        errors.append(f"{filename}: format, zone, license or creator is missing")
+    item = expected_by_url.get(filename)
+    if item is None:
+        continue
+    expected_zones = ", ".join(
+        str(zone) for zone in (item.get("zones") or [item.get("zone", "global")])
+    )
+    expected_purpose = item.get("target") or item.get("source") or "—"
+    source_url = item.get("source", "")
+    if isinstance(source_url, str) and source_url.startswith("http"):
+        expected_purpose = f"{expected_purpose} ([source]({source_url}))"
+    expected_row = [
+        filename,
+        f"{item.get('type', '—')} / {item.get('format', '—')}",
+        str(item.get("size", 0)),
+        item.get("checksum", "—"),
+        expected_zones,
+        str(len(item.get("instances", [])) or 1),
+        item.get("license", "—"),
+        item.get("author", "—"),
+        item.get("sourceRevision", "—"),
+        item.get("sourceFileMD5", "—"),
+        item.get("sourceVariantPath", "—"),
+        expected_purpose,
+    ]
+    for column, (actual, wanted) in enumerate(zip(row, expected_row), start=1):
+        if actual != str(wanted):
+            errors.append(
+                f"{filename}: column {column} differs from manifest "
+                f"(catalog={actual!r}, manifest={str(wanted)!r})"
+            )
 if seen != expected:
     missing = sorted(expected - seen)
     extra = sorted(seen - expected)

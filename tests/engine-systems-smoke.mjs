@@ -25,9 +25,16 @@ class MemoryStorage {
 globalThis.localStorage = new MemoryStorage();
 const THREE = await import("../app/src/main/assets/lib/three.module.js");
 const { World } = await import("../app/src/main/assets/game/engine/world/world.js");
+const { GameEngine } = await import("../app/src/main/assets/game/engine/index.js");
 const { DiscoveryManager } = await import("../app/src/main/assets/game/engine/world/discovery-manager.js");
 const { Player } = await import("../app/src/main/assets/game/engine/player/player.js");
 const { SaveManager } = await import("../app/src/main/assets/game/engine/save/save.js");
+const locationEngine=Object.create(GameEngine.prototype),locationSaves=[];
+locationEngine.location="OLD";locationEngine._save=slot=>locationSaves.push(slot);
+locationEngine.setLocation("NEW");
+assert.deepEqual(locationSaves,["auto"],"location changes must autosave to the auto slot");
+locationEngine.setLocation("NEW");
+assert.deepEqual(locationSaves,["auto"],"unchanged location must not create duplicate autosaves");
 const { EnvironmentalInteractions } = await import("../app/src/main/assets/game/engine/environmental-interactions.js");
 const { WebGLContextLifecycle } = await import("../app/src/main/assets/game/engine/core/webgl-lifecycle.js");
 const { QUALITY_PRESETS, getRenderSize } = await import("../app/src/main/assets/game/engine/core/quality.js");

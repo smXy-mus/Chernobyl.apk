@@ -159,7 +159,35 @@ def validate_glb(path):
         for node in scene.get("nodes", []):
             if not (0 <= int(node) < len(nodes)):
                 raise SystemExit(f"GLB scene references an invalid node: {path}")
-    return len(nodes)
+    return document
+
+
+def validate_polyhaven_physical_scale(url, metadata, document):
+    """Reject GLB props that are miniature or oversized in the game's metre units."""
+    accessors = [
+        accessor for accessor in document.get("accessors", [])
+        if accessor.get("type") == "VEC3" and
+        isinstance(accessor.get("min"), list) and len(accessor["min"]) == 3 and
+        isinstance(accessor.get("max"), list) and len(accessor["max"]) == 3
+    ]
+    if not accessors:
+        raise SystemExit(f"Poly Haven GLB has no measurable POSITION bounds: {url}")
+    scale = metadata.get("scale", 1.0)
+    scale = scale if isinstance(scale, list) else [scale] * 3
+    if len(scale) != 3:
+        raise SystemExit(f"Poly Haven GLB has invalid 3D scale: {url}")
+    dimensions = []
+    for axis in range(3):
+        lower = min(float(accessor["min"][axis]) for accessor in accessors)
+        upper = max(float(accessor["max"][axis]) for accessor in accessors)
+        dimensions.append((upper - lower) * float(scale[axis]))
+    largest = max(dimensions)
+    if not 0.30 <= largest <= 3.0:
+        raise SystemExit(
+            f"Poly Haven model has implausible physical size {largest:.3f} m "
+            f"(dimensions {[round(value, 3) for value in dimensions]}): {url}"
+        )
+    print(f"Physical scale: {url} -> {[round(value, 2) for value in dimensions]} m")
 
 
 def main():
@@ -265,8 +293,13 @@ def main():
             node_count = validate_gltf(path)
             print(f"Validated glTF: {item['id']} ({node_count} nodes)")
         elif item.get("format") == "glb":
-            node_count = validate_glb(path)
+            document = validate_glb(path)
+            node_count = len(document.get("nodes", []))
             print(f"Validated GLB: {item['id']} ({node_count} nodes; embedded resources only)")
+            if relative.as_posix().startswith("models/polyhaven/"):
+                validate_polyhaven_physical_scale(relative.as_posix(),
+                                                  local_metadata.get(relative.as_posix(), {}),
+                                                  document)
     zone_ids = set()
     for zone in manifest.get("zones", []):
         if not isinstance(zone, dict) or not zone.get("id") or zone["id"] in zone_ids:

@@ -59,7 +59,7 @@ for garden in EXPECTED["models/polyhaven/plastic_crate_01.glb"]:
     gx, gz = garden
     pair = []
     for _, _, x, z in all_points:
-        if math.hypot(x - gx, z - gz) < 6:
+        if math.hypot(x - gx, z - gz) < 7:
             pair.append((x, z))
     if len(pair) != 2 or math.hypot(pair[0][0]-pair[1][0], pair[0][1]-pair[1][1]) < 8:
         raise SystemExit(f"Village placement audit failed: chair/crate pair overlaps in garden {(gx, gz)}")

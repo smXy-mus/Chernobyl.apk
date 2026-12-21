@@ -461,7 +461,7 @@
       throw cause;
     });
   }
-  function get(urlOrId) {
+  function get(urlOrId, zoneId) {
     if (!initialized) return Promise.reject(error("NOT_INIT", "AssetManager.init() ещё не вызван."));
     var asset = records.get(urlOrId);
     if (!asset) {
@@ -470,8 +470,16 @@
     if (!asset) return Promise.reject(error("NOT_FOUND", "Ассет не найден в манифесте: " + urlOrId));
     if (asset.enabled === false) return Promise.reject(error("DISABLED", "Этот элемент — исходный архив, а не runtime-ассет: " + asset.id));
     trackAsset(asset);
+    var cachedInRam = memory.get(asset.id);
+    if (zoneId && cachedInRam && cachedInRam.zones) cachedInRam.zones.add(zoneId);
     notify();
-    return enqueue(asset);
+    var task = enqueue(asset);
+    if (!zoneId) return task;
+    return task.then(function (data) {
+      var loadedInRam = memory.get(asset.id);
+      if (loadedInRam && loadedInRam.zones) loadedInRam.zones.add(zoneId);
+      return data;
+    });
   }
   function preloadZone(id) {
     if (!initialized) return Promise.reject(error("NOT_INIT", "AssetManager.init() ещё не вызван."));
@@ -479,7 +487,11 @@
       return (a.zone === id || a.zoneId === id || Array.isArray(a.zones) && a.zones.includes(id)) &&
         a.enabled !== false && a.required === true && !!a.checksum;
     });
-    list.forEach(trackAsset);
+    list.forEach(function (asset) {
+      trackAsset(asset);
+      var cachedInRam = memory.get(asset.id);
+      if (cachedInRam && cachedInRam.zones) cachedInRam.zones.add(id);
+    });
     notify();
     return settleAll(list.map(function (asset) {
       return enqueue(asset).catch(function (cause) {

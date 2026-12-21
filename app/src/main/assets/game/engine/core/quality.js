@@ -7,12 +7,9 @@ export function getQuality(id) { return QUALITY_PRESETS[id] || QUALITY_PRESETS.l
 export function getRenderSize(width,height,preset,deviceRatio=1) {
   const q=getQuality(preset);
   const sourceWidth=Math.max(1,Number(width)||1),sourceHeight=Math.max(1,Number(height)||1);
-  const requestedRatio=Number(deviceRatio);
-  const safeRatio=Number.isFinite(requestedRatio)?Math.max(0.5,requestedRatio):1;
-  const ratio=safeRatio*q.renderScale;
-  const pixelCap=Math.sqrt(q.maxPixels/(sourceWidth*sourceHeight));
-  const widthCap=q.maxWidth/sourceWidth;
-  const heightCap=q.maxHeight/sourceHeight;
-  const pixelRatio=Math.min(ratio,pixelCap,widthCap,heightCap);
-  return { width:Math.max(1,Math.floor(sourceWidth*pixelRatio)), height:Math.max(1,Math.floor(sourceHeight*pixelRatio)), pixelRatio };
+  // Presets define an exact internal framebuffer, independent of viewport size
+  // and devicePixelRatio. The canvas is then stretched to the WebView viewport.
+  // This keeps Low/Medium at 720p and High at 1080p on every supported device.
+  const pixelRatio=Math.min(q.maxWidth/sourceWidth,q.maxHeight/sourceHeight);
+  return {width:q.maxWidth,height:q.maxHeight,pixelRatio};
 }

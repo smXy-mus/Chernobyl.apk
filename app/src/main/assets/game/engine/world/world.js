@@ -1284,7 +1284,11 @@ export class World {
                 instances.setMatrixAt(placementIndex,matrix);
               }
               instances.instanceMatrix.needsUpdate=true;
+              if(typeof instances.computeBoundingSphere==="function")instances.computeBoundingSphere();
+              if(typeof instances.computeBoundingBox==="function")instances.computeBoundingBox();
               instances.frustumCulled=true;
+              instances.userData.runtimeAssetUrl=assetPath;
+              instances.userData.sourceMeshName=sourceMesh.name||"mesh";
               this.scene.add(instances);zone.objects.push(instances);
             }
             if(hasColliders){

@@ -1,5 +1,5 @@
 {
-  "version": 56,
+  "version": 57,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3638,9 +3638,9 @@
       "zone": "zone-start",
       "target": "pripyat-park-furniture",
       "position": [
-        14,
+        20,
         0,
-        -18
+        -95
       ],
       "scale": [
         0.048729,
@@ -3656,9 +3656,9 @@
       "zone": "zone-start",
       "target": "pripyat-park-furniture",
       "position": [
-        18,
+        15,
         0,
-        -24
+        -95
       ],
       "scale": [
         0.041475,

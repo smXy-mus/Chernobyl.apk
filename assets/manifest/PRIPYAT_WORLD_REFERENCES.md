@@ -152,3 +152,5 @@ The two 30 m five-storey slabs use a uniform 0.98 scale for the four balcony-sta
 Drainage maintenance grates, ladders and steps were moved onto the concrete bank strips at z=316 and z=354; the water channel occupies z=318..352, so these props no longer sit submerged in the middle of the channel. The placement contract now enforces those bank coordinates.
 
 The distant Unit 4 / New Safe Confinement silhouette now has a dedicated 300×280 m ground patch at the remote site. It overlaps the edge of the 900×900 m Pripyat ground plane so the landmark is not placed over an ungrounded void. World disposal explicitly releases the detached landmark group's geometries and materials, including the ground patch.
+
+The completed repeated-placement migration is recorded in runtime manifest version 54 so existing IndexedDB/Cache API entries are invalidated and refreshed with the corrected transforms.

@@ -103,3 +103,8 @@ The new `scripts/check-woodland-model-placements.py` audit verifies exact instan
 The existing Poly Haven `old_tyre.glb` now expands into four shared-geometry placements in the east-side industrial staging area. The placement audit checks the zone radius, yard staging bounds, clearance from the north/south service road, all four workshop footprints, three storage tanks and the perimeter fence buffers.
 
 The check is implemented in `scripts/check-industrial-model-placements.py` and runs in Asset Validation alongside the woodland placement audit. This is a transform-only change: no new model binary or geometry is claimed. CI and an in-engine visual review remain outstanding.
+## Village garden prop placement pass — 2026-12-22
+
+The existing Poly Haven CC0 monobloc chair and plastic crate models now provide eight placements across four detached-house garden plots. The new `scripts/check-village-model-placements.py` audit verifies zone membership, each assigned garden footprint, fence clearance, house separation, the north/south main lane, the cross-lane and chair/crate spacing.
+
+The check is wired into both Asset Validation and Android APK Build. It changes transforms only and reuses the two existing GLBs; no additional model binary is claimed. CI and rendered in-engine review remain outstanding.

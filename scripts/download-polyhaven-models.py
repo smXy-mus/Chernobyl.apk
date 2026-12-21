@@ -23,6 +23,8 @@ APP_ASSETS = ROOT / "app/src/main/assets"
 RUNTIME_FILE = ROOT / "assets/manifest/runtime-assets.json"
 USER_AGENT = "CHERNOBYL_FP/1.0 (https://github.com/smXy-mus/Chernobyl.apk; offline Android environment assets)"
 MAX_DOWNLOAD = 64 * 1024 * 1024
+MAX_MODEL_TRIANGLES = 16000
+SIMPLIFY_ERROR = 0.01
 
 # Verified Poly Haven model slugs (case-sensitive where the catalogue uses capitals).
 # Only compact environment, vegetation and ordinary furnishing models are included.
@@ -99,6 +101,40 @@ def safe_extract(zip_path, destination):
 def run_gltf_transform(source, output):
     command = ["npx", "--yes", "@gltf-transform/cli@4.1.1", "copy", str(source), str(output)]
     subprocess.run(command, cwd=ROOT, check=True, timeout=240)
+
+
+def simplify_model(path, source_polycount):
+    """Weld and simplify imported scenery before it enters the mobile asset budget."""
+    if source_polycount <= MAX_MODEL_TRIANGLES:
+        return
+    ratio = max(0.01, min(1.0, MAX_MODEL_TRIANGLES / float(source_polycount)))
+    welded = path.with_name(path.stem + ".welded.glb")
+    simplified = path.with_name(path.stem + ".simplified.glb")
+    try:
+        subprocess.run(
+            ["npx", "--yes", "@gltf-transform/cli@4.1.1", "weld", str(path), str(welded)],
+            cwd=ROOT, check=True, timeout=240,
+        )
+        subprocess.run(
+            [
+                "npx", "--yes", "@gltf-transform/cli@4.1.1", "simplify",
+                str(welded), str(simplified),
+                "--ratio", f"{ratio:.6f}",
+                "--error", f"{SIMPLIFY_ERROR:.6f}",
+            ],
+            cwd=ROOT, check=True, timeout=240,
+        )
+        if not simplified.is_file() or simplified.stat().st_size < 128:
+            raise RuntimeError("meshoptimizer produced an empty simplified GLB")
+        shutil.move(str(simplified), str(path))
+        print(
+            f"SIMPLIFIED {path.name}: source={source_polycount:,} triangles, "
+            f"target ratio={ratio:.4f}, error={SIMPLIFY_ERROR:.3f}"
+        )
+    finally:
+        for temporary in (welded, simplified):
+            if temporary.exists():
+                temporary.unlink()
 
 def main():
     APP_ASSETS.mkdir(parents=True, exist_ok=True)
@@ -179,6 +215,7 @@ def main():
                             continue
                         source_model = min(gltf_files, key=lambda p: p.stat().st_size)
                         run_gltf_transform(source_model, output)
+                simplify_model(output, polycount)
                 if not output.is_file() or output.stat().st_size < 128:
                     raise RuntimeError(f"{asset_id}: output GLB is missing or unexpectedly small")
                 dimensions = info.get("dimensions") or []

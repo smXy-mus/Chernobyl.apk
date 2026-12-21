@@ -25,9 +25,14 @@ function makeMinimalGLB() {
 }
 
 const glb = makeMinimalGLB();
+const assetGets = [];
+const retainedAssetZones = [];
 globalThis.window = {
   THREE,
-  AssetManager: { get: async () => glb.slice(0) }
+  AssetManager: {
+    get: async (id, zone) => { assetGets.push({ id, zone }); return glb.slice(0); },
+    retainZoneAsset: (id, zone) => { retainedAssetZones.push({ id, zone }); }
+  }
 };
 await import("../app/src/main/assets/game/asset-runtime.js");
 const runtime = window.AssetRuntime;
@@ -36,6 +41,10 @@ const runtime = window.AssetRuntime;
 const sequentialA = await runtime.loadGLB("sequential-shared.glb", { zone: "zone-a" });
 const sequentialB = await runtime.loadGLB("sequential-shared.glb", { zone: "zone-b" });
 assert.strictEqual(sequentialA, sequentialB, "the same GLB should be decoded only once");
+assert.deepEqual(assetGets[0], { id: "sequential-shared.glb", zone: "zone-a" },
+  "the initial GLB fetch must register its requesting zone with the binary cache");
+assert.ok(retainedAssetZones.some(item => item.id === "sequential-shared.glb" && item.zone === "zone-b"),
+  "a decoded-model cache hit must retain the binary cache for the second zone");
 runtime.releaseZone("zone-a");
 assert.equal(runtime.getStats().modelCount, 1,
   "releasing the first zone must retain a model still referenced by the second zone");
@@ -50,6 +59,10 @@ const pendingB = runtime.loadGLB("concurrent-shared.glb", { zone: "zone-d" });
 runtime.releaseZone("zone-c");
 const [concurrentA, concurrentB] = await Promise.all([pendingA, pendingB]);
 assert.strictEqual(concurrentA, concurrentB, "concurrent zones should share one GLB decode");
+assert.ok(assetGets.some(item => item.id === "concurrent-shared.glb" && item.zone === "zone-c"),
+  "the initial in-flight GLB fetch must register its zone with the binary cache");
+assert.ok(retainedAssetZones.some(item => item.id === "concurrent-shared.glb" && item.zone === "zone-d"),
+  "a zone joining an in-flight GLB decode must retain the binary cache");
 assert.equal(runtime.getStats().modelCount, 1,
   "an in-flight decode must survive when at least one requesting zone remains active");
 runtime.releaseZone("zone-d");

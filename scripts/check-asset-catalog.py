@@ -25,7 +25,7 @@ def split_row(line):
         if escaped:
             current.append(char)
             escaped = False
-        elif char == "\\\\":
+        elif char == "\\":
             escaped = True
         elif char == "|":
             cells.append("".join(current).strip())
@@ -33,13 +33,13 @@ def split_row(line):
         else:
             current.append(char)
     if escaped:
-        current.append("\\\\")
+        current.append("\\")
     cells.append("".join(current).strip())
     return cells
 
 
 source = MANIFEST.read_text(encoding="utf-8")
-match = re.search(r"window\\.ASSET_MANIFEST\\s*=\\s*(\\{.*\\});\\s*$", source, re.S)
+match = re.search(r"window\.ASSET_MANIFEST\s*=\s*(\{.*\});\s*$", source, re.S)
 if not match:
     raise SystemExit("Generated ASSET_MANIFEST assignment was not found.")
 manifest = json.loads(match.group(1))
@@ -80,5 +80,5 @@ if seen != expected:
 if len(rows) != len(expected):
     errors.append(f"catalog row count {len(rows)} does not match bundled manifest count {len(expected)}")
 if errors:
-    raise SystemExit("Asset catalog audit failed:\\n- " + "\\n- ".join(errors))
+    raise SystemExit("Asset catalog audit failed:\n- " + "\n- ".join(errors))
 print(f"Asset catalog audit: PASS — {len(rows)} unique bundled files, 12 provenance columns, exact sizes and SHA-256 values.")

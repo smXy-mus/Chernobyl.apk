@@ -140,6 +140,26 @@ def publish_verified_output(staged_output, output):
     staged_output.unlink()
 
 
+def merge_model_metadata(existing, spec, scale, author, source_revision, source_md5, variant_path, source_url):
+    """Refresh verified source fields without discarding reviewed runtime transforms."""
+    metadata = dict(existing) if isinstance(existing, dict) else {}
+    metadata.update({
+        "required": False,
+        "zone": spec["zone"],
+        "target": spec["target"],
+        "position": spec["position"],
+        "scale": [round(scale, 6)] * 3,
+        "license": "CC0-1.0",
+        "author": author,
+        "source": f"Poly Haven CC0 model: https://polyhaven.com/a/{spec['id']}",
+        "sourceRevision": source_revision or None,
+        "sourceFileMD5": source_md5,
+        "sourceVariantPath": variant_path,
+        "sourceFileURL": source_url,
+    })
+    return metadata
+
+
 def safe_extract(zip_path, destination):
     base = destination.resolve()
     with zipfile.ZipFile(zip_path) as archive:
@@ -252,20 +272,10 @@ def main():
                 authors = info.get("authors") or {}
                 author = ", ".join(sorted(authors.keys())) if authors else "Poly Haven contributors"
                 publish_verified_output(staged_output, output)
-                local[relative] = {
-                    "required": False,
-                    "zone": spec["zone"],
-                    "target": spec["target"],
-                    "position": spec["position"],
-                    "scale": [round(scale, 6)] * 3,
-                    "license": "CC0-1.0",
-                    "author": author,
-                    "source": f"Poly Haven CC0 model: https://polyhaven.com/a/{asset_id}",
-                    "sourceRevision": actual_files_hash or None,
-                    "sourceFileMD5": actual_md5,
-                    "sourceVariantPath": "/".join(selected[0]),
-                    "sourceFileURL": record["url"],
-                }
+                local[relative] = merge_model_metadata(
+                    local.get(relative), spec, scale, author, actual_files_hash,
+                    actual_md5, "/".join(selected[0]), record["url"]
+                )
                 added += 1
                 added_ids.add(asset_id)
                 print(f"ADDED {relative}: {output.stat().st_size} bytes; author={author}; scale={scale:.6f}; source MD5 verified")

@@ -4,9 +4,9 @@
 <script>
 (function () {
   var mode = new URLSearchParams(location.search).get("mode") || "memory";
-  if (mode === "memory" || mode === "quota" || mode === "cache" || mode === "memory-retry" || mode === "shared-zones")
+  if (mode === "memory" || mode === "quota" || mode === "cache" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy")
     Object.defineProperty(window, "indexedDB", { configurable: true, value: undefined });
-  if (mode === "memory" || mode === "idb" || mode === "memory-retry" || mode === "shared-zones")
+  if (mode === "memory" || mode === "idb" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy")
     Object.defineProperty(window, "caches", { configurable: true, value: undefined });
   if (mode === "quota") {
     Object.defineProperty(window, "caches", { configurable: true, value: {
@@ -43,7 +43,7 @@
 (async function () {
   var out = document.getElementById("result");
   var mode = new URLSearchParams(location.search).get("mode") || "memory";
-  var calls = 0, bytes = new TextEncoder().encode("asset-test-v1");
+  var calls = 0, bytes = new TextEncoder().encode("asset-test-v1"), finishFetch = null;
   function hash(buffer) {
     return crypto.subtle.digest("SHA-256", buffer).then(function (digest) {
       return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
@@ -73,6 +73,7 @@
     }] };
     window.fetch = function (url, options) {
       calls++;
+      if (mode === "init-busy") return new Promise(function (resolve) { finishFetch = function () { resolve(new Response(bytes, { status: 200, headers: { "Content-Type": "application/octet-stream" } })); }; });
       if (mode === "timeout") return new Promise(function (_, reject) {
         options.signal.addEventListener("abort", function () { reject(new DOMException("Aborted", "AbortError")); });
       });
@@ -81,6 +82,21 @@
       var payload = mode === "size" ? new Uint8Array(bytes.length + 1) : bytes;
       return Promise.resolve(new Response(payload, { status: 200, headers: { "Content-Type": "application/octet-stream" } }));
     };
+    if (mode === "init-busy") {
+      var firstInit = AssetManager.init();
+      await new Promise(function (resolve) { setTimeout(resolve, 0); });
+      check(typeof finishFetch === "function", "initialization did not begin its required asset download.");
+      var busyRejected = false;
+      try { await AssetManager.init(); } catch (e) { busyRejected = e.code === "BUSY"; }
+      check(busyRejected, "concurrent init must reject with BUSY instead of resetting live state.");
+      finishFetch();
+      await firstInit;
+      var loaded = await AssetManager.get("scenario-file");
+      check(new TextDecoder().decode(loaded) === "asset-test-v1", "the first initialization lost its verified asset.");
+      check(calls === 1, "concurrent init caused a duplicate network request.");
+      out.textContent = "PASS: concurrent initialization is rejected without corrupting the active asset load.";
+      return;
+    }
     await AssetManager.init();
     if (mode === "shared-zones") {
       await AssetManager.preloadZone("zone-start");

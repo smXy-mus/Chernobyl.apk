@@ -59,8 +59,9 @@ jobs:
 
       - name: Download verified Poly Haven CC0 environment models
         run: |
-          python3 -m py_compile scripts/download-polyhaven-models.py
+          python3 -m py_compile scripts/download-polyhaven-models.py scripts/check-polyhaven-imports.py
           python3 scripts/download-polyhaven-models.py
+          python3 scripts/check-polyhaven-imports.py
 
       - name: Cache validated ambientCG source archives
         uses: actions/cache@v4

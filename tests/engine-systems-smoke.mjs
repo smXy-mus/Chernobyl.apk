@@ -509,6 +509,7 @@ const facadeInstances=placementZone.objects[0];
 assert.ok(facadeInstances.isInstancedMesh,"repeated static GLTF placements must use InstancedMesh");
 assert.equal(facadeInstances.count,3,"all manifest facade placements must be represented");
 assert.equal(placementZone.colliders.length,3,"batched GLTF collision proxies must be transformed for every placement");
+assert.equal(new Set(placementZone.colliders.map(collider=>collider.id)).size,3,"each batched collider must receive a unique ID");
 assert.deepEqual(placementZone.colliders[0].min,[9.5,0,-.5],"first batched collider must follow its instance transform");
 assert.deepEqual(placementZone.colliders[1].min,[19.5,0,-.5],"second batched collider must follow its instance transform");
 const firstInstanceMatrix=new THREE.Matrix4().fromArray(Array.from(facadeInstances.instanceMatrix.array.slice(0,16)));
@@ -522,6 +523,22 @@ assert.deepEqual(thirdInstanceScale.toArray(),[2,2,2],"per-placement scale must 
 placementWorld.releaseZone("facade-placement-zone");
 assert.equal(placementWorld.colliders.length,0,"zone release must remove all batched collision proxies");
 assert.equal(placementScene.getObjectByName(facadeInstances.name),null,"zone release must remove batched facade instances");
+const runtimePlacementManifest=JSON.parse(await readFile(new URL("../assets/manifest/runtime-assets.json",import.meta.url),"utf8"));
+const facadeMetadata=runtimePlacementManifest.localAssets;
+for(const [path,count] of [
+  ["models/environment/residential-balcony-stack-kit.gltf",16],
+  ["models/environment/residential-nine-storey-balcony-grid.gltf",16],
+  ["models/environment/residential-nine-storey-corner-balcony-pack.gltf",4],
+  ["models/props/pripyat-street-lamp.gltf",12],
+  ["models/props/pripyat-bench.gltf",8],
+  ["models/environment/park-trash-bin.gltf",8],
+  ["models/environment/bus-stop-shelter.gltf",4],
+  ["models/environment/soviet-road-sign.gltf",6],
+  ["models/environment/street-bollard.gltf",18]
+]){
+  assert.equal(facadeMetadata[path]?.batchInstances,true,path+" must use batched static instances");
+  assert.equal(facadeMetadata[path]?.placements?.length,count,path+" placement count drifted");
+}
 placementWorld.dispose();
 player.dispose();world.dispose();
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, KTX2 material overrides and optional-asset startup fallback: PASS");

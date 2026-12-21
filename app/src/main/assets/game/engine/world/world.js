@@ -78,12 +78,13 @@ export class World {
     for(const group of this.lodGroups)for(const level of group.levels)lodLevels.add(level);
     const batches=new Map(),geometryUse=new Map();
     this.scene.traverse(object=>{
-      if(object.isMesh&& !object.isInstancedMesh && object.geometry){
+      if(object.isMesh&&object.geometry){
         geometryUse.set(object.geometry,(geometryUse.get(object.geometry)||0)+1);
       }
     });
     const cachedGeometry=new Set(this.geometryCache.values());
     let sourceCount=0,mergedCount=0;
+    const candidates=[];
     this.scene.traverse(mesh=>{
       if(!mesh.isMesh||mesh.isInstancedMesh||mesh===this.contactShadow||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
       if(interactive.has(mesh)||Object.keys(mesh.userData||{}).length>0||mesh.isSkinnedMesh||mesh.morphTargetInfluences)return;
@@ -115,6 +116,7 @@ export class World {
       batch.receiveShadow=batch.receiveShadow||mesh.receiveShadow;
       batch.source.push(mesh);
       sourceCount++;
+      candidates.push(mesh);
     });
     for(const batch of batches.values()){
       if(batch.geometries.length<2){batch.geometries.forEach(geometry=>geometry.dispose());continue;}
@@ -141,7 +143,7 @@ export class World {
       }
       batch.geometries.forEach(geometry=>geometry.dispose());
     }
-    this.staticBatchStats={sourceMeshes:sourceCount,batches:mergedCount};
+    this.staticBatchStats={sourceMeshes:sourceCount,batches:mergedCount,candidates:candidates.length};
     console.info("[World] static geometry batching:",sourceCount,"meshes →",mergedCount,"spatial/material batches");
   }
   getGeometry(key,factory){if(!this.geometryCache.has(key))this.geometryCache.set(key,factory());return this.geometryCache.get(key);}

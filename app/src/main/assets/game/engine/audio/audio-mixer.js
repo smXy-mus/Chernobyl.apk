@@ -132,12 +132,14 @@ export class AudioMixer {
   playWeaponShot(id="pistol"){
     if(!this.available)return false;
     try{
-      const ctx=this.context,now=ctx.currentTime,profiles={pistol:[.16,118,.13,2100],rifle:[.22,86,.2,3100],smg:[.12,145,.105,2500],shotgun:[.28,62,.24,1700],marksman:[.25,72,.22,2800]};
-      const p=profiles[id]||profiles.pistol,master=ctx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.72,now+.004);master.gain.exponentialRampToValueAtTime(.0001,now+p[0]);master.connect(this.effectsNode);
-      const thump=ctx.createOscillator(),thumpGain=ctx.createGain();thump.type="sine";thump.frequency.setValueAtTime(p[1]*2.2,now);thump.frequency.exponentialRampToValueAtTime(p[1]*.62,now+.085);thumpGain.gain.setValueAtTime(.42,now);thumpGain.gain.exponentialRampToValueAtTime(.0001,now+.12);thump.connect(thumpGain);thumpGain.connect(master);thump.start(now);thump.stop(now+.13);
-      const crack=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),crackGain=ctx.createGain();crack.buffer=this._getNoiseBuffer(.24);filter.type="bandpass";filter.frequency.setValueAtTime(p[3],now);filter.Q.value=.72;crackGain.gain.setValueAtTime(.8,now);crackGain.gain.exponentialRampToValueAtTime(.0001,now+p[0]);crack.connect(filter);filter.connect(crackGain);crackGain.connect(master);crack.start(now);crack.stop(now+p[0]);
-      const tail=ctx.createOscillator(),tailGain=ctx.createGain();tail.type="triangle";tail.frequency.setValueAtTime(p[1]*1.6,now+.012);tail.frequency.exponentialRampToValueAtTime(38,now+p[0]);tailGain.gain.setValueAtTime(.13,now+.012);tailGain.gain.exponentialRampToValueAtTime(.0001,now+p[0]);tail.connect(tailGain);tailGain.connect(master);tail.start(now+.012);tail.stop(now+p[0]+.01);
-      const cleanup=()=>{try{master.disconnect();}catch(_){};};crack.onended=cleanup;return true;
+      const ctx=this.context,now=ctx.currentTime,profiles={pistol:[.19,112,1850],rifle:[.24,82,2850],smg:[.14,138,2350],shotgun:[.3,58,1500],marksman:[.27,68,2550]};
+      const p=profiles[id]||profiles.pistol,variation=.94+Math.random()*.12,duration=p[0]*variation,master=ctx.createGain();
+      master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.66,now+.003);master.gain.exponentialRampToValueAtTime(.0001,now+duration);master.connect(this.effectsNode);
+      const thump=ctx.createOscillator(),thumpGain=ctx.createGain();thump.type="sine";thump.frequency.setValueAtTime(p[1]*2.15*variation,now);thump.frequency.exponentialRampToValueAtTime(p[1]*.52,now+.105);thumpGain.gain.setValueAtTime(.38,now);thumpGain.gain.exponentialRampToValueAtTime(.0001,now+.15);thump.connect(thumpGain);thumpGain.connect(master);thump.start(now);thump.stop(now+.16);
+      const crack=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),crackGain=ctx.createGain();crack.buffer=this._getNoiseBuffer(.24);filter.type="highpass";filter.frequency.setValueAtTime(p[2]*variation,now);filter.Q.value=.7;crackGain.gain.setValueAtTime(.72,now);crackGain.gain.exponentialRampToValueAtTime(.0001,now+duration);crack.connect(filter);filter.connect(crackGain);crackGain.connect(master);crack.start(now);crack.stop(now+duration);
+      const tail=ctx.createOscillator(),tailGain=ctx.createGain();tail.type="triangle";tail.frequency.setValueAtTime(p[1]*1.45,now+.012);tail.frequency.exponentialRampToValueAtTime(34,now+duration);tailGain.gain.setValueAtTime(.11,now+.012);tailGain.gain.exponentialRampToValueAtTime(.0001,now+duration);tail.connect(tailGain);tailGain.connect(master);tail.start(now+.012);tail.stop(now+duration+.01);
+      const echo=ctx.createDelay(.12),echoGain=ctx.createGain(),echoFilter=ctx.createBiquadFilter();echo.delayTime.value=.045+Math.random()*.025;echoGain.gain.value=.12;echoFilter.type="lowpass";echoFilter.frequency.value=1050;master.connect(echo);echo.connect(echoFilter);echoFilter.connect(echoGain);echoGain.connect(this.effectsNode);
+      const cleanup=()=>{for(const n of [master,echo,echoGain,echoFilter])try{n.disconnect();}catch(_){}};crack.onended=cleanup;return true;
     }catch(_){return false;}
   }
   playReload(id="pistol"){
@@ -150,6 +152,18 @@ export class AudioMixer {
   playWeaponSwitch(){
     if(!this.available)return false;
     try{const ctx=this.context,now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="square";osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(210,now+.075);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.045,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+.09);osc.connect(gain);gain.connect(this.effectsNode);osc.start(now);osc.stop(now+.1);osc.onended=()=>{osc.disconnect();gain.disconnect();};return true;}catch(_){return false;}
+  }
+  playEnemyAttack(type="stalker"){
+    if(!this.available)return false;
+    try{const ctx=this.context,now=ctx.currentTime,base=type==="brute"?72:type==="crawler"?165:type==="mutant"?105:125,osc=ctx.createOscillator(),noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();noise.buffer=this._getNoiseBuffer(.16);filter.type="bandpass";filter.frequency.value=base*7;filter.Q.value=.8;osc.type="sawtooth";osc.frequency.setValueAtTime(base,now);osc.frequency.exponentialRampToValueAtTime(base*.58,now+.19);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(type==="brute"?.075:.045,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.23);osc.connect(gain);noise.connect(filter);filter.connect(gain);gain.connect(this.effectsNode);osc.start(now);noise.start(now);osc.stop(now+.24);noise.stop(now+.17);osc.onended=()=>{osc.disconnect();noise.disconnect();filter.disconnect();gain.disconnect();};return true;}catch(_){return false;}
+  }
+  playEnemyDeath(type="stalker"){
+    if(!this.available)return false;
+    try{const ctx=this.context,now=ctx.currentTime,base=type==="brute"?62:type==="crawler"?145:92,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();osc.type="triangle";osc.frequency.setValueAtTime(base*1.25,now);osc.frequency.exponentialRampToValueAtTime(base*.42,now+.48);filter.type="lowpass";filter.frequency.value=type==="brute"?420:680;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+.5);osc.connect(filter);filter.connect(gain);gain.connect(this.effectsNode);osc.start(now);osc.stop(now+.52);osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();};return true;}catch(_){return false;}
+  }
+  playEnemyImpact(type="stalker"){
+    if(!this.available)return false;
+    try{const ctx=this.context,now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.setValueAtTime(type==="brute"?92:145,now);osc.frequency.exponentialRampToValueAtTime(42,now+.075);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.065,now+.003);gain.gain.exponentialRampToValueAtTime(.0001,now+.09);osc.connect(gain);gain.connect(this.effectsNode);osc.start(now);osc.stop(now+.1);osc.onended=()=>{osc.disconnect();gain.disconnect();};return true;}catch(_){return false;}
   }
   playEnemyReact(type="stalker",down=false){
     if(!this.available)return false;

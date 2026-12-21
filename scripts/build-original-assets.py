@@ -706,13 +706,13 @@ ASSETS = {
             part("shed-window-mullion-h", "weathered-wood", [1.36, 1.72, 2.015], [.70, .055, .04]),
             part("shed-roof-left", "oxidized-steel", [-1.12, 2.72, 0], [2.65, .18, 4.25], rotation_z=.34),
             part("shed-roof-right", "oxidized-steel", [1.12, 2.72, 0], [2.65, .18, 4.25], rotation_z=-.34),
-            part("shed-ridge-cap", "oxidized-steel", [0, 2.85, 0], [.16, .12, 4.35]),
-            *[part(f"shed-eave-fascia-{side}", "weathered-wood", [x, 2.20, 0], [.14, .18, 4.28])
+            part("shed-ridge-cap", "oxidized-steel", [0, 3.17, 0], [.16, .12, 4.35]),
+            *[part(f"shed-eave-fascia-{side}", "weathered-wood", [x, 2.30, 0], [.14, .18, 4.28])
               for side,x in (("left",-2.30),("right",2.30))],
-            *[part(f"shed-roof-seam-{i}", "oxidized-steel", [-1.9+i*.38, 2.73, 0], [.035, .035, 4.18])
+            *[part(f"shed-roof-seam-{i}", "oxidized-steel", [-1.9+i*.38, 2.72+(1.12-abs(-1.9+i*.38))*.354+.025, 0], [.035, .035, 4.18])
               for i in range(11)],
-            part("rain-gutter", "oxidized-steel", [2.16, 2.55, 0], [.14, .12, 4.28]),
-            *[part(f"rain-gutter-bracket-{i}", "oxidized-steel", [2.16, 2.42, -1.6+i*1.05], [.18, .08, .10])
+            part("rain-gutter", "oxidized-steel", [2.24, 2.36, 0], [.14, .12, 4.28]),
+            *[part(f"rain-gutter-bracket-{i}", "oxidized-steel", [2.24, 2.23, -1.6+i*1.05], [.18, .08, .10])
               for i in range(4)],
             part("rain-downpipe", "oxidized-steel", [2.16, 1.35, -1.2], [.09, 2.55, .09]),
             part("rain-downpipe-elbow", "oxidized-steel", [2.16, .12, -.92], [.10, .10, .52]),
@@ -1718,7 +1718,7 @@ PLACEMENTS = {
 "village-yard-picket-fence-run": {"position": [-282.0, 0.0, 226.0]},
 "village-outdoor-masonry-stove": {"position": [-311.0, 0.0, 197.0]},
 "village-cellar-entry-hatch": {"position": [-268.0, 0.0, 202.0]},
-"village-garden-tool-rack": {"position": [-306.0, 0.0, 204.4]},
+"village-garden-tool-rack": {"position": [-306.0, 0.0, 204.9]},
 "village-roadside-route-board": {"position": [-240.0, 0.0, 177.0], "rotation": [0.0, math.pi, 0.0]},
 }
 

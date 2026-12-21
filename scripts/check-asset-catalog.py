@@ -3,10 +3,12 @@
 import json
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "assets/manifest/ASSET_CATALOG.md"
 MANIFEST = ROOT / "assets/manifest.js"
+SOURCE_LIST = ROOT / "assets/manifest/asset-sources.json"
 EXPECTED_HEADER = [
     "Exact filename", "Format", "Exact bytes", "SHA-256", "Zone(s)",
     "Placements", "License", "Creator", "Source revision",
@@ -43,6 +45,16 @@ match = re.search(r"window\.ASSET_MANIFEST\s*=\s*(\{.*\});\s*$", source, re.S)
 if not match:
     raise SystemExit("Generated ASSET_MANIFEST assignment was not found.")
 manifest = json.loads(match.group(1))
+source_data = json.loads(SOURCE_LIST.read_text(encoding="utf-8"))
+ambientcg_urls = {}
+for source_item in source_data.get("assets", []):
+    source_id = str(source_item.get("id", "")).removeprefix("source-").lower()
+    source_file_url = source_item.get("url")
+    if not source_id or not isinstance(source_file_url, str) or not source_file_url.startswith("https://"):
+        continue
+    previous = ambientcg_urls.setdefault(source_id, source_file_url)
+    if previous != source_file_url:
+        raise SystemExit(f"Conflicting ambientCG source archive URLs for {source_id}")
 expected = {
     item.get("url")
     for item in manifest.get("assets", [])
@@ -52,12 +64,12 @@ lines = CATALOG.read_text(encoding="utf-8").splitlines()
 table = [split_row(line) for line in lines if line.lstrip().startswith("|")]
 table = [row for row in table if row]
 if len(table) < 2 or table[0] != EXPECTED_HEADER:
-    raise SystemExit("Asset catalog header does not match the 12-column provenance schema.")
+    raise SystemExit("Asset catalog header does not match the 13-column provenance schema.")
 separator = table[1]
 if len(separator) != len(EXPECTED_HEADER) or any(
     not re.fullmatch(r":?-{3,}:?", cell) for cell in separator
 ):
-    raise SystemExit("Asset catalog Markdown separator must define all 12 columns.")
+    raise SystemExit("Asset catalog Markdown separator must define all 13 columns.")
 rows = table[2:]  # Header followed by Markdown separator.
 errors = []
 seen = set()
@@ -68,7 +80,7 @@ expected_by_url = {
 }
 for index, row in enumerate(rows, start=1):
     if len(row) != len(EXPECTED_HEADER):
-        errors.append(f"row {index}: expected 12 columns, got {len(row)}")
+        errors.append(f"row {index}: expected 13 columns, got {len(row)}")
         continue
     filename, fmt, size, digest, zones, placements, license_name, creator, revision, source_md5, variant, source_file_url, purpose = row
     if not filename or filename in seen:
@@ -85,6 +97,17 @@ for index, row in enumerate(rows, start=1):
         direct_url = item.get("sourceFileURL", "")
         if not isinstance(direct_url, str) or not direct_url.startswith("https://"):
             errors.append(f"{filename}: sourced third-party asset is missing its exact HTTPS source-file URL")
+        elif source_page.startswith("https://ambientcg.com/view?id="):
+            parsed = urlsplit(source_page)
+            source_id = parse_qs(parsed.query).get("id", [""])[0].lower()
+            expected_direct_url = ambientcg_urls.get(source_id)
+            if not expected_direct_url:
+                errors.append(f"{filename}: ambientCG source page ID {source_id!r} has no exact archive URL in asset-sources.json")
+            elif direct_url != expected_direct_url:
+                errors.append(
+                    f"{filename}: direct source URL does not match asset-sources.json "
+                    f"(catalog={direct_url!r}, expected={expected_direct_url!r})"
+                )
     expected_zones = ", ".join(
         str(zone) for zone in (item.get("zones") or [item.get("zone", "global")])
     )
@@ -124,4 +147,4 @@ if len(rows) != len(expected):
     errors.append(f"catalog row count {len(rows)} does not match bundled manifest count {len(expected)}")
 if errors:
     raise SystemExit("Asset catalog audit failed:\n- " + "\n- ".join(errors))
-print(f"Asset catalog audit: PASS — {len(rows)} unique bundled files, 12 provenance columns, exact sizes and SHA-256 values.")
+print(f"Asset catalog audit: PASS — {len(rows)} unique bundled files, 13 provenance columns, exact source URLs, sizes and SHA-256 values.")

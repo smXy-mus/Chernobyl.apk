@@ -367,12 +367,12 @@ village_asset_specs = {
                   "canopy-roof-right", "canopy-ridge-cap"},
     },
     "village-yard-gate": {
-        "position": (-304.0, 0.0, 193.7),
+        "position": (-313.0, 0.0, 202.0),
         "parts": {"post-left", "gate-left-frame", "gate-hinge-strap-0-0",
                   "gate-centre-latch", "gate-drop-bolt"},
     },
     "village-fence-gate": {
-        "position": (-268.0, 0.0, 193.7),
+        "position": (-259.0, 0.0, 202.0),
         "parts": {"post-left", "board-0", "cross-brace",
                   "hinge-upper-strap", "gate-latch-pin"},
     },
@@ -599,6 +599,10 @@ require(sum(name.startswith("gate-hinge-strap-") for name in yard_gate_parts) ==
 require({"hinge-upper-strap", "hinge-lower-strap", "gate-latch-loop", "gate-latch-pin"}
         <= set(fence_gate_parts),
         "timber garden gate is missing its hinge or latch detail")
+for asset_id in ("village-yard-gate", "village-fence-gate"):
+    rotation = PLACEMENTS[asset_id].get("rotation", (0.0, 0.0, 0.0))
+    require(len(rotation) == 3 and near(float(rotation[1]), math.pi / 2.0, 1e-4),
+            f"{asset_id}: gate must rotate into its garden side-fence opening")
 
 woodpile_parts = ASSETS["village-woodpile"]["parts"]
 woodpile_logs = [part for part in woodpile_parts if part["name"].startswith("log-")

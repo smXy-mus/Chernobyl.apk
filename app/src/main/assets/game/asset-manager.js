@@ -511,12 +511,13 @@
           (cause && cause.message || String(cause)));
       });
     })).then(function (results) {
-      memory.forEach(function (item, key) {
-        if (!item.zones) return;
+      list.forEach(function (asset) {
+        var item = memory.get(asset.id);
+        if (!item || !item.zones) return;
         if (activeZones.has(id)) item.zones.add(id);
         else {
           item.zones.delete(id);
-          if (!item.zones.size) { memory.delete(key); memoryBytes -= item.size; }
+          if (!item.zones.size) { memory.delete(asset.id); memoryBytes -= item.size; }
         }
       });
       return results;

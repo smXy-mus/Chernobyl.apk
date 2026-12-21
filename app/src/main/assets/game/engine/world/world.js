@@ -35,7 +35,7 @@ function transformCollider(node,meta,parentMatrix=null,idSuffix=""){
       point.set((i&1)?meta.max[0]:meta.min[0],(i&2)?meta.max[1]:meta.min[1],(i&4)?meta.max[2]:meta.min[2]).applyMatrix4(matrix);
       min.min(point);max.max(point);
     }
-    return {type:"aabb",min:min.toArray(),max:max.toArray(),id:node.uuid};
+    return {type:"aabb",min:min.toArray(),max:max.toArray(),id:node.uuid+idSuffix};
   }
   return null;
 }

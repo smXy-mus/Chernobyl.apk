@@ -2,7 +2,7 @@
 
 **Source of truth:** the four verbatim prompts in `docs/specifications/prompt-1.md` … `prompt-4.md`, plus `prompt-2-addendum.md`. These files must not be rewritten to match implementation.
 
-**Latest full validation baseline:** `c56d0429180061dbcea93ece3b7c62c8e472e1bb` (2026-12-21). Asset Validation run `50882964317` passed; Android build run `50882964121` built and uploaded Debug/Release APKs; Windows setup validation passed. Workflow-only audit-artifact publication change `65fc107f7c3e6550f8c83a4edd4c981ecfae02c9` is awaiting CI.
+**Latest full validation baseline:** `c56d0429180061dbcea93ece3b7c62c8e472e1bb` (2026-12-21). Asset Validation run `50882964317` passed; Android build run `50882964121` built and uploaded Debug/Release APKs; Windows setup validation passed. The generated catalog audit/upload pipeline was extended in commits `65fc107f7c3e6550f8c83a4edd4c981ecfae02c9`, `4566290ea6b3da3653bf56a22e5747a13b4959ef`, `1de79fa80c6b68959a25a7e9ba0e9aed9e33c2c4` and `c697c49e2b013b3bb3d0e5c57ee7c0162163468d`; its first full CI run is pending.
 **Status meanings:** `NOT STARTED` = no implementation found; `IN PROGRESS` = partial or blocked; `IMPLEMENTED` = code/config exists but acceptance is not fully proven; `VERIFIED` = the stated check passed on the stated revision/environment; `FAILED` = known mismatch against the source requirement.
 
 > A source-code match is not a runtime verification. No Android-device performance or compatibility claim is implied by CI.

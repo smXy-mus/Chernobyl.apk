@@ -532,6 +532,9 @@ assert.equal(placementWorld.colliders.length,placementCollidersBefore,"zone rele
 assert.equal(placementScene.getObjectByName(facadeInstances.name),undefined,"zone release must remove batched facade instances");
 const runtimePlacementManifest=JSON.parse(await readFile(new URL("../assets/manifest/runtime-assets.json",import.meta.url),"utf8"));
 assert.equal(runtimePlacementManifest.version,53,"runtime placement manifest version drifted");
+const generatedManifestSource=await readFile(new URL("../app/src/main/assets/manifest.js",import.meta.url),"utf8");
+const generatedManifest=JSON.parse(generatedManifestSource.replace(/^.*?window\\.ASSET_MANIFEST\\s*=\\s*/s,"").replace(/;\\s*$/,""));
+assert.equal(generatedManifest.version,53,"generated app manifest must use the placement metadata version");
 const facadeMetadata=runtimePlacementManifest.localAssets;
 for(const [path,count] of [
   ["models/environment/residential-balcony-stack-kit.gltf",16],
@@ -589,6 +592,9 @@ for(const [path,count] of [
 ]){
   assert.equal(facadeMetadata[path]?.batchInstances,true,path+" must use batched static instances");
   assert.equal(facadeMetadata[path]?.placements?.length,count,path+" placement count drifted");
+  const generatedAsset=generatedManifest.assets.find(asset=>asset.url===path);
+  assert.equal(generatedAsset?.batchInstances,true,path+" batch flag was not copied into generated app manifest");
+  assert.equal(generatedAsset?.placements?.length,count,path+" placements were not copied into generated app manifest");
 }
 const schoolDesks=facadeMetadata["models/environment/school-desk.gltf"].placements;
 assert.ok(schoolDesks.every(item=>item.position[2]<-400&&item.position[2]>-421),

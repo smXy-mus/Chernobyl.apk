@@ -1,5 +1,5 @@
 {
-  "version": 51,
+  "version": 58,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -14,20 +14,15 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
         "zone-industrial",
+        "zone-woodland",
         "zone-village",
-        "zone-railway",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-railway"
       ],
       "target": "lenin-avenue",
       "targets": [
         "lenin-avenue",
-        "industrial-yard-main-road",
-        "woodland-service-track",
-        "village-main-lane",
-        "village-cross-lane",
         "north-west-connector",
         "north-east-connector",
         "south-west-connector",
@@ -36,11 +31,15 @@
         "far-south-avenue",
         "west-cross-avenue",
         "east-cross-avenue",
+        "industrial-yard-main-road",
+        "industrial-yard-apron",
+        "woodland-service-track",
+        "village-main-lane",
+        "village-cross-lane",
         "outer-estate-boulevard",
         "outer-estate-east-street",
         "outer-estate-west-street",
-        "railway-track-beds",
-        "industrial-yard-apron"
+        "railway-track-beds"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -50,7 +49,39 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Asphalt001"
+      "source": "https://ambientcg.com/view?id=Asphalt001",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue",
+          "north-west-connector",
+          "north-east-connector",
+          "south-west-connector",
+          "south-east-connector",
+          "far-north-avenue",
+          "far-south-avenue",
+          "west-cross-avenue",
+          "east-cross-avenue"
+        ],
+        "zone-industrial": [
+          "industrial-yard-main-road",
+          "industrial-yard-apron"
+        ],
+        "zone-woodland": [
+          "woodland-service-track"
+        ],
+        "zone-village": [
+          "village-main-lane",
+          "village-cross-lane"
+        ],
+        "zone-estate": [
+          "outer-estate-boulevard",
+          "outer-estate-east-street",
+          "outer-estate-west-street"
+        ],
+        "zone-railway": [
+          "railway-track-beds"
+        ]
+      }
     },
     {
       "id": "surface-asphalt001-normal",
@@ -65,20 +96,15 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
         "zone-industrial",
+        "zone-woodland",
         "zone-village",
-        "zone-railway",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-railway"
       ],
       "target": "lenin-avenue",
       "targets": [
         "lenin-avenue",
-        "industrial-yard-main-road",
-        "woodland-service-track",
-        "village-main-lane",
-        "village-cross-lane",
         "north-west-connector",
         "north-east-connector",
         "south-west-connector",
@@ -87,11 +113,15 @@
         "far-south-avenue",
         "west-cross-avenue",
         "east-cross-avenue",
+        "industrial-yard-main-road",
+        "industrial-yard-apron",
+        "woodland-service-track",
+        "village-main-lane",
+        "village-cross-lane",
         "outer-estate-boulevard",
         "outer-estate-east-street",
         "outer-estate-west-street",
-        "railway-track-beds",
-        "industrial-yard-apron"
+        "railway-track-beds"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -101,7 +131,39 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Asphalt001"
+      "source": "https://ambientcg.com/view?id=Asphalt001",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue",
+          "north-west-connector",
+          "north-east-connector",
+          "south-west-connector",
+          "south-east-connector",
+          "far-north-avenue",
+          "far-south-avenue",
+          "west-cross-avenue",
+          "east-cross-avenue"
+        ],
+        "zone-industrial": [
+          "industrial-yard-main-road",
+          "industrial-yard-apron"
+        ],
+        "zone-woodland": [
+          "woodland-service-track"
+        ],
+        "zone-village": [
+          "village-main-lane",
+          "village-cross-lane"
+        ],
+        "zone-estate": [
+          "outer-estate-boulevard",
+          "outer-estate-east-street",
+          "outer-estate-west-street"
+        ],
+        "zone-railway": [
+          "railway-track-beds"
+        ]
+      }
     },
     {
       "id": "surface-asphalt001-roughness",
@@ -116,20 +178,15 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
         "zone-industrial",
+        "zone-woodland",
         "zone-village",
-        "zone-railway",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-railway"
       ],
       "target": "lenin-avenue",
       "targets": [
         "lenin-avenue",
-        "industrial-yard-main-road",
-        "woodland-service-track",
-        "village-main-lane",
-        "village-cross-lane",
         "north-west-connector",
         "north-east-connector",
         "south-west-connector",
@@ -138,11 +195,15 @@
         "far-south-avenue",
         "west-cross-avenue",
         "east-cross-avenue",
+        "industrial-yard-main-road",
+        "industrial-yard-apron",
+        "woodland-service-track",
+        "village-main-lane",
+        "village-cross-lane",
         "outer-estate-boulevard",
         "outer-estate-east-street",
         "outer-estate-west-street",
-        "railway-track-beds",
-        "industrial-yard-apron"
+        "railway-track-beds"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -152,7 +213,39 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Asphalt001"
+      "source": "https://ambientcg.com/view?id=Asphalt001",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue",
+          "north-west-connector",
+          "north-east-connector",
+          "south-west-connector",
+          "south-east-connector",
+          "far-north-avenue",
+          "far-south-avenue",
+          "west-cross-avenue",
+          "east-cross-avenue"
+        ],
+        "zone-industrial": [
+          "industrial-yard-main-road",
+          "industrial-yard-apron"
+        ],
+        "zone-woodland": [
+          "woodland-service-track"
+        ],
+        "zone-village": [
+          "village-main-lane",
+          "village-cross-lane"
+        ],
+        "zone-estate": [
+          "outer-estate-boulevard",
+          "outer-estate-east-street",
+          "outer-estate-west-street"
+        ],
+        "zone-railway": [
+          "railway-track-beds"
+        ]
+      }
     },
     {
       "id": "surface-bricks097-color",
@@ -169,7 +262,9 @@
         "zone-start"
       ],
       "target": "jupiter-factory-distant-block-shell",
-      "targets": [],
+      "targets": [
+        "jupiter-factory-distant-block-shell"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -178,7 +273,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks097"
+      "source": "https://ambientcg.com/view?id=Bricks097",
+      "targetsByZone": {
+        "zone-start": [
+          "jupiter-factory-distant-block-shell"
+        ]
+      }
     },
     {
       "id": "surface-bricks097-normal",
@@ -195,7 +295,9 @@
         "zone-start"
       ],
       "target": "jupiter-factory-distant-block-shell",
-      "targets": [],
+      "targets": [
+        "jupiter-factory-distant-block-shell"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -204,7 +306,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks097"
+      "source": "https://ambientcg.com/view?id=Bricks097",
+      "targetsByZone": {
+        "zone-start": [
+          "jupiter-factory-distant-block-shell"
+        ]
+      }
     },
     {
       "id": "surface-bricks097-roughness",
@@ -221,7 +328,9 @@
         "zone-start"
       ],
       "target": "jupiter-factory-distant-block-shell",
-      "targets": [],
+      "targets": [
+        "jupiter-factory-distant-block-shell"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -230,7 +339,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks097"
+      "source": "https://ambientcg.com/view?id=Bricks097",
+      "targetsByZone": {
+        "zone-start": [
+          "jupiter-factory-distant-block-shell"
+        ]
+      }
     },
     {
       "id": "surface-bricks100-color",
@@ -242,16 +356,14 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-village",
       "zones": [
-        "zone-start",
         "zone-village",
         "zone-industrial",
         "zone-railway"
       ],
-      "target": "hotel-roof-penthouse",
+      "target": "village-house-0-shell",
       "targets": [
-        "hotel-roof-penthouse",
         "village-house-0-shell",
         "village-house-1-shell",
         "village-house-2-shell",
@@ -278,7 +390,32 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks100"
+      "source": "https://ambientcg.com/view?id=Bricks100",
+      "targetsByZone": {
+        "zone-village": [
+          "village-house-0-shell",
+          "village-house-1-shell",
+          "village-house-2-shell",
+          "village-house-3-shell",
+          "village-house-4-shell",
+          "village-house-5-shell",
+          "village-house-6-shell",
+          "village-house-7-shell",
+          "village-house-8-shell",
+          "village-house-9-shell",
+          "village-house-10-shell",
+          "village-house-11-shell"
+        ],
+        "zone-industrial": [
+          "industrial-long-workshop-0-shell",
+          "industrial-long-workshop-1-shell",
+          "industrial-long-workshop-2-shell",
+          "industrial-long-workshop-3-shell"
+        ],
+        "zone-railway": [
+          "railway-depot-shell"
+        ]
+      }
     },
     {
       "id": "surface-bricks100-normal",
@@ -290,16 +427,14 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-village",
       "zones": [
-        "zone-start",
         "zone-village",
         "zone-industrial",
         "zone-railway"
       ],
-      "target": "hotel-roof-penthouse",
+      "target": "village-house-0-shell",
       "targets": [
-        "hotel-roof-penthouse",
         "village-house-0-shell",
         "village-house-1-shell",
         "village-house-2-shell",
@@ -326,7 +461,32 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks100"
+      "source": "https://ambientcg.com/view?id=Bricks100",
+      "targetsByZone": {
+        "zone-village": [
+          "village-house-0-shell",
+          "village-house-1-shell",
+          "village-house-2-shell",
+          "village-house-3-shell",
+          "village-house-4-shell",
+          "village-house-5-shell",
+          "village-house-6-shell",
+          "village-house-7-shell",
+          "village-house-8-shell",
+          "village-house-9-shell",
+          "village-house-10-shell",
+          "village-house-11-shell"
+        ],
+        "zone-industrial": [
+          "industrial-long-workshop-0-shell",
+          "industrial-long-workshop-1-shell",
+          "industrial-long-workshop-2-shell",
+          "industrial-long-workshop-3-shell"
+        ],
+        "zone-railway": [
+          "railway-depot-shell"
+        ]
+      }
     },
     {
       "id": "surface-bricks100-roughness",
@@ -338,16 +498,14 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-village",
       "zones": [
-        "zone-start",
         "zone-village",
         "zone-industrial",
         "zone-railway"
       ],
-      "target": "hotel-roof-penthouse",
+      "target": "village-house-0-shell",
       "targets": [
-        "hotel-roof-penthouse",
         "village-house-0-shell",
         "village-house-1-shell",
         "village-house-2-shell",
@@ -374,7 +532,32 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks100"
+      "source": "https://ambientcg.com/view?id=Bricks100",
+      "targetsByZone": {
+        "zone-village": [
+          "village-house-0-shell",
+          "village-house-1-shell",
+          "village-house-2-shell",
+          "village-house-3-shell",
+          "village-house-4-shell",
+          "village-house-5-shell",
+          "village-house-6-shell",
+          "village-house-7-shell",
+          "village-house-8-shell",
+          "village-house-9-shell",
+          "village-house-10-shell",
+          "village-house-11-shell"
+        ],
+        "zone-industrial": [
+          "industrial-long-workshop-0-shell",
+          "industrial-long-workshop-1-shell",
+          "industrial-long-workshop-2-shell",
+          "industrial-long-workshop-3-shell"
+        ],
+        "zone-railway": [
+          "railway-depot-shell"
+        ]
+      }
     },
     {
       "id": "surface-concrete034-color",
@@ -393,6 +576,7 @@
       ],
       "target": "outer-estate-school-shell",
       "targets": [
+        "outer-estate-school-shell",
         "yaniv-cargo-warehouse-west-shell",
         "yaniv-cargo-warehouse-east-shell",
         "yaniv-cargo-port-gatehouse-shell"
@@ -405,7 +589,17 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete034"
+      "source": "https://ambientcg.com/view?id=Concrete034",
+      "targetsByZone": {
+        "zone-estate": [
+          "outer-estate-school-shell"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-warehouse-west-shell",
+          "yaniv-cargo-warehouse-east-shell",
+          "yaniv-cargo-port-gatehouse-shell"
+        ]
+      }
     },
     {
       "id": "surface-concrete034-normal",
@@ -424,6 +618,7 @@
       ],
       "target": "outer-estate-school-shell",
       "targets": [
+        "outer-estate-school-shell",
         "yaniv-cargo-warehouse-west-shell",
         "yaniv-cargo-warehouse-east-shell",
         "yaniv-cargo-port-gatehouse-shell"
@@ -436,7 +631,17 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete034"
+      "source": "https://ambientcg.com/view?id=Concrete034",
+      "targetsByZone": {
+        "zone-estate": [
+          "outer-estate-school-shell"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-warehouse-west-shell",
+          "yaniv-cargo-warehouse-east-shell",
+          "yaniv-cargo-port-gatehouse-shell"
+        ]
+      }
     },
     {
       "id": "surface-concrete034-roughness",
@@ -455,6 +660,7 @@
       ],
       "target": "outer-estate-school-shell",
       "targets": [
+        "outer-estate-school-shell",
         "yaniv-cargo-warehouse-west-shell",
         "yaniv-cargo-warehouse-east-shell",
         "yaniv-cargo-port-gatehouse-shell"
@@ -467,7 +673,17 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete034"
+      "source": "https://ambientcg.com/view?id=Concrete034",
+      "targetsByZone": {
+        "zone-estate": [
+          "outer-estate-school-shell"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-warehouse-west-shell",
+          "yaniv-cargo-warehouse-east-shell",
+          "yaniv-cargo-port-gatehouse-shell"
+        ]
+      }
     },
     {
       "id": "surface-concrete038-color",
@@ -483,8 +699,10 @@
       "zones": [
         "zone-start"
       ],
-      "target": "hotel-central-facade",
-      "targets": [],
+      "target": "concrete",
+      "targets": [
+        "concrete"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -493,7 +711,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete038"
+      "source": "https://ambientcg.com/view?id=Concrete038",
+      "targetsByZone": {
+        "zone-start": [
+          "concrete"
+        ]
+      }
     },
     {
       "id": "surface-concrete038-normal",
@@ -509,8 +732,10 @@
       "zones": [
         "zone-start"
       ],
-      "target": "hotel-central-facade",
-      "targets": [],
+      "target": "concrete",
+      "targets": [
+        "concrete"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -519,7 +744,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete038"
+      "source": "https://ambientcg.com/view?id=Concrete038",
+      "targetsByZone": {
+        "zone-start": [
+          "concrete"
+        ]
+      }
     },
     {
       "id": "surface-concrete038-roughness",
@@ -535,8 +765,10 @@
       "zones": [
         "zone-start"
       ],
-      "target": "hotel-central-facade",
-      "targets": [],
+      "target": "concrete",
+      "targets": [
+        "concrete"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -545,7 +777,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete038"
+      "source": "https://ambientcg.com/view?id=Concrete038",
+      "targetsByZone": {
+        "zone-start": [
+          "concrete"
+        ]
+      }
     },
     {
       "id": "surface-concrete041b-color",
@@ -576,7 +813,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete041B"
+      "source": "https://ambientcg.com/view?id=Concrete041B",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks",
+          "drainage-maintenance-bridges"
+        ],
+        "zone-railway": [
+          "railway-platform"
+        ]
+      }
     },
     {
       "id": "surface-concrete041b-normal",
@@ -607,7 +853,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete041B"
+      "source": "https://ambientcg.com/view?id=Concrete041B",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks",
+          "drainage-maintenance-bridges"
+        ],
+        "zone-railway": [
+          "railway-platform"
+        ]
+      }
     },
     {
       "id": "surface-concrete041b-roughness",
@@ -638,7 +893,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete041B"
+      "source": "https://ambientcg.com/view?id=Concrete041B",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks",
+          "drainage-maintenance-bridges"
+        ],
+        "zone-railway": [
+          "railway-platform"
+        ]
+      }
     },
     {
       "id": "surface-concrete043b-color",
@@ -650,25 +914,20 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "global",
       "zones": [
-        "zone-start",
-        "zone-village",
+        "global",
         "zone-industrial",
-        "zone-railway",
-        "zone-drainage",
+        "zone-village",
         "zone-estate"
       ],
       "target": "pripyat-ground",
       "targets": [
         "pripyat-ground",
-        "railway-platform",
-        "drainage-concrete-banks",
-        "drainage-maintenance-bridges",
         "industrial-workshop-loading-docks",
         "industrial-workshop-loading-ramps",
-        "outer-estate-playground-slide",
-        "village-house-porches"
+        "village-house-porches",
+        "outer-estate-playground-slide"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -678,7 +937,22 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete043B"
+      "source": "https://ambientcg.com/view?id=Concrete043B",
+      "targetsByZone": {
+        "global": [
+          "pripyat-ground"
+        ],
+        "zone-industrial": [
+          "industrial-workshop-loading-docks",
+          "industrial-workshop-loading-ramps"
+        ],
+        "zone-village": [
+          "village-house-porches"
+        ],
+        "zone-estate": [
+          "outer-estate-playground-slide"
+        ]
+      }
     },
     {
       "id": "surface-concrete043b-normal",
@@ -690,25 +964,20 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "global",
       "zones": [
-        "zone-start",
-        "zone-village",
+        "global",
         "zone-industrial",
-        "zone-railway",
-        "zone-drainage",
+        "zone-village",
         "zone-estate"
       ],
       "target": "pripyat-ground",
       "targets": [
         "pripyat-ground",
-        "railway-platform",
-        "drainage-concrete-banks",
-        "drainage-maintenance-bridges",
         "industrial-workshop-loading-docks",
         "industrial-workshop-loading-ramps",
-        "outer-estate-playground-slide",
-        "village-house-porches"
+        "village-house-porches",
+        "outer-estate-playground-slide"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -718,7 +987,22 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete043B"
+      "source": "https://ambientcg.com/view?id=Concrete043B",
+      "targetsByZone": {
+        "global": [
+          "pripyat-ground"
+        ],
+        "zone-industrial": [
+          "industrial-workshop-loading-docks",
+          "industrial-workshop-loading-ramps"
+        ],
+        "zone-village": [
+          "village-house-porches"
+        ],
+        "zone-estate": [
+          "outer-estate-playground-slide"
+        ]
+      }
     },
     {
       "id": "surface-concrete043b-roughness",
@@ -730,25 +1014,20 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "global",
       "zones": [
-        "zone-start",
-        "zone-village",
+        "global",
         "zone-industrial",
-        "zone-railway",
-        "zone-drainage",
+        "zone-village",
         "zone-estate"
       ],
       "target": "pripyat-ground",
       "targets": [
         "pripyat-ground",
-        "railway-platform",
-        "drainage-concrete-banks",
-        "drainage-maintenance-bridges",
         "industrial-workshop-loading-docks",
         "industrial-workshop-loading-ramps",
-        "outer-estate-playground-slide",
-        "village-house-porches"
+        "village-house-porches",
+        "outer-estate-playground-slide"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -758,7 +1037,22 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete043B"
+      "source": "https://ambientcg.com/view?id=Concrete043B",
+      "targetsByZone": {
+        "global": [
+          "pripyat-ground"
+        ],
+        "zone-industrial": [
+          "industrial-workshop-loading-docks",
+          "industrial-workshop-loading-ramps"
+        ],
+        "zone-village": [
+          "village-house-porches"
+        ],
+        "zone-estate": [
+          "outer-estate-playground-slide"
+        ]
+      }
     },
     {
       "id": "surface-concrete049-color",
@@ -775,7 +1069,9 @@
         "zone-start"
       ],
       "target": "lenin-avenue",
-      "targets": [],
+      "targets": [
+        "lenin-avenue"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -784,7 +1080,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete049"
+      "source": "https://ambientcg.com/view?id=Concrete049",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue"
+        ]
+      }
     },
     {
       "id": "surface-concrete049-normal",
@@ -801,7 +1102,9 @@
         "zone-start"
       ],
       "target": "lenin-avenue",
-      "targets": [],
+      "targets": [
+        "lenin-avenue"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -810,7 +1113,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete049"
+      "source": "https://ambientcg.com/view?id=Concrete049",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue"
+        ]
+      }
     },
     {
       "id": "surface-concrete049-roughness",
@@ -827,7 +1135,9 @@
         "zone-start"
       ],
       "target": "lenin-avenue",
-      "targets": [],
+      "targets": [
+        "lenin-avenue"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -836,7 +1146,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete049"
+      "source": "https://ambientcg.com/view?id=Concrete049",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue"
+        ]
+      }
     },
     {
       "id": "surface-grass001-color",
@@ -848,12 +1163,14 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-woodland",
       "zones": [
-        "zone-start"
+        "zone-woodland"
       ],
       "target": "woodland-clearing",
-      "targets": [],
+      "targets": [
+        "woodland-clearing"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -862,7 +1179,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Grass001"
+      "source": "https://ambientcg.com/view?id=Grass001",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing"
+        ]
+      }
     },
     {
       "id": "surface-grass001-normal",
@@ -874,12 +1196,14 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-woodland",
       "zones": [
-        "zone-start"
+        "zone-woodland"
       ],
       "target": "woodland-clearing",
-      "targets": [],
+      "targets": [
+        "woodland-clearing"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -888,7 +1212,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Grass001"
+      "source": "https://ambientcg.com/view?id=Grass001",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing"
+        ]
+      }
     },
     {
       "id": "surface-grass001-roughness",
@@ -900,12 +1229,14 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-woodland",
       "zones": [
-        "zone-start"
+        "zone-woodland"
       ],
       "target": "woodland-clearing",
-      "targets": [],
+      "targets": [
+        "woodland-clearing"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -914,7 +1245,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Grass001"
+      "source": "https://ambientcg.com/view?id=Grass001",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing"
+        ]
+      }
     },
     {
       "id": "surface-ground012-color",
@@ -943,7 +1279,13 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground012"
+      "source": "https://ambientcg.com/view?id=Ground012",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing",
+          "woodland-service-track"
+        ]
+      }
     },
     {
       "id": "surface-ground012-normal",
@@ -972,7 +1314,13 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground012"
+      "source": "https://ambientcg.com/view?id=Ground012",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing",
+          "woodland-service-track"
+        ]
+      }
     },
     {
       "id": "surface-ground012-roughness",
@@ -1001,7 +1349,13 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground012"
+      "source": "https://ambientcg.com/view?id=Ground012",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing",
+          "woodland-service-track"
+        ]
+      }
     },
     {
       "id": "surface-ground111-color",
@@ -1018,18 +1372,18 @@
         "zone-start",
         "zone-woodland",
         "zone-village",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-drainage"
       ],
       "target": "fairground-path",
       "targets": [
         "fairground-path",
         "woodland-clearing",
         "village-fringe-ground",
-        "outer-estate-ground",
         "village-garden-plots",
-        "drainage-reserve-ground",
-        "outer-estate-playground-surface"
+        "outer-estate-ground",
+        "outer-estate-playground-surface",
+        "drainage-reserve-ground"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -1039,7 +1393,26 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground111"
+      "source": "https://ambientcg.com/view?id=Ground111",
+      "targetsByZone": {
+        "zone-start": [
+          "fairground-path"
+        ],
+        "zone-woodland": [
+          "woodland-clearing"
+        ],
+        "zone-village": [
+          "village-fringe-ground",
+          "village-garden-plots"
+        ],
+        "zone-estate": [
+          "outer-estate-ground",
+          "outer-estate-playground-surface"
+        ],
+        "zone-drainage": [
+          "drainage-reserve-ground"
+        ]
+      }
     },
     {
       "id": "surface-ground111-normal",
@@ -1056,18 +1429,18 @@
         "zone-start",
         "zone-woodland",
         "zone-village",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-drainage"
       ],
       "target": "fairground-path",
       "targets": [
         "fairground-path",
         "woodland-clearing",
         "village-fringe-ground",
-        "outer-estate-ground",
         "village-garden-plots",
-        "drainage-reserve-ground",
-        "outer-estate-playground-surface"
+        "outer-estate-ground",
+        "outer-estate-playground-surface",
+        "drainage-reserve-ground"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -1077,7 +1450,26 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground111"
+      "source": "https://ambientcg.com/view?id=Ground111",
+      "targetsByZone": {
+        "zone-start": [
+          "fairground-path"
+        ],
+        "zone-woodland": [
+          "woodland-clearing"
+        ],
+        "zone-village": [
+          "village-fringe-ground",
+          "village-garden-plots"
+        ],
+        "zone-estate": [
+          "outer-estate-ground",
+          "outer-estate-playground-surface"
+        ],
+        "zone-drainage": [
+          "drainage-reserve-ground"
+        ]
+      }
     },
     {
       "id": "surface-ground111-roughness",
@@ -1094,18 +1486,18 @@
         "zone-start",
         "zone-woodland",
         "zone-village",
-        "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "zone-drainage"
       ],
       "target": "fairground-path",
       "targets": [
         "fairground-path",
         "woodland-clearing",
         "village-fringe-ground",
-        "outer-estate-ground",
         "village-garden-plots",
-        "drainage-reserve-ground",
-        "outer-estate-playground-surface"
+        "outer-estate-ground",
+        "outer-estate-playground-surface",
+        "drainage-reserve-ground"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -1115,7 +1507,26 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground111"
+      "source": "https://ambientcg.com/view?id=Ground111",
+      "targetsByZone": {
+        "zone-start": [
+          "fairground-path"
+        ],
+        "zone-woodland": [
+          "woodland-clearing"
+        ],
+        "zone-village": [
+          "village-fringe-ground",
+          "village-garden-plots"
+        ],
+        "zone-estate": [
+          "outer-estate-ground",
+          "outer-estate-playground-surface"
+        ],
+        "zone-drainage": [
+          "drainage-reserve-ground"
+        ]
+      }
     },
     {
       "id": "surface-metal001-color",
@@ -1130,8 +1541,8 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
-        "zone-railway"
+        "zone-railway",
+        "zone-woodland"
       ],
       "target": "lamp-post",
       "targets": [
@@ -1148,7 +1559,19 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal001"
+      "source": "https://ambientcg.com/view?id=Metal001",
+      "targetsByZone": {
+        "zone-start": [
+          "lamp-post"
+        ],
+        "zone-railway": [
+          "railway-rails"
+        ],
+        "zone-woodland": [
+          "woodland-utility-poles",
+          "woodland-power-crossarms"
+        ]
+      }
     },
     {
       "id": "surface-metal001-normal",
@@ -1163,8 +1586,8 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
-        "zone-railway"
+        "zone-railway",
+        "zone-woodland"
       ],
       "target": "lamp-post",
       "targets": [
@@ -1181,7 +1604,19 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal001"
+      "source": "https://ambientcg.com/view?id=Metal001",
+      "targetsByZone": {
+        "zone-start": [
+          "lamp-post"
+        ],
+        "zone-railway": [
+          "railway-rails"
+        ],
+        "zone-woodland": [
+          "woodland-utility-poles",
+          "woodland-power-crossarms"
+        ]
+      }
     },
     {
       "id": "surface-metal001-roughness",
@@ -1196,8 +1631,8 @@
       "zone": "zone-start",
       "zones": [
         "zone-start",
-        "zone-woodland",
-        "zone-railway"
+        "zone-railway",
+        "zone-woodland"
       ],
       "target": "lamp-post",
       "targets": [
@@ -1214,7 +1649,19 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal001"
+      "source": "https://ambientcg.com/view?id=Metal001",
+      "targetsByZone": {
+        "zone-start": [
+          "lamp-post"
+        ],
+        "zone-railway": [
+          "railway-rails"
+        ],
+        "zone-woodland": [
+          "woodland-utility-poles",
+          "woodland-power-crossarms"
+        ]
+      }
     },
     {
       "id": "surface-metal010-color",
@@ -1245,7 +1692,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal010"
+      "source": "https://ambientcg.com/view?id=Metal010",
+      "targetsByZone": {
+        "zone-start": [
+          "energetik-main-sign-panel"
+        ],
+        "zone-railway": [
+          "railway-platform-sign",
+          "railway-signals"
+        ]
+      }
     },
     {
       "id": "surface-metal010-normal",
@@ -1276,7 +1732,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal010"
+      "source": "https://ambientcg.com/view?id=Metal010",
+      "targetsByZone": {
+        "zone-start": [
+          "energetik-main-sign-panel"
+        ],
+        "zone-railway": [
+          "railway-platform-sign",
+          "railway-signals"
+        ]
+      }
     },
     {
       "id": "surface-metal010-roughness",
@@ -1307,7 +1772,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal010"
+      "source": "https://ambientcg.com/view?id=Metal010",
+      "targetsByZone": {
+        "zone-start": [
+          "energetik-main-sign-panel"
+        ],
+        "zone-railway": [
+          "railway-platform-sign",
+          "railway-signals"
+        ]
+      }
     },
     {
       "id": "surface-moss002-color",
@@ -1324,7 +1798,9 @@
         "zone-start"
       ],
       "target": "hotel-central-facade",
-      "targets": [],
+      "targets": [
+        "hotel-central-facade"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -1333,7 +1809,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Moss002"
+      "source": "https://ambientcg.com/view?id=Moss002",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-central-facade"
+        ]
+      }
     },
     {
       "id": "surface-moss002-normal",
@@ -1350,7 +1831,9 @@
         "zone-start"
       ],
       "target": "hotel-central-facade",
-      "targets": [],
+      "targets": [
+        "hotel-central-facade"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1359,7 +1842,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Moss002"
+      "source": "https://ambientcg.com/view?id=Moss002",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-central-facade"
+        ]
+      }
     },
     {
       "id": "surface-moss002-roughness",
@@ -1376,7 +1864,9 @@
         "zone-start"
       ],
       "target": "hotel-central-facade",
-      "targets": [],
+      "targets": [
+        "hotel-central-facade"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1385,7 +1875,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Moss002"
+      "source": "https://ambientcg.com/view?id=Moss002",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-central-facade"
+        ]
+      }
     },
     {
       "id": "surface-paintedmetal001-color",
@@ -1416,7 +1911,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=PaintedMetal001"
+      "source": "https://ambientcg.com/view?id=PaintedMetal001",
+      "targetsByZone": {
+        "zone-industrial": [
+          "industrial-workshop-loading-doors",
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails"
+        ]
+      }
     },
     {
       "id": "surface-paintedmetal001-normal",
@@ -1447,7 +1950,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=PaintedMetal001"
+      "source": "https://ambientcg.com/view?id=PaintedMetal001",
+      "targetsByZone": {
+        "zone-industrial": [
+          "industrial-workshop-loading-doors",
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails"
+        ]
+      }
     },
     {
       "id": "surface-paintedmetal001-roughness",
@@ -1478,7 +1989,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=PaintedMetal001"
+      "source": "https://ambientcg.com/view?id=PaintedMetal001",
+      "targetsByZone": {
+        "zone-industrial": [
+          "industrial-workshop-loading-doors",
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails"
+        ]
+      }
     },
     {
       "id": "surface-plaster001-color",
@@ -1497,13 +2016,13 @@
         "zone-railway",
         "zone-estate"
       ],
-      "target": "hotel-central-facade",
+      "target": "dirty-concrete",
       "targets": [
-        "hotel-central-facade",
+        "dirty-concrete",
+        "faded-cream",
         "woodland-utility-hut-shell",
         "woodland-pump-house-shell",
         "railway-platform-shelter-shell",
-        "outer-estate-school-shell",
         "outer-estate-slab-0-shell",
         "outer-estate-slab-1-shell",
         "outer-estate-slab-2-shell",
@@ -1519,7 +2038,28 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster001"
+      "source": "https://ambientcg.com/view?id=Plaster001",
+      "targetsByZone": {
+        "zone-start": [
+          "dirty-concrete",
+          "faded-cream"
+        ],
+        "zone-woodland": [
+          "woodland-utility-hut-shell",
+          "woodland-pump-house-shell"
+        ],
+        "zone-railway": [
+          "railway-platform-shelter-shell"
+        ],
+        "zone-estate": [
+          "outer-estate-slab-0-shell",
+          "outer-estate-slab-1-shell",
+          "outer-estate-slab-2-shell",
+          "outer-estate-slab-3-shell",
+          "outer-estate-slab-4-shell",
+          "outer-estate-slab-5-shell"
+        ]
+      }
     },
     {
       "id": "surface-plaster001-normal",
@@ -1538,13 +2078,13 @@
         "zone-railway",
         "zone-estate"
       ],
-      "target": "hotel-central-facade",
+      "target": "dirty-concrete",
       "targets": [
-        "hotel-central-facade",
+        "dirty-concrete",
+        "faded-cream",
         "woodland-utility-hut-shell",
         "woodland-pump-house-shell",
         "railway-platform-shelter-shell",
-        "outer-estate-school-shell",
         "outer-estate-slab-0-shell",
         "outer-estate-slab-1-shell",
         "outer-estate-slab-2-shell",
@@ -1560,7 +2100,28 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster001"
+      "source": "https://ambientcg.com/view?id=Plaster001",
+      "targetsByZone": {
+        "zone-start": [
+          "dirty-concrete",
+          "faded-cream"
+        ],
+        "zone-woodland": [
+          "woodland-utility-hut-shell",
+          "woodland-pump-house-shell"
+        ],
+        "zone-railway": [
+          "railway-platform-shelter-shell"
+        ],
+        "zone-estate": [
+          "outer-estate-slab-0-shell",
+          "outer-estate-slab-1-shell",
+          "outer-estate-slab-2-shell",
+          "outer-estate-slab-3-shell",
+          "outer-estate-slab-4-shell",
+          "outer-estate-slab-5-shell"
+        ]
+      }
     },
     {
       "id": "surface-plaster001-roughness",
@@ -1579,13 +2140,13 @@
         "zone-railway",
         "zone-estate"
       ],
-      "target": "hotel-central-facade",
+      "target": "dirty-concrete",
       "targets": [
-        "hotel-central-facade",
+        "dirty-concrete",
+        "faded-cream",
         "woodland-utility-hut-shell",
         "woodland-pump-house-shell",
         "railway-platform-shelter-shell",
-        "outer-estate-school-shell",
         "outer-estate-slab-0-shell",
         "outer-estate-slab-1-shell",
         "outer-estate-slab-2-shell",
@@ -1601,7 +2162,28 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster001"
+      "source": "https://ambientcg.com/view?id=Plaster001",
+      "targetsByZone": {
+        "zone-start": [
+          "dirty-concrete",
+          "faded-cream"
+        ],
+        "zone-woodland": [
+          "woodland-utility-hut-shell",
+          "woodland-pump-house-shell"
+        ],
+        "zone-railway": [
+          "railway-platform-shelter-shell"
+        ],
+        "zone-estate": [
+          "outer-estate-slab-0-shell",
+          "outer-estate-slab-1-shell",
+          "outer-estate-slab-2-shell",
+          "outer-estate-slab-3-shell",
+          "outer-estate-slab-4-shell",
+          "outer-estate-slab-5-shell"
+        ]
+      }
     },
     {
       "id": "surface-plaster007-color",
@@ -1618,7 +2200,9 @@
         "zone-start"
       ],
       "target": "pripyat-hospital-126-body",
-      "targets": [],
+      "targets": [
+        "pripyat-hospital-126-body"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -1627,7 +2211,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster007"
+      "source": "https://ambientcg.com/view?id=Plaster007",
+      "targetsByZone": {
+        "zone-start": [
+          "pripyat-hospital-126-body"
+        ]
+      }
     },
     {
       "id": "surface-plaster007-normal",
@@ -1644,7 +2233,9 @@
         "zone-start"
       ],
       "target": "pripyat-hospital-126-body",
-      "targets": [],
+      "targets": [
+        "pripyat-hospital-126-body"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1653,7 +2244,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster007"
+      "source": "https://ambientcg.com/view?id=Plaster007",
+      "targetsByZone": {
+        "zone-start": [
+          "pripyat-hospital-126-body"
+        ]
+      }
     },
     {
       "id": "surface-plaster007-roughness",
@@ -1670,7 +2266,9 @@
         "zone-start"
       ],
       "target": "pripyat-hospital-126-body",
-      "targets": [],
+      "targets": [
+        "pripyat-hospital-126-body"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1679,7 +2277,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster007"
+      "source": "https://ambientcg.com/view?id=Plaster007",
+      "targetsByZone": {
+        "zone-start": [
+          "pripyat-hospital-126-body"
+        ]
+      }
     },
     {
       "id": "surface-roofingtiles001-color",
@@ -1696,7 +2299,9 @@
         "zone-start"
       ],
       "target": "hotel-roof-penthouse",
-      "targets": [],
+      "targets": [
+        "hotel-roof-penthouse"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -1705,7 +2310,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=RoofingTiles001"
+      "source": "https://ambientcg.com/view?id=RoofingTiles001",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-roof-penthouse"
+        ]
+      }
     },
     {
       "id": "surface-roofingtiles001-normal",
@@ -1722,7 +2332,9 @@
         "zone-start"
       ],
       "target": "hotel-roof-penthouse",
-      "targets": [],
+      "targets": [
+        "hotel-roof-penthouse"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1731,7 +2343,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=RoofingTiles001"
+      "source": "https://ambientcg.com/view?id=RoofingTiles001",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-roof-penthouse"
+        ]
+      }
     },
     {
       "id": "surface-roofingtiles001-roughness",
@@ -1748,7 +2365,9 @@
         "zone-start"
       ],
       "target": "hotel-roof-penthouse",
-      "targets": [],
+      "targets": [
+        "hotel-roof-penthouse"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1757,7 +2376,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=RoofingTiles001"
+      "source": "https://ambientcg.com/view?id=RoofingTiles001",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-roof-penthouse"
+        ]
+      }
     },
     {
       "id": "surface-rust001-color",
@@ -1780,6 +2404,7 @@
       "target": "cabinet-body",
       "targets": [
         "cabinet-body",
+        "oxidized-steel",
         "industrial-yard-fence-posts",
         "industrial-yard-fence-long-rails",
         "industrial-yard-fence-cross-rails",
@@ -1801,7 +2426,33 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Rust001"
+      "source": "https://ambientcg.com/view?id=Rust001",
+      "targetsByZone": {
+        "zone-start": [
+          "cabinet-body",
+          "oxidized-steel"
+        ],
+        "zone-industrial": [
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails",
+          "industrial-storage-tank-caps",
+          "industrial-workshop-roof-vents"
+        ],
+        "zone-railway": [
+          "railway-platform-sign-posts"
+        ],
+        "zone-estate": [
+          "outer-estate-swing-posts",
+          "outer-estate-swing-top-bar",
+          "outer-estate-swing-seats"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-container-lock-bars",
+          "yaniv-cargo-crossing-signal-posts",
+          "gatehouse-weathered-steel"
+        ]
+      }
     },
     {
       "id": "surface-rust001-normal",
@@ -1824,6 +2475,7 @@
       "target": "cabinet-body",
       "targets": [
         "cabinet-body",
+        "oxidized-steel",
         "industrial-yard-fence-posts",
         "industrial-yard-fence-long-rails",
         "industrial-yard-fence-cross-rails",
@@ -1845,7 +2497,33 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Rust001"
+      "source": "https://ambientcg.com/view?id=Rust001",
+      "targetsByZone": {
+        "zone-start": [
+          "cabinet-body",
+          "oxidized-steel"
+        ],
+        "zone-industrial": [
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails",
+          "industrial-storage-tank-caps",
+          "industrial-workshop-roof-vents"
+        ],
+        "zone-railway": [
+          "railway-platform-sign-posts"
+        ],
+        "zone-estate": [
+          "outer-estate-swing-posts",
+          "outer-estate-swing-top-bar",
+          "outer-estate-swing-seats"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-container-lock-bars",
+          "yaniv-cargo-crossing-signal-posts",
+          "gatehouse-weathered-steel"
+        ]
+      }
     },
     {
       "id": "surface-rust001-roughness",
@@ -1868,6 +2546,7 @@
       "target": "cabinet-body",
       "targets": [
         "cabinet-body",
+        "oxidized-steel",
         "industrial-yard-fence-posts",
         "industrial-yard-fence-long-rails",
         "industrial-yard-fence-cross-rails",
@@ -1889,7 +2568,33 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Rust001"
+      "source": "https://ambientcg.com/view?id=Rust001",
+      "targetsByZone": {
+        "zone-start": [
+          "cabinet-body",
+          "oxidized-steel"
+        ],
+        "zone-industrial": [
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails",
+          "industrial-storage-tank-caps",
+          "industrial-workshop-roof-vents"
+        ],
+        "zone-railway": [
+          "railway-platform-sign-posts"
+        ],
+        "zone-estate": [
+          "outer-estate-swing-posts",
+          "outer-estate-swing-top-bar",
+          "outer-estate-swing-seats"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-container-lock-bars",
+          "yaniv-cargo-crossing-signal-posts",
+          "gatehouse-weathered-steel"
+        ]
+      }
     },
     {
       "id": "surface-tiles001-color",
@@ -1901,12 +2606,14 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-drainage",
       "zones": [
-        "zone-start"
+        "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
-      "targets": [],
+      "targets": [
+        "drainage-concrete-banks"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -1915,7 +2622,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Tiles001"
+      "source": "https://ambientcg.com/view?id=Tiles001",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks"
+        ]
+      }
     },
     {
       "id": "surface-tiles001-normal",
@@ -1927,12 +2639,14 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-drainage",
       "zones": [
-        "zone-start"
+        "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
-      "targets": [],
+      "targets": [
+        "drainage-concrete-banks"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1941,7 +2655,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Tiles001"
+      "source": "https://ambientcg.com/view?id=Tiles001",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks"
+        ]
+      }
     },
     {
       "id": "surface-tiles001-roughness",
@@ -1953,12 +2672,14 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-start",
+      "zone": "zone-drainage",
       "zones": [
-        "zone-start"
+        "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
-      "targets": [],
+      "targets": [
+        "drainage-concrete-banks"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1967,7 +2688,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Tiles001"
+      "source": "https://ambientcg.com/view?id=Tiles001",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks"
+        ]
+      }
     },
     {
       "id": "surface-wood001-color",
@@ -1981,15 +2707,11 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start",
-        "zone-railway",
-        "zone-estate"
+        "zone-start"
       ],
       "target": "bench-seat",
       "targets": [
-        "bench-seat",
-        "railway-platform-benches",
-        "outer-estate-bus-shelter-bench"
+        "bench-seat"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -1999,7 +2721,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood001"
+      "source": "https://ambientcg.com/view?id=Wood001",
+      "targetsByZone": {
+        "zone-start": [
+          "bench-seat"
+        ]
+      }
     },
     {
       "id": "surface-wood001-normal",
@@ -2013,15 +2740,11 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start",
-        "zone-railway",
-        "zone-estate"
+        "zone-start"
       ],
       "target": "bench-seat",
       "targets": [
-        "bench-seat",
-        "railway-platform-benches",
-        "outer-estate-bus-shelter-bench"
+        "bench-seat"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -2031,7 +2754,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood001"
+      "source": "https://ambientcg.com/view?id=Wood001",
+      "targetsByZone": {
+        "zone-start": [
+          "bench-seat"
+        ]
+      }
     },
     {
       "id": "surface-wood001-roughness",
@@ -2045,15 +2773,11 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start",
-        "zone-railway",
-        "zone-estate"
+        "zone-start"
       ],
       "target": "bench-seat",
       "targets": [
-        "bench-seat",
-        "railway-platform-benches",
-        "outer-estate-bus-shelter-bench"
+        "bench-seat"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -2063,7 +2787,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood001"
+      "source": "https://ambientcg.com/view?id=Wood001",
+      "targetsByZone": {
+        "zone-start": [
+          "bench-seat"
+        ]
+      }
     },
     {
       "id": "surface-wood078-color",
@@ -2075,14 +2804,15 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-estate",
+      "zone": "zone-railway",
       "zones": [
+        "zone-railway",
         "zone-estate"
       ],
-      "target": "outer-estate-bus-shelter-bench",
+      "target": "railway-platform-benches",
       "targets": [
-        "outer-estate-bus-shelter-bench",
-        "railway-platform-benches"
+        "railway-platform-benches",
+        "outer-estate-bus-shelter-bench"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -2092,7 +2822,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood078"
+      "source": "https://ambientcg.com/view?id=Wood078",
+      "targetsByZone": {
+        "zone-railway": [
+          "railway-platform-benches"
+        ],
+        "zone-estate": [
+          "outer-estate-bus-shelter-bench"
+        ]
+      }
     },
     {
       "id": "surface-wood078-normal",
@@ -2104,14 +2842,15 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-estate",
+      "zone": "zone-railway",
       "zones": [
+        "zone-railway",
         "zone-estate"
       ],
-      "target": "outer-estate-bus-shelter-bench",
+      "target": "railway-platform-benches",
       "targets": [
-        "outer-estate-bus-shelter-bench",
-        "railway-platform-benches"
+        "railway-platform-benches",
+        "outer-estate-bus-shelter-bench"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -2121,7 +2860,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood078"
+      "source": "https://ambientcg.com/view?id=Wood078",
+      "targetsByZone": {
+        "zone-railway": [
+          "railway-platform-benches"
+        ],
+        "zone-estate": [
+          "outer-estate-bus-shelter-bench"
+        ]
+      }
     },
     {
       "id": "surface-wood078-roughness",
@@ -2133,14 +2880,15 @@
       "required": false,
       "enabled": true,
       "bundled": true,
-      "zone": "zone-estate",
+      "zone": "zone-railway",
       "zones": [
+        "zone-railway",
         "zone-estate"
       ],
-      "target": "outer-estate-bus-shelter-bench",
+      "target": "railway-platform-benches",
       "targets": [
-        "outer-estate-bus-shelter-bench",
-        "railway-platform-benches"
+        "railway-platform-benches",
+        "outer-estate-bus-shelter-bench"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -2150,7 +2898,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood078"
+      "source": "https://ambientcg.com/view?id=Wood078",
+      "targetsByZone": {
+        "zone-railway": [
+          "railway-platform-benches"
+        ],
+        "zone-estate": [
+          "outer-estate-bus-shelter-bench"
+        ]
+      }
     }
   ],
   "localAssets": {
@@ -2188,7 +2944,106 @@
       ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly prop asset"
+      "source": "Original project-authored low-poly prop asset",
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            5,
+            0,
+            -35
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            17,
+            0,
+            -42
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            32,
+            0,
+            -47
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            5,
+            0,
+            -55
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            37,
+            0,
+            -57
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            -32
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            58,
+            0,
+            -69
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            92,
+            0,
+            -47
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        }
+      ]
     },
     "models/props/pripyat-street-lamp.gltf": {
       "required": true,
@@ -2200,7 +3055,154 @@
       ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly prop asset"
+      "source": "Original project-authored low-poly prop asset",
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -10,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -10,
+            0,
+            -40
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -40
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -10,
+            0,
+            -58
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -58
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            38,
+            0,
+            -18
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            38,
+            0,
+            -62
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            64,
+            0,
+            -31
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            86,
+            0,
+            -57
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            4,
+            0,
+            -73
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -38,
+            0,
+            -46
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
     },
     "models/props/pripyat-electrical-cabinet.gltf": {
       "required": true,
@@ -2232,6 +3234,69 @@
         268,
         0,
         234
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            184,
+            0,
+            178
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            216,
+            0,
+            178
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            248,
+            0,
+            178
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            280,
+            0,
+            178
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            312,
+            0,
+            178
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/railway-platform-shelter.gltf": {
@@ -2245,6 +3310,45 @@
         246,
         0,
         250
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            213,
+            0,
+            275
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            246,
+            0,
+            250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            286,
+            0,
+            275
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/concrete-road-barrier.gltf": {
@@ -2271,6 +3375,81 @@
         -8,
         0,
         -28
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -8,
+            0,
+            -28
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            8,
+            0,
+            -28
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -125,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            125,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -125,
+            0,
+            90
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            125,
+            0,
+            90
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/industrial-pipe-rack.gltf": {
@@ -2284,6 +3463,57 @@
         263,
         0,
         -249
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            196,
+            0,
+            -205
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            238,
+            0,
+            -205
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            280,
+            0,
+            -205
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            316,
+            0,
+            -205
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/water-pump-unit.gltf": {
@@ -2310,6 +3540,33 @@
         -238,
         0,
         -256
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -238,
+            0,
+            -256
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -284,
+            0,
+            -278
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/drainage-grate.gltf": {
@@ -2323,6 +3580,69 @@
         0,
         0,
         332
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -90,
+            0,
+            316
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -45,
+            0,
+            316
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            316
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            45,
+            0,
+            354
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            90,
+            0,
+            354
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/wooden-pallet.gltf": {
@@ -2336,6 +3656,105 @@
         255,
         0,
         -264
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            208,
+            0,
+            -232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            216,
+            0,
+            -232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            224,
+            0,
+            -232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            292,
+            0,
+            -232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            300,
+            0,
+            -232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            308,
+            0,
+            -232
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            220,
+            0,
+            -302
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            300,
+            0,
+            -302
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/park-trash-bin.gltf": {
@@ -2349,6 +3768,105 @@
         15,
         0,
         -9
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            14,
+            0,
+            -9
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            5,
+            0,
+            -34
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            29,
+            0,
+            -44
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            44,
+            0,
+            -50
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -58
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            60,
+            0,
+            -66
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            82,
+            0,
+            -48
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -6,
+            0,
+            -52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/school-desk.gltf": {
@@ -2362,6 +3880,81 @@
         8,
         0,
         -362
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -10,
+            0,
+            -407
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -5,
+            0,
+            -407
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            -407
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            5,
+            0,
+            -407
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -407
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            15,
+            0,
+            -407
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/apartment-radiator.gltf": {
@@ -2388,6 +3981,81 @@
         -270,
         0,
         -230
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -318,
+            0,
+            -300
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -318,
+            0,
+            -275
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -318,
+            0,
+            -250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -318,
+            0,
+            -225
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -318,
+            0,
+            -200
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -182,
+            0,
+            -300
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/broken-fence-panel.gltf": {
@@ -2401,6 +4069,81 @@
         240,
         0,
         -268
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            184,
+            0,
+            -302
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            196,
+            0,
+            -302
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            208,
+            0,
+            -302
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            292,
+            0,
+            -302
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            304,
+            0,
+            -302
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            316,
+            0,
+            -302
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/stair-handrail.gltf": {
@@ -2414,6 +4157,57 @@
         15,
         0,
         -360
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -20,
+            0,
+            -322
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -18,
+            0,
+            -322
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            18,
+            0,
+            -322
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            20,
+            0,
+            -322
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/apartment-door-frame.gltf": {
@@ -2494,6 +4288,57 @@
         -12,
         0,
         -362
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -20,
+            0,
+            -323
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -20,
+            0,
+            -320
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            20,
+            0,
+            -323
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            20,
+            0,
+            -320
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/industrial-cable-reel.gltf": {
@@ -2507,6 +4352,69 @@
         264,
         0,
         -260
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            194,
+            0,
+            -270
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            224,
+            0,
+            -270
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            254,
+            0,
+            -270
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            284,
+            0,
+            -270
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            314,
+            0,
+            -270
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/railway-platform-bench.gltf": {
@@ -2520,6 +4428,69 @@
         252,
         0,
         248
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            198,
+            0,
+            269.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            228,
+            0,
+            269.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            258,
+            0,
+            269.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            288,
+            0,
+            269.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            318,
+            0,
+            269.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/school-locker.gltf": {
@@ -2533,6 +4504,69 @@
         14,
         0,
         -368
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -14,
+            0,
+            -416
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -7,
+            0,
+            -416
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            -416
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            7,
+            0,
+            -416
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            14,
+            0,
+            -416
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/classroom-chair.gltf": {
@@ -2546,6 +4580,81 @@
         17,
         0,
         -365
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -10,
+            0,
+            -404.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -5,
+            0,
+            -404.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            -404.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            5,
+            0,
+            -404.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -404.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            15,
+            0,
+            -404.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/street-bollard.gltf": {
@@ -2559,6 +4668,225 @@
         -15,
         0,
         -20
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -18,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -14,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -10,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            14,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            18,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -18,
+            0,
+            -39
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -14,
+            0,
+            -39
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            14,
+            0,
+            -39
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            18,
+            0,
+            -39
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            3,
+            0,
+            -64
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            7,
+            0,
+            -64
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            11,
+            0,
+            -64
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            15,
+            0,
+            -64
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            66,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            70,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            74,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            78,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/drainage-ladder.gltf": {
@@ -2572,6 +4900,57 @@
         18,
         0,
         337
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -90,
+            0,
+            316
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -30,
+            0,
+            316
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            30,
+            0,
+            354
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            90,
+            0,
+            354
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/bus-stop-shelter.gltf": {
@@ -2585,6 +4964,57 @@
         22,
         0,
         -28
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            22,
+            0,
+            -28
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -10,
+            0,
+            -110
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            125,
+            0,
+            105
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -125,
+            0,
+            -185
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/playground-slide.gltf": {
@@ -2637,6 +5067,57 @@
         -252,
         0,
         242
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -298,
+            0,
+            207
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -260,
+            0,
+            255
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -224,
+            0,
+            303
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -188,
+            0,
+            207
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/village-yard-gate.gltf": {
@@ -2650,6 +5131,81 @@
         -238,
         0,
         228
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -313,
+            0,
+            202
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -259,
+            0,
+            202
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -241,
+            0,
+            250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -223,
+            0,
+            250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -205,
+            0,
+            298
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -187,
+            0,
+            298
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/industrial-drum-stack.gltf": {
@@ -2663,6 +5219,69 @@
         274,
         0,
         -258
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            274,
+            0,
+            -258
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            208,
+            0,
+            -250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            238,
+            0,
+            -250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            298,
+            0,
+            -250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            320,
+            0,
+            -250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/industrial-valve-assembly.gltf": {
@@ -2676,6 +5295,57 @@
         242,
         0,
         -238
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            242,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            270,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            300,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            322,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/railway-crossing-barrier.gltf": {
@@ -2689,6 +5359,57 @@
         232,
         0,
         264
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            232,
+            0,
+            224
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            268,
+            0,
+            224
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            232,
+            0,
+            264
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            268,
+            0,
+            264
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/school-blackboard.gltf": {
@@ -2702,6 +5423,33 @@
         -8,
         0,
         -370
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -20.8,
+            0,
+            -410
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            20.8,
+            0,
+            -410
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        }
       ]
     },
     "models/environment/school-corridor-door.gltf": {
@@ -2715,6 +5463,45 @@
         5,
         0,
         -372
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -10,
+            0,
+            -399
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            -399
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -399
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/apartment-balcony-railing.gltf": {
@@ -2728,6 +5515,141 @@
         22,
         0,
         -382
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -20,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -16,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -12,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -8,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -4,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            4,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            8,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            12,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            16,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            20,
+            0,
+            -315.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/drainage-concrete-steps.gltf": {
@@ -2741,6 +5663,57 @@
         -24,
         0,
         344
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -80,
+            0,
+            316
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -25,
+            0,
+            316
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            25,
+            0,
+            354
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            80,
+            0,
+            354
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/village-fence-gate.gltf": {
@@ -2754,6 +5727,153 @@
         -244,
         0,
         236
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -304,
+            0,
+            193.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -304,
+            0,
+            241.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -304,
+            0,
+            289.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -268,
+            0,
+            193.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -268,
+            0,
+            241.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -268,
+            0,
+            289.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -232,
+            0,
+            193.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -232,
+            0,
+            241.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -232,
+            0,
+            289.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -196,
+            0,
+            193.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -196,
+            0,
+            241.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -196,
+            0,
+            289.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/village-woodpile.gltf": {
@@ -2767,6 +5887,81 @@
         -258,
         0,
         246
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -309,
+            0,
+            207
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -273,
+            0,
+            255
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -237,
+            0,
+            303
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -201,
+            0,
+            207
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -265,
+            0,
+            303
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -193,
+            0,
+            255
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/village-wash-tub.gltf": {
@@ -2780,6 +5975,81 @@
         -250,
         0,
         230
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -299,
+            0,
+            198
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -263,
+            0,
+            246
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -227,
+            0,
+            294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -191,
+            0,
+            198
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -299,
+            0,
+            246
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -263,
+            0,
+            294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/woodland-stump-cluster.gltf": {
@@ -2793,6 +6063,105 @@
         -272,
         0,
         -250
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -272,
+            0,
+            -250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -310,
+            0,
+            -294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -272,
+            0,
+            -294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -234,
+            0,
+            -294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -196,
+            0,
+            -294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -310,
+            0,
+            -212
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -272,
+            0,
+            -212
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -234,
+            0,
+            -212
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/woodland-dead-shrub.gltf": {
@@ -2806,6 +6175,129 @@
         -232,
         0,
         -258
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -232,
+            0,
+            -258
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -300,
+            0,
+            -284
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -278,
+            0,
+            -270
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -252,
+            0,
+            -286
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -220,
+            0,
+            -278
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -205,
+            0,
+            -248
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -290,
+            0,
+            -220
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -258,
+            0,
+            -208
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -224,
+            0,
+            -222
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -198,
+            0,
+            -268
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/woodland-concrete-culvert.gltf": {
@@ -2819,6 +6311,45 @@
         -244,
         0,
         -224
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -244,
+            0,
+            -224
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -294,
+            0,
+            -250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -210,
+            0,
+            -290
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/industrial-damaged-cabinet.gltf": {
@@ -2832,6 +6363,57 @@
         248,
         0,
         -254
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            184,
+            0,
+            -250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            238,
+            0,
+            -220
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            290,
+            0,
+            -220
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            324,
+            0,
+            -250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/industrial-concrete-pipe.gltf": {
@@ -2845,6 +6427,81 @@
         278,
         0,
         -246
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            190,
+            0,
+            -190
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            220,
+            0,
+            -190
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            250,
+            0,
+            -190
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            280,
+            0,
+            -190
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            310,
+            0,
+            -190
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            328,
+            0,
+            -220
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/industrial-steel-drum.gltf": {
@@ -2858,6 +6515,141 @@
         260,
         0,
         -270
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            260,
+            0,
+            -270
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            202,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            214,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            226,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            286,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            298,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            310,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            206,
+            0,
+            -294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            218,
+            0,
+            -294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            302,
+            0,
+            -294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            314,
+            0,
+            -294
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/railway-trackside-cabinet.gltf": {
@@ -2871,6 +6663,57 @@
         258,
         0,
         242
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            190,
+            0,
+            242
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            220,
+            0,
+            242
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            286,
+            0,
+            242
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            310,
+            0,
+            242
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/railway-platform-clock.gltf": {
@@ -2884,6 +6727,45 @@
         250,
         0,
         252
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            214,
+            0,
+            252
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            250,
+            0,
+            252
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            286,
+            0,
+            252
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/school-wall-radiator.gltf": {
@@ -2897,6 +6779,45 @@
         -2,
         0,
         -366
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -14,
+            0,
+            -418
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            -418
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            14,
+            0,
+            -418
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/school-coat-hooks.gltf": {
@@ -2910,6 +6831,45 @@
         10,
         0,
         -374
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -10,
+            0,
+            -400
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            -400
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -400
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/apartment-stairwell-mail-slot.gltf": {
@@ -2923,6 +6883,57 @@
         -16,
         0,
         -364
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -22,
+            0,
+            -321
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -22,
+            0,
+            -319
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            22,
+            0,
+            -321
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            22,
+            0,
+            -319
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/apartment-stairwell-bench.gltf": {
@@ -2936,6 +6947,33 @@
         -20,
         0,
         -366
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -21,
+            0,
+            -322
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -21,
+            0,
+            -318
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/playground-climbing-frame.gltf": {
@@ -3001,6 +7039,57 @@
         24,
         0,
         342
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -70,
+            0,
+            316
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -20,
+            0,
+            316
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            20,
+            0,
+            354
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            70,
+            0,
+            354
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/polyhaven/SchoolChair_01.glb": {
@@ -3282,6 +7371,241 @@
         95,
         0,
         -26
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -34,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -26,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -18,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -10,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            11,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            19,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            27,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            35,
+            0,
+            -7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -75.172,
+            0,
+            -25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.98,
+            0.98,
+            0.98
+          ]
+        },
+        {
+          "position": [
+            -67.724,
+            0,
+            -25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.98,
+            0.98,
+            0.98
+          ]
+        },
+        {
+          "position": [
+            -60.276,
+            0,
+            -25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.98,
+            0.98,
+            0.98
+          ]
+        },
+        {
+          "position": [
+            -52.828,
+            0,
+            -25
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.98,
+            0.98,
+            0.98
+          ]
+        },
+        {
+          "position": [
+            83.828,
+            0,
+            -26
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.98,
+            0.98,
+            0.98
+          ]
+        },
+        {
+          "position": [
+            91.276,
+            0,
+            -26
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.98,
+            0.98,
+            0.98
+          ]
+        },
+        {
+          "position": [
+            98.724,
+            0,
+            -26
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.98,
+            0.98,
+            0.98
+          ]
+        },
+        {
+          "position": [
+            106.172,
+            0,
+            -26
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.98,
+            0.98,
+            0.98
+          ]
+        }
       ]
     },
     "models/environment/school-entrance-facade-kit.gltf": {
@@ -3373,6 +7697,201 @@
         28,
         0,
         -55
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -40.5,
+            0,
+            -52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -31.1,
+            0,
+            -52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -21.7,
+            0,
+            -52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -12.3,
+            0,
+            -52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            13.9,
+            0,
+            -55
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            23.3,
+            0,
+            -55
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            32.7,
+            0,
+            -55
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            42.1,
+            0,
+            -55
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -39.2,
+            0,
+            -98
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -29.8,
+            0,
+            -98
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -20.4,
+            0,
+            -98
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -11,
+            0,
+            -98
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            13.9,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            23.3,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            32.7,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            42.1,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/school-long-window-bays.gltf": {
@@ -3692,6 +8211,57 @@
         0,
         1.5707963267948966,
         0
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            49.1,
+            0,
+            -61
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            -48.1,
+            0,
+            -58
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            47.1,
+            0,
+            -106
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            -44.1,
+            0,
+            -104
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        }
       ]
     },
     "models/environment/pripyat-central-square-street-furniture-pack.gltf": {
@@ -3770,6 +8340,69 @@
         118,
         0,
         317
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -100,
+            0,
+            317
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -50,
+            0,
+            317
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            317
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            50,
+            0,
+            317
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            100,
+            0,
+            317
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/pripyat-ferris-wheel-landmark-kit.gltf": {
@@ -3809,6 +8442,45 @@
         -306,
         0,
         202
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -306,
+            0,
+            202
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -234,
+            0,
+            250
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -198,
+            0,
+            298
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/woodland-utility-hut-facade-kit.gltf": {

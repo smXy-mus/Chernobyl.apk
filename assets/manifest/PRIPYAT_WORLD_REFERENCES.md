@@ -129,3 +129,34 @@ The separate cargo-port zone now has a connected ground layout rather than a lon
 - quay retaining wall, water basin, bollards and low industrial light poles.
 
 The four-crane silhouette remains a separate landmark in the cargo-port zone and is not merged into the passenger riverport/cafe cluster. The yard's south gate remains walkable; the retaining wall and basin boundary colliders prevent the player from walking into the water. All dimensions are game-scale approximations and should be checked against the mapped Yanivsky Zaton reference before final art lock.
+
+
+## Batched facade coverage and district prop placement — December 2026
+
+The central residential slabs now use repeated placements of the authored facade kits rather than leaving a single narrow detail strip on each long wall:
+- The five-storey balcony stack kit is placed 16 times across the two central five-storey blocks and the west/east residential slabs.
+- The nine-storey balcony grid is placed 16 times across all four central nine-storey residential facades.
+- The nine-storey corner balcony pack is placed at four exposed block corners.
+- The 16-storey tower facade grid remains a full-height facade kit; its model bounds are approximately 43.9 m high against the 43.52 m blockout shell.
+
+Repeated static GLTF placements are described by `placements` and `batchInstances` in `assets/manifest/runtime-assets.json`. The manifest builder preserves these fields in the generated app manifest. At runtime, each source mesh becomes one `InstancedMesh` containing every placement; per-instance AABB/sphere colliders are transformed separately and receive unique IDs. This keeps the placement count independent of the number of source mesh draw calls. The zone owns the generated instance meshes and collider records, so normal zone release removes both.
+
+The central district also has repeated street lamps, benches, bins, bus shelters, signs and bollards. The woodland, industrial yard, village fringe, railway corridor and drainage reserve now have additional placements of their existing authored environment models. These are placement expansions of already-bundled files, not new downloads or new binary payload.
+
+The outer-estate interior assets were previously positioned around z=-360 to -382, outside the school shell at z=-410 and the apartment slab at z=-322. School desks, chairs, lockers, blackboards, doors, radiators and coat hooks are now placed inside the school footprint. Apartment stairwell fixtures are now placed inside the central outer-estate slab; balcony railings are aligned with its front facade. The engine smoke test checks these coordinates to prevent the interior props drifting back onto the boulevard.
+
+Current placement inventory: 52 model assets with multi-placement metadata, 310 total model instances across seven streamed zones. This is a manifest placement count, not a claim that all 310 models are resident in RAM simultaneously; zone streaming still controls which zone is loaded.
+
+The two 30 m five-storey slabs use a uniform 0.98 scale for the four balcony-stack modules on each facade. Their combined width is 29.792 m, keeping the outer edges inside the 30 m building shells without stretching individual axes.
+
+Drainage maintenance grates, ladders and steps were moved onto the concrete bank strips at z=316 and z=354; the water channel occupies z=318..352, so these props no longer sit submerged in the middle of the channel. The placement contract now enforces those bank coordinates.
+
+The distant Unit 4 / New Safe Confinement silhouette now has a dedicated 300×280 m ground patch at the remote site. It overlaps the edge of the 900×900 m Pripyat ground plane so the landmark is not placed over an ungrounded void. World disposal explicitly releases the detached landmark group's geometries and materials, including the ground patch.
+
+The completed repeated-placement migration is recorded in runtime manifest version 58 so existing IndexedDB/Cache API entries are invalidated and refreshed with the corrected transforms.
+
+The residential facade GLTF materials now receive existing PBR surface maps by stable source-material aliases: plaster on `dirty-concrete` and `faded-cream`, rust on `oxidized-steel`, and concrete on the tower's `concrete` material. The world loader resolves those aliases on both InstancedMesh batches and cloned GLTF meshes, so the detail kits retain their intended aged surfaces instead of falling back to flat embedded colors.
+
+PBR texture targets are now zone-scoped. Shared textures may be cached across districts, but each material override is applied only to the zone that owns its target. The central ground plane's concrete PBR maps are assigned to the always-loaded global zone, while district surfaces use their respective streamed-zone mappings. This avoids cross-zone material restoration conflicts when leaving one district while another remains loaded.
+
+Runtime manifest v58 normalizes each texture's flat target list and zone membership to its explicit targetsByZone map. Textures are only loaded by streamed zones that actually use their targets; the always-on global zone owns the central ground PBR maps.

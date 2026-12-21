@@ -18,10 +18,10 @@ def require(condition, message):
 camera = re.search(r"new THREE\.PerspectiveCamera\([^;]*?,\s*([0-9]+)\s*\)", ENGINE)
 require(camera is not None, "cannot locate the main perspective camera far plane")
 far_plane = float(camera.group(1))
-distance = math.hypot(670.0, 740.0)
+distance = math.hypot(500.0, 560.0)
 require(far_plane >= distance + 100.0,
         f"camera far plane {far_plane:.1f} does not cover Unit 4 at {distance:.1f} m with margin")
-require("group.position.set(670,0,740)" in WORLD,
+require("group.position.set(500,0,560)" in WORLD,
         "Unit 4 must remain beyond the south-east playable footprint")
 require(WORLD.count("fog:false") >= 7,
         "all distant reactor and NSC materials must bypass exponential scene fog")

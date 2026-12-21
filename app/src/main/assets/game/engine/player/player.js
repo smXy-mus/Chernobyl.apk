@@ -6,7 +6,7 @@ export class Player {
     this.yaw=0;this.pitch=0;this.baseHeight=settings.cameraHeight||1.7;this.height=this.baseHeight;this.cameraOffsetY=this.baseHeight;this.previousCameraOffsetY=this.baseHeight;this.crouchHeight=1.12;this.radius=.34;this.bodyHeight=1.75;
     this.speed=3.1;this.sprintSpeed=4.5;this.stamina=100;this.maxStamina=100;this.staminaDrain=24;this.staminaRecovery=18;this.sprinting=false;this.jumpVelocity=4.4;this.gravity=12.5;this.grounded=true;this.crouched=false;this.aiming=false;this.weaponVisible=true;this.flashlightOn=false;
     this.swayTime=0;this.jumpShake=0;this.smoothTarget=null;this.smoothTime=0;this.smoothDuration=.32;this.allowMotion=settings.reduceMotion!==true;
-    this.camera.rotation.order="YXZ";this.camera.fov=settings.fov||80;this.camera.updateProjectionMatrix();this.camera.position.set(0,this.baseHeight,0);
+    this.camera.rotation.order="YXZ";this.camera.fov=settings.fov||72;this.camera.updateProjectionMatrix();this.camera.position.set(0,this.baseHeight,0);
     this.weapon=new THREE.Group();this.weapon.position.set(.28,-.27,-.55);this.camera.add(this.weapon);
     const gunMat=new THREE.MeshStandardMaterial({color:0x292d2a,roughness:.72}),metalMat=new THREE.MeshStandardMaterial({color:0x555a52,metalness:.45,roughness:.55});
     const body=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,.52),gunMat);body.position.set(0,0,0);this.weapon.add(body);

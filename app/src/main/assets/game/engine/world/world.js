@@ -21,13 +21,13 @@ function surfaceTexture(color){
   SURFACE_TEXTURES.set(key,texture);return texture;
 }
 function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,map:surfaceTexture(color),roughness,metalness:0.02});}
-function transformCollider(node,meta){
+function transformCollider(node,meta,parentMatrix=null,idSuffix=""){
   node.updateWorldMatrix(true,false);
-  const matrix=node.matrixWorld;
+  const matrix=parentMatrix?parentMatrix.clone().multiply(node.matrixWorld):node.matrixWorld;
   if(meta.type==="sphere"&&Array.isArray(meta.center)){
     const center=new THREE.Vector3().fromArray(meta.center).applyMatrix4(matrix);
-    const scale=node.getWorldScale(new THREE.Vector3());
-    return {type:"sphere",center:center.toArray(),radius:(Number(meta.radius)||.5)*Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z)),id:node.uuid};
+    const scale=new THREE.Vector3();matrix.decompose(new THREE.Vector3(),new THREE.Quaternion(),scale);
+    return {type:"sphere",center:center.toArray(),radius:(Number(meta.radius)||.5)*Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z)),id:node.uuid+idSuffix};
   }
   if(meta.type==="aabb"&&Array.isArray(meta.min)&&Array.isArray(meta.max)){
     const min=new THREE.Vector3(Infinity,Infinity,Infinity),max=new THREE.Vector3(-Infinity,-Infinity,-Infinity),point=new THREE.Vector3();
@@ -35,7 +35,7 @@ function transformCollider(node,meta){
       point.set((i&1)?meta.max[0]:meta.min[0],(i&2)?meta.max[1]:meta.min[1],(i&4)?meta.max[2]:meta.min[2]).applyMatrix4(matrix);
       min.min(point);max.max(point);
     }
-    return {type:"aabb",min:min.toArray(),max:max.toArray(),id:node.uuid};
+    return {type:"aabb",min:min.toArray(),max:max.toArray(),id:node.uuid+idSuffix};
   }
   return null;
 }
@@ -334,6 +334,14 @@ export class World {
     addCar("soviet-sedan-residential-01",-45,-62,0,0x66685f);
     addCar("soviet-sedan-hospital-01",54,-55,Math.PI/2,0x575e59);
     addCar("soviet-van-park-01",8,-91,Math.PI/2,0x6c6a5e);
+    // Additional abandoned vehicles act as human-scale references on the long district approaches.
+    // They reuse the existing seven instanced car batches and add no draw calls.
+    addCar("north-west-connector-abandoned-sedan",-134,-185,Math.PI/2,0x5c625b);
+    addCar("north-east-connector-abandoned-sedan",134,-185,Math.PI/2,0x666057);
+    addCar("south-west-connector-abandoned-sedan",-134,105,Math.PI/2,0x575f59);
+    addCar("south-east-connector-abandoned-sedan",134,105,Math.PI/2,0x625d51);
+    addCar("west-cross-avenue-abandoned-sedan",-265,-42,0,0x5c6058);
+    addCar("east-cross-avenue-abandoned-sedan",265,42,0,0x656257);
     // Repeated lamp silhouettes are cheap meshes; only the existing single dynamic light casts illumination.
     for(let i=0;i<8;i++){const z=12-i*17;addStreetLamp("lenin-avenue-lamp-"+i,-8.7,z);addStreetLamp("lenin-avenue-lamp-east-"+i,8.7,z);}
     addStreetLamp("square-lamp-west",-38,-31);addStreetLamp("square-lamp-east",38,-31);
@@ -451,7 +459,7 @@ export class World {
     const anomaly=new THREE.PointLight(0x78927c,.35,7,2);anomaly.position.set(5,.8,-61);this.scene.add(anomaly);this.environmentLights.push(anomaly);
     const lamp=new THREE.PointLight(0xb59a69,.32,11,2);lamp.position.set(-27,4,-31);this.scene.add(lamp);this.environmentLights.push(lamp);
     this.fireLight=new THREE.PointLight(0x9c7951,.22,7,2);this.fireLight.position.set(21,.8,-58);this.scene.add(this.fireLight);this.environmentLights.push(this.fireLight);
-    this.scene.fog=new THREE.FogExp2(0x697267,0.0135);
+    this.scene.fog=new THREE.FogExp2(0x697267,0.004);
     // Clear metadata for level select, map/debug overlays and future quest scripting.
     this.landmarks=[
       {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[31,0,-24]},
@@ -460,7 +468,7 @@ export class World {
       {id:"fairground",name:"Парк аттракционов",position:[21,0,-48]},
       {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
       {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]},
-      {id:"chernobyl-npp-unit-4",name:"Четвёртый энергоблок ЧАЭС",position:[670,0,740]}
+      {id:"chernobyl-npp-unit-4",name:"Четвёртый энергоблок ЧАЭС",position:[500,0,560]}
     ];
   }
   _buildDistantPowerPlant(){
@@ -468,7 +476,12 @@ export class World {
     // city footprint so it reads as a distant skyline landmark, not a nearby level prop.
     const group=new THREE.Group();
     group.name="chernobyl-npp-distant-silhouette";
-    group.position.set(670,0,740);
+    group.position.set(500,0,560);
+    // Extend the ground only around the remote plant site: the city ground plane
+    // ends at 450 m, while the landmark sits 750 m from the Pripyat origin.
+    const siteGround=new THREE.Mesh(new THREE.PlaneGeometry(300,280),makeMaterial(0x30372f));
+    siteGround.rotation.x=-Math.PI/2;siteGround.position.set(0,-.081,0);
+    siteGround.name="chernobyl-npp-distant-ground";siteGround.receiveShadow=false;group.add(siteGround);
     const shellMat=new THREE.MeshStandardMaterial({color:0x858d86,metalness:.28,roughness:.82,fog:false});
     const concreteMat=new THREE.MeshStandardMaterial({color:0x656f68,roughness:.94,fog:false});
     const roofMat=new THREE.MeshStandardMaterial({color:0x737d75,metalness:.16,roughness:.88,fog:false});
@@ -602,6 +615,36 @@ export class World {
     instanceBatch("district-road-center-dashes-x",new THREE.BoxGeometry(2.6,.018,.12),lanePaint,xRoadDashes);
     instanceBatch("district-road-edge-lines-z",new THREE.BoxGeometry(.08,.014,1),lanePaint,zRoadEdges);
     instanceBatch("district-road-edge-lines-x",new THREE.BoxGeometry(1,.014,.08),lanePaint,xRoadEdges);
+
+    // Roadside tree belts give the long inter-district connectors a readable scale
+    // transition. Three instanced batches keep the added draw-call cost bounded.
+    const connectorTreeTrunks=[],connectorTreeCrowns=[],connectorShrubs=[];
+    const addTreeLine=(axis,fixed,from,to,count,offset)=>{
+      for(let i=0;i<count;i++){
+        const t=count<=1?0:i/(count-1),along=from+(to-from)*t;
+        for(const side of [-1,1]){
+          const jitter=Math.sin(i*1.73+side)*1.8;
+          const x=axis==="z"?fixed+side*offset+jitter:along+jitter;
+          const z=axis==="z"?along:fixed+side*offset+jitter;
+          const scale=.82+(i%5)*.09;
+          connectorTreeTrunks.push({x,y:2.15,z,sx:scale,sy:.9+(i%3)*.12,sz:scale});
+          connectorTreeCrowns.push({x:x+Math.sin(i*2.1)*.35,y:5.05+(i%3)*.18,z:z+Math.cos(i*1.4)*.3,sx:1.65*scale,sy:2.25*scale,sz:1.55*scale});
+          if(i%2===0)connectorShrubs.push({x:x+side*2.3,y:.62,z:z+Math.cos(i)*1.4,sx:.8+(i%3)*.2,sy:.8+(i%4)*.12,sz:.8});
+        }
+      }
+    };
+    addTreeLine("z",-125,-270,-105,18,22);
+    addTreeLine("z",125,-270,-105,18,22);
+    addTreeLine("z",-125,20,185,18,22);
+    addTreeLine("z",125,20,185,18,22);
+    addTreeLine("x",-265,-125,125,18,16);
+    addTreeLine("x",205,-125,125,18,16);
+    addTreeLine("z",-265,-120,120,18,16);
+    addTreeLine("z",265,-120,120,18,16);
+    const connectorBark=makeMaterial(0x51483a),connectorLeaf=makeMaterial(0x465640),connectorUnderstory=makeMaterial(0x3d4936);
+    instanceBatch("district-connector-tree-trunks",new THREE.CylinderGeometry(.18,.27,4.3,5),connectorBark,connectorTreeTrunks);
+    instanceBatch("district-connector-tree-crowns",new THREE.SphereGeometry(1,6,5),connectorLeaf,connectorTreeCrowns);
+    instanceBatch("district-connector-understory",new THREE.IcosahedronGeometry(.72,0),connectorUnderstory,connectorShrubs);
 
     // District A — overgrown woodland edge: broken service tracks, irregular tree belts,
     // a small ranger/utility hut and a clearing; no regular urban street grid.
@@ -1166,13 +1209,18 @@ export class World {
   }
   updateZoneStreaming(position){
     const definitions=this.manifest.zones||[],desired=new Set();
+    const globalZone=definitions.find(definition=>definition.id==="global");
+    if(globalZone&&(!this.zones.get("global")||!this.zones.get("global").loaded)&&!this.zoneLoading.has("global")&&this.zoneLoading.size===0){
+      this.zoneLoading.add("global");
+      this.loadZone("global").catch(error=>console.warn("[World] global assets failed:",error)).finally(()=>this.zoneLoading.delete("global"));
+    }
     for(let i=0;i<definitions.length;i++){
       const def=definitions[i];if(!Array.isArray(def.center)||def.center.length<3)continue;
       const dx=position.x-def.center[0],dz=position.z-def.center[2],radius=Math.max(40,Number(def.radius)||185);
       if(dx*dx+dz*dz<=radius*radius){
         desired.add(def.id);
         const current=this.zones.get(def.id);
-        if((!current||!current.loaded)&&!this.zoneLoading.has(def.id)&&this.zoneLoading.size===0){
+        if((!current||!current.loaded)&&!this.zoneLoading.has(def.id)&&Array.from(this.zoneLoading).filter(id=>id!=="global").length===0){
           this.zoneLoading.add(def.id);
           this.loadZone(def.id).catch(error=>console.warn("[World] streaming zone failed:",def.id,error)).finally(()=>this.zoneLoading.delete(def.id));
         }
@@ -1207,23 +1255,81 @@ export class World {
         const selectedId=asset.variants&&asset.variants[this.quality.id]?asset.variants[this.quality.id]:id;
         if(asset.type==="model"&&this.runtime){
           const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});
-          // Original modular props are authored around a local origin; apply the
-          // explicit, versioned manifest transform so models do not stack at (0,0,0).
+          // A single GLTF may describe a reusable facade/prop kit. The manifest can
+          // provide multiple placements; batch static kits into one InstancedMesh
+          // per source mesh and expand collision proxies separately for each placement.
           const assetPath=String(asset.url).replace(/^\.\.\/app\/src\/main\/assets\//,"");
-          const position=Array.isArray(asset.position)&&asset.position.length===3?asset.position:[0,0,0];
-          const rotation=Array.isArray(asset.rotation)&&asset.rotation.length===3?asset.rotation:[0,0,0];
-          const scale=Array.isArray(asset.scale)&&asset.scale.length===3?asset.scale:
-            (Number.isFinite(Number(asset.scale))?[Number(asset.scale),Number(asset.scale),Number(asset.scale)]:[1,1,1]);
-          gltf.scene.position.set(Number(position[0])||0,Number(position[1])||0,Number(position[2])||0);
-          gltf.scene.rotation.set(Number(rotation[0])||0,Number(rotation[1])||0,Number(rotation[2])||0);
-          gltf.scene.scale.set(
-            Math.max(.001,Math.abs(Number(scale[0])||1)),
-            Math.max(.001,Math.abs(Number(scale[1])||1)),
-            Math.max(.001,Math.abs(Number(scale[2])||1))
-          );
-          gltf.scene.name="bundled-model:"+assetPath;gltf.scene.userData.runtimeAssetUrl=assetPath;this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
+          const placements=Array.isArray(asset.placements)&&asset.placements.length?asset.placements:[asset];
+          const readTransform=(placement)=>{
+            const position=Array.isArray(placement.position)&&placement.position.length===3?placement.position:
+              (Array.isArray(asset.position)&&asset.position.length===3?asset.position:[0,0,0]);
+            const rotation=Array.isArray(placement.rotation)&&placement.rotation.length===3?placement.rotation:
+              (Array.isArray(asset.rotation)&&asset.rotation.length===3?asset.rotation:[0,0,0]);
+            const rawScale=placement.scale!==undefined?placement.scale:asset.scale;
+            const scale=Array.isArray(rawScale)&&rawScale.length===3?rawScale:
+              (Number.isFinite(Number(rawScale))?[Number(rawScale),Number(rawScale),Number(rawScale)]:[1,1,1]);
+            const safeScale=scale.map(value=>Math.max(.001,Math.abs(Number(value)||1)));
+            const matrix=new THREE.Matrix4().compose(
+              new THREE.Vector3(Number(position[0])||0,Number(position[1])||0,Number(position[2])||0),
+              new THREE.Quaternion().setFromEuler(new THREE.Euler(Number(rotation[0])||0,Number(rotation[1])||0,Number(rotation[2])||0)),
+              new THREE.Vector3(safeScale[0],safeScale[1],safeScale[2])
+            );
+            return {position,rotation,scale:safeScale,matrix};
+          };
+          const transforms=placements.map(readTransform);
           gltf.scene.updateMatrixWorld(true);
-          gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;const transformed=transformCollider(node,c);if(transformed)zone.colliders.push(this.addCollider(transformed));});
+          let hasColliders=false,sourceMeshes=[];
+          gltf.scene.traverse(node=>{
+            if(node.userData&&node.userData.collider)hasColliders=true;
+            if(node.isMesh&&!node.isSkinnedMesh&&!node.morphTargetInfluences)sourceMeshes.push(node);
+          });
+          const canBatch=asset.batchInstances===true&&transforms.length>1&&sourceMeshes.length>0;
+          if(canBatch){
+            for(const sourceMesh of sourceMeshes){
+              const instances=new THREE.InstancedMesh(sourceMesh.geometry,sourceMesh.material,transforms.length);
+              instances.name="bundled-model:"+assetPath+":"+(sourceMesh.name||"mesh")+":instances";
+              instances.castShadow=sourceMesh.castShadow;instances.receiveShadow=sourceMesh.receiveShadow;
+              for(let placementIndex=0;placementIndex<transforms.length;placementIndex++){
+                const matrix=transforms[placementIndex].matrix.clone().multiply(sourceMesh.matrixWorld);
+                instances.setMatrixAt(placementIndex,matrix);
+              }
+              instances.instanceMatrix.needsUpdate=true;
+              if(typeof instances.computeBoundingSphere==="function")instances.computeBoundingSphere();
+              if(typeof instances.computeBoundingBox==="function")instances.computeBoundingBox();
+              instances.frustumCulled=true;
+              instances.userData.runtimeAssetUrl=assetPath;
+              instances.userData.sourceMeshName=sourceMesh.name||"mesh";
+              instances.userData.assetTargets=[asset.id,asset.url,asset.target,sourceMesh.name].filter(Boolean);
+              this.scene.add(instances);zone.objects.push(instances);
+            }
+            if(hasColliders){
+              gltf.scene.traverse(node=>{
+                const collider=node.userData&&node.userData.collider;if(!collider)return;
+                for(let placementIndex=0;placementIndex<transforms.length;placementIndex++){
+                  const transformed=transformCollider(node,collider,transforms[placementIndex].matrix,":instance-"+placementIndex);
+                  if(transformed)zone.colliders.push(this.addCollider(transformed));
+                }
+              });
+            }
+          }else{
+            for(let placementIndex=0;placementIndex<transforms.length;placementIndex++){
+              const model=gltf.scene.clone(true),transform=transforms[placementIndex];
+              model.position.set(transform.position[0]||0,transform.position[1]||0,transform.position[2]||0);
+              model.rotation.set(transform.rotation[0]||0,transform.rotation[1]||0,transform.rotation[2]||0);
+              model.scale.set(transform.scale[0],transform.scale[1],transform.scale[2]);
+              model.name="bundled-model:"+assetPath+(transforms.length>1?":placement-"+placementIndex:"");
+              model.userData.runtimeAssetUrl=assetPath;
+              model.userData.assetTargets=[asset.id,asset.url,asset.target].filter(Boolean);
+              model.traverse(node=>{
+                if(node.isMesh)node.userData.assetTargets=[asset.id,asset.url,asset.target,node.name].filter(Boolean);
+              });
+              this.scene.add(model);zone.objects.push(model);model.updateMatrixWorld(true);
+              model.traverse(node=>{
+                const collider=node.userData&&node.userData.collider;if(!collider)return;
+                const transformed=transformCollider(node,collider);if(transformed)zone.colliders.push(this.addCollider(transformed));
+              });
+            }
+          }
         }
         if(asset.type==="texture"&&this.runtime){
           const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId,this.quality.textureMaxDimension||2048);
@@ -1233,7 +1339,7 @@ export class World {
             texture.repeat.set(Number(asset.repeat[0])||1,Number(asset.repeat[1])||1);
           }
           texture.needsUpdate=true;
-          zone.textures.push({texture,target:asset.target||"",targets:Array.isArray(asset.targets)?asset.targets:[],slot:asset.slot||"map"});zone.textureIds.push(selectedId);this.textureCache.set(selectedId,texture);
+          zone.textures.push({texture,target:asset.target||"",targets:Array.isArray(asset.targets)?asset.targets:[],targetsByZone:asset.targetsByZone&&typeof asset.targetsByZone==="object"?asset.targetsByZone:null,slot:asset.slot||"map"});zone.textureIds.push(selectedId);this.textureCache.set(selectedId,texture);
         }
         if(asset.type==="hdri"){
           try{
@@ -1253,16 +1359,23 @@ export class World {
         }
       }
       for(let ti=0;ti<zone.textures.length;ti++){
-        const entry=zone.textures[ti],targets=entry.targets.length?entry.targets:(entry.target?[entry.target]:[]);
+        const entry=zone.textures[ti],hasZoneTargets=entry.targetsByZone&&typeof entry.targetsByZone==="object",targets=hasZoneTargets?(Array.isArray(entry.targetsByZone[zoneId])?entry.targetsByZone[zoneId]:[]):(Array.isArray(entry.targets)&&entry.targets.length?entry.targets:(entry.target?[entry.target]:[]));
         for(let targetIndex=0;targetIndex<targets.length;targetIndex++){
-          const node=this.scene.getObjectByName(targets[targetIndex]);if(!node||!node.material)continue;
-          const originalMaterial=node.material;
-          const originalMaterials=Array.isArray(originalMaterial)?originalMaterial:[originalMaterial];
-          const clonedMaterials=originalMaterials.map(material=>material&&typeof material.clone==="function"?material.clone():material);
-          const appliedMaterial=Array.isArray(originalMaterial)?clonedMaterials:clonedMaterials[0];
-          zone.materialOverrides.push({node:node,original:originalMaterial,applied:appliedMaterial});
-          node.material=appliedMaterial;
-          for(let mi=0;mi<clonedMaterials.length;mi++){if(!clonedMaterials[mi])continue;clonedMaterials[mi][entry.slot]=entry.texture;clonedMaterials[mi].needsUpdate=true;}
+          const targetName=targets[targetIndex],matchingNodes=new Set();
+          this.scene.traverse(node=>{
+            const aliases=node.userData&&node.userData.assetTargets;
+            if(node.name===targetName||(Array.isArray(aliases)&&aliases.includes(targetName)))matchingNodes.add(node);
+          });
+          for(const node of matchingNodes){
+            if(!node.material)continue;
+            const originalMaterial=node.material;
+            const originalMaterials=Array.isArray(originalMaterial)?originalMaterial:[originalMaterial];
+            const clonedMaterials=originalMaterials.map(material=>material&&typeof material.clone==="function"?material.clone():material);
+            const appliedMaterial=Array.isArray(originalMaterial)?clonedMaterials:clonedMaterials[0];
+            zone.materialOverrides.push({node:node,original:originalMaterial,applied:appliedMaterial});
+            node.material=appliedMaterial;
+            for(let mi=0;mi<clonedMaterials.length;mi++){if(!clonedMaterials[mi])continue;clonedMaterials[mi][entry.slot]=entry.texture;clonedMaterials[mi].needsUpdate=true;}
+          }
         }
       }
       zone.loaded=true;this.activeZone=zoneId;return zone;
@@ -1270,5 +1383,5 @@ export class World {
   }
   releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}if(zone.materialOverrides){for(let i=zone.materialOverrides.length-1;i>=0;i--){const override=zone.materialOverrides[i];if(override.node.material===override.applied)override.node.material=override.original;const applied=Array.isArray(override.applied)?override.applied:[override.applied];for(const material of applied)if(material&&typeof material.dispose==="function")material.dispose();}}if(zone.colliders&&zone.colliders.length){const removed=new Set(zone.colliders);this.colliders=this.colliders.filter(c=>!removed.has(c));this._rebuildGrid();}if(zone.hdri){if(this.scene.environment===zone.hdri)this.scene.environment=this.defaultEnvironment;zone.hdri.dispose();}if(zone.textureIds)for(let i=0;i<zone.textureIds.length;i++)this.textureCache.delete(zone.textureIds[i]);this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}
   update(dt,player){this.elapsed+=dt;this.zoneStreamTimer+=dt;if(this.zoneStreamTimer>=.75){this.zoneStreamTimer=0;this.updateZoneStreaming(player.position);}if(this.contactShadow)this.contactShadow.position.set(player.position.x,player.position.y+.012,player.position.z);if(this.fireLight)this.fireLight.intensity=1.05+Math.sin(this.elapsed*8)*.16+Math.sin(this.elapsed*17)*.07;this.updateLOD(player.camera.position,this.quality.farLod||68);if(this.quality.shadows)this.updateShadowCamera(player.camera.position,player.forward);if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}
-  dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);if(this.powerPlant)this.scene.remove(this.powerPlant);if(this.contactShadow){this.scene.remove(this.contactShadow);this.contactShadow.geometry.dispose();this.contactShadow.material.dispose();}if(this.contactShadowTexture)this.contactShadowTexture.dispose();const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;this.geometryCache.clear();this.textureCache.clear();SURFACE_TEXTURES.forEach(texture=>texture.dispose());SURFACE_TEXTURES.clear();}
+  dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);if(this.powerPlant){const powerGeometries=new Set(),powerMaterials=new Set();this.powerPlant.traverse(object=>{if(object.geometry)powerGeometries.add(object.geometry);if(object.material)(Array.isArray(object.material)?object.material:[object.material]).forEach(material=>powerMaterials.add(material));});this.scene.remove(this.powerPlant);powerGeometries.forEach(geometry=>geometry.dispose());powerMaterials.forEach(material=>material.dispose());this.powerPlant=null;}if(this.contactShadow){this.scene.remove(this.contactShadow);this.contactShadow.geometry.dispose();this.contactShadow.material.dispose();}if(this.contactShadowTexture)this.contactShadowTexture.dispose();const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;this.geometryCache.clear();this.textureCache.clear();SURFACE_TEXTURES.forEach(texture=>texture.dispose());SURFACE_TEXTURES.clear();}
 }

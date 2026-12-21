@@ -124,6 +124,12 @@ require(wheel_runtime.get("zone") == "zone-start", "Ferris wheel GLTF is not ass
 require(wheel_runtime.get("position") == [21, 0, -48], "Ferris wheel GLTF runtime position does not match the fairground anchor")
 require(wheel_runtime.get("target") == "pripyat-amusement-park", "Ferris wheel GLTF target metadata is missing")
 wheel_parts = ASSETS[wheel_id]["parts"]
+wheel_top = max(
+    float(item["translation"][1]) + float(item["scale"][1]) / 2.0
+    for item in wheel_parts
+)
+require(24.0 <= wheel_top <= 27.0,
+        f"Ferris wheel must be approximately 26 m tall, got {wheel_top:.2f} m")
 wheel_names = [part["name"] for part in wheel_parts]
 wheel_materials = {part["material"] for part in wheel_parts}
 require(sum(name.startswith("outer-rim-segment-") for name in wheel_names) == 16,

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'status=$?; echo "Project contract failed at line ${LINENO}: ${BASH_COMMAND} (exit ${status})" >&2' ERR
 MANIFEST="app/src/main/AndroidManifest.xml"
 BUILD="app/build.gradle"
 ACTIVITY="app/src/main/java/com/mira/chernobyl/MainActivity.java"
@@ -87,7 +88,8 @@ test -s scripts/convert-ambientcg-textures.py
 test -s scripts/download-selected-textures.sh
 test -s scripts/check-texture-targets.py
 grep -q 'loadKTX2(selectedId' app/src/main/assets/game/engine/world/world.js
-grep -q 'getObjectByName(targets\[targetIndex\])' app/src/main/assets/game/engine/world/world.js
+grep -q 'node.name===targetName' app/src/main/assets/game/engine/world/world.js
+grep -q 'aliases.includes(targetName)' app/src/main/assets/game/engine/world/world.js
 grep -q 'material.clone()' app/src/main/assets/game/engine/world/world.js
 grep -q 'materialOverrides' app/src/main/assets/game/engine/world/world.js
 grep -q 'chernobyl-reactor-4-new-safe-confinement' app/src/main/assets/game/engine/world/world.js

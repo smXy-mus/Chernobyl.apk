@@ -75,6 +75,13 @@ assert.equal(highSize.height,1080,"High must render at 1080p height");
 assert.ok(highSize.width*highSize.height<=QUALITY_PRESETS.high.maxPixels,"High exceeded its 1080p pixel budget");
 const scene = new THREE.Scene();
 const world = new World({scene,renderer:{},assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
+assert.equal(world.powerPlant.position.x,500,"reactor landmark must be brought closer to the playable city");
+assert.equal(world.powerPlant.position.z,560,"reactor landmark must remain southeast of Pripyat");
+assert.ok(world.powerPlant.position.length()<800,"reactor landmark must remain visually readable from the city");
+assert.ok(scene.getObjectByName("district-connector-tree-trunks"),"inter-district connector tree trunks missing");
+assert.ok(scene.getObjectByName("district-connector-tree-crowns"),"inter-district connector tree crowns missing");
+assert.ok(scene.getObjectByName("district-connector-understory"),"inter-district connector understory missing");
+assert.equal(scene.fog.density,.004,"world fog must not erase distant landmarks");
 const lodProbe=new THREE.Group();
 lodProbe.position.set(0,0,0);
 lodProbe.userData.level=0;
@@ -181,8 +188,9 @@ world.manifest={
 };
 const streamedWheelZone=await world.loadZone("zone-start");
 assert.equal(streamedWheelZone.loaded,true,"central zone did not finish loading the Ferris wheel asset");
-assert.deepEqual(streamedWheelGroup.position.toArray(),[21,0,-48],"Ferris wheel GLTF did not receive its manifest position");
-assert.equal(streamedWheelGroup.userData.runtimeAssetUrl,"models/environment/pripyat-ferris-wheel-landmark-kit.gltf","Ferris wheel did not enter the offline model runtime");
+const streamedWheelObject=streamedWheelZone.objects[0];
+assert.deepEqual(streamedWheelObject.position.toArray(),[21,0,-48],"Ferris wheel GLTF clone did not receive its manifest position");
+assert.equal(streamedWheelObject.userData.runtimeAssetUrl,"models/environment/pripyat-ferris-wheel-landmark-kit.gltf","Ferris wheel did not enter the offline model runtime");
 world.releaseZone("zone-start");
 const streamedShedId="village-yard-shed-kit";
 const streamedShedGroup=new THREE.Group();
@@ -208,7 +216,8 @@ assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),false,
              "shed collision must be owned by the streamed GLTF, not a duplicate static box");
 const streamedShedZone=await world.loadZone("zone-village");
 assert.equal(streamedShedZone.loaded,true,"village shed zone did not finish loading");
-assert.deepEqual(streamedShedGroup.position.toArray(),[-306,0,202],"village shed GLTF did not receive its manifest position");
+const streamedShedObject=streamedShedZone.objects[0];
+assert.deepEqual(streamedShedObject.position.toArray(),[-306,0,202],"village shed GLTF clone did not receive its manifest position");
 assert.equal(world.colliders.length,collidersBeforeShed+1,"GLTF AABB collider was not registered from node userData");
 assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),true,
              "streamed village shed GLTF collider must block player traversal");
@@ -227,7 +236,14 @@ assert.equal(world.colliders.some(collider=>collider.id===streamedShedColliderId
 assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),false,
              "village shed collider remained active after its zone was released");
 assert.ok(world.powerPlant&&world.powerPlant.name==="chernobyl-npp-distant-silhouette","distant Chernobyl plant landmark missing");
-assert.ok(world.powerPlant.position.x>600&&world.powerPlant.position.z>700,"plant skyline must sit south-east beyond the city footprint");
+const nppGround=world.powerPlant.getObjectByName("chernobyl-npp-distant-ground");
+assert.ok(nppGround&&nppGround.geometry.parameters.width===300&&nppGround.geometry.parameters.height===280,
+          "distant NPP landmark must have a ground patch beyond the central 900 m plane");
+let nppGroundGeometryDisposed=false;
+nppGround.geometry.addEventListener("dispose",()=>{nppGroundGeometryDisposed=true;});
+let nppGroundMaterialDisposed=false;
+nppGround.material.addEventListener("dispose",()=>{nppGroundMaterialDisposed=true;});
+assert.ok(world.powerPlant.position.x>450&&world.powerPlant.position.z>500,"plant skyline must sit south-east beyond the cargo quay footprint");
 const reactorShell=world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement");
 assert.ok(reactorShell&&reactorShell.geometry.attributes.position.count>0,"Unit 4 confinement silhouette geometry missing");
 assert.equal(reactorShell.material.fog,false,"distant reactor silhouette must remain visible beyond city fog");
@@ -235,12 +251,19 @@ assert.ok(world.powerPlant.getObjectByName("chernobyl-ventilation-stack"),"plant
 assert.ok(scene.getObjectByName("abandoned-playground"), "residential playground missing");
 assert.ok(scene.getObjectByName("courtyard-west-worn-paving"), "residential courtyard paving missing");
 assert.ok(scene.getObjectByName("soviet-sedan-fleet-bodies"), "parked Soviet-era car blockout missing");
+assert.ok(scene.getObjectByName("soviet-sedan-fleet-bodies").count>=11,"district connector parked vehicles are missing");
 assert.ok(scene.getObjectByName("avenue-lamp-poles"), "avenue street furniture missing");
 assert.ok(scene.getObjectByName("hotel-polissya-rainwater-pipes"), "apartment facade detail missing");
 assert.ok(!world.collides(new THREE.Vector3(0,0,4),.3,1.7), "spawn unexpectedly blocked");
 assert.equal(world.getGroundHeight(3,-17), 0, "flat Pripyat street grade changed unexpectedly");
 const camera = new THREE.PerspectiveCamera(80,1,.1,100);
 const player = new Player({scene,camera,settings:{cameraHeight:1.7}});
+assert.equal(player.camera.fov,72,"default first-person FOV must preserve a readable world scale");
+const engineIndexSource=await readFile(new URL("../app/src/main/assets/game/engine/index.js",import.meta.url),"utf8");
+assert.match(engineIndexSource,/fov:number\(stored\.fov,72,65,85\)/,"settings FOV bounds must match the 72 degree default");
+assert.match(engineIndexSource,/Math\.max\(65,Math\.min\(85,Number\(v\)\)\)/,"FOV slider binding must allow its full 65–85 degree range");
+const gameShellSource=await readFile(new URL("../app/src/main/assets/index.html",import.meta.url),"utf8");
+assert.match(gameShellSource,/id="fov" type="range" min="65" max="85" step="1" value="72"/,"FOV menu range and default must match engine settings");
 assert.ok(scene.children.includes(camera),"first-person camera was not attached to scene");
 const envScene=new THREE.Scene(),envMessages=[];
 const environment=new EnvironmentalInteractions({scene:envScene,world,notify:message=>envMessages.push(message)});
@@ -476,5 +499,231 @@ world.releaseZone("optional-fail-zone");
 world.runtime={loadGLB:async()=>{throw new Error("simulated mandatory model failure");},releaseZone:()=>{}};
 world.manifest={assets:[{id:"mandatory-model",type:"model",url:"models/mandatory.gltf",required:true}],zones:[{id:"mandatory-fail-zone",assets:["mandatory-model"]}]};
 await assert.rejects(world.loadZone("mandatory-fail-zone"),/mandatory-model.*simulated mandatory model failure/,"mandatory asset failure must remain fatal and identify the file");
+const placementScene=new THREE.Scene();
+const placementTemplate=new THREE.Group();
+placementTemplate.userData.collider={type:"aabb",min:[-.5,0,-.5],max:[.5,2,.5]};
+const placementSource=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x777777}));
+placementSource.name="batch-source";placementSource.position.set(0,1,0);placementTemplate.add(placementSource);
+const placementTestTexture=new THREE.Texture(),fallbackTestTexture=new THREE.Texture(),unmappedTestTexture=new THREE.Texture(),globalTestTexture=new THREE.Texture();
+let placementTextureDisposed=false,fallbackTextureDisposed=false,unmappedTextureDisposed=false,globalTextureDisposed=false;
+placementTestTexture.addEventListener("dispose",()=>{placementTextureDisposed=true;});
+fallbackTestTexture.addEventListener("dispose",()=>{fallbackTextureDisposed=true;});
+unmappedTestTexture.addEventListener("dispose",()=>{unmappedTextureDisposed=true;});
+globalTestTexture.addEventListener("dispose",()=>{globalTextureDisposed=true;});
+const placementRuntime={
+  loadGLB:async()=>({scene:placementTemplate}),
+  loadKTX2:async id=>id==="fallback-facade-texture"?fallbackTestTexture:id==="unmapped-facade-texture"?unmappedTestTexture:id==="global-ground-texture"?globalTestTexture:placementTestTexture,
+  releaseZone:zoneId=>(zoneId==="fallback-placement-zone"?fallbackTestTexture:zoneId==="other-placement-zone"?unmappedTestTexture:zoneId==="global"?globalTestTexture:placementTestTexture).dispose()
+};
+const placementWorld=new World({
+  scene:placementScene,renderer:{},assetRuntime:placementRuntime,
+  manifest:{assets:[{
+    id:"repeated-facade-kit",url:"models/repeated-facade-kit.gltf",type:"model",target:"repeated-facade-kit",batchInstances:true,
+    placements:[
+      {position:[10,0,0]},
+      {position:[20,0,0],rotation:[0,Math.PI/2,0]},
+      {position:[30,0,0],scale:[2,2,2]}
+    ]
+  } ,{id:"facade-test-texture",url:"textures/facade-test.ktx2",type:"texture",targetsByZone:{"facade-placement-zone":["batch-source"]},slot:"map",colorSpace:"srgb"},
+    {id:"fallback-facade-kit",url:"models/fallback-facade-kit.gltf",type:"model",target:"fallback-facade-kit",position:[40,0,0]},
+    {id:"fallback-facade-texture",url:"textures/fallback-facade.ktx2",type:"texture",targetsByZone:{"fallback-placement-zone":["fallback-facade-kit"]},slot:"map",colorSpace:"srgb"},
+    {id:"unmapped-facade-texture",url:"textures/unmapped-facade.ktx2",type:"texture",targetsByZone:{"facade-placement-zone":["batch-source"]},slot:"map",colorSpace:"srgb"},
+    {id:"global-ground-texture",url:"textures/global-ground.ktx2",type:"texture",targetsByZone:{"global":["pripyat-ground"]},slot:"map",colorSpace:"srgb"}],
+    zones:[
+      {id:"facade-placement-zone",assets:["repeated-facade-kit","facade-test-texture"]},
+      {id:"fallback-placement-zone",assets:["fallback-facade-kit","fallback-facade-texture"]},
+      {id:"other-placement-zone",assets:["repeated-facade-kit","unmapped-facade-texture"]},
+      {id:"global",assets:["global-ground-texture"]}
+    ]},
+  quality:{id:"low",farLod:42,particles:.45,textureScale:.5}
+});
+const placementCollidersBefore=placementWorld.colliders.length;
+const placementZone=await placementWorld.loadZone("facade-placement-zone");
+assert.equal(placementZone.objects.length,1,"one source GLTF mesh must become one batched InstancedMesh");
+const facadeInstances=placementZone.objects[0];
+assert.ok(facadeInstances.isInstancedMesh,"repeated static GLTF placements must use InstancedMesh");
+assert.equal(facadeInstances.count,3,"all manifest facade placements must be represented");
+assert.ok(facadeInstances.boundingSphere&&facadeInstances.boundingSphere.radius>10,
+          "batched facade bounds must include every distant instance for correct frustum culling");
+assert.equal(facadeInstances.userData.runtimeAssetUrl,"models/repeated-facade-kit.gltf",
+             "batched facade must retain its source asset URL for diagnostics");
+assert.ok(facadeInstances.userData.assetTargets.includes("batch-source"),"batched facade must expose its source mesh name as a stable texture target alias");
+assert.equal(facadeInstances.material.map,placementTestTexture,"texture overrides must resolve to batched GLTF instance targets");
+assert.equal(placementZone.colliders.length,3,"batched GLTF collision proxies must be transformed for every placement");
+assert.equal(new Set(placementZone.colliders.map(collider=>collider.id)).size,3,"each batched collider must receive a unique ID");
+assert.deepEqual(placementZone.colliders[0].min,[9.5,0,-.5],"first batched collider must follow its instance transform");
+assert.ok(placementZone.colliders[1].min.every((value,index)=>Math.abs(value-[19.5,0,-.5][index])<1e-9),"second batched collider must follow its instance transform");
+const firstInstanceMatrix=new THREE.Matrix4().fromArray(Array.from(facadeInstances.instanceMatrix.array.slice(0,16)));
+const firstInstancePosition=new THREE.Vector3();
+firstInstanceMatrix.decompose(firstInstancePosition,new THREE.Quaternion(),new THREE.Vector3());
+assert.deepEqual(firstInstancePosition.toArray(),[10,1,0],"batched GLTF transform must preserve local mesh offsets");
+const thirdInstanceMatrix=new THREE.Matrix4().fromArray(Array.from(facadeInstances.instanceMatrix.array.slice(32,48)));
+const thirdInstanceScale=new THREE.Vector3();
+thirdInstanceMatrix.decompose(new THREE.Vector3(),new THREE.Quaternion(),thirdInstanceScale);
+assert.deepEqual(thirdInstanceScale.toArray(),[2,2,2],"per-placement scale must be applied before batching");
+placementWorld.releaseZone("facade-placement-zone");
+assert.equal(facadeInstances.material,placementSource.material,"zone release must restore the original batched GLTF material");
+assert.ok(placementTextureDisposed,"zone release must release the decoded facade texture through the runtime");
+assert.equal(placementWorld.colliders.length,placementCollidersBefore,"zone release must remove all batched collision proxies without clearing static world colliders");
+assert.equal(placementScene.getObjectByName(facadeInstances.name),undefined,"zone release must remove batched facade instances");
+const fallbackCollidersBefore=placementWorld.colliders.length;
+const fallbackZone=await placementWorld.loadZone("fallback-placement-zone");
+const fallbackRoot=fallbackZone.objects[0],fallbackChild=fallbackRoot.getObjectByName("batch-source");
+assert.ok(fallbackChild,"non-batched GLTF clone must retain its source mesh");
+assert.equal(fallbackChild.material.map,fallbackTestTexture,
+             "texture overrides must reach child meshes inside cloned GLTF assets");
+placementWorld.releaseZone("fallback-placement-zone");
+assert.equal(fallbackChild.material,placementSource.material,
+             "zone release must restore original materials on cloned GLTF children");
+assert.ok(fallbackTextureDisposed,"zone release must dispose the cloned GLTF texture");
+const otherZone=await placementWorld.loadZone("other-placement-zone");
+const otherZoneInstance=otherZone.objects[0];
+assert.equal(otherZoneInstance.material,placementSource.material,
+             "a texture target scoped to another zone must not override this zone's GLTF material");
+assert.equal(otherZone.materialOverrides.length,0,"unmapped zone targets must not create material overrides");
+placementWorld.releaseZone("other-placement-zone");
+assert.ok(unmappedTextureDisposed,"unmapped zone texture must still be released by the runtime");
+const globalGroundMesh=placementScene.getObjectByName("pripyat-ground");
+assert.ok(globalGroundMesh,"the central world ground must exist before the global texture zone loads");
+const originalGlobalGroundMaterial=globalGroundMesh.material;
+const globalTextureZone=await placementWorld.loadZone("global");
+assert.ok(globalTextureZone.loaded&&globalTextureZone.textures.length===1,
+          "the global zone must load its ground PBR texture without a spatial center");
+assert.equal(globalGroundMesh.material.map,globalTestTexture,
+             "the always-on global ground PBR map must be applied to Pripyat ground");
+placementWorld.releaseZone("global");
+assert.equal(globalGroundMesh.material,originalGlobalGroundMaterial,"global zone release must restore the original ground material");
+assert.ok(globalTextureDisposed,"the global ground texture must be released through the runtime");
+placementWorld.manifest.zones.push({id:"zone-start",center:[0,0,0],radius:230,assets:[]});
+let globalZoneRequested=false,spatialZoneRequested=false;
+placementWorld.loadZone=async zoneId=>{
+  if(zoneId==="global")globalZoneRequested=true;
+  if(zoneId==="zone-start")spatialZoneRequested=true;
+  return {id:zoneId,loaded:true};
+};
+placementWorld.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.ok(globalZoneRequested,"the world streamer must load global assets even though the global zone has no spatial center");
+assert.ok(spatialZoneRequested,"global asset loading must not block the first spatial district from streaming concurrently");
+assert.equal(placementWorld.colliders.length,fallbackCollidersBefore,
+             "fallback GLTF zone release must remove its collision proxy");
+
+const runtimePlacementManifest=JSON.parse(await readFile(new URL("../assets/manifest/runtime-assets.json",import.meta.url),"utf8"));
+const sourceAssetManifest=JSON.parse(await readFile(new URL("../assets/manifest/asset-sources.json",import.meta.url),"utf8"));
+const expectedManifestVersion=Math.max(runtimePlacementManifest.version,sourceAssetManifest.version);
+assert.ok(runtimePlacementManifest.version>=53,"runtime placement manifest version drifted");
+const generatedManifestSource=await readFile(new URL("../app/src/main/assets/manifest.js",import.meta.url),"utf8");
+const generatedManifest=JSON.parse(generatedManifestSource.replace(/^.*?window\.ASSET_MANIFEST\s*=\s*/s,"").replace(/;\s*$/,""));
+assert.equal(generatedManifest.version,expectedManifestVersion,"generated app manifest must use the highest source/runtime manifest version");
+const plasterTargets=generatedManifest.assets.find(asset=>asset.id==="surface-plaster001-color")?.targets||[];
+const rustTargets=generatedManifest.assets.find(asset=>asset.id==="surface-rust001-color")?.targets||[];
+const concreteTargets=generatedManifest.assets.find(asset=>asset.id==="surface-concrete038-color")?.targets||[];
+assert.ok(plasterTargets.includes("dirty-concrete")&&plasterTargets.includes("faded-cream"),
+          "plaster PBR maps must target the authored residential facade materials");
+assert.ok(rustTargets.includes("oxidized-steel"),
+          "rust PBR maps must target the authored balcony and steel facade material");
+assert.ok(concreteTargets.includes("concrete"),
+          "concrete PBR maps must target the sixteen-storey tower concrete material");
+const scopedPlaster=generatedManifest.assets.find(asset=>asset.id==="surface-plaster001-color")?.targetsByZone||{};
+const scopedConcrete=generatedManifest.assets.find(asset=>asset.id==="surface-concrete043b-color")?.targetsByZone||{};
+assert.ok(scopedPlaster["zone-start"]?.includes("dirty-concrete")&&scopedPlaster["zone-estate"]?.includes("outer-estate-slab-0-shell"),
+          "plaster PBR overrides must be scoped to the zone that owns each facade");
+assert.ok(scopedConcrete.global?.includes("pripyat-ground")&&!scopedConcrete["zone-start"],
+          "the global ground texture must stay in the always-loaded zone, not a streamed district");
+const globalManifestZone=generatedManifest.zones.find(zone=>zone.id==="global");
+assert.ok(globalManifestZone?.assets.includes("surface-concrete043b-color"),
+          "the global world ground PBR map must be included in the global zone");
+const facadeMetadata=runtimePlacementManifest.localAssets;
+for(const [path,count] of [
+  ["models/environment/residential-balcony-stack-kit.gltf",16],
+  ["models/environment/residential-nine-storey-balcony-grid.gltf",16],
+  ["models/environment/residential-nine-storey-corner-balcony-pack.gltf",4],
+  ["models/props/pripyat-street-lamp.gltf",12],
+  ["models/props/pripyat-bench.gltf",8],
+  ["models/environment/park-trash-bin.gltf",8],
+  ["models/environment/bus-stop-shelter.gltf",4],
+  ["models/environment/soviet-road-sign.gltf",6],
+  ["models/environment/street-bollard.gltf",18],
+  ["models/environment/woodland-dead-shrub.gltf",10],
+  ["models/environment/woodland-stump-cluster.gltf",8],
+  ["models/environment/utility-pole.gltf",6],
+  ["models/environment/woodland-concrete-culvert.gltf",3],
+  ["models/environment/electrical-transformer.gltf",2],
+  ["models/environment/industrial-pipe-rack.gltf",4],
+  ["models/environment/wooden-pallet.gltf",8],
+  ["models/environment/broken-fence-panel.gltf",6],
+  ["models/environment/industrial-cable-reel.gltf",5],
+  ["models/environment/industrial-drum-stack.gltf",5],
+  ["models/environment/industrial-valve-assembly.gltf",4],
+  ["models/environment/industrial-damaged-cabinet.gltf",4],
+  ["models/environment/industrial-concrete-pipe.gltf",6],
+  ["models/environment/industrial-steel-drum.gltf",11],
+  ["models/environment/village-fence-gate.gltf",12],
+  ["models/environment/village-yard-gate.gltf",6],
+  ["models/environment/village-well.gltf",4],
+  ["models/environment/village-woodpile.gltf",6],
+  ["models/environment/village-wash-tub.gltf",6],
+  ["models/environment/village-yard-shed-kit.gltf",3],
+  ["models/environment/railway-signal.gltf",5],
+  ["models/environment/railway-platform-shelter.gltf",3],
+  ["models/environment/railway-platform-bench.gltf",5],
+  ["models/environment/railway-crossing-barrier.gltf",4],
+  ["models/environment/railway-trackside-cabinet.gltf",4],
+  ["models/environment/railway-platform-clock.gltf",3],
+  ["models/environment/drainage-grate.gltf",5],
+  ["models/environment/drainage-ladder.gltf",4],
+  ["models/environment/drainage-concrete-steps.gltf",4],
+  ["models/environment/drainage-bank-ladder.gltf",4],
+  ["models/environment/riverside-reed-cluster.gltf",5],
+  ["models/environment/school-desk.gltf",6],
+  ["models/environment/classroom-chair.gltf",6],
+  ["models/environment/school-locker.gltf",5],
+  ["models/environment/school-blackboard.gltf",2],
+  ["models/environment/school-corridor-door.gltf",3],
+  ["models/environment/school-wall-radiator.gltf",3],
+  ["models/environment/school-coat-hooks.gltf",3],
+  ["models/environment/stair-handrail.gltf",4],
+  ["models/environment/stairwell-window-frame.gltf",4],
+  ["models/environment/apartment-stairwell-bench.gltf",2],
+  ["models/environment/apartment-stairwell-mail-slot.gltf",4],
+  ["models/environment/apartment-balcony-railing.gltf",11]
+]){
+  assert.equal(facadeMetadata[path]?.batchInstances,true,path+" must use batched static instances");
+  assert.equal(facadeMetadata[path]?.placements?.length,count,path+" placement count drifted");
+  const generatedAsset=generatedManifest.assets.find(asset=>asset.url===path);
+  assert.equal(generatedAsset?.batchInstances,true,path+" batch flag was not copied into generated app manifest");
+  assert.equal(generatedAsset?.placements?.length,count,path+" placements were not copied into generated app manifest");
+}
+const nineStoreyFacade=JSON.parse(await readFile(new URL("../app/src/main/assets/models/environment/residential-nine-storey-balcony-grid.gltf",import.meta.url),"utf8"));
+const nineStoreyHeight=Math.max(...nineStoreyFacade.accessors.filter(accessor=>accessor.max?.length===3).map(accessor=>accessor.max[1]));
+assert.ok(nineStoreyHeight>=24&&nineStoreyHeight<=25,"nine-storey facade kit must retain human-scale 24–25 m height");
+const fiveStoreyFacade=JSON.parse(await readFile(new URL("../app/src/main/assets/models/environment/residential-balcony-stack-kit.gltf",import.meta.url),"utf8"));
+const fiveStoreyHeight=Math.max(...fiveStoreyFacade.accessors.filter(accessor=>accessor.max?.length===3).map(accessor=>accessor.max[1]));
+assert.ok(fiveStoreyHeight>=13&&fiveStoreyHeight<=14,"five-storey facade kit must retain human-scale 13–14 m height");
+const towerFacade=JSON.parse(await readFile(new URL("../app/src/main/assets/models/environment/sixteen-storey-tower-facade-grid.gltf",import.meta.url),"utf8"));
+const towerFacadeHeight=Math.max(...towerFacade.accessors.filter(accessor=>accessor.max?.length===3).map(accessor=>accessor.max[1]));
+assert.ok(towerFacadeHeight>=43&&towerFacadeHeight<=45,"sixteen-storey facade kit must retain human-scale 43–45 m height");
+const slabBalconies=facadeMetadata["models/environment/residential-balcony-stack-kit.gltf"].placements.slice(8,16);
+assert.ok(slabBalconies.every(item=>item.scale?.every(value=>value===.98)),
+          "balcony modules on the 30 m slabs must use a uniform fit scale");
+assert.ok(Math.min(...slabBalconies.slice(0,4).map(item=>item.position[0]))-3.724>=-79&&
+          Math.max(...slabBalconies.slice(0,4).map(item=>item.position[0]))+3.724<=-49,
+          "west slab balcony modules must fit inside its 30 m facade");
+assert.ok(Math.min(...slabBalconies.slice(4,8).map(item=>item.position[0]))-3.724>=80&&
+          Math.max(...slabBalconies.slice(4,8).map(item=>item.position[0]))+3.724<=110,
+          "east slab balcony modules must fit inside its 30 m facade");
+const schoolBoards=facadeMetadata["models/environment/school-blackboard.gltf"].placements;
+assert.ok(schoolBoards.every(item=>Math.abs(Math.abs(item.position[0])-20.8)<1e-9&&item.position[2]===-410),
+          "school blackboards must sit on the side walls rather than overlap the rear locker bank");
+const schoolDesks=facadeMetadata["models/environment/school-desk.gltf"].placements;
+assert.ok(schoolDesks.every(item=>item.position[2]<-400&&item.position[2]>-421),
+          "school desks must be inside the outer-estate school footprint, not floating on the boulevard");
+const stairBench=facadeMetadata["models/environment/apartment-stairwell-bench.gltf"].placements;
+assert.ok(stairBench.every(item=>item.position[2]<-315&&item.position[2]>-329),
+          "apartment stairwell props must be inside the outer-estate residential slab");
+placementWorld.dispose();
 player.dispose();world.dispose();
+assert.equal(scene.getObjectByName("chernobyl-npp-distant-ground"),undefined,"world disposal must remove the remote NPP ground patch");
+assert.ok(nppGroundGeometryDisposed,"world disposal must release the remote NPP ground geometry");
+assert.ok(nppGroundMaterialDisposed,"world disposal must release the remote NPP ground material");
+assert.equal(world.powerPlant,null,"world disposal must clear the remote NPP group reference");
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, KTX2 material overrides and optional-asset startup fallback: PASS");

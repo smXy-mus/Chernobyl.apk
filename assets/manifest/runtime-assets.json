@@ -1,5 +1,5 @@
 {
-  "version": 54,
+  "version": 55,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3491,7 +3491,77 @@
       ],
       "license": "CC0-1.0",
       "author": "MP",
-      "source": "Poly Haven CC0 model: https://polyhaven.com/a/old_tyre"
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/old_tyre",
+      "instances": [
+        {
+          "position": [
+            278,
+            0,
+            -244
+          ],
+          "rotation": [
+            0,
+            0.35,
+            0
+          ],
+          "scale": [
+            0.141667,
+            0.141667,
+            0.141667
+          ]
+        },
+        {
+          "position": [
+            298,
+            0,
+            -244
+          ],
+          "rotation": [
+            0,
+            1.8,
+            0
+          ],
+          "scale": [
+            0.141667,
+            0.141667,
+            0.141667
+          ]
+        },
+        {
+          "position": [
+            315,
+            0,
+            -258
+          ],
+          "rotation": [
+            0,
+            2.9,
+            0
+          ],
+          "scale": [
+            0.141667,
+            0.141667,
+            0.141667
+          ]
+        },
+        {
+          "position": [
+            306,
+            0,
+            -300
+          ],
+          "rotation": [
+            0,
+            4.1,
+            0
+          ],
+          "scale": [
+            0.141667,
+            0.141667,
+            0.141667
+          ]
+        }
+      ]
     },
     "models/polyhaven/metal_trash_can.glb": {
       "required": false,

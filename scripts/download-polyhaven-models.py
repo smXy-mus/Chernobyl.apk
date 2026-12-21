@@ -26,7 +26,18 @@ MAX_DOWNLOAD = 64 * 1024 * 1024
 
 # Verified Poly Haven model slugs (case-sensitive where the catalogue uses capitals).
 # Only compact environment, vegetation and ordinary furnishing models are included.
-REQUIRED_ASSET_IDS = {"dead_tree_trunk", "dry_branches_medium_01", "dead_quiver_branch_01"}
+REQUIRED_ASSET_IDS = {"dead_tree_trunk", "dry_branches_medium_01", "dead_quiver_branch_01", "industrial_storage_cart", "portable_generator", "plastic_crate_02", "wooden_ladder", "tool_cart", "metal_office_desk"}
+
+# Poly Haven files_hash pins the complete source asset revision. If an upstream
+# pack changes, fail this asset instead of silently replacing the game asset.
+PINNED_FILES_HASH = {
+    "industrial_storage_cart": "d2b1ec4d992c8396e8ca8d13622099c97d3209cb",
+    "portable_generator": "4ea064acd90f178f248c29e92bd80d653a7533af",
+    "plastic_crate_02": "737f7e99fed3ca816db75495d979d5258ffba7a0",
+    "wooden_ladder": "1eb972069ef0ca5548d764c37713e44e5b9d665b",
+    "tool_cart": "ffd5240692136646c8dd6bb237aa08ec8410d805",
+    "metal_office_desk": "13ee4406fb7e01400933d6fb6fc0a852faebe799",
+}
 
 ASSETS = [
     {"id": "SchoolChair_01", "zone": "zone-estate", "position": [-4, 0, -370], "target": "school-classroom-furniture", "size": 0.85},
@@ -44,6 +55,12 @@ ASSETS = [
     {"id": "modular_street_seating", "zone": "zone-start", "position": [18, 0, -24], "target": "pripyat-park-furniture", "size": 1.8},
     {"id": "mounted_fluorescent_lights", "zone": "zone-estate", "position": [0, 2.8, -372], "target": "school-corridor-lighting", "size": 1.2},
     {"id": "plastic_crate_01", "zone": "zone-village", "position": [-246, 0, 242], "target": "village-yard-storage", "size": 0.6},
+    {"id": "industrial_storage_cart", "zone": "zone-industrial", "position": [256, 0, -252], "target": "industrial-workshop-storage-cart", "size": 1.6},
+    {"id": "portable_generator", "zone": "zone-industrial", "position": [264, 0, -258], "target": "industrial-yard-portable-generator", "size": 0.82},
+    {"id": "plastic_crate_02", "zone": "zone-village", "position": [-248, 0, 245], "target": "village-yard-plastic-crate-02", "size": 0.5},
+    {"id": "wooden_ladder", "zone": "zone-estate", "position": [7, 0, -372], "target": "school-maintenance-ladder", "size": 1.3},
+    {"id": "tool_cart", "zone": "zone-industrial", "position": [271, 0, -247], "target": "industrial-workshop-tool-cart", "size": 1.3},
+    {"id": "metal_office_desk", "zone": "zone-industrial", "position": [259, 0, -260], "target": "industrial-workshop-office-desk", "size": 2.0},
 ]
 
 def request_bytes(url):
@@ -115,6 +132,13 @@ def main():
             relative = output.relative_to(APP_ASSETS).as_posix()
             try:
                 info = request_json(f"https://api.polyhaven.com/info/{asset_id}")
+                expected_files_hash = PINNED_FILES_HASH.get(asset_id)
+                actual_files_hash = str(info.get("files_hash") or "").lower()
+                if expected_files_hash and actual_files_hash != expected_files_hash:
+                    raise RuntimeError(
+                        f"{asset_id}: Poly Haven source revision changed; "
+                        f"expected {expected_files_hash}, got {actual_files_hash or 'missing'}"
+                    )
                 if int(info.get("type", -1)) != 2:
                     skipped.append(f"{asset_id}: API record is not a model")
                     continue
@@ -196,6 +220,7 @@ def main():
                     "license": "CC0-1.0",
                     "author": author,
                     "source": f"Poly Haven CC0 model: https://polyhaven.com/a/{asset_id}",
+                    "sourceRevision": actual_files_hash or None,
                 }
                 added += 1
                 added_ids.add(asset_id)

@@ -45,15 +45,38 @@ export class CombatSystem {
   }
   spawn(position,type="stalker"){
     if(this.disposed)return null;const cfg=ENEMY_TYPES[type]||ENEMY_TYPES.stalker,group=new THREE.Group(),s=cfg.scale;
-    const bodyMat=new THREE.MeshStandardMaterial({color:cfg.body,roughness:1}),headMat=new THREE.MeshStandardMaterial({color:cfg.head,roughness:1}),limbMat=new THREE.MeshStandardMaterial({color:cfg.body,roughness:1});
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(.28*s,.24*s,.76*s,8),bodyMat);body.position.y=.78*s;body.castShadow=true;body.userData.enemyRoot=group;group.add(body);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.19*s,8,6),headMat);head.position.set(0,1.35*s,-.015);head.castShadow=true;head.userData.enemyRoot=group;group.add(head);
-    const limbs=[];
-    const limbGeo=new THREE.CylinderGeometry(.075*s,.09*s,.42*s,6);
-    for(let side of [-1,1])for(let row=0;row<2;row++){const pivot=new THREE.Group();pivot.position.set(side*.16*s,row===0?.95*s:.42*s,0);const limb=new THREE.Mesh(limbGeo,limbMat);limb.position.y=-.2*s;limb.castShadow=true;limb.userData.enemyRoot=group;pivot.add(limb);group.add(pivot);limbs.push({pivot,side,row});}
-    if(type==="brute"){const shoulderGeo=new THREE.SphereGeometry(.24*s,7,5);for(let side of [-1,1]){const shoulder=new THREE.Mesh(shoulderGeo,bodyMat);shoulder.position.set(side*.34*s,1.05*s,0);group.add(shoulder);}}
+    const skin=new THREE.MeshStandardMaterial({color:cfg.body,roughness:.96,metalness:.01});
+    const hide=new THREE.MeshStandardMaterial({color:cfg.head,roughness:.9,metalness:.02});
+    const shadow=new THREE.MeshStandardMaterial({color:0x20251f,roughness:1});
+    const sick=new THREE.MeshStandardMaterial({color:0x89916a,roughness:.55,emissive:0x252d17,emissiveIntensity:.35});
+    const make=(geo,mat,pos,scale,rot)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=false;m.userData.enemyRoot=group;group.add(m);return m;};
+    const crawler=type==="crawler",wide=type==="brute"?1.22:type==="mutant"?1.08:1;
+    const body=make(new THREE.SphereGeometry(.34*s,10,8),skin,[0,crawler?.48*s:.82*s,0],[wide, crawler?.78:1.42, .72]);
+    make(new THREE.SphereGeometry(.29*s,9,7),hide,[0,crawler?.68*s:1.04*s,-.11*s],[1.08,.88,.82]);
+    make(new THREE.CylinderGeometry(.12*s,.17*s,.22*s,7),skin,[0,crawler?.83*s:1.22*s,-.06*s],null,[.16,0,0]);
+    const head=make(new THREE.SphereGeometry(.205*s,10,8),hide,[0,crawler?.91*s:1.43*s,-.14*s],[.94,1.12,.9]);
+    make(new THREE.SphereGeometry(.14*s,8,6),shadow,[0,crawler?.84*s:1.35*s,-.29*s],[.95,.55,.55]);
+    for(const side of [-1,1]){
+      make(new THREE.SphereGeometry(.055*s,7,5),sick,[side*.105*s,crawler?.94*s:1.47*s,-.31*s],[1,.8,.55]);
+      make(new THREE.SphereGeometry(.13*s,8,6),skin,[side*.31*s,crawler?.61*s:1.03*s,0],[1.2,1.18,1.05]);
+      if(type==="brute")make(new THREE.SphereGeometry(.22*s,8,6),hide,[side*.39*s,1.13*s,.01],[1.25,1.08,1.15]);
+    }
+    const limbs=[],armLength=crawler?.32:.52,legLength=crawler?.3:.48;
+    for(const side of [-1,1])for(let row=0;row<2;row++){
+      const pivot=new THREE.Group();pivot.position.set(side*(row===0?.27:.16)*s,crawler?(row===0?.54:.28)*s:(row===0?.91:.43)*s,row===0?-.015:.02);group.add(pivot);
+      const len=row===0?armLength:legLength,thick=(type==="brute"?.13:.085)*s;
+      const limb=new THREE.Mesh(new THREE.CapsuleGeometry(thick,len,2,6),skin);limb.position.y=-len*.48;limb.castShadow=true;limb.userData.enemyRoot=group;pivot.add(limb);
+      if(row===0){const joint=new THREE.Mesh(new THREE.SphereGeometry(thick*1.12,7,5),hide);joint.position.y=-len*.83;joint.castShadow=true;joint.userData.enemyRoot=group;pivot.add(joint);
+        for(let claw=0;claw<2;claw++){const tip=new THREE.Mesh(new THREE.ConeGeometry(.025*s,.13*s,5),shadow);tip.position.set((claw-.5)*.065*s,-len*.98,-.025*s);tip.rotation.x=Math.PI;tip.castShadow=true;tip.userData.enemyRoot=group;pivot.add(tip);}
+      }
+      limbs.push({pivot,side,row});
+    }
+    if(type==="mutant"||type==="brute"){
+      const spine=make(new THREE.ConeGeometry(.09*s,.32*s,6),shadow,[0,1.02*s,.22*s],[1,1.25,1],[Math.PI,0,0]);
+      spine.rotation.x=Math.PI;
+    }
     group.position.copy(position);this.scene.add(group);
-    const enemy={group,body,head,limbs,hp:cfg.hp,maxHp:cfg.hp,speed:cfg.speed,damage:cfg.damage,range:cfg.range,attackCd:cfg.attack,attackTimer:rand(.3,1.1),alert:false,dead:false,type,phase:rand(0,Math.PI*2),stun:0,attackWindup:0,walkBlend:0,corpseTimer:0};
+    const enemy={group,body,head,limbs,hp:cfg.hp,maxHp:cfg.hp,speed:cfg.speed,damage:cfg.damage,range:cfg.range,attackCd:cfg.attack,attackTimer:rand(.3,1.1),alert:false,dead:false,type,phase:rand(0,Math.PI*2),stun:0,attackWindup:0,walkBlend:0,corpseTimer:0,lastVocalAt:-10};
     this.enemies.push(enemy);return enemy;
   }
   _validSpawn(x,z,minDistance=18,maxDistance=46){
@@ -88,16 +111,16 @@ export class CombatSystem {
       for(const e of this.enemies)if(e.hp>0)meshes.push(e.body,e.head);
       const hits=this.raycaster.intersectObjects(meshes,false);if(!hits.length)continue;
       const root=hits[0].object.userData.enemyRoot,enemy=this.enemies.find(e=>e.group===root);if(!enemy||enemy.hp<=0)continue;
-      enemy.hp=Math.max(0,enemy.hp-data.damage);enemy.alert=true;enemy.stun=Math.max(enemy.stun,.12);this.stats.hits++;hitAny=true;this.hitMarkerValue=.12;this.ui.hitMarker?.();
+      enemy.hp=Math.max(0,enemy.hp-data.damage);enemy.alert=true;enemy.stun=Math.max(enemy.stun,.12);if(this.elapsed-enemy.lastVocalAt>.32){this.audio?.playEnemyReact?.(enemy.type,enemy.hp<=0);enemy.lastVocalAt=this.elapsed;}this.stats.hits++;hitAny=true;this.hitMarkerValue=.12;this.ui.hitMarker?.();
       if(enemy.hp===0){enemy.dead=true;this.stats.kills++;this.killMarkerValue=.25;this.ui.killMarker?.();}
     }
-    this.shakeValue=Math.min(1,this.shakeValue+data.recoil);this.weaponKick=Math.min(.18,(this.weaponKick||0)+data.recoil);this.audio?.playInteraction(true);this._updateHud();return true;
+    this.shakeValue=Math.min(1,this.shakeValue+data.recoil);this.weaponKick=Math.min(.18,(this.weaponKick||0)+data.recoil);this.audio?.playWeaponShot?.(this.weaponId);this._updateHud();return true;
   }
-  reload(){if(this.disposed||this.reloadLeft>0)return false;const a=this.weapons[this.weaponId],d=WEAPONS[this.weaponId],need=d.magSize-a.mag;if(need<=0||a.reserve<=0)return false;this.reloadLeft=d.reload;this._reloadPending=Math.min(need,a.reserve);this._updateHud();return true;}
+  reload(){if(this.disposed||this.reloadLeft>0)return false;const a=this.weapons[this.weaponId],d=WEAPONS[this.weaponId],need=d.magSize-a.mag;if(need<=0||a.reserve<=0)return false;this.reloadLeft=d.reload;this._reloadPending=Math.min(need,a.reserve);this.audio?.playReload?.(this.weaponId);this._updateHud();return true;}
   switchWeapon(){
     const ids=Object.keys(WEAPONS),start=ids.indexOf(this.weaponId);let next=this.weaponId;
     for(let i=1;i<=ids.length;i++){const candidate=ids[(start+i)%ids.length];if(this.weapons[candidate].unlocked){next=candidate;break;}}
-    if(next===this.weaponId)return next;this.weaponId=next;this.reloadLeft=0;this._setWeaponVisual();this._updateHud();this.ui.weaponChanged?.(this.weaponId);return next;
+    if(next===this.weaponId)return next;this.weaponId=next;this.reloadLeft=0;this.audio?.playWeaponSwitch?.();this._setWeaponVisual();this._updateHud();this.ui.weaponChanged?.(this.weaponId);return next;
   }
   addAmmo(amount,weapon=this.weaponId){if(!this.weapons[weapon])return false;this.weapons[weapon].reserve+=Math.max(0,Math.floor(amount));this._updateHud();return true;}
   _collectPickups(step){

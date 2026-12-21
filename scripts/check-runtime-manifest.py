@@ -197,6 +197,24 @@ def validate_polyhaven_physical_scale(url, metadata, document):
             f"Poly Haven model has implausible physical size {largest:.3f} m "
             f"(dimensions {[round(value, 3) for value in dimensions]}): {url}"
         )
+    if url.endswith(("plastic_monobloc_chair_01.glb", "plastic_crate_01.glb")):
+        position = metadata.get("position")
+        if not isinstance(position, list) or len(position) != 3:
+            raise SystemExit(f"Village roadside prop lacks a 3D position: {url}")
+        world_min_x = float(position[0]) + lower[0] * float(scale[0])
+        world_max_x = float(position[0]) + upper[0] * float(scale[0])
+        world_min_z = float(position[2]) + lower[2] * float(scale[2])
+        world_max_z = float(position[2]) + upper[2] * float(scale[2])
+        lane = (-253.0, -247.0, 162.5, 307.5)
+        overlaps_lane = (
+            world_min_x < lane[1] and world_max_x > lane[0] and
+            world_min_z < lane[3] and world_max_z > lane[2]
+        )
+        if overlaps_lane:
+            raise SystemExit(
+                f"Village prop blocks the 6 m main lane after scale/placement: {url} "
+                f"[{world_min_x:.2f}, {world_max_x:.2f}, {world_min_z:.2f}, {world_max_z:.2f}]"
+            )
     print(f"Physical scale: {url} -> {[round(value, 2) for value in dimensions]} m")
 
 

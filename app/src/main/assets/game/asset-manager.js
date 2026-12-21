@@ -491,6 +491,13 @@
       return data;
     });
   }
+  function retainZoneAsset(id, zoneId) {
+    if (!zoneId) return false;
+    activeZones.add(zoneId);
+    var item = memory.get(id);
+    if (item && item.zones) item.zones.add(zoneId);
+    return !!item;
+  }
   function preloadZone(id) {
     if (!initialized) return Promise.reject(error("NOT_INIT", "AssetManager.init() ещё не вызван."));
     activeZones.add(id);
@@ -544,7 +551,7 @@
     return Promise.all(tasks);
   }
   var AssetManager = {
-    init: init, get: get, preloadZone: preloadZone, getProgress: getProgress,
+    init: init, get: get, preloadZone: preloadZone, retainZoneAsset: retainZoneAsset, getProgress: getProgress,
     clearCache: clearCache, releaseZone: releaseZone,
     setSimulateOffline: function (value) { options.simulateOffline = !!value; },
     estimateBytes: estimate,

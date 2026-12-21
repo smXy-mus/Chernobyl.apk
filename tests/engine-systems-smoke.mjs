@@ -607,6 +607,15 @@ assert.ok(fiveStoreyHeight>=13&&fiveStoreyHeight<=14,"five-storey facade kit mus
 const towerFacade=JSON.parse(await readFile(new URL("../app/src/main/assets/models/environment/sixteen-storey-tower-facade-grid.gltf",import.meta.url),"utf8"));
 const towerFacadeHeight=Math.max(...towerFacade.accessors.filter(accessor=>accessor.max?.length===3).map(accessor=>accessor.max[1]));
 assert.ok(towerFacadeHeight>=43&&towerFacadeHeight<=45,"sixteen-storey facade kit must retain human-scale 43–45 m height");
+const slabBalconies=facadeMetadata["models/environment/residential-balcony-stack-kit.gltf"].placements.slice(8,16);
+assert.ok(slabBalconies.every(item=>item.scale?.every(value=>value===.98)),
+          "balcony modules on the 30 m slabs must use a uniform fit scale");
+assert.ok(Math.min(...slabBalconies.slice(0,4).map(item=>item.position[0]))-3.724>=-79&&
+          Math.max(...slabBalconies.slice(0,4).map(item=>item.position[0]))+3.724<=-49,
+          "west slab balcony modules must fit inside its 30 m facade");
+assert.ok(Math.min(...slabBalconies.slice(4,8).map(item=>item.position[0]))-3.724>=80&&
+          Math.max(...slabBalconies.slice(4,8).map(item=>item.position[0]))+3.724<=110,
+          "east slab balcony modules must fit inside its 30 m facade");
 const schoolDesks=facadeMetadata["models/environment/school-desk.gltf"].placements;
 assert.ok(schoolDesks.every(item=>item.position[2]<-400&&item.position[2]>-421),
           "school desks must be inside the outer-estate school footprint, not floating on the boulevard");

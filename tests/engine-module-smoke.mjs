@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { FixedLoop } from "../app/src/main/assets/game/engine/core/loop.js";
 import { QUALITY_PRESETS, getRenderSize } from "../app/src/main/assets/game/engine/core/quality.js";
 import { AudioMixer } from "../app/src/main/assets/game/engine/audio/audio-mixer.js";
 globalThis.window = { AssetManager: {} };
@@ -39,6 +41,29 @@ for (const [id, dimensions] of Object.entries(expected)) {
   assert.deepEqual([size.width,size.height],dimensions,id+" render target does not match the approved resolution");
 }
 console.log("Engine module graph, KTX2 extension detection and quality pixel budgets: PASS");
+globalThis.requestAnimationFrame = () => 1;
+globalThis.cancelAnimationFrame = () => {};
+let updateCount = 0, renderCount = 0;
+const pacedLoop = new FixedLoop({
+  hz: 60,
+  renderHz: 30,
+  update: () => updateCount++,
+  render: () => renderCount++
+});
+pacedLoop.start();
+for (const timestamp of [1, 17, 34, 50, 67, 84, 101]) pacedLoop.frame(timestamp);
+pacedLoop.stop();
+assert.equal(renderCount, 4, "30 Hz render pacing should render four times across the 100 ms sample");
+assert.equal(updateCount, 5, "render pacing must preserve the fixed 60 Hz simulation updates");
+const activeHtml = await readFile(new URL("../app/src/main/assets/index.html", import.meta.url), "utf8");
+const actionButtons = [...activeHtml.matchAll(/<button[^>]*data-action="([^"]+)"[^>]*>([\\s\\S]*?)<\\/button>/g)];
+assert.equal(actionButtons.length, 10, "all ten touch actions must remain available");
+for (const [, action, markup] of actionButtons) {
+  assert.ok(markup.includes("<svg"), action + " touch action is missing its icon");
+  assert.ok(markup.includes("control-label"), action + " touch action is missing its readable label");
+}
+console.log("Mobile render pacing and touch-action icon coverage: PASS");
+
 const decodedAudioIds = [];
 const createdSources = [];
 class FakeAudioContext {

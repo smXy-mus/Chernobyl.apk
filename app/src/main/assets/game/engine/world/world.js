@@ -460,7 +460,7 @@ export class World {
       {id:"fairground",name:"Парк аттракционов",position:[21,0,-48]},
       {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
       {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]},
-      {id:"chernobyl-npp-unit-4",name:"Четвёртый энергоблок ЧАЭС",position:[360,0,430]}
+      {id:"chernobyl-npp-unit-4",name:"Четвёртый энергоблок ЧАЭС",position:[500,0,560]}
     ];
   }
   _buildDistantPowerPlant(){
@@ -468,7 +468,7 @@ export class World {
     // city footprint so it reads as a distant skyline landmark, not a nearby level prop.
     const group=new THREE.Group();
     group.name="chernobyl-npp-distant-silhouette";
-    group.position.set(360,0,430);
+    group.position.set(500,0,560);
     const shellMat=new THREE.MeshStandardMaterial({color:0x858d86,metalness:.28,roughness:.82,fog:false});
     const concreteMat=new THREE.MeshStandardMaterial({color:0x656f68,roughness:.94,fog:false});
     const roofMat=new THREE.MeshStandardMaterial({color:0x737d75,metalness:.16,roughness:.88,fog:false});

@@ -114,6 +114,7 @@ export class CombatSystem {
       enemy.hp=Math.max(0,enemy.hp-data.damage);enemy.alert=true;enemy.stun=Math.max(enemy.stun,.12);if(this.elapsed-enemy.lastVocalAt>.32){this.audio?.playEnemyReact?.(enemy.type,enemy.hp<=0);enemy.lastVocalAt=this.elapsed;}this.stats.hits++;hitAny=true;this.hitMarkerValue=.12;this.ui.hitMarker?.();
       if(enemy.hp===0){enemy.dead=true;this.audio?.playEnemyDeath?.(enemy.type);this.stats.kills++;this.killMarkerValue=.25;this.ui.killMarker?.();}
     }
+    if(hitAny)this.audio?.playEnemyImpact?.(this.enemies.find(e=>e.hp>0&&e.alert)?.type||"stalker");
     this.shakeValue=Math.min(1,this.shakeValue+data.recoil);this.weaponKick=Math.min(.18,(this.weaponKick||0)+data.recoil);this.audio?.playWeaponShot?.(this.weaponId);this._updateHud();return true;
   }
   reload(){if(this.disposed||this.reloadLeft>0)return false;const a=this.weapons[this.weaponId],d=WEAPONS[this.weaponId],need=d.magSize-a.mag;if(need<=0||a.reserve<=0)return false;this.reloadLeft=d.reload;this._reloadPending=Math.min(need,a.reserve);this.audio?.playReload?.(this.weaponId);this._updateHud();return true;}

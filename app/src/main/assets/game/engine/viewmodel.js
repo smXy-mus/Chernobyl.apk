@@ -79,8 +79,6 @@ export class ViewModel {
         box(rubber,[.13,.17,.055],[0,-.015,L*.17]);
       }else if(this.weaponId==="shotgun"){
         box(polymer,[.15,.12,.27],[0,-.02,-L*.7]);
-        box(worn,[.035,.025,.2],[0,.1,-L*.69]);
-        box(dark,[.025,.025,.24],[.1,-.02,-L*.69]);
       }else{
         box(polymer,[.11,.12,.18],[0,-.08,-L*.66]);
         box(rubber,[.12,.035,.13],[0,-.08,-L*.73]);

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'status=$?; echo "Project contract failed at line ${LINENO}: ${BASH_COMMAND} (exit ${status})" >&2' ERR
 MANIFEST="app/src/main/AndroidManifest.xml"
 BUILD="app/build.gradle"
 ACTIVITY="app/src/main/java/com/mira/chernobyl/MainActivity.java"

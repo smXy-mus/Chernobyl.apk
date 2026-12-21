@@ -66,6 +66,7 @@ export class World {
     this._buildExpandedDistricts();
     this.powerPlant=this._buildDistantPowerPlant();
     this._mergeStaticGeometry();
+    this._mergeStaticInstances();
   }
   _mergeStaticGeometry(){
     // Static procedural meshes are merged by spatial cell + material. This keeps
@@ -86,7 +87,7 @@ export class World {
     let sourceCount=0,mergedCount=0;
     const candidates=[];
     this.scene.traverse(mesh=>{
-      if(mesh.type!=="Mesh"||mesh.isInstancedMesh||mesh===this.contactShadow||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
+      if(mesh.type!=="Mesh"||mesh.isInstancedMesh||mesh===this.contactShadow||mesh.name==="chernobyl-reactor-4-new-safe-confinement"||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
       if(interactive.has(mesh)||Object.keys(mesh.userData||{}).length>0||mesh.isSkinnedMesh||mesh.morphTargetInfluences)return;
       if(mesh.material.transparent||mesh.material.opacity<1||mesh.material.wireframe||mesh.material.clippingPlanes)return;
       let ancestor=mesh.parent,skip=false;
@@ -145,6 +146,94 @@ export class World {
     }
     this.staticBatchStats={sourceMeshes:sourceCount,batches:mergedCount,candidates:candidates.length};
     console.info("[World] static geometry batching:",sourceCount,"meshes →",mergedCount,"spatial/material batches");
+  }
+  _mergeStaticInstances(){
+    // Expand static instance transforms into spatially batched geometry. This
+    // preserves every prop placement while avoiding one draw call per InstancedMesh.
+    // Animated billboards and per-district vegetation LOD groups stay instanced.
+    this.scene.updateMatrixWorld(true);
+    const lodLevels=new Set();
+    for(const group of this.lodGroups)for(const level of group.levels)lodLevels.add(level);
+    const batches=new Map(),sources=[],materialVariants=new Map();
+    const localMatrix=new THREE.Matrix4(),worldMatrix=new THREE.Matrix4(),instanceColor=new THREE.Color();
+    const addGeometry=(source,index)=>{
+      const geometry=source.geometry.clone();
+      source.getMatrixAt(index,localMatrix);
+      worldMatrix.multiplyMatrices(source.matrixWorld,localMatrix);
+      geometry.applyMatrix4(worldMatrix);
+      if(source.instanceColor){
+        const count=geometry.attributes.position.count;
+        const colors=new Float32Array(count*3);
+        source.getColorAt(index,instanceColor);
+        const base=geometry.attributes.color;
+        for(let vertex=0;vertex<count;vertex++){
+          const offset=vertex*3;
+          colors[offset]=instanceColor.r*(base?base.getX(vertex):1);
+          colors[offset+1]=instanceColor.g*(base?base.getY(vertex):1);
+          colors[offset+2]=instanceColor.b*(base?base.getZ(vertex):1);
+        }
+        geometry.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+      }
+      geometry.computeBoundingSphere();
+      const center=geometry.boundingSphere.center;
+      const cellX=Math.floor(center.x/192),cellZ=Math.floor(center.z/192);
+      let material=source.material;
+      if(source.instanceColor){
+        let variant=materialVariants.get(material.uuid);
+        if(!variant){variant=material.clone();variant.vertexColors=true;variant.needsUpdate=true;materialVariants.set(material.uuid,variant);}
+        material=variant;
+      }
+      const signature=Object.keys(geometry.attributes).sort().map(name=>{
+        const attribute=geometry.attributes[name];
+        return name+":"+attribute.itemSize+":"+attribute.normalized+":"+attribute.array.constructor.name;
+      }).join(",")+(geometry.index?"|indexed":"|unindexed");
+      const key=cellX+":"+cellZ+":"+material.uuid+":"+signature+":"+source.renderOrder;
+      let batch=batches.get(key);
+      if(!batch){batch={cellX,cellZ,material,renderOrder:source.renderOrder,geometries:[],castShadow:false,receiveShadow:false};batches.set(key,batch);}
+      batch.geometries.push(geometry);
+      batch.castShadow=batch.castShadow||source.castShadow;
+      batch.receiveShadow=batch.receiveShadow||source.receiveShadow;
+    };
+    this.scene.traverse(source=>{
+      if(source.type!=="Mesh"||!source.isInstancedMesh||source===this.billboardMesh||!source.geometry||!source.material||Array.isArray(source.material)||!source.count)return;
+      if(Object.keys(source.userData||{}).length>0||source.name==="railway-track-beds"||source.name==="railway-rails")return;
+      if(source.material.transparent||source.material.opacity<1||source.material.wireframe||source.material.clippingPlanes)return;
+      let ancestor=source.parent,skip=false;
+      while(ancestor&&ancestor!==this.scene){
+        if(!ancestor.visible||ancestor.userData?.levels||lodLevels.has(ancestor)){skip=true;break;}
+        ancestor=ancestor.parent;
+      }
+      if(skip||!source.visible)return;
+      source.updateWorldMatrix(true,false);
+      sources.push(source);
+    });
+    let expandedInstances=0,mergedBatches=0;
+    for(const source of sources){
+      for(let index=0;index<source.count;index++){addGeometry(source,index);expandedInstances++;}
+    }
+    for(const batch of batches.values()){
+      let geometry=null;
+      if(batch.geometries.length===1)geometry=batch.geometries[0];
+      else{
+        try{geometry=mergeGeometries(batch.geometries,false);}catch(error){console.warn("[World] instance geometry batch merge failed",error);}
+      }
+      if(!geometry){
+        for(const part of batch.geometries){
+          const mesh=new THREE.Mesh(part,batch.material);
+          mesh.name="static-instance-fallback-"+batch.cellX+"-"+batch.cellZ;
+          mesh.castShadow=batch.castShadow;mesh.receiveShadow=batch.receiveShadow;this.scene.add(mesh);
+        }
+        continue;
+      }
+      const mesh=new THREE.Mesh(geometry,batch.material);
+      mesh.name="static-instance-batch-"+batch.cellX+"-"+batch.cellZ+"-"+(++mergedBatches);
+      mesh.castShadow=batch.castShadow;mesh.receiveShadow=batch.receiveShadow;
+      mesh.renderOrder=batch.renderOrder;mesh.frustumCulled=true;this.scene.add(mesh);
+      if(batch.geometries.length>1)batch.geometries.forEach(part=>part.dispose());
+    }
+    for(const source of sources)source.visible=false;
+    this.staticInstanceStats={sourceMeshes:sources.length,expandedInstances, batches:mergedBatches};
+    console.info("[World] static instance batching:",sources.length,"InstancedMesh objects /",expandedInstances,"instances →",mergedBatches,"batches");
   }
   getGeometry(key,factory){if(!this.geometryCache.has(key))this.geometryCache.set(key,factory());return this.geometryCache.get(key);}
   getSurfaceAt(x,z){

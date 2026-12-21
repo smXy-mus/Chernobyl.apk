@@ -11,7 +11,7 @@
 
 ## 1. Подготовить игровые файлы
 
-Скачай ZIP репозитория с GitHub и распакуй его, например, в `C:\\CHERNOBYL_BUILD`. Открой PowerShell именно в корневой папке проекта — там, где находятся `settings.gradle`, `scripts` и `app`.
+Скачай ZIP репозитория с GitHub и распакуй его, например, в `C:\CHERNOBYL_BUILD`. Открой PowerShell именно в корневой папке проекта — там, где находятся `settings.gradle`, `scripts` и `app`.
 
 Проверь Python:
 
@@ -25,19 +25,19 @@ py --version
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-.\\scripts\\download-three-addons.ps1
-py scripts\\build-original-assets.py --models-only
-py scripts\\build-asset-manifest.py
+.\scripts\download-three-addons.ps1
+py scripts\build-original-assets.py --models-only
+py scripts\build-asset-manifest.py
 ```
 
-Скрипт загрузки помещает Three.js r160 и необходимые загрузчики/декодеры в `app\\src\\main\\assets\\lib`. Генератор создаёт проектные модели, а генератор манифеста обновляет список локальных ресурсов. Эти команды нужно выполнять из корня репозитория, а не из папки `assets`.
+Скрипт загрузки помещает Three.js r160 и необходимые загрузчики/декодеры в `app\src\main\assets\lib`. Генератор создаёт проектные модели, а генератор манифеста обновляет список локальных ресурсов. Эти команды нужно выполнять из корня репозитория, а не из папки `assets`.
 
 ## 2. Запустить локальный сервер
 
 В том же PowerShell перейди в папку, где лежит игровой `index.html`, и запусти сервер:
 
 ```powershell
-Set-Location .\\app\\src\\main\\assets
+Set-Location .\app\src\main\assets
 py -m http.server 8000
 ```
 
@@ -61,12 +61,12 @@ http://localhost:8000/
 
 ## Если игра не открывается
 
-- **404 для `game/game.js` или `manifest.js`:** сервер запущен не из `app\\src\\main\\assets`. Останови его, перейди в нужную папку и запусти снова.
-- **404 для `three.module.js` или модулей в `lib/three`:** вернись в корень репозитория и повтори команду `.\\scripts\\download-three-addons.ps1` без начального пробела, то есть: `.\\scripts\\download-three-addons.ps1`.
+- **404 для `game/game.js` или `manifest.js`:** сервер запущен не из `app\src\main\assets`. Останови его, перейди в нужную папку и запусти снова.
+- **404 для `three.module.js` или модулей в `lib/three`:** вернись в корень репозитория и повтори команду `.\scripts\download-three-addons.ps1` без начального пробела, то есть: `.\scripts\download-three-addons.ps1`.
 - **Ошибка манифеста или отсутствующих моделей:** из корня репозитория повтори:
   ```powershell
-  py scripts\\build-original-assets.py --models-only
-  py scripts\\build-asset-manifest.py
+  py scripts\build-original-assets.py --models-only
+  py scripts\build-asset-manifest.py
   ```
 - **Белый экран или WebGL2 недоступен:** обнови браузер и проверь поддержку WebGL2 в нём. Открой DevTools клавишей F12 и посмотри вкладку Console — там будет причина ошибки загрузки или запуска.
 - **Порт 8000 уже занят:** запусти сервер на другом порту, например `py -m http.server 8080`, и открой `http://localhost:8080/`.

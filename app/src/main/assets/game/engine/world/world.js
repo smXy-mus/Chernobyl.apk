@@ -43,7 +43,7 @@ function transformCollider(node,meta){
 export class World {
   constructor({scene,renderer,assetRuntime=window.AssetRuntime,manifest=window.ASSET_MANIFEST,quality={id:"low",farLod:68,particles:0.5,textureScale:0.5}}){
     this.scene=scene;this.renderer=renderer;this.runtime=assetRuntime;this.manifest=manifest||{zones:[]};this.quality=quality;this.defaultEnvironment=scene.environment;this.geometryCache=new Map();this.textureCache=new Map();this.zones=new Map();this.activeZone=null;this.zoneLoading=new Set();this.zoneStreamTimer=0;
-    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.queryStamp=0;this.zoneRetryAttempts=new Map();this.zoneRetryAfter=new Map();this.lodObjects=[];this.lodGroups=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;this.lodUpdateTimer=0;this.lodUpdateInterval=.15;this.shadowUpdateTimer=0;this.shadowUpdateInterval=.05;this.shadowCameraFocus=new THREE.Vector3();this.shadowCameraDirection=new THREE.Vector3();this.shadowCameraInitialized=false;
+    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.queryStamp=0;this.zoneRetryAttempts=new Map();this.zoneRetryAfter=new Map();this.lodObjects=[];this.lodGroups=[];this.staticBatchObjects=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;this.lodUpdateTimer=0;this.lodUpdateInterval=.15;this.shadowUpdateTimer=0;this.shadowUpdateInterval=.05;this.shadowCameraFocus=new THREE.Vector3();this.shadowCameraDirection=new THREE.Vector3();this.shadowCameraInitialized=false;
     this.ambient=new THREE.HemisphereLight(0x9ca99b,0x262b25,1.05);scene.add(this.ambient);
     this.sun=new THREE.DirectionalLight(0xc3c6b6,1.45);this.sun.castShadow=this.quality.id!=="low";this.sun.shadow.mapSize.set(1024,1024);this.sun.shadow.camera.near=1;this.sun.shadow.camera.far=48;this.sun.shadow.camera.left=-18;this.sun.shadow.camera.right=18;this.sun.shadow.camera.top=18;this.sun.shadow.camera.bottom=-18;this.sun.shadow.bias=-0.00025;scene.add(this.sun);scene.add(this.sun.target);
     this.scene.fog=new THREE.FogExp2(0x697267,0.022);
@@ -89,6 +89,7 @@ export class World {
     this.scene.traverse(mesh=>{
       if(mesh.type!=="Mesh"||mesh.isInstancedMesh||mesh===this.contactShadow||mesh.name==="chernobyl-reactor-4-new-safe-confinement"||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
       if(interactive.has(mesh)||Object.keys(mesh.userData||{}).length>0||mesh.isSkinnedMesh||mesh.morphTargetInfluences)return;
+      let owner=mesh.parent;while(owner&&owner!==this.scene){if(owner===this.powerPlant)return;owner=owner.parent;}
       if(mesh.material.transparent||mesh.material.opacity<1||mesh.material.wireframe||mesh.material.clippingPlanes)return;
       let ancestor=mesh.parent,skip=false;
       while(ancestor&&ancestor!==this.scene){
@@ -129,7 +130,9 @@ export class World {
       mesh.castShadow=batch.castShadow;
       mesh.receiveShadow=batch.receiveShadow;
       mesh.frustumCulled=true;
+      merged.computeBoundingSphere();
       this.scene.add(mesh);
+      this.staticBatchObjects.push({mesh,center:merged.boundingSphere.center.clone(),radius:merged.boundingSphere.radius});
       for(const source of batch.source){
         const parent=source.parent;
         const placeholder=new THREE.Object3D();
@@ -197,6 +200,7 @@ export class World {
     this.scene.traverse(source=>{
       if(source.type!=="Mesh"||!source.isInstancedMesh||lodLevels.has(source)||source===this.billboardMesh||!source.geometry||!source.material||Array.isArray(source.material)||!source.count)return;
       if(Object.keys(source.userData||{}).length>0||source.name==="railway-track-beds"||source.name==="railway-rails")return;
+      let owner=source.parent;while(owner&&owner!==this.scene){if(owner===this.powerPlant)return;owner=owner.parent;}
       if(source.material.transparent||source.material.opacity<1||source.material.wireframe||source.material.clippingPlanes)return;
       let ancestor=source.parent,skip=false;
       while(ancestor&&ancestor!==this.scene){
@@ -221,14 +225,14 @@ export class World {
         for(const part of batch.geometries){
           const mesh=new THREE.Mesh(part,batch.material);
           mesh.name="static-instance-fallback-"+batch.cellX+"-"+batch.cellZ;
-          mesh.castShadow=batch.castShadow;mesh.receiveShadow=batch.receiveShadow;this.scene.add(mesh);
+          mesh.castShadow=batch.castShadow;mesh.receiveShadow=batch.receiveShadow;part.computeBoundingSphere();this.scene.add(mesh);this.staticBatchObjects.push({mesh,center:part.boundingSphere.center.clone(),radius:part.boundingSphere.radius});
         }
         continue;
       }
       const mesh=new THREE.Mesh(geometry,batch.material);
       mesh.name="static-instance-batch-"+batch.cellX+"-"+batch.cellZ+"-"+(++mergedBatches);
       mesh.castShadow=batch.castShadow;mesh.receiveShadow=batch.receiveShadow;
-      mesh.renderOrder=batch.renderOrder;mesh.frustumCulled=true;this.scene.add(mesh);
+      mesh.renderOrder=batch.renderOrder;mesh.frustumCulled=true;geometry.computeBoundingSphere();this.scene.add(mesh);this.staticBatchObjects.push({mesh,center:geometry.boundingSphere.center.clone(),radius:geometry.boundingSphere.radius});
       if(batch.geometries.length>1)batch.geometries.forEach(part=>part.dispose());
     }
     for(const source of sources)source.visible=false;
@@ -1314,6 +1318,14 @@ export class World {
     }
     return landing;
   }
+  _updateStaticBatchVisibility(cameraPosition,farDistance){
+    const limit=Math.max(24,Number(farDistance)||68);
+    for(const batch of this.staticBatchObjects){
+      const maxDistance=limit+Math.min(72,batch.radius||0);
+      const visible=batch.center.distanceToSquared(cameraPosition)<=maxDistance*maxDistance;
+      if(batch.mesh.visible!==visible)batch.mesh.visible=visible;
+    }
+  }
   updateLOD(cameraPosition,farDistance=68){
     const midEnterSq=225,midExitSq=144,farEnterSq=1600,farExitSq=1369,maxDistance=Math.max(43,farDistance||68),returnDistance=maxDistance-3,maxDistanceSq=maxDistance*maxDistance,returnDistanceSq=returnDistance*returnDistance;
     for(let i=0;i<this.lodObjects.length;i++){const obj=this.lodObjects[i],distanceSq=obj.position.distanceToSquared(cameraPosition),old=obj.userData.level;let next=old;
@@ -1332,6 +1344,7 @@ export class World {
       else if(next===LOD_FAR&&distanceSq<groupFarExitSq)next=LOD_MID;
       if(next!==group.current){group.current=next;for(let j=0;j<3;j++){const visible=j===next;if(group.levels[j].visible!==visible)group.levels[j].visible=visible;}}
     }
+    this._updateStaticBatchVisibility(cameraPosition,farDistance);
   }
   updateShadowCamera(position,direction){
     const dx=position.x-this.shadowCameraFocus.x,dy=position.y-this.shadowCameraFocus.y,dz=position.z-this.shadowCameraFocus.z;

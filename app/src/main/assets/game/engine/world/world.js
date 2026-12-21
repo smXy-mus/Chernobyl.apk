@@ -620,14 +620,14 @@ export class World {
         }
       }
     };
-    addTreeLine("z",-148,-270,-105,18,0);
-    addTreeLine("z",148,-270,-105,18,0);
-    addTreeLine("z",-148,20,185,18,0);
-    addTreeLine("z",148,20,185,18,0);
-    addTreeLine("x",-16,-360,-165,18,0);
-    addTreeLine("x",16,-360,-165,18,0);
-    addTreeLine("x",-16,165,360,18,0);
-    addTreeLine("x",16,165,360,18,0);
+    addTreeLine("z",-125,-270,-105,18,22);
+    addTreeLine("z",125,-270,-105,18,22);
+    addTreeLine("z",-125,20,185,18,22);
+    addTreeLine("z",125,20,185,18,22);
+    addTreeLine("x",-265,-125,125,18,16);
+    addTreeLine("x",205,-125,125,18,16);
+    addTreeLine("z",-265,-120,120,18,16);
+    addTreeLine("z",265,-120,120,18,16);
     const connectorBark=makeMaterial(0x51483a),connectorLeaf=makeMaterial(0x465640),connectorUnderstory=makeMaterial(0x3d4936);
     instanceBatch("district-connector-tree-trunks",new THREE.CylinderGeometry(.18,.27,4.3,5),connectorBark,connectorTreeTrunks);
     instanceBatch("district-connector-tree-crowns",new THREE.SphereGeometry(1,6,5),connectorLeaf,connectorTreeCrowns);

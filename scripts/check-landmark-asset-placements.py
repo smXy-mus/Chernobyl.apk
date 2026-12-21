@@ -417,6 +417,55 @@ solid_prop_specs = {
         "zone": "zone-industrial", "position": (278.0, 0.0, -246.0),
         "parts": {"pipe-shell", "inner-dark", "rim"},
     },
+    "school-desk": {
+        "zone": "zone-estate", "position": (8.0, 0.0, -362.0),
+        "parts": {"desk-top", "leg-front-left", "leg-front-right",
+                  "leg-back-left", "leg-back-right", "modesty-panel"},
+    },
+    "school-locker": {
+        "zone": "zone-estate", "position": (14.0, 0.0, -368.0),
+        "parts": {"cabinet", "door-left", "door-right", "base"},
+    },
+    "classroom-chair": {
+        "zone": "zone-estate", "position": (17.0, 0.0, -365.0),
+        "parts": {"seat", "backrest", "leg-front-left", "leg-front-right",
+                  "leg-back-left", "leg-back-right"},
+    },
+    "school-corridor-door": {
+        "zone": "zone-estate", "position": (5.0, 0.0, -372.0),
+        "parts": {"door-leaf", "upper-panel", "lower-panel", "handle",
+                  "frame-left", "frame-right", "frame-top"},
+    },
+    "apartment-stairwell-bench": {
+        "zone": "zone-estate", "position": (-20.0, 0.0, -366.0),
+        "parts": {"seat", "support-left", "support-right", "back"},
+    },
+    "railway-signal": {
+        "zone": "zone-railway", "position": (268.0, 0.0, 234.0),
+        "parts": {"mast", "base", "signal-housing", "red-lens", "amber-lens", "green-lens"},
+    },
+    "railway-platform-bench": {
+        "zone": "zone-railway", "position": (252.0, 0.0, 248.0),
+        "parts": {"seat", "back", "leg-left", "leg-right", "back-slat-0", "back-slat-1"},
+    },
+    "railway-trackside-cabinet": {
+        "zone": "zone-railway", "position": (258.0, 0.0, 242.0),
+        "parts": {"plinth", "cabinet", "door", "handle", "hood"},
+    },
+    "railway-platform-clock": {
+        "zone": "zone-railway", "position": (250.0, 0.0, 252.0),
+        "parts": {"post", "clock-case", "clock-face", "base"},
+    },
+    "broken-fence-panel": {
+        "zone": "zone-industrial", "position": (240.0, 0.0, -268.0),
+        "parts": {"post-left", "post-right", "top-rail", "middle-rail",
+                  "bottom-rail", "vertical-bar-0", "vertical-bar-1",
+                  "vertical-bar-2", "vertical-bar-3", "vertical-bar-4"},
+    },
+    "industrial-steel-drum": {
+        "zone": "zone-industrial", "position": (260.0, 0.0, -270.0),
+        "parts": {"barrel", "top", "bottom-ring", "top-rim"},
+    },
     "water-pump-unit": {
         "zone": "zone-woodland", "position": (-256.0, 0.0, -246.0),
         "parts": {"concrete-base", "pump-body", "motor-cap", "pipe-left",

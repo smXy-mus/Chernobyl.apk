@@ -88,3 +88,17 @@ Do not import these high-poly tree scenes unchanged, and do not use the very low
 
 **Status:** IN PROGRESS — no new tree model is admitted by this screening. Continue searching approved sources for a suitable low-cost leafy tree and shrub set; record exact source revision, license, author, GLB size, triangle count and LODs before import.
 
+## DEC-07 — S.T.A.L.K.E.R.-style grounded environmental art direction
+
+**Sources**
+- User-provided visual reference: overcast exclusion-zone woodland, damp ground, weathered concrete, muted vegetation and atmospheric depth.
+- Part 2 and its addendum: use real approved open-pack PBR textures/models; preserve source/license/provenance; keep mobile budgets and close-range detail.
+- Part 4: retain near-player geometry detail across quality presets; use LOD, instancing, fog and lighting for performance/readability.
+
+**Resolution**
+Use a restrained, low-saturation, photorealistic environmental profile: dark rain-wet asphalt, damp mud, aged bark, moss, dry scrub, weathered concrete and oxidized metal; cloudy diffuse lighting and controlled atmospheric depth. The visual checklist and current source-page screening are documented in `docs/ASSET_VISUAL_STYLE.md`.
+
+**Screening result**
+Four ambientCG CC0 texture pages have been identified for wet asphalt, muddy ground, tree bark and mossy bark. They remain page-level candidates only. Their archive sizes are rounded page figures; no exact bytes, SHA-256, downloaded source archive, converted KTX2 or runtime integration is claimed. External model listings outside the approved source allowlist are explicitly not admitted.
+
+**Status:** IN PROGRESS — visual direction is documented, but the new texture candidates must pass download, exact-file/hash, channel, KTX2, target-mesh and CI checks before admission. No new model or texture is counted as shipped by this decision.

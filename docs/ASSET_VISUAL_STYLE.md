@@ -61,3 +61,17 @@ The woodland placement pass now uses the existing six Poly Haven source models a
 Placement constraints are checked by `scripts/check-woodland-model-placements.py`: woodland zone/clearing bounds, streaming radius, the central service-track corridor, utility-hut and pump-house clearances, power-line corridor and duplicate coordinates. The test is included in Asset Validation.
 
 This is a placement-density and composition improvement, not new geometry acquisition. The six source GLBs remain the same; living canopy diversity and in-engine visual inspection are still outstanding. Do not count this as a verified visual-quality improvement until CI and a rendered scene review pass.
+## Multi-district sourced-prop placement pass
+
+The current runtime manifest uses existing CC0 GLBs as shared-geometry streamed clusters in three distinct environments:
+
+- **Woodland edge:** 34 placements across six GLBs — shrub understory, cut stumps, fallen deadwood and dry branches.
+- **Industrial yard:** 4 placements of the existing tire model, in the east staging area rather than across the service road or inside workshop/tank footprints.
+- **Village fringe:** 8 placements — four monobloc chairs and four plastic crates distributed across four fenced garden plots.
+
+The three placement audits are:
+- `scripts/check-woodland-model-placements.py`
+- `scripts/check-industrial-model-placements.py`
+- `scripts/check-village-model-placements.py`
+
+All three are wired into Asset Validation and Android APK Build. The latest transforms have passed basic local coordinate/count/clearance predicate checks, but the corresponding CI runs are still pending. A rendered scene inspection is also required before these are called visually verified. No new GLB binaries were added in this pass.

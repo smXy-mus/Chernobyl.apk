@@ -1188,23 +1188,32 @@ export class World {
         const selectedId=asset.variants&&asset.variants[this.quality.id]?asset.variants[this.quality.id]:id;
         if(asset.type==="model"&&this.runtime){
           const gltf=await this.runtime.loadGLB(selectedId,{renderer:this.renderer,zone:zoneId});
-          // Original modular props are authored around a local origin; apply the
-          // explicit, versioned manifest transform so models do not stack at (0,0,0).
+          // Models may define one transform or a reviewed set of placements. Geometry
+          // and materials are shared by Object3D clones; the decoded source is released
+          // once with its zone, avoiding repeated GLB decoding for vegetation clusters.
           const assetPath=String(asset.url).replace(/^\.\.\/app\/src\/main\/assets\//,"");
-          const position=Array.isArray(asset.position)&&asset.position.length===3?asset.position:[0,0,0];
-          const rotation=Array.isArray(asset.rotation)&&asset.rotation.length===3?asset.rotation:[0,0,0];
-          const scale=Array.isArray(asset.scale)&&asset.scale.length===3?asset.scale:
-            (Number.isFinite(Number(asset.scale))?[Number(asset.scale),Number(asset.scale),Number(asset.scale)]:[1,1,1]);
-          gltf.scene.position.set(Number(position[0])||0,Number(position[1])||0,Number(position[2])||0);
-          gltf.scene.rotation.set(Number(rotation[0])||0,Number(rotation[1])||0,Number(rotation[2])||0);
-          gltf.scene.scale.set(
-            Math.max(.001,Math.abs(Number(scale[0])||1)),
-            Math.max(.001,Math.abs(Number(scale[1])||1)),
-            Math.max(.001,Math.abs(Number(scale[2])||1))
-          );
-          gltf.scene.name="bundled-model:"+assetPath;gltf.scene.userData.runtimeAssetUrl=assetPath;this.scene.add(gltf.scene);zone.objects.push(gltf.scene);
-          gltf.scene.updateMatrixWorld(true);
-          gltf.scene.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;const transformed=transformCollider(node,c);if(transformed)zone.colliders.push(this.addCollider(transformed));});
+          const placements=Array.isArray(asset.instances)&&asset.instances.length
+            ?asset.instances:[{position:asset.position,rotation:asset.rotation,scale:asset.scale}];
+          for(let instanceIndex=0;instanceIndex<placements.length;instanceIndex++){
+            const transform=placements[instanceIndex]||{};
+            const root=instanceIndex===0?gltf.scene:gltf.scene.clone(true);
+            const position=Array.isArray(transform.position)&&transform.position.length===3?transform.position:[0,0,0];
+            const rotation=Array.isArray(transform.rotation)&&transform.rotation.length===3?transform.rotation:[0,0,0];
+            const scale=Array.isArray(transform.scale)&&transform.scale.length===3?transform.scale:
+              (Number.isFinite(Number(transform.scale))?[Number(transform.scale),Number(transform.scale),Number(transform.scale)]:[1,1,1]);
+            root.position.set(Number(position[0])||0,Number(position[1])||0,Number(position[2])||0);
+            root.rotation.set(Number(rotation[0])||0,Number(rotation[1])||0,Number(rotation[2])||0);
+            root.scale.set(
+              Math.max(.001,Math.abs(Number(scale[0])||1)),
+              Math.max(.001,Math.abs(Number(scale[1])||1)),
+              Math.max(.001,Math.abs(Number(scale[2])||1))
+            );
+            root.name="bundled-model:"+assetPath+(placements.length>1?":"+instanceIndex:"");
+            root.userData.runtimeAssetUrl=assetPath;root.userData.runtimeAssetInstance=instanceIndex;
+            this.scene.add(root);zone.objects.push(root);
+            root.updateMatrixWorld(true);
+            root.traverse(node=>{const c=node.userData&&node.userData.collider;if(!c)return;const transformed=transformCollider(node,c);if(transformed)zone.colliders.push(this.addCollider(transformed));});
+          }
         }
         if(asset.type==="texture"&&this.runtime){
           const texture=await this.runtime.loadKTX2(selectedId,this.renderer,zoneId,this.quality.textureMaxDimension||2048);

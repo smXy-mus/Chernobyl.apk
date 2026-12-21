@@ -57,7 +57,11 @@
         size: bytes.length, checksum: checksum, required: true, enabled: true, zone: "zone-start" },
       { id: "optional-file", url: "/scenario/optional.bin", type: "texture", format: "bin",
         size: bytes.length, checksum: checksum, required: false, enabled: true, zone: "zone-start" }
-    ] } : mode === "bundled-file" ? { version: 1, assets: [{
+    ] } : mode === "shared-zones" ? { version: 1, assets: [{
+      id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
+      size: bytes.length, checksum: checksum, required: true, enabled: true,
+      zone: "zone-start", zones: ["zone-start", "zone-woodland"]
+    }] } : mode === "bundled-file" ? { version: 1, assets: [{
       id: "packaged-file", url: "models/packaged.gltf", type: "model", format: "gltf",
       size: bytes.length, checksum: checksum, required: true, enabled: true, bundled: true, zone: "zone-start"
     }] } : mode === "package-budget" ? { version: 1, assets: [{

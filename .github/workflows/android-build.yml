@@ -217,10 +217,16 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Set up Node.js for GLB optimization
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Validate native PowerShell asset setup
         shell: pwsh
         run: |
           .\scripts\download-three-addons.ps1
+          python scripts/download-polyhaven-models.py
           python scripts/build-original-assets.py --models-only
           python scripts/build-asset-manifest.py
           python scripts/check-runtime-manifest.py

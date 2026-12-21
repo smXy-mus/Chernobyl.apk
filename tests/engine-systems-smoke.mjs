@@ -125,6 +125,48 @@ assert.deepEqual(eastGardenGateFence.map(collider=>[collider.min[2],collider.max
                  "east garden gate opening must match its 2.68 m gate collider");
 assert.equal(world.colliders.some(collider=>collider.id==="village-garden-fence-right-1"),false,
              "east garden must not retain a solid fence collider through the gate opening");
+const gateScenes = {
+  "yard-gate": {type:"aabb",min:[-1.85,0,-.20],max:[1.85,2.30,.20]},
+  "fence-gate": {type:"aabb",min:[-1.34,0,-.20],max:[1.34,1.90,.20]},
+};
+world.runtime = {
+  loadGLB: async id => {
+    const scene = new THREE.Group(), root = new THREE.Group();
+    root.userData.collider = gateScenes[id];
+    scene.add(root);
+    return {scene};
+  },
+  releaseZone: () => {},
+};
+world.manifest = {
+  assets: [
+    {id:"yard-gate",type:"model",url:"models/environment/village-yard-gate.gltf",
+     position:[-313,0,202],rotation:[0,Math.PI/2,0],scale:[1,1,1],zone:"zone-village"},
+    {id:"fence-gate",type:"model",url:"models/environment/village-fence-gate.gltf",
+     position:[-259,0,202],rotation:[0,Math.PI/2,0],scale:[1,1,1],zone:"zone-village"},
+  ],
+  zones:[{id:"zone-village",assets:["yard-gate","fence-gate"]}],
+};
+const gateZone = await world.loadZone("zone-village");
+assert.equal(gateZone.colliders.length,2,"both streamed village gates must register collision");
+const transformedYardGate = gateZone.colliders.find(collider => collider.min[0] < -300);
+const transformedTimberGate = gateZone.colliders.find(collider => collider.min[0] > -270);
+assert.ok(transformedYardGate && transformedTimberGate,"rotated gate collider transforms were not found");
+const assertBounds = (collider,min,max,label) => {
+  for(let axis=0;axis<3;axis++){
+    assert.ok(Math.abs(collider.min[axis]-min[axis])<1e-4,
+              label+" minimum bound drifted on axis "+axis);
+    assert.ok(Math.abs(collider.max[axis]-max[axis])<1e-4,
+              label+" maximum bound drifted on axis "+axis);
+  }
+};
+assertBounds(transformedYardGate,[-313.2,0,200.15],[-312.8,2.3,203.85],"metal yard gate");
+assertBounds(transformedTimberGate,[-259.2,0,200.66],[-258.8,1.9,203.34],"timber garden gate");
+const streamedGateColliderIds = new Set(gateZone.colliders.map(collider=>collider.id));
+world.releaseZone("zone-village");
+assert.ok([...streamedGateColliderIds].every(id=>!world.colliders.some(collider=>collider.id===id)),
+          "unloading village zone must release both gate colliders");
+
 const lodProbe=new THREE.Group();
 lodProbe.position.set(0,0,0);
 lodProbe.userData.level=0;

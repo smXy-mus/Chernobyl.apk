@@ -64,6 +64,14 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-test-") as temp:
     if MODULE.REQUIRED_ASSET_IDS != expected_ids or len(expected_ids) != 21:
         raise AssertionError("every selected Poly Haven model must be required")
 
+    # The current importer locks six selected models to immutable Poly Haven revisions.
+    import re
+    pins = MODULE.PINNED_FILES_HASH
+    if len(pins) != 6 or not set(pins).issubset(expected_ids):
+        raise AssertionError("the six enforced Poly Haven source-revision pins must reference selected models")
+    if any(not re.fullmatch(r"[a-f0-9]{40}", value) for value in pins.values()):
+        raise AssertionError("Poly Haven files_hash pins must be 40-character hexadecimal revisions")
+
     # Reject ZIP path traversal before extracting any archive content.
     import zipfile
     archive_path = root / "unsafe.zip"

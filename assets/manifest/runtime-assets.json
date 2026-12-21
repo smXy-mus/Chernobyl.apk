@@ -1,5 +1,5 @@
 {
-  "version": 52,
+  "version": 53,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -3194,6 +3194,108 @@
             0.022468,
             0.022468
           ]
+        },
+        {
+          "position": [
+            -304,
+            0,
+            -300
+          ],
+          "rotation": [
+            0,
+            0.7,
+            0
+          ],
+          "scale": [
+            0.023,
+            0.023,
+            0.023
+          ]
+        },
+        {
+          "position": [
+            -286,
+            0,
+            -184
+          ],
+          "rotation": [
+            0,
+            1.8,
+            0
+          ],
+          "scale": [
+            0.022468,
+            0.022468,
+            0.022468
+          ]
+        },
+        {
+          "position": [
+            -184,
+            0,
+            -292
+          ],
+          "rotation": [
+            0,
+            2.6,
+            0
+          ],
+          "scale": [
+            0.023,
+            0.023,
+            0.023
+          ]
+        },
+        {
+          "position": [
+            -184,
+            0,
+            -202
+          ],
+          "rotation": [
+            0,
+            3.5,
+            0
+          ],
+          "scale": [
+            0.022468,
+            0.022468,
+            0.022468
+          ]
+        },
+        {
+          "position": [
+            -208,
+            0,
+            -316
+          ],
+          "rotation": [
+            0,
+            4.4,
+            0
+          ],
+          "scale": [
+            0.023,
+            0.023,
+            0.023
+          ]
+        },
+        {
+          "position": [
+            -300,
+            0,
+            -190
+          ],
+          "rotation": [
+            0,
+            5.4,
+            0
+          ],
+          "scale": [
+            0.022468,
+            0.022468,
+            0.022468
+          ]
         }
       ]
     },
@@ -3726,7 +3828,94 @@
       ],
       "license": "CC0-1.0",
       "author": "Rob Tuytel",
-      "source": "Poly Haven CC0 model: https://polyhaven.com/a/dead_tree_trunk"
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/dead_tree_trunk",
+      "instances": [
+        {
+          "position": [
+            -296,
+            0,
+            -260
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.078662,
+            0.078662,
+            0.078662
+          ]
+        },
+        {
+          "position": [
+            -206,
+            0,
+            -230
+          ],
+          "rotation": [
+            0,
+            1.2,
+            0
+          ],
+          "scale": [
+            0.078662,
+            0.078662,
+            0.078662
+          ]
+        },
+        {
+          "position": [
+            -300,
+            0,
+            -198
+          ],
+          "rotation": [
+            0,
+            2.4,
+            0
+          ],
+          "scale": [
+            0.078662,
+            0.078662,
+            0.078662
+          ]
+        },
+        {
+          "position": [
+            -190,
+            0,
+            -282
+          ],
+          "rotation": [
+            0,
+            3.4,
+            0
+          ],
+          "scale": [
+            0.078662,
+            0.078662,
+            0.078662
+          ]
+        },
+        {
+          "position": [
+            -258,
+            0,
+            -248
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.078662,
+            0.078662,
+            0.078662
+          ]
+        }
+      ]
     },
     "models/polyhaven/dry_branches_medium_01.glb": {
       "required": false,
@@ -3744,7 +3933,94 @@
       ],
       "license": "CC0-1.0",
       "author": "Rico Cilliers",
-      "source": "Poly Haven CC0 model: https://polyhaven.com/a/dry_branches_medium_01"
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/dry_branches_medium_01",
+      "instances": [
+        {
+          "position": [
+            -240,
+            0,
+            -257
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.100065,
+            0.100065,
+            0.100065
+          ]
+        },
+        {
+          "position": [
+            -302,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            0.7,
+            0
+          ],
+          "scale": [
+            0.100065,
+            0.100065,
+            0.100065
+          ]
+        },
+        {
+          "position": [
+            -210,
+            0,
+            -304
+          ],
+          "rotation": [
+            0,
+            1.8,
+            0
+          ],
+          "scale": [
+            0.100065,
+            0.100065,
+            0.100065
+          ]
+        },
+        {
+          "position": [
+            -286,
+            0,
+            -190
+          ],
+          "rotation": [
+            0,
+            2.9,
+            0
+          ],
+          "scale": [
+            0.100065,
+            0.100065,
+            0.100065
+          ]
+        },
+        {
+          "position": [
+            -190,
+            0,
+            -238
+          ],
+          "rotation": [
+            0,
+            4.1,
+            0
+          ],
+          "scale": [
+            0.100065,
+            0.100065,
+            0.100065
+          ]
+        }
+      ]
     },
     "models/polyhaven/dead_quiver_branch_01.glb": {
       "required": false,
@@ -3762,7 +4038,77 @@
       ],
       "license": "CC0-1.0",
       "author": "Greg Zaal, Jenelle van Heerden",
-      "source": "Poly Haven CC0 model: https://polyhaven.com/a/dead_quiver_branch_01"
+      "source": "Poly Haven CC0 model: https://polyhaven.com/a/dead_quiver_branch_01",
+      "instances": [
+        {
+          "position": [
+            -270,
+            0,
+            -246
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.148167,
+            0.148167,
+            0.148167
+          ]
+        },
+        {
+          "position": [
+            -202,
+            0,
+            -270
+          ],
+          "rotation": [
+            0,
+            1.1,
+            0
+          ],
+          "scale": [
+            0.148167,
+            0.148167,
+            0.148167
+          ]
+        },
+        {
+          "position": [
+            -292,
+            0,
+            -188
+          ],
+          "rotation": [
+            0,
+            2.3,
+            0
+          ],
+          "scale": [
+            0.148167,
+            0.148167,
+            0.148167
+          ]
+        },
+        {
+          "position": [
+            -188,
+            0,
+            -300
+          ],
+          "rotation": [
+            0,
+            3.5,
+            0
+          ],
+          "scale": [
+            0.148167,
+            0.148167,
+            0.148167
+          ]
+        }
+      ]
     },
     "models/environment/prometheus-cinema-sign-letters.gltf": {
       "required": false,

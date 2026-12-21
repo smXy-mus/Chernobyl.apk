@@ -421,7 +421,7 @@ ASSETS = {
     "railway-platform-bench": {
         "zone": "zone-railway", "target": "railway-platform-furniture",
         "description": "Long weathered railway platform bench with faded timber slats and cast-metal legs.",
-        "collider": {"type": "aabb", "min": [-1.20, 0.0, -0.26], "max": [1.20, 1.44, 0.26]},
+        "collider": {"type": "aabb", "min": [-1.20, 0.0, -0.27], "max": [1.20, 1.44, 0.26]},
         "parts": [
             part("seat", "weathered-wood", [0, .62, 0], [2.4, .14, .52]),
             part("back", "weathered-wood", [0, 1.08, -.20], [2.4, .72, .12]),

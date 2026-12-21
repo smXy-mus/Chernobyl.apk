@@ -128,7 +128,7 @@ The first CI pass exposed that the Poly Haven downloader replaced the entire per
 **Resolution**
 Expand the existing Poly Haven CC0 `old_tyre.glb` into four debris placements in the east-side yard staging area. Keep the placements away from the north/south service road, workshop footprints, storage tanks and perimeter fences. Validate the exact transforms in `scripts/check-industrial-model-placements.py` as part of Asset Validation.
 
-**Status:** IN PROGRESS — four transforms and the automated clearance audit are implemented. CI and a rendered scene review are still required; no new model binary is added.
+**Status:** VERIFIED — Asset Validation run `50909731930` and Android APK Build run `50909732002` passed the industrial placement audit. A rendered scene review is still required; no new model binary was added.
 
 ## DEC-10 — Village garden prop placement
 
@@ -140,7 +140,7 @@ Expand the existing Poly Haven CC0 `old_tyre.glb` into four debris placements in
 **Resolution**
 Use the existing Poly Haven CC0 monobloc chair and plastic crate GLBs in four separate garden plots. Keep each pair inside its assigned fence, away from the house footprints and both lanes. Validate all eight transforms in `scripts/check-village-model-placements.py`.
 
-**Status:** IN PROGRESS — four chairs and four crates are placed in the runtime manifest; automated checks are wired into Asset Validation and Android APK Build. CI and a rendered scene review remain outstanding.
+**Status:** VERIFIED — Asset Validation run `50909731930` and Android APK Build run `50909732002` passed the village placement audit. A rendered scene review remains outstanding.
 
 ## DEC-11 — Central district street-furniture clearance
 
@@ -155,4 +155,4 @@ The original modular seating transform at `(18, -24)` fell inside the Palace of 
 **Resolution**
 Relocate the existing modular seating and metal trash can to the open central-district green at `(15, -95)` and `(20, -95)`. The new `scripts/check-central-furniture-placements.py` audit checks the known building footprints, stadium, playground, parked van, lamp posts, existing benches and spacing between the two props.
 
-**Status:** IN PROGRESS — runtime/source transforms and the automated audit are implemented and wired into both CI workflows. CI and rendered scene review are pending.
+**Status:** VERIFIED — Asset Validation run `50909731930` and Android APK Build run `50909732002` passed the central-furniture placement audit, including the microdistrict facade and street-clearance checks. A rendered scene review remains outstanding.

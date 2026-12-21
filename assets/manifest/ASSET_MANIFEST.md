@@ -121,7 +121,7 @@ The 37 source archives total approximately **250 MB** (rounded from page-listed 
 
 ## CI-validated Poly Haven models — not yet committed to the APK
 
-The asset-validation workflow downloads these six additional CC0 models from exact Poly Haven source revisions, verifies the source revision and selected file MD5, and validates the resulting embedded GLB. They are materialized only in the temporary GitHub Actions workspace: they are **not present in the current main Git tree or the 197-file packaged catalog**, and therefore are not yet shipped in the APK.
+The asset-validation and Android APK workflows download these six additional CC0 models from pinned Poly Haven source revisions, verify the selected source-file MD5, validate each embedded GLB and include them in the generated APK asset manifest. They are **not committed to the current main Git tree or the static 197-file catalog**, but the CI-built APK includes them after the download step. The downloader now treats all 21 selected Poly Haven models as required: any missing or invalid model fails the package pipeline.
 
 | Runtime filename | Exact source page | Downloaded GLB bytes | License / creator | Intended use | Pinned Poly Haven files_hash |
 |---|---|---:|---|---|---|
@@ -132,7 +132,7 @@ The asset-validation workflow downloads these six additional CC0 models from exa
 | models/polyhaven/tool_cart.glb | https://polyhaven.com/a/tool_cart | 3,171,456 | CC0 1.0 / Savva Zakharov | Industrial workshop tool cart | ffd5240692136646c8dd6bb237aa08ec8410d805 |
 | models/polyhaven/metal_office_desk.glb | https://polyhaven.com/a/metal_office_desk | 1,600,260 | CC0 1.0 / Ulan Cabanilla | Industrial workshop office | 13ee4406fb7e01400933d6fb6fc0a852faebe799 |
 
-Validation evidence: asset-validation run 50870409737 logged all 21 Poly Haven GLBs as added and validated in its temporary workspace, including these six files. The six-file batch totals 16,022,464 bytes (about 15.3 MiB). A separate reviewed import is still required before counting them as packaged runtime assets.
+Validation evidence: asset-validation run 50870409737 logged all 21 Poly Haven GLBs as added and validated in its temporary workspace, including these six files. The six-file batch totals 16,022,464 bytes (about 15.3 MiB). Current build workflows run scripts/check-polyhaven-imports.py after download; it requires all 21 files, validates GLB headers, CC0 attribution, source URL, upstream source-file MD5, selected variant, zone, target, position and scale before manifest generation. The generated runtime manifest and catalog now retain sourceFileMD5, sourceVariantPath and sourceFileURL.
 
 ## 3D source candidates — Poly Haven CC0
 

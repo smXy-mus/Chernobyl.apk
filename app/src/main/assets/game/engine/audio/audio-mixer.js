@@ -114,6 +114,7 @@ export class AudioMixer {
     return this._noiseBurst(.17,260,.105,"lowpass");
   }
   playRadioStatic(){return this._noiseBurst(.72,1450,.075,"bandpass");}
+  playFireCrackle(){if(!this.available)return false;const low=this._noiseBurst(.045,1050,.022,"bandpass");const high=this._noiseBurst(.028,3200,.018,"highpass");return low||high;}
   playDistantCreak(){
     if(!this.available)return false;
     try{
@@ -149,7 +150,11 @@ export class AudioMixer {
     this.ambienceNodes.length=0;this.ambienceRequest++;this.ambienceActive=false;
     for(const node of this.zoneAmbienceNodes){try{if(typeof node.stop==="function")node.stop();}catch(_){}try{node.disconnect();}catch(_){}}
     this.zoneAmbienceNodes.length=0;this.ambienceZone="";
-    if(this.context){const context=this.context;this.context=null;this.available=false;context.close().catch(()=>{});}
+    if(this.context){const context=this.context;this.context=null;this.available=false;
+      const runtime=window.AssetRuntime;
+      if(runtime&&typeof runtime.clearDecodedAudio==="function")runtime.clearDecodedAudio(context);
+      context.close().catch(()=>{});
+    }
     this.masterNode=this.effectsNode=this.musicNode=null;
   }
 }

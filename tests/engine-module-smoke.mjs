@@ -14,6 +14,7 @@ import { Input } from "../app/src/main/assets/game/engine/input/input.js";
 import * as THREE from "../app/src/main/assets/lib/three.module.js";
 globalThis.window = { AssetManager: {} };
 await import("../app/src/main/assets/game/asset-runtime.js");
+const runtimeWindow=globalThis.window;
 const requiresKTX2 = globalThis.window.AssetRuntime.requiresKTX2;
 assert.equal(requiresKTX2(new TextEncoder().encode(JSON.stringify({asset:{version:"2.0"}})).buffer),false,
   "ordinary glTF JSON must not require the KTX2 transcoder");
@@ -228,7 +229,45 @@ touchInput.dispose();
 assert.equal(touchInput.sample().sprint,false,"disposing input must release held controls before listeners are removed");
 console.log("Touch input pointer lifecycle and focus-loss reset: PASS");
 
+const audioRuntime=runtimeWindow.AssetRuntime;
+let audioDecodeCalls=0,audioAssetReads=0,failFirstDecode=true;
+runtimeWindow.AssetManager={async get(){audioAssetReads++;return new Uint8Array([1,2,3,4]).buffer;}};
+const audioCacheContext={
+  async decodeAudioData(bytes){
+    audioDecodeCalls++;
+    assert.equal(bytes.byteLength,4,"audio decoder must receive its own buffer copy");
+    if(failFirstDecode){failFirstDecode=false;throw new Error("synthetic decode failure");}
+    return {decoded:audioDecodeCalls};
+  }
+};
+await assert.rejects(audioRuntime.decodeAudio("audio-cache-retry",audioCacheContext),/synthetic decode failure/,
+  "failed audio decode should surface its original cause");
+const [cachedAudioA,cachedAudioB]=await Promise.all([
+  audioRuntime.decodeAudio("audio-cache-retry",audioCacheContext),
+  audioRuntime.decodeAudio("audio-cache-retry",audioCacheContext)
+]);
+assert.equal(cachedAudioA,cachedAudioB,"concurrent audio requests must share one decoded AudioBuffer");
+assert.equal(audioDecodeCalls,2,"failed decode should be retried once and concurrent requests should decode only once");
+assert.equal(audioAssetReads,2,"concurrent requests should share the asset read as well as the decode");
+assert.equal(audioRuntime.getAudioCacheStats(audioCacheContext).bufferCount,1,"decoded audio cache stats are incorrect");
+assert.equal(audioRuntime.clearDecodedAudio(audioCacheContext),true,"audio cache should clear for a disposed AudioContext");
+assert.equal(audioRuntime.getAudioCacheStats(audioCacheContext).bufferCount,0,"cleared AudioContext retained decoded audio");
+const redecodedAudio=await audioRuntime.decodeAudio("audio-cache-retry",audioCacheContext);
+assert.notEqual(redecodedAudio,cachedAudioA,"cleared audio cache should decode a fresh buffer");
+assert.equal(audioDecodeCalls,3,"cleared audio cache should not reuse the previous AudioBuffer");
+audioRuntime.clearDecodedAudio(audioCacheContext);
+let oversizedDecodeCalls=0;
+const oversizedAudioContext={async decodeAudioData(){oversizedDecodeCalls++;return {length:4*1024*1024,numberOfChannels:2};}};
+await audioRuntime.decodeAudio("oversized-audio",oversizedAudioContext);
+assert.equal(audioRuntime.getAudioCacheStats(oversizedAudioContext).bufferCount,0,"oversized decoded audio must not remain cached");
+assert.equal(audioRuntime.getAudioCacheStats(oversizedAudioContext).decodedBytes,0,"oversized decoded audio must not consume the cache budget");
+await audioRuntime.decodeAudio("oversized-audio",oversizedAudioContext);
+assert.equal(oversizedDecodeCalls,2,"oversized audio should be decoded again instead of bypassing the cache budget");
+audioRuntime.clearDecodedAudio(oversizedAudioContext);
+console.log("AudioBuffer decode deduplication, failure retry, 24 MiB cache budget and context cleanup: PASS");
+
 const decodedAudioIds = [];
+const clearedAudioContexts = [];
 const createdSources = [];
 class FakeAudioContext {
   constructor() { this.currentTime = 0; this.sampleRate = 22050; this.state = "running"; this.destination = {}; }
@@ -246,10 +285,14 @@ class FakeAudioContext {
 globalThis.window = {
   AudioContext: FakeAudioContext,
   setTimeout(callback) { callback(); return 1; },
-  AssetRuntime: { async decodeAudio(id) { decodedAudioIds.push(id); return { id }; } }
+  AssetRuntime: { async decodeAudio(id) { decodedAudioIds.push(id); return { id }; }, clearDecodedAudio(context) { clearedAudioContexts.push(context); return true; } }
 };
 const mixer = new AudioMixer();
 mixer.ambienceActive = true;
+const fireCrackleCalls=[];
+mixer._noiseBurst=(duration,cutoff,volume,type)=>{fireCrackleCalls.push({duration,cutoff,volume,type});return true;};
+assert.equal(mixer.playFireCrackle(),true,"fire crackle effect should schedule");
+assert.equal(fireCrackleCalls.length,2,"fire crackle should layer low and high transient noise");
 for (const zone of ["zone-woodland", "zone-industrial", "zone-village", "zone-railway", "zone-drainage", "zone-estate", "zone-start"]) {
   assert.equal(await mixer.setAmbienceZone(zone), true, zone + " ambience transition failed");
   assert.equal(mixer.ambienceZone, zone, zone + " was not selected");
@@ -266,5 +309,7 @@ assert.deepEqual([...new Set(decodedAudioIds)].sort(), [
 ].sort(), "every district ambience asset must be addressable");
 assert.equal(mixer.zoneAmbienceNodes.length, 0, "zone-start should fade out district-only ambience");
 assert.ok(createdSources.length >= 10, "zone changes did not create the expected ambient audio layers");
+const disposedAudioContext=mixer.context;
 mixer.dispose();
+assert.deepEqual(clearedAudioContexts,[disposedAudioContext],"disposing the mixer must release its AudioContext decoded-buffer cache");
 console.log("District ambience asset routing and crossfade lifecycle: PASS");

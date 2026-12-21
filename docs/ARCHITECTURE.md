@@ -38,7 +38,7 @@ A small JavaScript bridge exposes only platform identity, API level, debug-build
 - **Interaction** — cached short-range targets, line-of-sight checks against the collision broadphase and environmental state interactions.
 - **Story** — deterministic quest stages, discovery flags, subtitle/objective UI and local persistence.
 - **Inventory** — small item set and inspectable documents.
-- **Audio** — local OGG ambience/effects, positional playback and independent master/music/effects gain controls; no spoken dialogue.
+- **Audio** — local OGG ambience/effects, positional playback and independent master/music/effects gain controls; no spoken dialogue. Decoded `AudioBuffer` requests are deduplicated per `AudioContext`, failed decodes are retryable, the retained decode cache is capped at 24 MiB, and mixer disposal clears it. Buffers already attached to active playback nodes may remain alive until those nodes stop.
 - **Save** — three manual slots plus autosave, 30-second autosave cadence, quick-save and validated versioned local state.
 - **Quality** — Low/Medium 1280×720 output target and High 1920×1080 output target, with preset-specific shadows, LOD distance, texture cap and post effects.
 

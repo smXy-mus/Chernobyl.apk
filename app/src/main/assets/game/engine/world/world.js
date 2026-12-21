@@ -1277,7 +1277,7 @@ export class World {
           for(let mi=0;mi<clonedMaterials.length;mi++){if(!clonedMaterials[mi])continue;clonedMaterials[mi][entry.slot]=entry.texture;clonedMaterials[mi].needsUpdate=true;}
         }
       }
-      zone.loaded=true;this.activeZone=zoneId;return zone;
+      zone.loaded=true;this.activeZone=zoneId;this.zoneRetryAttempts.delete(zoneId);this.zoneRetryAfter.delete(zoneId);return zone;
     }catch(e){this.releaseZone(zoneId);throw e;}
   }
   releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}if(zone.materialOverrides){for(let i=zone.materialOverrides.length-1;i>=0;i--){const override=zone.materialOverrides[i];if(override.node.material===override.applied)override.node.material=override.original;const applied=Array.isArray(override.applied)?override.applied:[override.applied];for(const material of applied)if(material&&typeof material.dispose==="function")material.dispose();}}if(zone.colliders&&zone.colliders.length){const removed=new Set(zone.colliders);this.colliders=this.colliders.filter(c=>!removed.has(c));this._rebuildGrid();}if(zone.hdri){if(this.scene.environment===zone.hdri)this.scene.environment=this.defaultEnvironment;zone.hdri.dispose();}if(zone.textureIds)for(let i=0;i<zone.textureIds.length;i++)this.textureCache.delete(zone.textureIds[i]);this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}

@@ -145,7 +145,18 @@ def ferris_wheel_parts():
             part(f"gondola-right-glass-{i}", "glass-dull", [x + .466, cabin_y, z], [.035, .43, .58]),
             part(f"gondola-hanger-{i}", "oxidized-steel", [x, cabin_y + .78, z], [.10, .62, .10]),
         ])
-    return parts
+    # The source blockout was only about 15 m tall. Scale the complete authored
+    # assembly to the real Pripyat wheel's roughly 26 m overall height so the
+    # landmark reads correctly against 1.7 m player height and nearby buildings.
+    wheel_scale = 1.75
+    return [
+        {
+            **item,
+            "translation": [float(value) * wheel_scale for value in item["translation"]],
+            "scale": [float(value) * wheel_scale for value in item["scale"]],
+        }
+        for item in parts
+    ]
 
 
 def pixel_text(value, material, origin, cell=0.10, depth=0.05, spacing=1):

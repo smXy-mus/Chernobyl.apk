@@ -545,12 +545,14 @@ ASSETS = {
                 ((0, .99, -.49), (1.05, .13, .28)), ((0, .99, .49), (1.05, .13, .28)),
                 ((-.49, .99, 0), (.28, .13, .72)), ((.49, .99, 0), (.28, .13, .72)),
             ])],
-            part("canopy-front-fascia", "weathered-wood", [0, 2.30, .84], [2.12, .18, .12]),
-            part("canopy-rear-fascia", "weathered-wood", [0, 2.30, -.84], [2.12, .18, .12]),
-            *[part(f"canopy-rafter-{i}", "weathered-wood", [x, 2.321, 0], [.10, .36, 1.72], rotation_z=angle)
-              for i,(x,angle) in enumerate([(.104,.36),(-.104,-.36)])],
+            *[part(f"canopy-front-fascia-{side}", "weathered-wood", [x, 2.495, .84], [1.12, .18, .12], rotation_z=angle)
+              for side,x,angle in (("left",.407,.36),("right",-.407,-.36))],
+            *[part(f"canopy-rear-fascia-{side}", "weathered-wood", [x, 2.495, -.84], [1.12, .18, .12], rotation_z=angle)
+              for side,x,angle in (("left",.407,.36),("right",-.407,-.36))],
+            *[part(f"canopy-rafter-{i}", "weathered-wood", [x, 2.499, 0], [.10, .36, 1.72], rotation_z=angle)
+              for i,(x,angle) in enumerate([(.171,.36),(-.171,-.36)])],
             *[part(f"canopy-roof-batten-{i}", "weathered-wood", [x, y, 0], [.07, .07, 1.72])
-              for i,(x,y) in enumerate([(-.8,2.21),(-.4,2.36),(.4,2.36),(.8,2.21)])],
+              for i,(x,y) in enumerate([(-.8,2.41),(-.4,2.55),(.4,2.55),(.8,2.41)])],
         ],
     },
     "village-yard-gate": {

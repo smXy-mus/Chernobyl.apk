@@ -75,6 +75,115 @@ assert.equal(highSize.height,1080,"High must render at 1080p height");
 assert.ok(highSize.width*highSize.height<=QUALITY_PRESETS.high.maxPixels,"High exceeded its 1080p pixel budget");
 const scene = new THREE.Scene();
 const world = new World({scene,renderer:{},assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
+for (const [landmarkId, expectedPosition] of [
+  ["hotel-polissya", [55,0,-24]],
+  ["energetik", [26,0,-30]],
+  ["prometheus", [75,0,-43]],
+  ["hospital-126", [74,0,-61]],
+]) {
+  const landmark = world.landmarks.find(item => item.id === landmarkId);
+  assert.ok(landmark, landmarkId+" landmark marker is missing");
+  assert.deepEqual(landmark.position, expectedPosition,
+                   landmarkId+" marker must match its actual building anchor");
+}
+const eastResidentialRoad = scene.getObjectByName("residential-east-road");
+assert.ok(eastResidentialRoad,"east residential road mesh is missing");
+assert.equal(eastResidentialRoad.position.x,55,
+             "east residential road must run east of the microdistrict and music school");
+assert.equal(eastResidentialRoad.geometry.parameters.width,8);
+assert.equal(eastResidentialRoad.geometry.parameters.depth,94);
+const roadWestEdge = eastResidentialRoad.position.x - eastResidentialRoad.geometry.parameters.width/2;
+for (const buildingId of ["microdistrict-2-nine-storey-east","pripyat-music-school"]) {
+  const buildingCollider = world.colliders.find(collider => collider.id===buildingId);
+  assert.ok(buildingCollider,buildingId+" collision footprint is missing");
+  assert.ok(buildingCollider.max[0] < roadWestEdge,
+            buildingId+" must not overlap the east residential road");
+}
+const eastRoadSidewalk = scene.getObjectByName("residential-east-sidewalk-west");
+assert.ok(eastRoadSidewalk,"east residential road needs a west-side pedestrian path");
+assert.ok(Math.abs(eastRoadSidewalk.position.x-50.125)<1e-4 &&
+          Math.abs(eastRoadSidewalk.geometry.parameters.width-1.75)<1e-4,
+          "west sidewalk must exactly fit the gap between building and carriageway");
+const westGardenGateFence = world.colliders
+  .filter(collider => collider.id.startsWith("village-garden-fence-side-0-left-"))
+  .sort((a,b)=>a.min[2]-b.min[2]);
+assert.equal(westGardenGateFence.length,2,"west garden fence must split into two rails around the metal gate");
+assert.deepEqual(westGardenGateFence.map(collider=>[collider.min[2],collider.max[2]]),
+                 [[193.5,200.15],[203.85,210.5]],
+                 "west garden gate opening must match its 3.7 m gate collider");
+assert.equal(world.colliders.some(collider=>collider.id==="village-garden-fence-left-0"),false,
+             "west garden must not retain a solid fence collider through the gate opening");
+const eastGardenGateFence = world.colliders
+  .filter(collider => collider.id.startsWith("village-garden-fence-side-1-right-"))
+  .sort((a,b)=>a.min[2]-b.min[2]);
+assert.equal(eastGardenGateFence.length,2,"east garden fence must split into two rails around the timber gate");
+assert.deepEqual(eastGardenGateFence.map(collider=>[collider.min[2],collider.max[2]]),
+                 [[193.5,200.66],[203.34,210.5]],
+                 "east garden gate opening must match its 2.68 m gate collider");
+assert.equal(world.colliders.some(collider=>collider.id==="village-garden-fence-right-1"),false,
+             "east garden must not retain a solid fence collider through the gate opening");
+const gateScenes = {
+  "yard-gate": {type:"aabb",min:[-1.85,0,-.20],max:[1.85,2.30,.20]},
+  "fence-gate": {type:"aabb",min:[-1.34,0,-.20],max:[1.34,1.90,.20]},
+};
+world.runtime = {
+  loadGLB: async id => {
+    const gateScene = new THREE.Group(), root = new THREE.Group();
+    root.userData.collider = gateScenes[id];
+    gateScene.add(root);
+    return {scene:gateScene};
+  },
+  releaseZone: () => {},
+};
+world.manifest = {
+  assets: [
+    {id:"yard-gate",type:"model",url:"models/environment/village-yard-gate.gltf",
+     position:[-313,0,202],rotation:[0,Math.PI/2,0],scale:[1,1,1],zone:"zone-village"},
+    {id:"fence-gate",type:"model",url:"models/environment/village-fence-gate.gltf",
+     position:[-259,0,202],rotation:[0,Math.PI/2,0],scale:[1,1,1],zone:"zone-village"},
+  ],
+  zones:[{id:"zone-village",assets:["yard-gate","fence-gate"]}],
+};
+const gateZone = await world.loadZone("zone-village");
+assert.equal(gateZone.colliders.length,2,"both streamed village gates must register collision");
+const transformedYardGate = gateZone.colliders.find(collider => collider.min[0] < -300);
+const transformedTimberGate = gateZone.colliders.find(collider => collider.min[0] > -270);
+assert.ok(transformedYardGate && transformedTimberGate,"rotated gate collider transforms were not found");
+const assertBounds = (collider,min,max,label) => {
+  for(let axis=0;axis<3;axis++){
+    assert.ok(Math.abs(collider.min[axis]-min[axis])<1e-4,
+              label+" minimum bound drifted on axis "+axis);
+    assert.ok(Math.abs(collider.max[axis]-max[axis])<1e-4,
+              label+" maximum bound drifted on axis "+axis);
+  }
+};
+assertBounds(transformedYardGate,[-313.2,0,200.15],[-312.8,2.3,203.85],"metal yard gate");
+assertBounds(transformedTimberGate,[-259.2,0,200.66],[-258.8,1.9,203.34],"timber garden gate");
+const streamedGateColliderIds = new Set(gateZone.colliders.map(collider=>collider.id));
+world.releaseZone("zone-village");
+assert.ok([...streamedGateColliderIds].every(id=>!world.colliders.some(collider=>collider.id===id)),
+          "unloading village zone must release both gate colliders");
+const reactorLandmark = world.landmarks.find(item => item.id === "chernobyl-npp-unit-4");
+assert.ok(reactorLandmark, "Unit 4 skyline landmark marker is missing");
+assert.deepEqual(reactorLandmark.position, [670,0,740],
+                 "Unit 4 must remain southeast of Pripyat as a distant skyline reference");
+assert.deepEqual(world.powerPlant.position.toArray(), [670,0,740],
+                 "New Safe Confinement must share the distant Unit 4 landmark position");
+const reactorMaterials = [];
+world.powerPlant.traverse(node => {
+  if (!node.isMesh) return;
+  for (const material of (Array.isArray(node.material) ? node.material : [node.material])) {
+    if (material) reactorMaterials.push(material);
+  }
+});
+assert.ok(reactorMaterials.length>0, "distant Unit 4 silhouette must contain visible meshes");
+assert.ok(reactorMaterials.every(material => material.fog===false),
+          "distant Unit 4 materials must remain exempt from city fog");
+const engineSource = await readFile(
+  new URL("../app/src/main/assets/game/engine/index.js", import.meta.url), "utf8"
+);
+assert.match(engineSource, /PerspectiveCamera\(this\.settings\.fov,1,\.08,1500\)/,
+             "camera far plane must retain the 1,500 m range needed to see Unit 4");
 const lodProbe=new THREE.Group();
 lodProbe.position.set(0,0,0);
 lodProbe.userData.level=0;

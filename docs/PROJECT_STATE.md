@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Audited revision:** `803e3338fd0b85c9fcfcc731781ff814934cba7d`
+**Audited code revision:** `803e3338fd0b85c9fcfcc731781ff814934cba7d`; latest engine-test revision: `51f0585`
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`
@@ -60,8 +60,9 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 
 ## CI at audit time
 
-- Asset validation for this revision: run #1908 completed successfully (engine tests, source contracts, syntax and browser integration).
-- Android APK build for this revision: run #1722 was pending at the time of this snapshot.
+- Asset validation: run #1912 completed successfully on test revision `51f0585` (engine systems, location autosave, source contracts, syntax and browser integration).
+- Android APK build: run #1722 completed successfully on code revision `803e333`; Debug and unsigned Release APK artifacts were uploaded.
+- Physical Android performance/compatibility acceptance has not been run.
 - No physical Android benchmark is claimed.
 
 ## Next engineering order

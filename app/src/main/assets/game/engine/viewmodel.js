@@ -88,7 +88,6 @@ export class ViewModel {
       }
     }
     if(this.weaponId==="marksman"){
-      box(dark,[.11,.11,.22],[0,H*1.05,-L*.42]);
       this._cylinder(group,metal,.052,.052,.18,[0,H*1.12,-L*.42],seg,[0,0,Math.PI/2]);
       this._cylinder(group,dark,.043,.043,.012,[0,H*1.12,-L*.52],seg,[0,0,Math.PI/2]);
       box(polymer,[.12,.08,.28],[0,H*.7,L*.02]);

@@ -29,6 +29,9 @@ for spec in MODULE.ASSETS:
     if not isinstance(metadata, dict):
         errors.append(f"{relative}: missing localAssets provenance")
         continue
+    expected_revision = MODULE.PINNED_FILES_HASH.get(spec["id"])
+    if expected_revision and metadata.get("sourceRevision") != expected_revision:
+        errors.append(f"{relative}: source revision does not match its enforced Poly Haven files_hash pin")
     if metadata.get("license") != "CC0-1.0":
         errors.append(f"{relative}: license must be CC0-1.0")
     if not metadata.get("author") or not metadata.get("source", "").startswith("Poly Haven CC0 model: https://polyhaven.com/a/"):

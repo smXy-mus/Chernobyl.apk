@@ -117,3 +117,15 @@ Reuse the existing six Poly Haven woodland GLBs as 34 streamed instances: 12 shr
 The first CI pass exposed that the Poly Haven downloader replaced the entire per-model metadata record and erased reviewed `instances`. The downloader now merges verified source fields into existing metadata, preserving reviewed transforms and unrelated review fields; `tests/polyhaven-downloader-smoke.py` covers this regression.
 
 **Status:** IN PROGRESS — manifest coordinates and the regression test are implemented; Asset Validation is rerunning. No new geometry binaries were added, and the living birch/poplar canopy replacement remains outstanding.
+
+## DEC-09 — Industrial yard debris placement
+
+**Sources**
+- Part 2: industrial/environment props should use sourced glTF/GLB models with documented provenance and deliberate placements.
+- Part 4: repeated props should reuse shared decoded geometry and remain within streamed-zone and mobile constraints.
+- Current industrial layout: service road at x=250, four workshop footprints at z=-220, three storage tanks at z=-286, and perimeter fencing.
+
+**Resolution**
+Expand the existing Poly Haven CC0 `old_tyre.glb` into four debris placements in the east-side yard staging area. Keep the placements away from the north/south service road, workshop footprints, storage tanks and perimeter fences. Validate the exact transforms in `scripts/check-industrial-model-placements.py` as part of Asset Validation.
+
+**Status:** IN PROGRESS — four transforms and the automated clearance audit are implemented. CI and a rendered scene review are still required; no new model binary is added.

@@ -58,7 +58,7 @@ export class GameEngine {
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x697267);this.camera=new THREE.PerspectiveCamera(this.settings.fov,1,.08,1500);
     this.renderContext=createRenderer(canvas,this.settings.quality);this.renderer=this.renderContext.renderer;this.performanceMonitor=new PerformanceMonitor({renderer:this.renderer,renderContext:this.renderContext,element:this.ui.performance,enabled:this.settings.showPerformance});this.scene.background=this.renderContext.sky.background;this.scene.environment=this.renderContext.sky.environment;
     this.world=new World({scene:this.scene,renderer:this.renderer,manifest:this.manifest,quality:this.quality});
-    this.world.sun.castShadow=this.quality.shadows;this.renderer.shadowMap.enabled=this.quality.shadows;this.world.sun.shadow.mapSize.set(this.quality.shadowMap,this.quality.shadowMap);
+    this.world.sun.castShadow=this.quality.shadows;this.renderer.shadowMap.enabled=this.quality.shadows;this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=this.quality.shadows;this.world.sun.shadow.mapSize.set(this.quality.shadowMap,this.quality.shadowMap);
     this.player=new Player({scene:this.scene,camera:this.camera,settings:this.settings,quality:this.quality});
     this.input=new Input({canvas,joystick,stick,buttons:ui.buttons,settings:this.settings});this.input.onLookCallback=(dx,dy,invert)=>this.player.look(dx,dy,.002,invert);
     this.gameState={health:100,radiation:0,inventory:[],questFlags:{},story:{},gameTimeSeconds:0,completion:0};this._createQuestManager();this._createDiscoveryManager();

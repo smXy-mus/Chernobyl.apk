@@ -426,9 +426,9 @@ require(fence_fp[2] > 210.5 and fence_fp[3] < 241.5,
 # 6 m main lane. Keep every prop outside that road and inside its intended garden.
 main_lane = (-253.0, -247.0, 162.5, 307.5)
 village_footprints = {
-    "village-well": footprint("village-well", 1.32, .90),
+    "village-well": footprint("village-well", 1.32, .98),
     "village-yard-gate": footprint("village-yard-gate", 1.85, .20),
-    "village-fence-gate": footprint("village-fence-gate", 1.34, .12),
+    "village-fence-gate": footprint("village-fence-gate", 1.34, .20),
     "village-woodpile": footprint("village-woodpile", .70, .42),
     "village-wash-tub": footprint("village-wash-tub", 1.02, .43),
 }

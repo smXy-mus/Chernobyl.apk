@@ -334,6 +334,14 @@ export class World {
     addCar("soviet-sedan-residential-01",-45,-62,0,0x66685f);
     addCar("soviet-sedan-hospital-01",54,-55,Math.PI/2,0x575e59);
     addCar("soviet-van-park-01",8,-91,Math.PI/2,0x6c6a5e);
+    // Additional abandoned vehicles act as human-scale references on the long district approaches.
+    // They reuse the existing seven instanced car batches and add no draw calls.
+    addCar("north-west-connector-abandoned-sedan",-134,-185,Math.PI/2,0x5c625b);
+    addCar("north-east-connector-abandoned-sedan",134,-185,Math.PI/2,0x666057);
+    addCar("south-west-connector-abandoned-sedan",-134,105,Math.PI/2,0x575f59);
+    addCar("south-east-connector-abandoned-sedan",134,105,Math.PI/2,0x625d51);
+    addCar("west-cross-avenue-abandoned-sedan",-265,-42,0,0x5c6058);
+    addCar("east-cross-avenue-abandoned-sedan",265,42,0,0x656257);
     // Repeated lamp silhouettes are cheap meshes; only the existing single dynamic light casts illumination.
     for(let i=0;i<8;i++){const z=12-i*17;addStreetLamp("lenin-avenue-lamp-"+i,-8.7,z);addStreetLamp("lenin-avenue-lamp-east-"+i,8.7,z);}
     addStreetLamp("square-lamp-west",-38,-31);addStreetLamp("square-lamp-east",38,-31);

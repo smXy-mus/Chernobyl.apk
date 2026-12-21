@@ -522,7 +522,7 @@ const placementWorld=new World({
       {position:[20,0,0],rotation:[0,Math.PI/2,0]},
       {position:[30,0,0],scale:[2,2,2]}
     ]
-  } ,{id:"facade-test-texture",url:"textures/facade-test.ktx2",type:"texture",target:"repeated-facade-kit",slot:"map",colorSpace:"srgb"},
+  } ,{id:"facade-test-texture",url:"textures/facade-test.ktx2",type:"texture",target:"batch-source",slot:"map",colorSpace:"srgb"},
     {id:"fallback-facade-kit",url:"models/fallback-facade-kit.gltf",type:"model",target:"fallback-facade-kit",position:[40,0,0]},
     {id:"fallback-facade-texture",url:"textures/fallback-facade.ktx2",type:"texture",target:"fallback-facade-kit",slot:"map",colorSpace:"srgb"}],
     zones:[
@@ -541,7 +541,7 @@ assert.ok(facadeInstances.boundingSphere&&facadeInstances.boundingSphere.radius>
           "batched facade bounds must include every distant instance for correct frustum culling");
 assert.equal(facadeInstances.userData.runtimeAssetUrl,"models/repeated-facade-kit.gltf",
              "batched facade must retain its source asset URL for diagnostics");
-assert.ok(facadeInstances.userData.assetTargets.includes("repeated-facade-kit"),"batched facade must expose a stable texture target alias");
+assert.ok(facadeInstances.userData.assetTargets.includes("batch-source"),"batched facade must expose its source mesh name as a stable texture target alias");
 assert.equal(facadeInstances.material.map,placementTestTexture,"texture overrides must resolve to batched GLTF instance targets");
 assert.equal(placementZone.colliders.length,3,"batched GLTF collision proxies must be transformed for every placement");
 assert.equal(new Set(placementZone.colliders.map(collider=>collider.id)).size,3,"each batched collider must receive a unique ID");
@@ -580,6 +580,15 @@ assert.ok(runtimePlacementManifest.version>=53,"runtime placement manifest versi
 const generatedManifestSource=await readFile(new URL("../app/src/main/assets/manifest.js",import.meta.url),"utf8");
 const generatedManifest=JSON.parse(generatedManifestSource.replace(/^.*?window\.ASSET_MANIFEST\s*=\s*/s,"").replace(/;\s*$/,""));
 assert.equal(generatedManifest.version,expectedManifestVersion,"generated app manifest must use the highest source/runtime manifest version");
+const plasterTargets=generatedManifest.assets.find(asset=>asset.id==="surface-plaster001-color")?.targets||[];
+const rustTargets=generatedManifest.assets.find(asset=>asset.id==="surface-rust001-color")?.targets||[];
+const concreteTargets=generatedManifest.assets.find(asset=>asset.id==="surface-concrete038-color")?.targets||[];
+assert.ok(plasterTargets.includes("dirty-concrete")&&plasterTargets.includes("faded-cream"),
+          "plaster PBR maps must target the authored residential facade materials");
+assert.ok(rustTargets.includes("oxidized-steel"),
+          "rust PBR maps must target the authored balcony and steel facade material");
+assert.ok(concreteTargets.includes("concrete"),
+          "concrete PBR maps must target the sixteen-storey tower concrete material");
 const facadeMetadata=runtimePlacementManifest.localAssets;
 for(const [path,count] of [
   ["models/environment/residential-balcony-stack-kit.gltf",16],

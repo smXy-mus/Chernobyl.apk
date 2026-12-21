@@ -220,7 +220,13 @@ export class World {
           offset++;
         }
         const parent=source.parent;
-        if(parent)parent.remove(source);
+        const placeholder=new THREE.Object3D();
+        placeholder.name=source.name;
+        placeholder.position.copy(source.position);
+        placeholder.quaternion.copy(source.quaternion);
+        placeholder.scale.copy(source.scale);
+        placeholder.userData=source.userData;
+        if(parent){parent.remove(source);parent.add(placeholder);}
         removedUse.set(source.geometry,(removedUse.get(source.geometry)||0)+1);
         mergedMeshes++;
       }

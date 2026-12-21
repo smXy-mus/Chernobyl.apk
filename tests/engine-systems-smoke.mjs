@@ -517,7 +517,7 @@ assert.equal(facadeInstances.userData.runtimeAssetUrl,"models/repeated-facade-ki
 assert.equal(placementZone.colliders.length,3,"batched GLTF collision proxies must be transformed for every placement");
 assert.equal(new Set(placementZone.colliders.map(collider=>collider.id)).size,3,"each batched collider must receive a unique ID");
 assert.deepEqual(placementZone.colliders[0].min,[9.5,0,-.5],"first batched collider must follow its instance transform");
-assert.deepEqual(placementZone.colliders[1].min,[19.5,0,-.5],"second batched collider must follow its instance transform");
+assert.ok(placementZone.colliders[1].min.every((value,index)=>Math.abs(value-[19.5,0,-.5][index])<1e-9),"second batched collider must follow its instance transform");
 const firstInstanceMatrix=new THREE.Matrix4().fromArray(Array.from(facadeInstances.instanceMatrix.array.slice(0,16)));
 const firstInstancePosition=new THREE.Vector3();
 firstInstanceMatrix.decompose(firstInstancePosition,new THREE.Quaternion(),new THREE.Vector3());

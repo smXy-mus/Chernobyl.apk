@@ -23,6 +23,9 @@ class MemoryStorage {
   removeItem(k){this.data.delete(k);}
 }
 globalThis.localStorage = new MemoryStorage();
+const worldSource = await readFile(new URL("../app/src/main/assets/game/engine/world/world.js", import.meta.url), "utf8");
+assert.equal(worldSource.includes("function surfaceTexture("), false, "primary world surfaces must not use generated procedural texture maps");
+assert.match(worldSource, /function makeMaterial\(color,roughness=1\)\{return new THREE\.MeshStandardMaterial\(\{color,roughness,metalness:0\.02\}\);\}/, "fallback surface material must remain a neutral PBR material for sourced KTX2 maps");
 const THREE = await import("../app/src/main/assets/lib/three.module.js");
 const { World } = await import("../app/src/main/assets/game/engine/world/world.js");
 const { GameEngine } = await import("../app/src/main/assets/game/engine/index.js");

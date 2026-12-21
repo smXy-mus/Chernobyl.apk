@@ -109,7 +109,17 @@ def publish_verified_output(staged_output, output):
     if not staged_output.is_file() or staged_output.stat().st_size < 128:
         raise RuntimeError("staged GLB is missing or unexpectedly small")
     output.parent.mkdir(parents=True, exist_ok=True)
-    os.replace(staged_output, output)
+    # Stage beside the destination so os.replace stays on one filesystem.
+    temporary_output = output.with_name(output.name + ".staging")
+    try:
+        shutil.copyfile(staged_output, temporary_output)
+        if temporary_output.stat().st_size != staged_output.stat().st_size:
+            raise RuntimeError("staged GLB copy size mismatch")
+        os.replace(temporary_output, output)
+    finally:
+        if temporary_output.exists():
+            temporary_output.unlink()
+    staged_output.unlink()
 
 
 def safe_extract(zip_path, destination):
@@ -220,6 +230,7 @@ def main():
                 scale = spec["size"] / physical_max if physical_max > 0 else 1.0
                 authors = info.get("authors") or {}
                 author = ", ".join(sorted(authors.keys())) if authors else "Poly Haven contributors"
+                publish_verified_output(staged_output, output)
                 local[relative] = {
                     "required": False,
                     "zone": spec["zone"],
@@ -231,7 +242,6 @@ def main():
                     "source": f"Poly Haven CC0 model: https://polyhaven.com/a/{asset_id}",
                     "sourceRevision": actual_files_hash or None,
                 }
-                publish_verified_output(staged_output, output)
                 added += 1
                 added_ids.add(asset_id)
                 print(f"ADDED {relative}: {output.stat().st_size} bytes; author={author}; scale={scale:.6f}; source MD5 verified")

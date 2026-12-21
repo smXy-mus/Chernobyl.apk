@@ -141,6 +141,30 @@ require(all(name in MODULE.MATS for name in wheel_materials),
 # centres/radii; otherwise the models can pass validation but never stream in-game.
 import json
 runtime_data = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
+runtime_local_assets = runtime_data.get("localAssets", {})
+# Every generated environment GLTF must have runtime metadata matching the exact
+# generator transform. This catches stale positions that would otherwise pass
+# source-only geometry checks but place the packaged model somewhere else in-game.
+for asset_id, spec in ASSETS.items():
+    relative = f"models/environment/{asset_id}.gltf"
+    metadata = runtime_local_assets.get(relative)
+    require(isinstance(metadata, dict),
+            f"{asset_id}: missing runtime localAssets metadata for {relative}")
+    require(metadata.get("zone") == spec["zone"] and
+            metadata.get("target") == spec["target"],
+            f"{asset_id}: runtime zone/target differs from generator metadata")
+    expected_transform = PLACEMENTS[asset_id]
+    for transform_key in ("position", "rotation", "scale"):
+        expected = expected_transform.get(transform_key)
+        actual = metadata.get(transform_key)
+        if expected is None:
+            require(actual is None,
+                    f"{asset_id}: stale runtime {transform_key} remains after generator transform removal")
+            continue
+        require(isinstance(actual, (list, tuple)) and len(actual) == len(expected) and
+                all(near(float(a), float(e), 1e-4) for a, e in zip(actual, expected)),
+                f"{asset_id}: runtime {transform_key} {actual} differs from generator {expected}")
+
 runtime_zones = {item["id"]: item for item in runtime_data.get("zones", [])}
 for zone_id, (center, radius) in MODULE.ZONE_LAYOUT.items():
     require(zone_id in runtime_zones, f"{zone_id}: missing runtime streaming definition")

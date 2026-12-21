@@ -591,8 +591,9 @@ export class World {
     block("woodland-utility-hut",-278,-232,12,9,3.2,brick,0);
     block("woodland-pump-house",-222,-268,16,12,4.1,pale,2);
     trees("woodland-dense-birch",-250,-245,92,67,61,"birch");
-    // Woodland stumps are sourced Poly Haven CC0 GLBs. Their eight reviewed
-    // placements are expanded from two decoded models by the streamed asset manifest.
+    // Woodland props are sourced Poly Haven CC0 GLBs. The streamed manifest
+    // expands shared decoded models into 12 shrub, 8 stump, 5 deadfall-log,
+    // 5 dry-branch and 4 dead-branch placements (34 total instances).
     const powerPoleItems=[],powerCrossarms=[],powerWireItems=[];
     for(let i=0;i<6;i++){
       const z=-300+i*25,x=-318;

@@ -31,6 +31,21 @@ MAX_DOWNLOAD = 64 * 1024 * 1024
 # Poly Haven files_hash pins the complete source asset revision. If an upstream
 # pack changes, fail this asset instead of silently replacing the game asset.
 PINNED_FILES_HASH = {
+    "SchoolChair_01": "f78668ddf3cabcf60afe57e8df1e1982a482617c",
+    "SchoolDesk_01": "6de377a9a619e91fff0b2b89a601e99e408b29a0",
+    "WoodenChair_01": "62044fc04038e8a8192783c6c0db8cb879935209",
+    "plastic_monobloc_chair_01": "fc7be38d51f2483fd3194fdbc6321cf5873742ae",
+    "shrub_02": "b8a0252030e27a0d209db5e564cd6aa62e2bb9db",
+    "tree_stump_01": "a61e4018508b545a75a5a705d54d5de8e9c8df9f",
+    "tree_stump_02": "014e407e84af210a9ec49adba0505c7581706544",
+    "dead_tree_trunk": "1e56e4393417d157e43e26bd8b7b019189d313ed",
+    "dry_branches_medium_01": "9707cc29f837b6946d6787c231b522dc2ed69573",
+    "dead_quiver_branch_01": "30e0f1dc491198a52d5ed34408d9a7f15c2c5546",
+    "old_tyre": "8b7362724dd9d54081fe99703e32f434f75d1f0e",
+    "metal_trash_can": "3ecbee3adbcc53b4af3c8f010e76e10c5b7558a2",
+    "modular_street_seating": "95d5a9ba8bf29d4db6c9089297b8bdb920994f6d",
+    "mounted_fluorescent_lights": "925136bf6f55350a58bffea032832379144afa3b",
+    "plastic_crate_01": "36b3e3c35a3d3963a306cee3b5d0bdf3a85ac1fd",
     "industrial_storage_cart": "d2b1ec4d992c8396e8ca8d13622099c97d3209cb",
     "portable_generator": "4ea064acd90f178f248c29e92bd80d653a7533af",
     "plastic_crate_02": "737f7e99fed3ca816db75495d979d5258ffba7a0",

@@ -70,14 +70,13 @@ export class ViewModel {
     this._cylinder(group,dark,.016,.016,.035,[W*.67,H*.2,-L*.39],seg,[0,0,Math.PI/2]);
     // Top rail, segmented slots and side fasteners.
     box(dark,[.07,.035,L*.32],[0,H*.83,-L*.37]);
-    for(let i=0;i<3;i++)box(worn,[.012,.012,.045],[W*.53,H*.28,-L*(.29+i*.105)]);
+    for(let i=0;i<2;i++)box(worn,[.012,.012,.045],[W*.53,H*.28,-L*(.29+i*.105)]);
     if(this.weaponId!=="pistol"){
       box(polymer,[W*1.12,.13,L*.27],[0,-.015,-L*.68]);
       box(rubber,[W*1.15,.025,L*.16],[0,-.015,-L*.77]);
       if(this.weaponId==="rifle"||this.weaponId==="marksman"){
         box(polymer,[.12,.14,L*.3],[0,-.015,L*.02]);
         box(rubber,[.13,.17,.055],[0,-.015,L*.17]);
-        box(accent,[.11,.025,.18],[0,.015,L*.13]);
       }else if(this.weaponId==="shotgun"){
         box(polymer,[.15,.12,.27],[0,-.02,-L*.7]);
         box(worn,[.035,.025,.2],[0,.1,-L*.69]);

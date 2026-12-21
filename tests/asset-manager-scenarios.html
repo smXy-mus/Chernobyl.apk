@@ -4,9 +4,9 @@
 <script>
 (function () {
   var mode = new URLSearchParams(location.search).get("mode") || "memory";
-  if (mode === "memory" || mode === "quota" || mode === "cache" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy")
+  if (mode === "memory" || mode === "quota" || mode === "cache" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy" || mode === "reinit-zone-reset")
     Object.defineProperty(window, "indexedDB", { configurable: true, value: undefined });
-  if (mode === "memory" || mode === "idb" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy")
+  if (mode === "memory" || mode === "idb" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy" || mode === "reinit-zone-reset")
     Object.defineProperty(window, "caches", { configurable: true, value: undefined });
   if (mode === "init-busy") {
     Object.defineProperty(navigator, "storage", { configurable: true, value: {
@@ -66,6 +66,9 @@
       id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
       size: bytes.length, checksum: checksum, required: true, enabled: true,
       zone: "zone-start", zones: ["zone-start", "zone-woodland", "zone-industrial"]
+    }] } : mode === "reinit-zone-reset" ? { version: 1, assets: [{
+      id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
+      size: bytes.length, checksum: checksum, required: true, enabled: true, zone: "zone-woodland"
     }] } : mode === "bundled-file" ? { version: 1, assets: [{
       id: "packaged-file", url: "models/packaged.gltf", type: "model", format: "gltf",
       size: bytes.length, checksum: checksum, required: true, enabled: true, bundled: true, zone: "zone-start"
@@ -131,6 +134,21 @@
       check(releasedMiss, "shared asset remained in RAM after its final active zone released it.");
       check(calls === 1, "shared-zone cache test made an unexpected network request.");
       out.textContent = "PASS: shared RAM asset survives the first zone release and is evicted after the final zone exits.";
+      return;
+    }
+    if (mode === "reinit-zone-reset") {
+      await AssetManager.preloadZone("zone-woodland");
+      check(AssetManager.getMemoryBytes() === bytes.length,
+        "the woodland asset should be resident before reinitialization.");
+      await AssetManager.init();
+      check(AssetManager.getMemoryBytes() === 0,
+        "reinitialization retained RAM assets owned by the previous zone session.");
+      AssetManager.setSimulateOffline(true);
+      var staleZoneMiss = false;
+      try { await AssetManager.get("scenario-file"); } catch (e) { staleZoneMiss = e.code === "OFFLINE_MISS"; }
+      check(staleZoneMiss, "a previous-session zone asset remained reachable after reinitialization.");
+      check(calls === 1, "reinitialization unexpectedly refetched the zone-only asset.");
+      out.textContent = "PASS: reinitialization clears stale zone ownership and RAM payloads while preserving persistent-cache policy.";
       return;
     }
     if (mode === "required-only") {

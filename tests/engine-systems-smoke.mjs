@@ -248,6 +248,7 @@ assert.ok(!world.collides(new THREE.Vector3(0,0,4),.3,1.7), "spawn unexpectedly 
 assert.equal(world.getGroundHeight(3,-17), 0, "flat Pripyat street grade changed unexpectedly");
 const camera = new THREE.PerspectiveCamera(80,1,.1,100);
 const player = new Player({scene,camera,settings:{cameraHeight:1.7}});
+assert.equal(player.camera.fov,72,"default first-person FOV must preserve a readable world scale");
 assert.ok(scene.children.includes(camera),"first-person camera was not attached to scene");
 const envScene=new THREE.Scene(),envMessages=[];
 const environment=new EnvironmentalInteractions({scene:envScene,world,notify:message=>envMessages.push(message)});

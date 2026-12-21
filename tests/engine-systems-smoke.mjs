@@ -374,6 +374,22 @@ staminaPlayer.loadState({position:[0,0,4]});
 assert.equal(staminaPlayer.flashlightOn,false,"legacy save did not default flashlight to off");
 assert.equal(staminaPlayer.flashlight.intensity,0,"legacy save left flashlight illuminated");
 staminaPlayer.dispose();
+const movementWorld={collides:()=>false,getGroundHeight:()=>0,getLandingHeight:()=>null};
+const movementProbe=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});
+movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:false,aim:false},movementWorld);
+const normalMoveDistance=Math.abs(movementProbe.position.z);
+movementProbe.loadState({position:[0,0,0]});
+movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:true,sprint:false,aim:false},movementWorld);
+const crouchMoveDistance=Math.abs(movementProbe.position.z);
+assert.ok(crouchMoveDistance<normalMoveDistance*.6,"crouch movement should be meaningfully slower than walking");
+movementProbe.loadState({position:[0,0,0]});
+movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:false,aim:true},movementWorld);
+const aimMoveDistance=Math.abs(movementProbe.position.z);
+assert.ok(aimMoveDistance<normalMoveDistance&&aimMoveDistance>crouchMoveDistance,"aim movement speed should sit between walking and crouching");
+movementProbe.loadState({position:[0,0,0],stamina:100});
+movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:true,aim:true},movementWorld);
+assert.equal(movementProbe.sprinting,false,"aiming must suppress sprint state");
+movementProbe.dispose();
 const startZ=player.position.z;
 player.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:false,aim:false},world);
 assert.ok(player.position.z<startZ,"forward movement failed");
@@ -436,6 +452,19 @@ assert.ok(saves.delete("slot1"),"confirmed slot deletion failed");
 saves.quickSave("Pause checkpoint");assert.equal(saves.load("auto").location,"Pause checkpoint","quick-save checkpoint round-trip failed");
 assert.equal(saves.formatSlot({slot:"slot1",exists:true,data:{updatedAt:"2026-01-01T00:00:00.000Z",location:"Pripyat",gameTime:125,completion:12}}).includes("2:05"),true,"save slot game-time formatting failed");
 const zone=await world.loadZone("smoke-zone");assert.ok(zone.loaded,"zone lazy load failed");world.releaseZone("smoke-zone");
+world.manifest={assets:[],zones:[
+  {id:"stream-far-first",assets:[],center:[30,0,0],radius:50},
+  {id:"stream-near-second",assets:[],center:[5,0,0],radius:50}
+]};
+world.zoneLoading.clear();
+let selectedStreamingZone=null;
+const originalLoadZone=world.loadZone;
+world.loadZone=id=>{selectedStreamingZone=id;return Promise.resolve({id,loaded:true});};
+world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.equal(selectedStreamingZone,"stream-near-second","streaming must load the nearest missing district before manifest-order neighbors");
+world.loadZone=originalLoadZone;
+await Promise.resolve();await Promise.resolve();
+world.zoneLoading.clear();
 world.manifest={assets:[],zones:[
   {id:"stream-zone-a",assets:[],center:[0,0,0],radius:20},
   {id:"stream-zone-b",assets:[],center:[100,0,0],radius:20}

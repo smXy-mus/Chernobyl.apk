@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Latest fully validated code revision:** `0e28a24b` (full SHA recorded in Git history; 2026-12-21). Asset Validation run `50906886235` and Android APK Build run `50906886301` both completed successfully. Android CI passed Windows setup validation, engine/quest/browser tests, all 21 pinned Poly Haven model downloads/import checks, ambientCG texture conversion, 13-column catalog validation, the strict third-party source URL/revision audit (22 ambientCG source IDs and 21 Poly Haven models), runtime-manifest checks, and Debug + Release APK builds with artifacts uploaded. This confirms the Android workflow wiring for the source URL checker. It is a CI result, not a physical-device acceptance test.
+**Latest fully validated code revision:** `0e28a24bbb54b17b39e32e092f6f9a29ae01e53d` (2026-12-21). Asset Validation run `50906886235` and Android APK Build run `50906886301` both completed successfully. Android CI passed Windows setup validation, engine/quest/browser tests, all 21 pinned Poly Haven model downloads/import checks, ambientCG texture conversion, 13-column catalog validation, the strict third-party source URL/revision audit (22 ambientCG source IDs and 21 Poly Haven models), runtime-manifest checks, and Debug + Release APK builds with artifacts uploaded. This confirms the Android workflow wiring for the source URL checker. It is a CI result, not a physical-device acceptance test.
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`

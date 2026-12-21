@@ -1,5 +1,21 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 globalThis.window = { AssetManager: null, AssetRuntime: null, confirm: () => true };
+
+const bundledShed = JSON.parse(await readFile(
+  new URL("../app/src/main/assets/models/environment/village-yard-shed-kit.gltf", import.meta.url),
+  "utf8"
+));
+const bundledShedCollisionIndex = bundledShed.nodes.findIndex(
+  node => node.name === "village-yard-shed-kit-collision-root"
+);
+assert.ok(bundledShedCollisionIndex >= 0,
+          "checked-in village shed GLTF must contain its collision root");
+assert.deepEqual(bundledShed.scenes[0].nodes, [bundledShedCollisionIndex],
+                 "checked-in village shed scene must be rooted at its collider node");
+assert.deepEqual(bundledShed.nodes[bundledShedCollisionIndex].extras.collider, {
+  type: "aabb", min: [-2.42, 0, -2.2], max: [3.2, 3.27, 2.26]
+}, "checked-in village shed GLTF collider bounds drifted");
 class MemoryStorage {
   constructor(){this.data=new Map();}
   getItem(k){return this.data.has(k)?this.data.get(k):null;}
@@ -127,7 +143,6 @@ assert.equal(world.collides(new THREE.Vector3(25.0,0,-403),.3,1.7),true,"School 
 assert.equal(world.collides(new THREE.Vector3(31.5,0,-403),.3,1.7),false,"School No.1 court entrance gap must remain passable");
 assert.equal(world.collides(new THREE.Vector3(31.5,0,-410),.3,1.7),false,"School No.1 court interior must remain traversable");
 assert.equal(world.collides(new THREE.Vector3(31.5,0,-404.8),.3,1.7),true,"School No.1 basketball pole must block traversal");
-assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),true,"village garden shed must block player traversal");
 assert.equal(world.collides(new THREE.Vector3(-306,0,195),.3,1.7),false,"village garden path beside the shed must remain passable");
 assert.ok(Math.abs(world.getGroundHeight(0,312)-.27)<.02,"north drainage bridge ramp height is incorrect");
 assert.ok(Math.abs(world.getGroundHeight(0,358)-.27)<.02,"south drainage bridge ramp height is incorrect");
@@ -189,10 +204,16 @@ world.manifest={
   assets:[{id:streamedShedId,type:"model",url:"models/environment/village-yard-shed-kit.gltf",position:[-306,0,202]}]
 };
 const collidersBeforeShed=world.colliders.length;
+assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),false,
+             "shed collision must be owned by the streamed GLTF, not a duplicate static box");
 const streamedShedZone=await world.loadZone("zone-village");
 assert.equal(streamedShedZone.loaded,true,"village shed zone did not finish loading");
 assert.deepEqual(streamedShedGroup.position.toArray(),[-306,0,202],"village shed GLTF did not receive its manifest position");
 assert.equal(world.colliders.length,collidersBeforeShed+1,"GLTF AABB collider was not registered from node userData");
+assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),true,
+             "streamed village shed GLTF collider must block player traversal");
+assert.equal(world.collides(new THREE.Vector3(-306,0,195),.3,1.7),false,
+             "streamed village shed collider must leave the adjacent garden path clear");
 const streamedShedCollider=world.colliders[world.colliders.length-1];
 assert.ok(Math.abs(streamedShedCollider.min[0]+308.42)<1e-5 &&
           Math.abs(streamedShedCollider.max[0]+302.8)<1e-5 &&
@@ -203,6 +224,8 @@ const streamedShedColliderId=streamedShedCollider.id;
 world.releaseZone("zone-village");
 assert.equal(world.colliders.some(collider=>collider.id===streamedShedColliderId),false,
              "village shed GLTF collider leaked after zone release");
+assert.equal(world.collides(new THREE.Vector3(-306,0,202),.3,1.7),false,
+             "village shed collider remained active after its zone was released");
 assert.ok(world.powerPlant&&world.powerPlant.name==="chernobyl-npp-distant-silhouette","distant Chernobyl plant landmark missing");
 assert.ok(world.powerPlant.position.x>600&&world.powerPlant.position.z>700,"plant skyline must sit south-east beyond the city footprint");
 const reactorShell=world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement");

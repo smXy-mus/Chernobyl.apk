@@ -1,8 +1,8 @@
 # CHERNOBYL_FP — Asset manifest (Part 2)
 
-Status: **expanded verified runtime asset drop**. The project bundles 21 original low-poly GLTF props (five first-wave props plus 16 modular environment props), five original synthesized mono OGG ambience loops, and 13 ambientCG CC0 material packs represented by 39 KTX2 maps (color, normal and roughness). Source ZIP/JPG archives are staging-only and are not included in the APK. Exact runtime file sizes and SHA-256 values are recorded in `assets/manifest/runtime-assets.json` and the generated `assets/manifest/ASSET_CATALOG.md`; 24 additional ambientCG packs and the Poly Haven/Freesound source candidates remain unshipped candidates.
+Status: **verified runtime asset catalog**. The current APK asset catalog contains 197 files: 122 models (107 embedded glTF and 15 GLB), nine mono OGG ambience loops, and 66 KTX2 maps from 22 ambientCG CC0 material packs. The generated `assets/manifest/ASSET_CATALOG.md` records exact packaged filenames, byte sizes, SHA-256 hashes, zones, license metadata and purposes. The source shortlist contains 41 ambientCG candidates: 22 have been downloaded and converted into runtime maps; 19 remain unshipped candidates. Source ZIP/JPG archives are staging-only and are not included in the APK.
 
-## Current packaged runtime content
+## First-wave core props (subset of the packaged model catalog)
 
 | File | Format | Exact size | SHA-256 | Zone | License / author |
 |---|---|---:|---|---|---|
@@ -13,7 +13,7 @@ Status: **expanded verified runtime asset drop**. The project bundles 21 origina
 | `models/props/pripyat-electrical-cabinet.gltf` | glTF 2.0, embedded low-poly electrical cabinet geometry and collider extras | 2,538 bytes | `243a348167071acb0aeb6ad2b8c2595c89c370f224f446e58925a372d204d01b` | `zone-start` | Original CHERNOBYL_FP project asset; CC0 dedication |
 | `audio/ambience/pripyat-wind.ogg` | OGG Vorbis, mono, 16 kHz, 2-second loop | 4,559 bytes | `e7ffc44da99009fa7e7012b2ad1e183983e0114a8831e95b24f8bd938c7a5f4b` | `zone-start` | Original synthesized CHERNOBYL_FP project audio; CC0 dedication |
 
-The five models are deliberately low-poly static props: a field radio, a bus-stop prop kit containing crates, a service cabinet, rubble and a faded panel, a park bench, a street lamp and an outdoor electrical cabinet. Collider metadata is included for the solid kit props. They are not a substitute for the full environmental model set; remaining world architecture is procedural blockout geometry.
+The five first-wave models are deliberately low-poly static props: a field radio, a bus-stop prop kit containing crates, a service cabinet, rubble and a faded panel, a park bench, a street lamp and an outdoor electrical cabinet. Collider metadata is included for the solid kit props. This table documents the initial start-zone drop only; the full packaged environment model set is indexed in `ASSET_CATALOG.md`.
 
 ## Original project-authored environment props and ambience
 
@@ -53,7 +53,7 @@ These models are compact blockout-quality modular props intended to replace repe
 - Models must be authored/decimated to the budgets below before shipping. Source model polygon counts are not runtime budgets.
 - Audio is mono OGG for positional effects; long ambience is streamed/looped. Keep music optional and compressed.
 
-## Packaged textures — 13 verified ambientCG packs / 39 KTX2 maps
+## Packaged textures — 22 verified ambientCG packs / 66 KTX2 maps
 
 The Android build downloaded and validated thirteen selected 1K-JPG source archives, extracted color, normal and roughness maps, converted them with Basis Universal to KTX2, verified the resulting files and committed them into the APK asset tree. All thirteen packs are CC0 assets from ambientCG. Runtime sizes and SHA-256 checksums in the generated asset catalog are exact packaged KTX2 values, not estimates. The original source ZIPs are CI staging inputs and are removed after conversion; they are not shipped in the APK.
 
@@ -75,7 +75,7 @@ The Android build downloaded and validated thirteen selected 1K-JPG source archi
 
 ## Remaining ambientCG source candidates
 
-The wider source manifest contains 37 planned 1K-JPG archive candidates. Thirteen packs are now verified runtime texture sets (39 KTX2 maps); the other 24 remain candidates and have not been claimed as packaged assets. Their listed archive sizes are estimates until separately downloaded and hashed. The source metadata uses ambientCG as the creator/attribution label; per-material creator details should be confirmed from each asset page before expanding the shipped set. Attribution is not required under CC0, but credit is retained in project metadata.
+The source manifest currently contains 41 planned 1K-JPG archive candidates. Twenty-two packs are verified runtime texture sets (66 KTX2 maps); the other 19 remain candidates and have not been claimed as packaged assets. Their listed archive sizes are estimates until separately downloaded and hashed. The source metadata uses ambientCG as the creator/attribution label; per-material creator details should be confirmed from each asset page before expanding the shipped set. Attribution is not required under CC0, but credit is retained in project metadata.
 
 | Name / exact pack | Direct archive | Page | Source size | Format | License / author | Use |
 |---|---|---|---:|---|---|---|

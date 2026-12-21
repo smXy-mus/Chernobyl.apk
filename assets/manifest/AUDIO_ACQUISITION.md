@@ -42,3 +42,26 @@ These two Wikimedia Commons recordings were checked against their individual fil
 - The rain/thunder recording is a mixed environmental take. Do not relabel it as isolated footsteps or use it as the sole rain loop without checking for loop seams and thunder transients.
 - Keep both disabled as candidates until downloaded from the original Wikimedia file URL, locally auditioned, converted to the project's mono OGG runtime convention where appropriate, SHA-256 hashed, and passed by asset validation.
 - Source page metadata and license statements are the authority; a file extension or Commons category alone is not proof of a license.
+
+
+## Runtime audio coverage audit
+
+Snapshot from `assets/manifest/ASSET_CATALOG.md` on the PR #27 parent branch (2026-12-21):
+
+- **9 bundled audio files**, all OGG ambience loops: abandoned-room tone, dry leaves, metal creak, Pripyat wind, distant railway hum, transformer hum, water drips, wind gust and woodland birds.
+- The catalog contains no separately bundled recordings for dosimeter clicks, fire crackle, concrete footsteps, radio interference or music beds.
+- Existing procedural engine fallbacks are separate from bundled recordings: procedural footsteps, radio static, distant creaks and fire crackle are described in the audio acquisition notes. Do not count those as imported source recordings.
+- The two new public-domain recordings documented above increase the candidate list only. They do not change the 9-file runtime inventory.
+
+| Audio category | Bundled recorded asset | Procedural fallback noted | Candidate source documented | Next acceptance gate |
+|---|---|---|---|---|
+| General / room / outdoor ambience | Yes | N/A | Yes | Mix and zone coverage review |
+| Woodland birds / wind | Yes | N/A | Yes | Compare candidate noise floor against current loop |
+| Dosimeter / Geiger | No | Not confirmed in this audit | Yes | Obtain source binary, audition, convert, hash |
+| Fire crackle | No | Yes | Yes | Compare procedural and recorded version; distance-gate playback |
+| Concrete footsteps | No | Yes | Yes | Need clean isolated surface Foley; reject mixed ambience as replacement |
+| Radio interference | No | Yes | Yes | Obtain source binary, audition transient length, convert, hash |
+| Music / ambient beds | No | N/A | Yes | Confirm loopability and keep total mix unobtrusive |
+| Rain / thunder | No | Not confirmed in this audit | Yes | Verify loop seam and transient placement before use |
+
+This audit is deliberately conservative: “bundled” means present in the generated runtime catalog, not merely named in a candidate table or implemented as a procedural fallback.

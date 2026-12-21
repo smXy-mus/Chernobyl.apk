@@ -239,6 +239,8 @@ assert.ok(world.powerPlant&&world.powerPlant.name==="chernobyl-npp-distant-silho
 const nppGround=world.powerPlant.getObjectByName("chernobyl-npp-distant-ground");
 assert.ok(nppGround&&nppGround.geometry.parameters.width===300&&nppGround.geometry.parameters.height===280,
           "distant NPP landmark must have a ground patch beyond the central 900 m plane");
+let nppGroundGeometryDisposed=false;
+nppGround.geometry.addEventListener("dispose",()=>{nppGroundGeometryDisposed=true;});
 assert.ok(world.powerPlant.position.x>450&&world.powerPlant.position.z>500,"plant skyline must sit south-east beyond the cargo quay footprint");
 const reactorShell=world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement");
 assert.ok(reactorShell&&reactorShell.geometry.attributes.position.count>0,"Unit 4 confinement silhouette geometry missing");
@@ -631,4 +633,5 @@ assert.ok(stairBench.every(item=>item.position[2]<-315&&item.position[2]>-329),
 placementWorld.dispose();
 player.dispose();world.dispose();
 assert.equal(scene.getObjectByName("chernobyl-npp-distant-ground"),undefined,"world disposal must remove the remote NPP ground patch");
+assert.ok(nppGroundGeometryDisposed,"world disposal must release the remote NPP ground geometry");
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, KTX2 material overrides and optional-asset startup fallback: PASS");

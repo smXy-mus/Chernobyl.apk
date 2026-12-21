@@ -367,12 +367,12 @@ village_asset_specs = {
                   "canopy-roof-right", "canopy-ridge-cap"},
     },
     "village-yard-gate": {
-        "position": (-238.0, 0.0, 228.0),
+        "position": (-304.0, 0.0, 193.7),
         "parts": {"post-left", "gate-left-frame", "gate-hinge-strap-0-0",
                   "gate-centre-latch", "gate-drop-bolt"},
     },
     "village-fence-gate": {
-        "position": (-244.0, 0.0, 236.0),
+        "position": (-268.0, 0.0, 193.7),
         "parts": {"post-left", "board-0", "cross-brace",
                   "hinge-upper-strap", "gate-latch-pin"},
     },
@@ -707,5 +707,16 @@ disjoint(village_footprints["village-well"], village_footprints["village-woodpil
          "village well and firewood stack overlap")
 disjoint(village_footprints["village-yard-gate"], village_footprints["village-fence-gate"],
          "two separate village gates overlap")
+# Both gates must sit in the open front edge of a real garden plot, not
+# in the lane or in an arbitrary gap between houses.
+for asset_id, plot, half_x, half_z in (
+    ("village-yard-gate", (-313.0, -295.0, 193.5, 210.5), 1.85, .20),
+    ("village-fence-gate", (-277.0, -259.0, 193.5, 210.5), 1.34, .20),
+):
+    fp = village_footprints[asset_id]
+    require(fp[0] >= plot[0] and fp[1] <= plot[1] and
+            near(fp[2], plot[2], .02) and fp[3] <= plot[2] + .45,
+            f"{asset_id}: gate is not aligned with its garden's open front entrance")
+
 
 print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

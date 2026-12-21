@@ -137,6 +137,7 @@ try{
   engine.saves.save("slot1","Browser smoke");
   if(!engine.saves.load("slot1"))throw new Error("Save slot round-trip failed");
   const report=await engine.tests.run();
+  console.info("[BROWSER AUTO-TEST] "+report.results.map(item=>item.name+"="+(item.skip?"SKIP":item.ok?"PASS":"FAIL")+":"+item.detail).join(" | "));
   if(report.failed)throw new Error("In-app auto-test failed: "+report.results.filter(x=>!x.ok).map(x=>x.name+":"+x.detail).join("; ")+" · "+initialDrawSummary);
   const startZone=engine.world.zones.get("zone-start");
   if(!startZone||!startZone.loaded)throw new Error("Start zone did not complete loading");

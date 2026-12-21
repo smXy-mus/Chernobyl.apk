@@ -34,6 +34,10 @@ const { QUALITY_PRESETS, getRenderSize } = await import("../app/src/main/assets/
 const engineSource = await readFile(new URL("../app/src/main/assets/game/engine/index.js", import.meta.url), "utf8");
 assert.match(engineSource, /shadowMap\.autoUpdate\s*=\s*false/, "mobile engine must avoid refreshing shadow maps on every rendered frame");
 assert.match(engineSource, /const interval=this\.player\.sprinting/, "footstep cadence must follow actual sprint eligibility rather than the raw sprint input");
+const interactionSource = await readFile(new URL("../app/src/main/assets/game/engine/environmental-interactions.js", import.meta.url), "utf8");
+assert.match(interactionSource, /this\.interactionCandidates=\[/, "interaction target candidates should be cached instead of allocated every update");
+assert.match(interactionSource, /getCollisionCandidates\?this\.world\.getCollisionCandidates/, "interaction line-of-sight must use the world collision broadphase");
+assert.doesNotMatch(interactionSource, /player\.forward\.dot\(_offset\.clone\(\)/, "interaction visibility must not clone a vector every prompt update");
 class FakeCanvas {
   constructor(){this.listeners=new Map();}
   addEventListener(type,listener){if(!this.listeners.has(type))this.listeners.set(type,new Set());this.listeners.get(type).add(listener);}

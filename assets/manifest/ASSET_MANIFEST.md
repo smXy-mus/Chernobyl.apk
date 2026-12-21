@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — Asset manifest (Part 2)
 
-Status: **expanded verified runtime asset drop**. The project bundles 21 original low-poly GLTF props (five first-wave props plus 16 modular environment props), five original synthesized mono OGG ambience loops, and 13 ambientCG CC0 material packs represented by 39 KTX2 maps (color, normal and roughness). Source ZIP/JPG archives are staging-only and are not included in the APK. Exact runtime file sizes and SHA-256 values are recorded in `assets/manifest/runtime-assets.json` and the generated `assets/manifest/ASSET_CATALOG.md`; 24 additional ambientCG packs and the Poly Haven/Freesound source candidates remain unshipped candidates.
+Status: **packaged runtime catalog reconciled**. The generated `assets/manifest/ASSET_CATALOG.md` records 197 bundled files: 107 embedded project-authored glTF models, 15 Poly Haven CC0 GLB models, 66 ambientCG CC0 KTX2 maps (22 material sets × color/normal/roughness), and 9 mono OGG ambience files. Source archives are staging-only and are not included in the APK. Exact runtime byte sizes and SHA-256 values are recorded per file in the generated catalog. This is a packaged-file inventory, not a claim that all Part 2 source candidates or gameplay content are complete.
 
 ## Current packaged runtime content
 
@@ -53,7 +53,7 @@ These models are compact blockout-quality modular props intended to replace repe
 - Models must be authored/decimated to the budgets below before shipping. Source model polygon counts are not runtime budgets.
 - Audio is mono OGG for positional effects; long ambience is streamed/looped. Keep music optional and compressed.
 
-## Packaged textures — 13 verified ambientCG packs / 39 KTX2 maps
+## Packaged textures — 22 verified ambientCG packs / 66 KTX2 maps
 
 The Android build downloaded and validated thirteen selected 1K-JPG source archives, extracted color, normal and roughness maps, converted them with Basis Universal to KTX2, verified the resulting files and committed them into the APK asset tree. All thirteen packs are CC0 assets from ambientCG. Runtime sizes and SHA-256 checksums in the generated asset catalog are exact packaged KTX2 values, not estimates. The original source ZIPs are CI staging inputs and are removed after conversion; they are not shipped in the APK.
 
@@ -162,13 +162,23 @@ No third-party music is selected or bundled. The initial game build uses procedu
 
 ## Count and budget
 
-- 37 CC0 ambientCG texture source packs (source ZIPs; not runtime KTX2 files).
-- 5 Poly Haven model source candidates; oversized scans are reference-only and must be converted to optimized derivatives.
-- 5 individually verified CC0 audio source candidates; not yet converted or bundled.
-- 2 Poly Haven CC0 HDRI/sky candidates; exact 1K file size and checksum still need to be recorded before bundling.
-- 0 music files selected or shipped; the runtime uses procedural ambience only.
+### Current packaged inventory (generated catalog)
 
-There are 49 catalogued source candidates across textures, models, audio and sky. This is a source manifest, not a claim that the files are all downloaded or integrated. The runtime APK currently contains five original low-poly GLTF props.
+- 197 bundled files: 107 embedded glTF models, 15 Poly Haven GLB models, 66 KTX2 texture maps and 9 mono OGG ambience files.
+- The 66 KTX2 maps represent 22 ambientCG CC0 PBR material sets, each currently packaged with color, normal and roughness channels.
+- The 15 Poly Haven GLBs are separate from the 107 project-authored embedded glTF files. Their per-file creator, license, exact byte size and SHA-256 are listed in `ASSET_CATALOG.md`.
+- The 9 OGG files are project-authored ambience; they do not satisfy the separate requirement for recorded Freesound CC0/CC-BY sound effects.
+- No third-party music or HDRI is currently included in the packaged catalog.
+
+### Source candidates (not all shipped)
+
+- 37 ambientCG texture source-pack entries, including staging archives and unselected candidates.
+- 5 Poly Haven model source candidates documented for possible future optimization/import; these are distinct from the 15 Poly Haven GLBs already in the packaged catalog.
+- 5 individually verified Freesound CC0 audio source candidates; not yet converted or bundled as the requested recorded SFX library.
+- 2 Poly Haven CC0 HDRI/sky candidates; exact selected 1K files remain unshipped.
+- 0 third-party music files selected or shipped.
+
+Source candidates must not be counted as shipped runtime assets. The generated catalog is the source of truth for the exact packaged file inventory; update it whenever assets are added or removed.
 
 ### Final shipped asset budget: 1 GiB (1024 MiB) maximum
 

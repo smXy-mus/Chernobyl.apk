@@ -17,7 +17,7 @@ for source in source_data.get("assets", []):
             raise SystemExit(f"Conflicting source archive URL for {source_id}")
 
 manifest_source = (ROOT / "assets/manifest.js").read_text(encoding="utf-8")
-match = re.search(r"window\\.ASSET_MANIFEST\\s*=\\s*(\\{.*\\});\\s*$", manifest_source, re.S)
+match = re.search(r"window\.ASSET_MANIFEST\s*=\s*(\{.*\});\s*$", manifest_source, re.S)
 if not match:
     raise SystemExit("Generated ASSET_MANIFEST assignment was not found.")
 manifest = json.loads(match.group(1))
@@ -53,7 +53,7 @@ for item in manifest.get("assets", []):
             checked_polyhaven.add(item.get("id"))
 
 if errors:
-    raise SystemExit("Third-party source URL audit failed:\\n- " + "\\n- ".join(errors))
+    raise SystemExit("Third-party source URL audit failed:\n- " + "\n- ".join(errors))
 if not checked_ambientcg or not checked_polyhaven:
     raise SystemExit(
         f"Third-party source audit unexpectedly incomplete: "

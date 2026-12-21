@@ -30,7 +30,7 @@ lines = [
     "- Models: embedded glTF 2.0; external buffers and remote dependencies are rejected.",
     "- Audio: mono OGG Vorbis.",
     "",
-    "| Exact filename | Format | Exact bytes | SHA-256 | Zone(s) | License | Creator | Source revision | Source file MD5 | Source variant | Purpose / source |",
+    "| Exact filename | Format | Exact bytes | SHA-256 | Zone(s) | Placements | License | Creator | Source revision | Source file MD5 | Source variant | Purpose / source |",
     "|---|---|---:|---|---|---|---|---|---|",
 ]
 for item in assets:
@@ -45,6 +45,7 @@ for item in assets:
         str(item.get("size", 0)),
         item.get("checksum", "—"),
         ", ".join(str(zone) for zone in zones),
+        str(len(item.get("instances", [])) or 1),
         item.get("license", "—"),
         item.get("author", "—"),
         item.get("sourceRevision", "—"),

@@ -2,7 +2,7 @@
 
 **Source of truth:** the four verbatim prompts in `docs/specifications/prompt-1.md` … `prompt-4.md`, plus `prompt-2-addendum.md`. These files must not be rewritten to match implementation.
 
-**Baseline audited:** `main` at `803e3338fd0b85c9fcfcc731781ff814934cba7d` (2026-12-21).
+**Code baseline audited:** `803e3338fd0b85c9fcfcc731781ff814934cba7d`; latest engine-test revision: `51f0585` (2026-12-21).
 **Status meanings:** `NOT STARTED` = no implementation found; `IN PROGRESS` = partial or blocked; `IMPLEMENTED` = code/config exists but acceptance is not fully proven; `VERIFIED` = the stated check passed on the stated revision/environment; `FAILED` = known mismatch against the source requirement.
 
 > A source-code match is not a runtime verification. No Android-device performance or compatibility claim is implied by CI.
@@ -14,7 +14,7 @@
 | AND-01 | Native Android shell with one WebView Activity loading bundled HTML | `MainActivity.java`, `app/src/main/assets/index.html`, `docs/ARCHITECTURE.md` | IMPLEMENTED | Confirm current Android build and install on device. |
 | AND-02 | Landscape-only immersive app; lifecycle/back handling | Manifest and MainActivity; WebView lifecycle module | IMPLEMENTED | Physical pause/resume, rotation/recreation and Back acceptance still required. |
 | AND-03 | WebGL2 detection and readable fallback | Boot/error screen and renderer context creation | IMPLEMENTED | Verify on actual Android System WebView/GPU. |
-| AND-04 | compile/target 34, min 24, Java 17, arm64 + armeabi-v7a; no NDK | Gradle files and README toolchain | IMPLEMENTED | Android build workflow for current HEAD is still running at audit time. |
+| AND-04 | compile/target 34, min 24, Java 17, arm64 + armeabi-v7a; no NDK | Gradle files and README toolchain | VERIFIED | Debug and Release APKs built and uploaded by Android workflow #1722 on code baseline `803e333`. |
 | AND-05 | Manifest has no INTERNET or unnecessary permissions | `AndroidManifest.xml` has no INTERNET permission | VERIFIED | This intentionally constrains remote first-launch downloading; see DEC-01. |
 | AND-06 | Termux and PC build instructions are reproducible | README and build docs | IMPLEMENTED | Re-run from clean Termux and Windows environments. |
 
@@ -69,16 +69,16 @@
 | ENG-17 | Desktop WASD + mouse pointer lock, sensitivity and inversion | Input module implements keyboard, pointer lock, sensitivity and inversion | IMPLEMENTED | Browser smoke plus desktop manual acceptance. |
 | ENG-18 | Save player, position, health, radiation, inventory, quests, story and time | Save snapshots and game-state integration exist | IMPLEMENTED | Verify migration and round-trip for every field. |
 | ENG-19 | Three manual slots plus overwriteable auto; metadata and confirmed delete | Save manager implements three manual slots, auto, date/location/time/completion display and confirmation | IMPLEMENTED | Test all slots, empty slots, corruption and deletion. |
-| ENG-20 | Autosave every 30 s, on location change, and quick save | `SaveManager.startAutosave` uses 30,000 ms; `GameEngine.setLocation` immediately saves to auto; pause also quick-saves | IMPLEMENTED | Add deterministic timer/location-change tests and verify no duplicate timers after lifecycle transitions. |
+| ENG-20 | Autosave every 30 s, on location change, and quick save | `SaveManager.startAutosave` uses 30,000 ms; `GameEngine.setLocation` immediately saves to auto; pause also quick-saves | VERIFIED | Engine systems smoke test covers location-change auto-save and duplicate suppression; asset-validation run #1912 passed. Timer/lifecycle soak testing remains device work. |
 | ENG-21 | In-build autotest: scenes/assets/spawn/save/audio report, PASS/FAIL on screen and console | In-app test overlay checks scene, zone, asset, spawn, save, viewmodel and audio volume; long-press hotspot exists | IN PROGRESS | Full scene progression and all volume channels need acceptance coverage; current checks are a smoke suite, not a complete gameplay test. |
-| ENG-22 | Integrate modules through the main asset HTML entry | `assets/index.html` loads game shell; `game.js` imports engine entry | IMPLEMENTED | Verify actual startup, controls, pause/resume and error recovery in browser + APK. |
+| ENG-22 | Integrate modules through the main asset HTML entry | `assets/index.html` loads game shell; `game.js` imports engine entry | VERIFIED | Browser WebGL2 integration smoke passed in run #1912; APK compiled in run #1722. Physical device startup/pause-resume remains unverified. |
 
 ## Verification record
 
 | Check | Revision / run | Result | Scope |
 |---|---|---|---|
-| Asset validation workflow | `803e333`, run #1908 | VERIFIED / success | Manifest/source validation, engine module/system smoke tests, project contracts, syntax and browser asset tests as defined in `.github/workflows/asset-validation.yml`. |
-| Android APK build workflow | `803e333`, run #1722 | PENDING at audit time | Do not claim APK build success until completed. |
+| Asset validation workflow | `51f0585`, run #1912 | VERIFIED / success | Manifest/source validation, engine module/system smoke tests (including location autosave), project contracts, syntax and browser asset tests as defined in `.github/workflows/asset-validation.yml`. |
+| Android APK build workflow | `803e333`, run #1722 | VERIFIED / success | Debug and unsigned Release APK artifacts built and uploaded. This is a build result, not a physical-device acceptance test. |
 | Physical Android acceptance | Redmi 12 / Android WebView / Mali-G52 | NOT RUN in this audit | FPS, RAM, thermal stability, touch latency, storage persistence and actual APK offline behavior remain unverified. |
 
 ## Working rule

@@ -361,10 +361,17 @@ for asset_id, expected in village_asset_specs.items():
     actual_collider = collision_root.get("extras", {}).get("collider")
     require(actual_collider == collider, f"{asset_id}: GLTF collider differs from placement specification")
     child_indices = collision_root.get("children", [])
-    require(len(child_indices) == len({part["material"] for part in parts}) and
+    expected_materials = {part["material"] for part in parts}
+    expected_child_indices = {
+        index for index, node in enumerate(gltf.get("nodes", []))
+        if node.get("name") in expected_materials and "mesh" in node
+    }
+    require(len(expected_child_indices) == len(expected_materials) and
+            len(child_indices) == len(expected_child_indices) and
+            set(child_indices) == expected_child_indices and
             all(0 <= index < len(gltf.get("nodes", [])) and
                 "mesh" in gltf["nodes"][index] for index in child_indices),
-            f"{asset_id}: collision root does not parent every material mesh")
+            f"{asset_id}: collision root does not parent every distinct material mesh")
 
     geometry_bounds = []
     for child_index in child_indices:
@@ -481,10 +488,17 @@ for asset_id, expected in solid_prop_specs.items():
     require(root.get("extras", {}).get("collider") == collider,
             f"{asset_id}: generated GLTF collider differs from generator metadata")
     children = root.get("children", [])
-    require(len(children) == len({part["material"] for part in parts}) and
+    expected_materials = {part["material"] for part in parts}
+    expected_children = {
+        index for index, node in enumerate(gltf.get("nodes", []))
+        if node.get("name") in expected_materials and "mesh" in node
+    }
+    require(len(expected_children) == len(expected_materials) and
+            len(children) == len(expected_children) and
+            set(children) == expected_children and
             all(0 <= index < len(gltf.get("nodes", [])) and
                 "mesh" in gltf["nodes"][index] for index in children),
-            f"{asset_id}: collision root does not parent every material mesh")
+            f"{asset_id}: collision root does not parent every distinct material mesh")
     bounds = []
     for child in children:
         mesh_index = gltf["nodes"][child]["mesh"]

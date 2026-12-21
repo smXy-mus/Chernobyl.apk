@@ -88,7 +88,7 @@ export class World {
     this.scene.traverse(mesh=>{
       if(!mesh.isMesh||mesh.isInstancedMesh||mesh===this.contactShadow||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
       if(interactive.has(mesh)||Object.keys(mesh.userData||{}).length>0||mesh.isSkinnedMesh||mesh.morphTargetInfluences)return;
-      if(mesh.material.transparent||mesh.material.opacity<1||mesh.material.wireframe||mesh.material.clippingPlanes||mesh.material.onBeforeCompile)return;
+      if(mesh.material.transparent||mesh.material.opacity<1||mesh.material.wireframe||mesh.material.clippingPlanes)return;
       let ancestor=mesh.parent,skip=false;
       while(ancestor&&ancestor!==this.scene){
         if(!ancestor.visible||ancestor.userData?.levels||lodLevels.has(ancestor)){skip=true;break;}

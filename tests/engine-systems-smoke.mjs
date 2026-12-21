@@ -206,8 +206,10 @@ world.manifest={
 };
 const streamedWheelZone=await world.loadZone("zone-start");
 assert.equal(streamedWheelZone.loaded,true,"central zone did not finish loading the Ferris wheel asset");
-assert.deepEqual(streamedWheelGroup.position.toArray(),[21,0,-48],"Ferris wheel GLTF did not receive its manifest position");
-assert.equal(streamedWheelGroup.userData.runtimeAssetUrl,"models/environment/pripyat-ferris-wheel-landmark-kit.gltf","Ferris wheel did not enter the offline model runtime");
+const streamedWheelPlaced=streamedWheelZone.objects[0];
+assert.deepEqual(streamedWheelPlaced.position.toArray(),[21,0,-48],"Ferris wheel GLTF clone did not receive its manifest position");
+assert.notStrictEqual(streamedWheelPlaced,streamedWheelGroup,"zone must receive an independent Ferris wheel Object3D root");
+assert.equal(streamedWheelPlaced.userData.runtimeAssetUrl,"models/environment/pripyat-ferris-wheel-landmark-kit.gltf","Ferris wheel clone did not enter the offline model runtime");
 world.releaseZone("zone-start");
 
 // One sourced GLB can be placed repeatedly in a zone without decoding the file

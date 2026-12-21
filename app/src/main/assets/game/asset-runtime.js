@@ -111,8 +111,13 @@
   function loadKTX2(id, renderer, zoneId, maxDimension) {
     var zone = zoneId || "global", startedAt = epoch(zone);
     if (decodedTextures.has(id)) {
-      decodedTextures.get(id).zones.add(zone);
-      return Promise.resolve(decodedTextures.get(id).texture);
+      var cachedTexture = decodedTextures.get(id);
+      cachedTexture.zones.add(zone);
+      return Promise.resolve().then(function () {
+        if (epoch(zone) !== startedAt || decodedTextures.get(id) !== cachedTexture || !cachedTexture.zones.has(zone))
+          throw new Error("Зона выгружена во время декодирования текстуры: " + zone);
+        return cachedTexture.texture;
+      });
     }
     if (textureLoads.has(id)) {
       textureLoadZones.get(id).add(zone);
@@ -194,8 +199,13 @@
     options = options || {};
     var zone = options.zone || "global", startedAt = epoch(zone);
     if (decodedModels.has(id)) {
-      decodedModels.get(id).zones.add(zone);
-      return Promise.resolve(cloneModel(decodedModels.get(id).gltf));
+      var cachedModel = decodedModels.get(id);
+      cachedModel.zones.add(zone);
+      return Promise.resolve().then(function () {
+        if (epoch(zone) !== startedAt || decodedModels.get(id) !== cachedModel || !cachedModel.zones.has(zone))
+          throw new Error("Зона выгружена во время декодирования модели: " + zone);
+        return cloneModel(cachedModel.gltf);
+      });
     }
     if (modelLoads.has(id)) {
       modelLoadZones.get(id).add(zone);

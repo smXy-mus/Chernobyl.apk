@@ -55,9 +55,9 @@ Primary building shells, street furniture, vegetation, props and PBR surface map
 - Existing code: Low disabled/512, Medium 1024, High 2048; renderer uses PCFShadowMap.
 
 **Resolution**
-One directional shadow-casting light remains the invariant. The filter must become PCFSoft. The per-preset shadow resolution must be made explicit and tested; do not assume the existing 2048 High setting is compliant merely because the preset allows a size change.
+One directional shadow-casting light remains the invariant. Renderer now uses PCFSoft. Low keeps shadows disabled (512 configured but unused); Medium and High both use a 1024 map. `World.updateShadowCamera` follows the player, and the engine systems smoke test covers this behavior.
 
-**Status:** IN PROGRESS — fix renderer and update tests after the intended tier sizes are locked.
+**Status:** VERIFIED — asset-validation workflow run #1908 passed on revision `803e333`.
 
 ## DEC-05 — Audio provenance
 

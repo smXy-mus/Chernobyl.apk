@@ -72,7 +72,7 @@ def finite_vector(value, length: int, label: str) -> None:
     require(isinstance(value, list) and len(value) == length, label + " must be a vector of length " + str(length))
     require(all(isinstance(v, (int, float)) and math.isfinite(v) for v in value), label + " contains a non-finite coordinate")
 
-require(int(DATA.get("version", 0)) >= 56, "runtime manifest version must be at least 53")
+require(int(DATA.get("version", 0)) >= 57, "runtime manifest version must be at least 53")
 for path, expected_count in EXPECTED.items():
     metadata = LOCAL.get(path)
     require(isinstance(metadata, dict), path + " is missing local asset metadata")

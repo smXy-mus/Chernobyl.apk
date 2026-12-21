@@ -6,6 +6,7 @@
   function epoch(zone) { return zoneEpochs.get(zone || "global") || 0; }
   var MAX_DECODED_BYTES = 160 * 1024 * 1024, decodedBytes = 0;
   var decodedAudioByContext = new WeakMap();
+  var MAX_DECODED_AUDIO_BYTES = 24 * 1024 * 1024, audioCacheClock = 0;
 
   function getKTX2Loader(renderer) {
     if (!renderer) return Promise.reject(new Error("WebGLRenderer нужен для определения поддерживаемого сжатия."));
@@ -258,16 +259,36 @@
       return Promise.reject(new Error("AudioContext недоступен."));
     if (!id) return Promise.reject(new Error("Не указан ID аудиоресурса."));
     var cache = decodedAudioByContext.get(audioContext);
-    if (!cache) { cache = new Map(); decodedAudioByContext.set(audioContext, cache); }
-    if (cache.has(id)) return cache.get(id);
-    var task = global.AssetManager.get(id).then(function (bytes) {
+    if (!cache) { cache = { entries: new Map(), bytes: 0 }; decodedAudioByContext.set(audioContext, cache); }
+    var cached = cache.entries.get(id);
+    if (cached) { cached.used = ++audioCacheClock; return cached.promise; }
+    var entry = { promise: null, bytes: 0, used: ++audioCacheClock };
+    entry.promise = global.AssetManager.get(id).then(function (bytes) {
       return audioContext.decodeAudioData(bytes.slice(0));
+    }).then(function (buffer) {
+      if (cache.entries.get(id) === entry) {
+        entry.bytes = Math.max(0, Number(buffer && buffer.length) || 0) *
+          Math.max(1, Number(buffer && buffer.numberOfChannels) || 1) * 4;
+        cache.bytes += entry.bytes;
+        while (cache.bytes > MAX_DECODED_AUDIO_BYTES) {
+          var oldestId = null, oldest = null;
+          cache.entries.forEach(function (candidate, candidateId) {
+            if (candidate.bytes > 0 && (!oldest || candidate.used < oldest.used)) {
+              oldest = candidate; oldestId = candidateId;
+            }
+          });
+          if (oldestId === null) break;
+          cache.entries.delete(oldestId);
+          cache.bytes = Math.max(0, cache.bytes - oldest.bytes);
+        }
+      }
+      return buffer;
     }).catch(function (error) {
-      if (cache.get(id) === task) cache.delete(id);
+      if (cache.entries.get(id) === entry) cache.entries.delete(id);
       throw decodeFailure("аудио", error);
     });
-    cache.set(id, task);
-    return task;
+    cache.entries.set(id, entry);
+    return entry.promise;
   }
 
   function clearDecodedAudio(audioContext) {
@@ -278,7 +299,8 @@
 
   function getAudioCacheStats(audioContext) {
     var cache = audioContext && decodedAudioByContext.get(audioContext);
-    return { bufferCount: cache ? cache.size : 0 };
+    return { bufferCount: cache ? cache.entries.size : 0, decodedBytes: cache ? cache.bytes : 0,
+      decodedLimitBytes: MAX_DECODED_AUDIO_BYTES };
   }
 
   function disposeTexture(texture) {

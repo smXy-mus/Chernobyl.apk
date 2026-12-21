@@ -434,7 +434,8 @@ require(near(float(tub_parts["washboard-board"]["rotationZ"]), -.22, 1e-4),
         "washboard must retain its leaning angle")
 
 shed_parts = {part["name"]: part for part in ASSETS["village-yard-shed-kit"]["parts"]}
-require(len([name for name in shed_parts if name.startswith("shed-door-hinge-")]) == 3 and
+require(sum(name.startswith("shed-door-hinge-") and name.rsplit("-", 1)[-1].isdigit()
+                    for name in shed_parts) == 3 and
         "shed-latch-plate" in shed_parts and "shed-door-handle" in shed_parts and
         "shed-door-threshold" in shed_parts,
         "rural shed door is missing its hinge, latch, handle or threshold detail")

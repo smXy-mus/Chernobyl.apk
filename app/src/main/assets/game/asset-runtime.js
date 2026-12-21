@@ -44,15 +44,20 @@
       var geometry = node.geometry;
       if (geometry && !seen.has(geometry)) {
         seen.add(geometry);
-        Object.keys(geometry.attributes || {}).forEach(function (key) {
-          var attribute = geometry.attributes[key];
-          if (attribute && attribute.array && !seen.has(attribute.array)) {
-            seen.add(attribute.array); total += attribute.array.byteLength || 0;
+        function addAttributeBytes(attribute) {
+          var array = attribute && (attribute.array || attribute.data && attribute.data.array);
+          if (array && !seen.has(array)) {
+            seen.add(array);
+            total += array.byteLength || 0;
           }
-        });
-        if (geometry.index && geometry.index.array && !seen.has(geometry.index.array)) {
-          seen.add(geometry.index.array); total += geometry.index.array.byteLength || 0;
         }
+        Object.keys(geometry.attributes || {}).forEach(function (key) {
+          addAttributeBytes(geometry.attributes[key]);
+        });
+        Object.keys(geometry.morphAttributes || {}).forEach(function (key) {
+          (geometry.morphAttributes[key] || []).forEach(addAttributeBytes);
+        });
+        addAttributeBytes(geometry.index);
       }
       var materials = node.material ? (Array.isArray(node.material) ? node.material : [node.material]) : [];
       materials.forEach(function (material) {

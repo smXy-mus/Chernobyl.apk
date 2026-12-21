@@ -290,7 +290,7 @@ village_asset_specs = {
                   "left-hatch-door", "right-hatch-door", "front-step"},
     },
     "village-garden-tool-rack": {
-        "position": (-300.8, 0.0, 202.0),
+        "position": (-306.0, 0.0, 204.4),
         "parts": {"rack-top-rail", "tool-handle-0", "shovel-blade",
                   "rake-head", "fork-head"},
     },
@@ -326,15 +326,17 @@ def disjoint(a, b, label):
     require(a[1] <= b[0] or b[1] <= a[0] or a[3] <= b[2] or b[3] <= a[2],
             label)
 
-stove_fp = footprint("village-outdoor-masonry-stove", 0.93, 0.68)
+stove_fp = footprint("village-outdoor-masonry-stove", 1.03, 0.68)
 shed_fp = (-308.5, -302.8, 199.8, 204.2)
 disjoint(stove_fp, shed_fp, "outdoor stove overlaps the existing garden shed")
+rack_fp = footprint("village-garden-tool-rack", 1.10, .18)
+disjoint(rack_fp, shed_fp, "garden tool rack intersects the shed footprint")
 first_plot = (-313.0, -295.0, 193.5, 210.5)
 second_plot = (-277.0, -259.0, 193.5, 210.5)
 for asset_id, expected_plot, half_x, half_z in (
     ("village-outdoor-masonry-stove", first_plot, .93, .68),
-    ("village-garden-tool-rack", first_plot, 1.10, .08),
-    ("village-cellar-entry-hatch", second_plot, 1.33, 1.08),
+    ("village-garden-tool-rack", first_plot, 1.10, .18),
+    ("village-cellar-entry-hatch", second_plot, 1.33, 1.50),
 ):
     fp = footprint(asset_id, half_x, half_z)
     require(fp[0] >= expected_plot[0] and fp[1] <= expected_plot[1] and

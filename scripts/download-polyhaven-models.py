@@ -104,6 +104,14 @@ def choose_variant(tree):
     _, path, record = min(candidates, key=lambda item: item[0])
     return path, record
 
+def publish_verified_output(staged_output, output):
+    """Atomically replace a runtime model only after a complete staged file exists."""
+    if not staged_output.is_file() or staged_output.stat().st_size < 128:
+        raise RuntimeError("staged GLB is missing or unexpectedly small")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    os.replace(staged_output, output)
+
+
 def safe_extract(zip_path, destination):
     base = destination.resolve()
     with zipfile.ZipFile(zip_path) as archive:
@@ -130,6 +138,7 @@ def main():
             asset_id = spec["id"]
             output = APP_ASSETS / "models" / "polyhaven" / f"{asset_id}.glb"
             relative = output.relative_to(APP_ASSETS).as_posix()
+            staged_output = temp / f"{asset_id}.verified.glb"
             try:
                 info = request_json(f"https://api.polyhaven.com/info/{asset_id}")
                 expected_files_hash = PINNED_FILES_HASH.get(asset_id)
@@ -168,7 +177,7 @@ def main():
                 output.parent.mkdir(parents=True, exist_ok=True)
                 source_extension = urllib.parse.urlparse(record["url"]).path.lower()
                 if source_extension.endswith(".glb"):
-                    output.write_bytes(payload)
+                    staged_output.write_bytes(payload)
                 elif source_extension.endswith(".gltf"):
                     source_dir = temp / f"{asset_id}-gltf"
                     source_dir.mkdir()
@@ -187,7 +196,7 @@ def main():
                         if dependency_md5 and hashlib.md5(dependency_payload).hexdigest() != dependency_md5:
                             raise RuntimeError(f"{asset_id}: dependency MD5 mismatch: {dependency_name}")
                         dependency_path.write_bytes(dependency_payload)
-                    run_gltf_transform(source_model, output)
+                    run_gltf_transform(source_model, staged_output)
                 else:
                     extracted = temp / asset_id
                     extracted.mkdir()
@@ -195,7 +204,7 @@ def main():
                     candidates = list(extracted.rglob("*.glb"))
                     if candidates:
                         source_model = min(candidates, key=lambda p: p.stat().st_size)
-                        shutil.copyfile(source_model, output)
+                        shutil.copyfile(source_model, staged_output)
                     else:
                         gltf_files = list(extracted.rglob("*.gltf"))
                         if not gltf_files:
@@ -203,8 +212,8 @@ def main():
                             continue
                         source_model = min(gltf_files, key=lambda p: p.stat().st_size)
                         run_gltf_transform(source_model, output)
-                if not output.is_file() or output.stat().st_size < 128:
-                    raise RuntimeError(f"{asset_id}: output GLB is missing or unexpectedly small")
+                if not staged_output.is_file() or staged_output.stat().st_size < 128:
+                    raise RuntimeError(f"{asset_id}: staged output GLB is missing or unexpectedly small")
                 dimensions = info.get("dimensions") or []
                 maximum = max((float(v) for v in dimensions if float(v) > 0), default=0.0)
                 physical_max = maximum / 100.0 if maximum > 0 else 0.0
@@ -222,12 +231,14 @@ def main():
                     "source": f"Poly Haven CC0 model: https://polyhaven.com/a/{asset_id}",
                     "sourceRevision": actual_files_hash or None,
                 }
+                publish_verified_output(staged_output, output)
                 added += 1
                 added_ids.add(asset_id)
                 print(f"ADDED {relative}: {output.stat().st_size} bytes; author={author}; scale={scale:.6f}; source MD5 verified")
             except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
-                if output.exists():
-                    output.unlink()
+                # Never delete a previously verified model because an upstream download failed.
+                if staged_output.exists():
+                    staged_output.unlink()
                 skipped.append(f"{asset_id}: {error}")
     if added:
         runtime["version"] = int(runtime.get("version", 1)) + 1

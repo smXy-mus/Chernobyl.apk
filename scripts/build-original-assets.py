@@ -356,6 +356,7 @@ ASSETS = {
     "stair-handrail": {
         "zone": "zone-estate", "target": "apartment-stairwell-handrails",
         "description": "Simple worn stairwell handrail section with two uprights and a sloped top rail.",
+        "collider": {"type": "aabb", "min": [-0.96, 0.0, -0.051], "max": [0.96, 1.64, 0.051]},
         "parts": [
             part("upright-left", "oxidized-steel", [-.85, .48, 0], [.09, .96, .09]),
             part("upright-right", "oxidized-steel", [.85, .82, 0], [.09, 1.64, .09]),
@@ -366,6 +367,7 @@ ASSETS = {
     "apartment-door-frame": {
         "zone": "zone-start", "target": "apartment-interior-doors",
         "description": "Worn apartment doorway frame with door leaf and transom panel.",
+        "collider": {"type": "aabb", "min": [-0.64, -0.05, -0.11], "max": [0.64, 2.24, 0.16]},
         "parts": [
             part("door-leaf", "faded-green-paint", [0, 1.05, 0], [1.0, 2.1, .10]),
             part("frame-left", "faded-cream", [-.57, 1.08, 0], [.12, 2.25, .20]),
@@ -808,6 +810,7 @@ ASSETS = {
     "woodland-stump-cluster": {
         "zone": "zone-woodland", "target": "woodland-stumps",
         "description": "Cluster of cut weathered tree stumps and low broken branches.",
+        "collider": {"type": "aabb", "min": [-0.84, 0.0, -0.67], "max": [1.08, 0.76, 0.525]},
         "parts": [
             part("stump-a", "weathered-wood", [-.48,.38,0], [.72,.76,.72]),
             part("stump-b", "weathered-wood", [.48,.27,.25], [.55,.54,.55]),

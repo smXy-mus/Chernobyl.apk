@@ -103,3 +103,17 @@ Use a restrained, low-saturation, photorealistic environmental profile: dark rai
 Four ambientCG CC0 texture pages have been identified for wet asphalt, muddy ground, tree bark and mossy bark. They remain page-level candidates only. Their archive sizes are rounded page figures; no exact bytes, SHA-256, downloaded source archive, converted KTX2 or runtime integration is claimed. External model listings outside the approved source allowlist are explicitly not admitted.
 
 **Status:** IN PROGRESS — visual direction is documented, but the new texture candidates must pass download, exact-file/hash, channel, KTX2, target-mesh and CI checks before admission. No new model or texture is counted as shipped by this decision.
+
+## DEC-08 — Woodland model placement density and clearance
+
+**Sources**
+- Part 2: sourced vegetation, deadwood and environmental props must be recorded with exact placement and mobile budgets.
+- Part 4: instance repeated vegetation/props and keep LOD/culling performance constraints.
+- Current world layout: woodland clearing centered at `(-250, -245)`, a north/south service track, utility hut, pump house and west-side power-line corridor.
+
+**Resolution**
+Reuse the existing six Poly Haven woodland GLBs as 34 streamed instances: 12 shrubs, 8 stumps, 5 fallen trunks, 5 dry-branch piles and 4 dead-branch clusters. Keep the decoded geometry/materials shared through the existing model-instance path. Validate every transform against the woodland footprint, zone radius and clearances in `scripts/check-woodland-model-placements.py`.
+
+The first CI pass exposed that the Poly Haven downloader replaced the entire per-model metadata record and erased reviewed `instances`. The downloader now merges verified source fields into existing metadata, preserving reviewed transforms and unrelated review fields; `tests/polyhaven-downloader-smoke.py` covers this regression.
+
+**Status:** IN PROGRESS — manifest coordinates and the regression test are implemented; Asset Validation is rerunning. No new geometry binaries were added, and the living birch/poplar canopy replacement remains outstanding.

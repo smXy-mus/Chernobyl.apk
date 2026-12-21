@@ -504,15 +504,16 @@ const placementTemplate=new THREE.Group();
 placementTemplate.userData.collider={type:"aabb",min:[-.5,0,-.5],max:[.5,2,.5]};
 const placementSource=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x777777}));
 placementSource.name="batch-source";placementSource.position.set(0,1,0);placementTemplate.add(placementSource);
-const placementTestTexture=new THREE.Texture(),fallbackTestTexture=new THREE.Texture(),unmappedTestTexture=new THREE.Texture();
-let placementTextureDisposed=false,fallbackTextureDisposed=false,unmappedTextureDisposed=false;
+const placementTestTexture=new THREE.Texture(),fallbackTestTexture=new THREE.Texture(),unmappedTestTexture=new THREE.Texture(),globalTestTexture=new THREE.Texture();
+let placementTextureDisposed=false,fallbackTextureDisposed=false,unmappedTextureDisposed=false,globalTextureDisposed=false;
 placementTestTexture.addEventListener("dispose",()=>{placementTextureDisposed=true;});
 fallbackTestTexture.addEventListener("dispose",()=>{fallbackTextureDisposed=true;});
 unmappedTestTexture.addEventListener("dispose",()=>{unmappedTextureDisposed=true;});
+globalTestTexture.addEventListener("dispose",()=>{globalTextureDisposed=true;});
 const placementRuntime={
   loadGLB:async()=>({scene:placementTemplate}),
-  loadKTX2:async id=>id==="fallback-facade-texture"?fallbackTestTexture:id==="unmapped-facade-texture"?unmappedTestTexture:placementTestTexture,
-  releaseZone:zoneId=>(zoneId==="fallback-placement-zone"?fallbackTestTexture:zoneId==="other-placement-zone"?unmappedTestTexture:placementTestTexture).dispose()
+  loadKTX2:async id=>id==="fallback-facade-texture"?fallbackTestTexture:id==="unmapped-facade-texture"?unmappedTestTexture:id==="global-ground-texture"?globalTestTexture:placementTestTexture,
+  releaseZone:zoneId=>(zoneId==="fallback-placement-zone"?fallbackTestTexture:zoneId==="other-placement-zone"?unmappedTestTexture:zoneId==="global"?globalTestTexture:placementTestTexture).dispose()
 };
 const placementWorld=new World({
   scene:placementScene,renderer:{},assetRuntime:placementRuntime,
@@ -526,11 +527,13 @@ const placementWorld=new World({
   } ,{id:"facade-test-texture",url:"textures/facade-test.ktx2",type:"texture",targetsByZone:{"facade-placement-zone":["batch-source"]},slot:"map",colorSpace:"srgb"},
     {id:"fallback-facade-kit",url:"models/fallback-facade-kit.gltf",type:"model",target:"fallback-facade-kit",position:[40,0,0]},
     {id:"fallback-facade-texture",url:"textures/fallback-facade.ktx2",type:"texture",targetsByZone:{"fallback-placement-zone":["fallback-facade-kit"]},slot:"map",colorSpace:"srgb"},
-    {id:"unmapped-facade-texture",url:"textures/unmapped-facade.ktx2",type:"texture",targetsByZone:{"facade-placement-zone":["batch-source"]},slot:"map",colorSpace:"srgb"}],
+    {id:"unmapped-facade-texture",url:"textures/unmapped-facade.ktx2",type:"texture",targetsByZone:{"facade-placement-zone":["batch-source"]},slot:"map",colorSpace:"srgb"},
+    {id:"global-ground-texture",url:"textures/global-ground.ktx2",type:"texture",targetsByZone:{"global":["pripyat-ground"]},slot:"map",colorSpace:"srgb"}],
     zones:[
       {id:"facade-placement-zone",assets:["repeated-facade-kit","facade-test-texture"]},
       {id:"fallback-placement-zone",assets:["fallback-facade-kit","fallback-facade-texture"]},
-      {id:"other-placement-zone",assets:["repeated-facade-kit","unmapped-facade-texture"]}
+      {id:"other-placement-zone",assets:["repeated-facade-kit","unmapped-facade-texture"]},
+      {id:"global",assets:["global-ground-texture"]}
     ]},
   quality:{id:"low",farLod:42,particles:.45,textureScale:.5}
 });
@@ -580,7 +583,11 @@ assert.equal(otherZoneInstance.material,placementSource.material,
 assert.equal(otherZone.materialOverrides.length,0,"unmapped zone targets must not create material overrides");
 placementWorld.releaseZone("other-placement-zone");
 assert.ok(unmappedTextureDisposed,"unmapped zone texture must still be released by the runtime");
-placementWorld.manifest.zones.push({id:"global",assets:[]});
+const globalTextureZone=await placementWorld.loadZone("global");
+assert.ok(globalTextureZone.loaded&&globalTextureZone.textures.length===1,
+          "the global zone must load its ground PBR texture without a spatial center");
+placementWorld.releaseZone("global");
+assert.ok(globalTextureDisposed,"the global ground texture must be released through the runtime");
 let globalZoneRequested=false;
 placementWorld.loadZone=async zoneId=>{
   if(zoneId==="global")globalZoneRequested=true;

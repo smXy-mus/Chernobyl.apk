@@ -1,0 +1,57 @@
+# CHERNOBYL_FP — environment asset coverage audit
+
+Snapshot branch: `assets/expand-verified-environment-audio`
+Snapshot date: 2026-12-21
+Source of current counts: generated `assets/manifest/ASSET_CATALOG.md` on this branch.
+
+## Verified bundled inventory
+
+| Category | Bundled files | Current coverage |
+|---|---:|---|
+| Environment glTF models | 102 | Pripyat buildings, school/hospital/stadium/cinema/railway/industrial/village props, river-port and woodland details |
+| Poly Haven GLB models | 15 | Furniture/props, dead branches and trunks, one shrub, stumps and miscellaneous clutter |
+| Project GLTF props | 5 | Bus-stop, radio prop, bench, electrical cabinet, street lamp |
+| PBR KTX2 surface maps | 66 | 22 material sets × color/normal/roughness |
+| OGG audio | 9 | Room tone, leaves, metal creak, wind, distant railway/transformer hum, water drips, woodland birds |
+
+The inventory is a generated catalog of files bundled for offline use. It does not count source ZIPs, disabled manifest records, or procedural fallbacks as bundled assets.
+
+## Visual coverage gaps identified from the actual filename inventory
+
+1. **Living tree canopy variety:** the current Poly Haven GLB set includes dead tree/branch/stump pieces and a shrub, but no clearly named living broadleaf or conifer canopy model.
+2. **Vegetation ground cover:** current material sets include grass and moss, but the listed model inventory does not show a dedicated fern/weed/grass clump set. Runtime instancing may generate repeated vegetation, but that is not a replacement for varied source meshes.
+3. **PBR material diversity:** 22 sets are available. The existing set covers asphalt, brick, concrete, grass, ground, metal, moss, painted metal, plaster, roofing tiles, rust, tiles and wood. No distinct cloth/canvas, glass-specific, wet-ground, or leaf/foliage PBR set is evident from the catalog filenames.
+4. **Weathering variants:** several concrete/plaster/metal sets exist, but catalog names alone do not prove that every zone has sufficient distinct damage, dampness, staining and paint-peel variation. This needs in-engine placement review before adding redundant materials.
+
+## Public-domain tree model candidates — review only
+
+Poly Haven states that its asset library models are CC0; the individual model pages also show CC0. The full downloadable source packages below are large and must **not** be imported wholesale into this Android project.
+
+| Candidate | Source | License | Published source package | Published geometry | Proposed use | Decision |
+|---|---|---|---:|---:|---|---|
+| Tree Small 02 | https://polyhaven.com/a/tree_small_02 | CC0 | 263.02 MB | 5M tris | Broadleaf canopy reference / possible simplified LOD source | Candidate only; full package too large for direct import |
+| Fir Tree 01 | https://polyhaven.com/a/fir_tree_01 | CC0 | 956.57 MB | 8M tris | Conifer silhouette / possible distant LOD source | Reject full package; investigate whether a reduced LOD export can be extracted |
+| Pine Tree 01 | https://polyhaven.com/a/pine_tree_01 | CC0 | 1.31 GB | 17M tris | Pine silhouette reference | Reject full package; source package alone exceeds the entire 1 GiB project asset ceiling |
+
+Poly Haven's general licensing statement: https://polyhaven.com/about-contact
+
+## Acceptance gate for any vegetation import
+
+- Prefer an already supplied low-detail LOD or create a simplified mesh from a licensed source; never ship a multi-million-triangle source mesh as-is.
+- Target a compact, reusable low-poly mesh suitable for instancing; preserve silhouette first, then reduce hidden branch and leaf detail.
+- Keep only the texture maps needed by the runtime material. Convert foliage alpha carefully and test over the game's dark fog background.
+- Export GLB/glTF with embedded resources, no external dependencies, and measured file size.
+- Record the source page, author, CC0 license, exact downloaded source archive checksum, optimized output checksum, polygon count and final bytes.
+- Test instancing and LOD transitions in the actual zone. Do not increase the 200 draw-call ceiling.
+- Add to the enabled runtime manifest only after the optimized binary exists in the repository and asset validation passes.
+
+## Next asset pass
+
+1. Inspect existing woodland and street zones for actual tree/ground-cover variety before sourcing duplicates.
+2. Prioritize one broadleaf canopy, one conifer canopy, one small shrub/fern clump and one wet-ground/leaf-litter surface variation.
+3. Avoid full-resolution Poly Haven source packages; seek a low-detail source or prepare a controlled reduced export.
+4. Re-run the generated catalog and total payload report after every real import.
+
+## Integrity note
+
+This file is an audit and acquisition plan, not a claim that the candidate tree models have been downloaded, optimized, or added. The runtime manifest and bundled payload remain unchanged by this documentation commit.

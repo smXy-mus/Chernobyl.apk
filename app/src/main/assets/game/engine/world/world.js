@@ -1194,6 +1194,9 @@ export class World {
     const high=new THREE.Mesh(this.getGeometry("lod-high",()=>new THREE.BoxGeometry(1.8,1.5,1.4,3,2,3)),makeMaterial(0x77766b));high.castShadow=true;
     const mid=new THREE.Mesh(this.getGeometry("lod-mid",()=>new THREE.BoxGeometry(1.8,1.5,1.4)),makeMaterial(0x77766b));
     const far=new THREE.Mesh(this.getGeometry("lod-far",()=>new THREE.PlaneGeometry(1.8,1.5)),new THREE.MeshBasicMaterial({color:0x77766b,side:THREE.DoubleSide}));
+    // Only the high-detail level is visible at spawn. Without these explicit
+    // flags all three child meshes render until the first LOD transition.
+    mid.visible=false;far.visible=false;
     group.add(high,mid,far);group.userData.level=LOD_HIGH;group.userData.levels=[high,mid,far];this.scene.add(group);this.lodObjects.push(group);
   }
   addCollider(collider){

@@ -93,10 +93,12 @@ export class ViewModel {
     }else if(this.weaponId!=="pistol"){
       box(dark,[.055,.075,.09],[0,H*.95,-L*.2]);
     }
-    // Compact gloves make the weapon feel held without a costly skinned rig.
+    // Instanced low-poly gloves add a held-weapon silhouette with one draw call.
     const gloveGeo=this._geometry(new THREE.SphereGeometry(1,8,6));
-    const rightHand=new THREE.Mesh(gloveGeo,glove);rightHand.position.set(W*.82,-H*1.42,-L*.2);rightHand.scale.set(.075,.095,.105);rightHand.rotation.z=-.18;group.add(rightHand);
-    if(this.weaponId!=="pistol"){const support=new THREE.Mesh(gloveGeo,glove);support.position.set(-W*.48,-H*.58,-L*.63);support.scale.set(.085,.07,.12);support.rotation.x=.2;group.add(support);}
+    const hands=new THREE.InstancedMesh(gloveGeo,glove,this.weaponId==="pistol"?1:2),handPose=new THREE.Object3D();
+    handPose.position.set(W*.82,-H*1.42,-L*.2);handPose.scale.set(.075,.095,.105);handPose.rotation.z=-.18;handPose.updateMatrix();hands.setMatrixAt(0,handPose.matrix);
+    if(this.weaponId!=="pistol"){handPose.position.set(-W*.48,-H*.58,-L*.63);handPose.scale.set(.085,.07,.12);handPose.rotation.set(.2,0,0);handPose.updateMatrix();hands.setMatrixAt(1,handPose.matrix);}
+    hands.instanceMatrix.needsUpdate=true;group.add(hands);
     this.weaponParts={group,magazine,style};
     this.equip=0;this.reloadActive=false;this.reloadClock=0;this.lastMag=null;
   }

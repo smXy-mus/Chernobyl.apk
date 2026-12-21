@@ -31,7 +31,7 @@ lines = [
     "- Audio: mono OGG Vorbis.",
     "",
     "| Exact filename | Format | Exact bytes | SHA-256 | Zone(s) | Placements | License | Creator | Source revision | Source file MD5 | Source variant | Purpose / source |",
-    "|---|---|---:|---|---|---|---|---|---|",
+    "|---|---|---:|---|---|---:|---|---|---|---|---|---|",
 ]
 for item in assets:
     zones = item.get("zones") or [item.get("zone", "global")]

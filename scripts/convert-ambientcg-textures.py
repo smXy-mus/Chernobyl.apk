@@ -21,11 +21,11 @@ RUNTIME_FILE = ROOT / "assets/manifest/runtime-assets.json"
 SELECTION = {
     "Concrete043B": ("pripyat-ground", "surface-concrete043b-color", (16, 16)),
     "Asphalt001": ("lenin-avenue", "surface-asphalt001-color", (8, 8)),
-    "Plaster001": ("dirty-concrete", "surface-plaster001-color", (2, 2)),
+    "Plaster001": ("woodland-utility-hut-shell", "surface-plaster001-color", (2, 2)),
     "Rust001": ("cabinet-body", "surface-rust001-color", (1, 1)),
     "Wood001": ("bench-seat", "surface-wood001-color", (1, 1)),
     "Metal001": ("lamp-post", "surface-metal001-color", (1, 1)),
-    "Bricks100": ("village-house-0-shell", "surface-bricks100-color", (2, 2)),
+    "Bricks100": ("railway-depot-shell", "surface-bricks100-color", (2, 2)),
     "Ground111": ("fairground-path", "surface-ground111-color", (3, 3)),
     "Metal010": ("energetik-main-sign-panel", "surface-metal010-color", (1, 1)),
     "Ground012": ("woodland-clearing", "surface-ground012-color", (5, 5)),

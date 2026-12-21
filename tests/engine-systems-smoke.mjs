@@ -705,5 +705,17 @@ await assert.rejects(world.loadZone("mandatory-fail-zone"),/mandatory-model.*sim
   assert.equal(grass.visible,true,"static geometry batching hid a repeated instanced object");
   assert.equal(batchWorld.staticInstanceStats,undefined,"world must not expand instanced assets into ordinary geometry batches");
 }
+// LOD props start with exactly one visible level; mid/far must not be drawn
+// before the first distance transition.
+{
+  const lodWorld=Object.create(World.prototype);
+  Object.assign(lodWorld,{scene:new THREE.Scene(),geometryCache:new Map(),textureCache:new Map(),lodObjects:[],lodGroups:[],interactables:[],staticBatchObjects:[],quality:{id:"low",farLod:68}});
+  lodWorld._addLODProp([0,0,-8]);
+  const prop=lodWorld.lodObjects[0],levels=prop.userData.levels;
+  assert.equal(levels.length,3,"LOD prop must have high/mid/far levels");
+  assert.deepEqual(levels.map(level=>level.visible),[true,false,false],"LOD prop must render only its high-detail level at spawn");
+  lodWorld.updateLOD(new THREE.Vector3(0,0,-8),68);
+  assert.deepEqual(levels.map(level=>level.visible),[true,false,false],"near LOD update must not reveal hidden levels");
+}
 player.dispose();world.dispose();
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, KTX2 material overrides and optional-asset startup fallback: PASS");

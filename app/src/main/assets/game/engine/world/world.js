@@ -1234,7 +1234,7 @@ export class World {
           try{
             const module=await import("../../../lib/three/addons/loaders/RGBELoader.js");
             if(this.zones.get(zoneId)!==zone)return zone;
-            const bytes=await window.AssetManager.get(selectedId);
+            const bytes=await window.AssetManager.get(selectedId,zoneId);
             if(this.zones.get(zoneId)!==zone)return zone;
             const url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
             let hdr;

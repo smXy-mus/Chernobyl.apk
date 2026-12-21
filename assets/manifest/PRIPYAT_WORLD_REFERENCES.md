@@ -153,7 +153,7 @@ Drainage maintenance grates, ladders and steps were moved onto the concrete bank
 
 The distant Unit 4 / New Safe Confinement silhouette now has a dedicated 300×280 m ground patch at the remote site. It overlaps the edge of the 900×900 m Pripyat ground plane so the landmark is not placed over an ungrounded void. World disposal explicitly releases the detached landmark group's geometries and materials, including the ground patch.
 
-The completed repeated-placement migration is recorded in runtime manifest version 56 so existing IndexedDB/Cache API entries are invalidated and refreshed with the corrected transforms.
+The completed repeated-placement migration is recorded in runtime manifest version 57 so existing IndexedDB/Cache API entries are invalidated and refreshed with the corrected transforms.
 
 The residential facade GLTF materials now receive existing PBR surface maps by stable source-material aliases: plaster on `dirty-concrete` and `faded-cream`, rust on `oxidized-steel`, and concrete on the tower's `concrete` material. The world loader resolves those aliases on both InstancedMesh batches and cloned GLTF meshes, so the detail kits retain their intended aged surfaces instead of falling back to flat embedded colors.
 

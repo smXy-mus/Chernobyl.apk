@@ -616,6 +616,9 @@ assert.ok(Math.min(...slabBalconies.slice(0,4).map(item=>item.position[0]))-3.72
 assert.ok(Math.min(...slabBalconies.slice(4,8).map(item=>item.position[0]))-3.724>=80&&
           Math.max(...slabBalconies.slice(4,8).map(item=>item.position[0]))+3.724<=110,
           "east slab balcony modules must fit inside its 30 m facade");
+const schoolBoards=facadeMetadata["models/environment/school-blackboard.gltf"].placements;
+assert.ok(schoolBoards.every(item=>Math.abs(Math.abs(item.position[0])-20.8)<1e-9&&item.position[2]===-410),
+          "school blackboards must sit on the side walls rather than overlap the rear locker bank");
 const schoolDesks=facadeMetadata["models/environment/school-desk.gltf"].placements;
 assert.ok(schoolDesks.every(item=>item.position[2]<-400&&item.position[2]>-421),
           "school desks must be inside the outer-estate school footprint, not floating on the boulevard");

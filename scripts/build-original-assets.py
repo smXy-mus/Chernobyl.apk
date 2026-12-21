@@ -218,6 +218,7 @@ ASSETS = {
     "soviet-road-sign": {
         "zone": "zone-start", "target": "pripyat-road-signage",
         "description": "Weathered rectangular roadside sign plate on a simple metal post; blank surface for later in-game lettering.",
+        "collider": {"type": "aabb", "min": [-0.625, 0.0, -0.17], "max": [0.625, 3.10, 0.17]},
         "parts": [
             part("sign-post", "oxidized-steel", [0, 1.55, 0], [.10, 3.1, .10]),
             part("sign-panel", "faded-green-paint", [0, 2.55, 0], [1.25, .72, .10]),
@@ -279,6 +280,7 @@ ASSETS = {
     "wooden-pallet": {
         "zone": "zone-industrial", "target": "industrial-yard-pallets",
         "description": "Weathered low-poly timber shipping pallet made from runners and deck boards.",
+        "collider": {"type": "aabb", "min": [-0.56, 0.0, -0.625], "max": [0.56, 0.28, 0.625]},
         "parts": [
             part("runner-left", "weathered-wood", [-.48, .10, 0], [.16, .20, 1.1]),
             part("runner-mid", "weathered-wood", [0, .10, 0], [.16, .20, 1.1]),
@@ -384,6 +386,7 @@ ASSETS = {
     "concrete-planter": {
         "zone": "zone-start", "target": "pripyat-park-planters",
         "description": "Cracked rectangular concrete public-space planter with low soil bed and sparse dead stems.",
+        "collider": {"type": "aabb", "min": [-0.95, 0.0, -0.43], "max": [0.95, 1.38, 0.43]},
         "parts": [
             part("planter-body", "dirty-concrete", [0, .32, 0], [1.9, .64, .86]),
             part("soil", "weathered-wood", [0, .66, 0], [1.58, .08, .58]),

@@ -508,6 +508,20 @@ solid_prop_specs = {
         "zone": "zone-start", "position": (-15.0, 0.0, -20.0),
         "parts": {"concrete-post", "paint-band", "base"},
     },
+    "soviet-road-sign": {
+        "zone": "zone-start", "position": (-8.0, 0.0, -28.0),
+        "parts": {"sign-post", "sign-panel", "sign-face", "post-foot"},
+    },
+    "wooden-pallet": {
+        "zone": "zone-industrial", "position": (255.0, 0.0, -264.0),
+        "parts": {"runner-left", "runner-mid", "runner-right",
+                  "deck-board-0", "deck-board-6"},
+    },
+    "concrete-planter": {
+        "zone": "zone-start", "position": (14.0, 0.0, -4.0),
+        "parts": {"planter-body", "soil", "dry-stem-0", "dry-stem-1",
+                  "dry-stem-2", "dry-stem-3"},
+    },
     "playground-slide": {
         "zone": "zone-start", "position": (-22.0, 0.0, -18.0),
         "parts": {"left-leg", "right-leg", "platform", "ladder-left",
@@ -593,6 +607,18 @@ for asset_id, expected in solid_prop_specs.items():
                 f"{float(collider['min'][axis]):.4f}..{float(collider['max'][axis]):.4f})")
         require(lower_margin <= 0.50 and upper_margin <= 0.50,
                 f"{asset_id}: AABB has excessive slack on axis {axis}")
+
+# Keep the collision audit exhaustive: every generator asset with an AABB
+# collider must be represented in one of the two GLTF/accessor-bound audit sets.
+audited_collider_assets = set(village_asset_specs) | set(solid_prop_specs)
+declared_collider_assets = {
+    asset_id for asset_id, definition in ASSETS.items()
+    if isinstance(definition.get("collider"), dict)
+}
+require(audited_collider_assets == declared_collider_assets,
+        "collision audit coverage drift: "
+        f"unchecked={sorted(declared_collider_assets-audited_collider_assets)}, "
+        f"stale={sorted(audited_collider_assets-declared_collider_assets)}")
 
 # Detail regression checks for the legacy village props that were repositioned.
 well_parts = {part["name"]: part for part in ASSETS["village-well"]["parts"]}

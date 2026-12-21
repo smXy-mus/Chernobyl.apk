@@ -62,7 +62,7 @@ grep -q '.release-build #debug-open' app/src/main/assets/game/game.css
 grep -q '.release-build #debug-panel' app/src/main/assets/game/game.css
 grep -q 'shadows:false' "$QUALITY"
 grep -q 'postEffects:false' "$QUALITY"
-grep -q 'shadowMap:2048' "$QUALITY"
+grep -q 'shadowMap:1024' "$QUALITY"
 grep -q 'maxWidth:1280, maxHeight:720' "$QUALITY"
 grep -q 'maxWidth:1920, maxHeight:1080' "$QUALITY"
 grep -q 'getRenderSize(w,h,presetId,dpr,pixelRatioSetting)' "$RENDERER"

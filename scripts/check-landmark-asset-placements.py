@@ -299,6 +299,31 @@ village_asset_specs = {
         "parts": {"left-sign-post", "right-sign-post", "sign-backboard",
                   "sign-face", "rain-cap"},
     },
+    "village-well": {
+        "position": (-270.0, 0.0, 250.0),
+        "parts": {"well-base", "well-ring", "winch-crank-arm",
+                  "well-bucket-body", "well-coping-stone-0", "canopy-roof-left",
+                  "canopy-roof-right", "canopy-ridge-cap"},
+    },
+    "village-yard-gate": {
+        "position": (-238.0, 0.0, 228.0),
+        "parts": {"post-left", "gate-left-frame", "gate-hinge-strap-0-0",
+                  "gate-centre-latch", "gate-drop-bolt"},
+    },
+    "village-fence-gate": {
+        "position": (-244.0, 0.0, 236.0),
+        "parts": {"post-left", "board-0", "cross-brace",
+                  "hinge-upper-strap", "gate-latch-pin"},
+    },
+    "village-woodpile": {
+        "position": (-272.0, 0.0, 254.0),
+        "parts": {"log-0", "log-8", "top-weather-board",
+                  "log-end-grain-0", "support-left"},
+    },
+    "village-wash-tub": {
+        "position": (-235.0, 0.0, 250.0),
+        "parts": {"basin", "rim", "handle-left", "washboard-board", "soap-block"},
+    },
 }
 for asset_id, expected in village_asset_specs.items():
     require(asset_id in ASSETS, f"village prop {asset_id} is missing")
@@ -331,6 +356,70 @@ for asset_id, expected in village_asset_specs.items():
                 "mesh" in gltf["nodes"][index] for index in child_indices),
             f"{asset_id}: collision root does not parent every material mesh")
 
+    geometry_bounds = []
+    for child_index in child_indices:
+        mesh_index = gltf["nodes"][child_index]["mesh"]
+        require(0 <= mesh_index < len(gltf.get("meshes", [])),
+                f"{asset_id}: collision child references a missing mesh")
+        for primitive in gltf["meshes"][mesh_index].get("primitives", []):
+            accessor_index = primitive.get("attributes", {}).get("POSITION")
+            require(isinstance(accessor_index, int) and
+                    0 <= accessor_index < len(gltf.get("accessors", [])),
+                    f"{asset_id}: mesh has no valid POSITION accessor")
+            accessor = gltf["accessors"][accessor_index]
+            require(len(accessor.get("min", [])) == 3 and len(accessor.get("max", [])) == 3,
+                    f"{asset_id}: POSITION accessor has no 3D bounds")
+            geometry_bounds.append((accessor["min"], accessor["max"]))
+    require(bool(geometry_bounds), f"{asset_id}: no geometry bounds found")
+    for axis in range(3):
+        geometry_min = min(float(bounds[0][axis]) for bounds in geometry_bounds)
+        geometry_max = max(float(bounds[1][axis]) for bounds in geometry_bounds)
+        lower_margin = geometry_min - float(collider["min"][axis])
+        upper_margin = float(collider["max"][axis]) - geometry_max
+        require(lower_margin >= -0.015 and upper_margin >= -0.015,
+                f"{asset_id}: collider does not enclose generated geometry on axis {axis}")
+        require(lower_margin <= 0.50 and upper_margin <= 0.50,
+                f"{asset_id}: collider is excessively loose on axis {axis}")
+
+
+# Detail regression checks for the legacy village props that were repositioned.
+well_parts = {part["name"]: part for part in ASSETS["village-well"]["parts"]}
+require(near(float(well_parts["canopy-roof-left"]["rotationZ"]), .36, 1e-4) and
+        near(float(well_parts["canopy-roof-right"]["rotationZ"]), -.36, 1e-4),
+        "village well canopy must retain a symmetrical pitched roof")
+require(all(name in well_parts for name in
+            ("well-ring-back", "well-ring-left", "well-ring-right", "well-bucket-body",
+             "well-bucket-handle", "well-rope", "canopy-ridge-cap")),
+        "village well is missing its open ring, bucket, rope or ridge detail")
+require(near(float(well_parts["well-bucket-body"]["translation"][1]), .55, .01) and
+        near(float(well_parts["winch-axle"]["scale"][0]), 1.65, .01),
+        "village well bucket or winch axle has drifted from the shaft")
+
+yard_gate_parts = [part["name"] for part in ASSETS["village-yard-gate"]["parts"]]
+fence_gate_parts = [part["name"] for part in ASSETS["village-fence-gate"]["parts"]]
+require(sum(name.startswith("gate-hinge-strap-") for name in yard_gate_parts) == 4 and
+        "gate-drop-bolt" in yard_gate_parts and "gate-centre-latch" in yard_gate_parts,
+        "double-leaf yard gate is missing its hinge or latch hardware")
+require({"hinge-upper-strap", "hinge-lower-strap", "gate-latch-loop", "gate-latch-pin"}
+        <= set(fence_gate_parts),
+        "timber garden gate is missing its hinge or latch detail")
+
+woodpile_parts = ASSETS["village-woodpile"]["parts"]
+woodpile_logs = [part for part in woodpile_parts if part["name"].startswith("log-")
+                 and not part["name"].startswith("log-end-grain-")]
+require(len(woodpile_logs) == 9 and
+        all(near(float(part["translation"][0]), 0.0, .001) and
+            near(float(part["scale"][0]), 1.15, .001) for part in woodpile_logs),
+        "firewood stack must contain nine parallel full-length logs")
+require(sum(part["name"].startswith("log-end-grain-") for part in woodpile_parts) == 18,
+        "firewood stack must expose both ends of all nine logs")
+
+tub_parts = {part["name"]: part for part in ASSETS["village-wash-tub"]["parts"]}
+require(sum(name.startswith("washboard-rib-") for name in tub_parts) == 6 and
+        "washboard-board" in tub_parts and "soap-block" in tub_parts,
+        "wash tub is missing washboard ribs or soap detail")
+require(near(float(tub_parts["washboard-board"]["rotationZ"]), -.22, 1e-4),
+        "washboard must retain its leaning angle")
 
 # Check the rural cluster against the actual village layout: the first garden plot
 # is centred at (-304, 202), the second at (-268, 202), and the cross-lane is z=170.
@@ -347,7 +436,7 @@ def disjoint(a, b, label):
 stove_fp = footprint("village-outdoor-masonry-stove", 1.03, 0.68)
 shed_fp = (-308.5, -302.8, 199.8, 204.2)
 disjoint(stove_fp, shed_fp, "outdoor stove overlaps the existing garden shed")
-rack_fp = footprint("village-garden-tool-rack", 1.10, .18)
+rack_fp = footprint("village-garden-tool-rack", 1.12, .18)
 disjoint(rack_fp, shed_fp, "garden tool rack intersects the shed footprint")
 first_plot = (-313.0, -295.0, 193.5, 210.5)
 second_plot = (-277.0, -259.0, 193.5, 210.5)
@@ -371,5 +460,31 @@ require(near(float(board_rotation[1]), math.pi, 1e-4),
 fence_fp = footprint("village-yard-picket-fence-run", 8.0, .08)
 require(fence_fp[2] > 210.5 and fence_fp[3] < 241.5,
         "picket fence run intrudes into a fenced garden or house row")
+
+# Existing village props had previously been placed across the centre of the
+# 6 m main lane. Keep every prop outside that road and inside its intended garden.
+main_lane = (-253.0, -247.0, 162.5, 307.5)
+village_footprints = {
+    "village-well": footprint("village-well", 1.32, .98),
+    "village-yard-gate": footprint("village-yard-gate", 1.85, .20),
+    "village-fence-gate": footprint("village-fence-gate", 1.34, .20),
+    "village-woodpile": footprint("village-woodpile", .70, .42),
+    "village-wash-tub": footprint("village-wash-tub", 1.02, .43),
+}
+for asset_id, fp in village_footprints.items():
+    disjoint(fp, main_lane, f"{asset_id}: footprint intrudes into the village main lane")
+for asset_id, plot in (
+    ("village-well", (-277.0, -259.0, 241.5, 258.5)),
+    ("village-woodpile", (-277.0, -259.0, 241.5, 258.5)),
+    ("village-wash-tub", (-241.0, -223.0, 241.5, 258.5)),
+):
+    fp = village_footprints[asset_id]
+    require(fp[0] >= plot[0] and fp[1] <= plot[1] and
+            fp[2] >= plot[2] and fp[3] <= plot[3],
+            f"{asset_id}: detailed footprint crosses its intended garden fence")
+disjoint(village_footprints["village-well"], village_footprints["village-woodpile"],
+         "village well and firewood stack overlap")
+disjoint(village_footprints["village-yard-gate"], village_footprints["village-fence-gate"],
+         "two separate village gates overlap")
 
 print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

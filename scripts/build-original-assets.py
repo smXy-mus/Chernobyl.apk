@@ -519,21 +519,45 @@ ASSETS = {
     },
     "village-well": {
         "zone": "zone-village", "target": "village-yard-wells",
-        "description": "Small rural concrete well with a simple weathered timber canopy.",
+        "description": "Small rural concrete well with a weathered timber canopy, hand winch, rope, bucket, stone coping and exposed roof rafters.",
+        "collider": {"type": "aabb", "min": [-1.10, 0.0, -0.98], "max": [1.32, 2.80, 0.98]},
         "parts": [
             part("well-base", "dirty-concrete", [0, .18, 0], [1.65, .36, 1.65]),
-            part("well-ring", "concrete", [0, .62, 0], [1.35, .65, 1.35]),
+            part("well-ring", "concrete", [0, .62, .58], [1.35, .65, .20]),
+            part("well-ring-back", "concrete", [0, .62, -.58], [1.35, .65, .20]),
+            part("well-ring-left", "concrete", [-.58, .62, 0], [.20, .65, .95]),
+            part("well-ring-right", "concrete", [.58, .62, 0], [.20, .65, .95]),
             part("canopy-post-a", "weathered-wood", [-.78, 1.45, -.55], [.12, 1.7, .12]),
             part("canopy-post-b", "weathered-wood", [.78, 1.45, -.55], [.12, 1.7, .12]),
             part("canopy-post-c", "weathered-wood", [-.78, 1.45, .55], [.12, 1.7, .12]),
             part("canopy-post-d", "weathered-wood", [.78, 1.45, .55], [.12, 1.7, .12]),
-            part("canopy-roof", "weathered-wood", [0, 2.42, 0], [2.05, .18, 1.75]),
-            part("crossbar", "oxidized-steel", [0, 1.85, 0], [1.65, .10, .10]),
+            part("canopy-roof-left", "weathered-wood", [-.50, 2.48, 0], [1.12, .14, 1.82], rotation_z=.36),
+            part("canopy-roof-right", "weathered-wood", [.50, 2.48, 0], [1.12, .14, 1.82], rotation_z=-.36),
+            part("canopy-ridge-cap", "oxidized-steel", [0, 2.68, 0], [.18, .12, 1.92]),
+            part("winch-axle", "oxidized-steel", [0, 1.85, 0], [1.65, .10, .10]),
+            part("winch-crank-arm", "oxidized-steel", [.91, 2.08, 0], [.10, .48, .10]),
+            part("winch-crank-grip", "weathered-wood", [1.08, 2.30, 0], [.42, .10, .10]),
+            part("well-rope", "weathered-wood", [0, 1.28, 0], [.035, 1.12, .035]),
+            part("well-bucket-body", "oxidized-steel", [0, .55, 0], [.38, .42, .38]),
+            part("well-bucket-handle", "oxidized-steel", [0, .79, 0], [.42, .045, .045]),
+            *[part(f"well-coping-stone-{i}", "dirty-concrete", pos, size) for i,(pos,size) in enumerate([
+                ((0, .99, -.49), (1.05, .13, .28)), ((0, .99, .49), (1.05, .13, .28)),
+                ((-.49, .99, 0), (.28, .13, .72)), ((.49, .99, 0), (.28, .13, .72)),
+            ])],
+            *[part(f"canopy-front-fascia-{side}", "weathered-wood", [x, 2.495, .84], [1.12, .18, .12], rotation_z=angle)
+              for side,x,angle in (("left",-.50,.36),("right",.50,-.36))],
+            *[part(f"canopy-rear-fascia-{side}", "weathered-wood", [x, 2.495, -.84], [1.12, .18, .12], rotation_z=angle)
+              for side,x,angle in (("left",.407,.36),("right",-.407,-.36))],
+            *[part(f"canopy-rafter-{i}", "weathered-wood", [x, 2.40, 0], [.10, .12, 1.72], rotation_z=angle)
+              for i,(x,angle) in enumerate([(-.72,.36),(.72,-.36)])],
+            *[part(f"canopy-roof-batten-{i}", "weathered-wood", [x, y, 0], [.07, .07, 1.72])
+              for i,(x,y) in enumerate([(-.8,2.41),(-.4,2.55),(.4,2.55),(.8,2.41)])],
         ],
     },
     "village-yard-gate": {
         "zone": "zone-village", "target": "village-yard-fences",
-        "description": "Weathered rural double-leaf metal yard gate with concrete posts.",
+        "description": "Weathered rural double-leaf metal yard gate with concrete posts, visible strap hinges, central drop bolt and latch plate.",
+        "collider": {"type": "aabb", "min": [-1.85, 0.0, -0.20], "max": [1.85, 2.30, 0.20]},
         "parts": [
             part("post-left", "concrete", [-1.65, 1.15, 0], [.32, 2.3, .32]),
             part("post-right", "concrete", [1.65, 1.15, 0], [.32, 2.3, .32]),
@@ -545,6 +569,11 @@ ASSETS = {
             part("gate-right-bar-a", "oxidized-steel", [.38, 1.0, .08], [.055, 1.65, .055]),
             part("gate-right-bar-b", "oxidized-steel", [.78, 1.0, .08], [.055, 1.65, .055]),
             part("gate-right-bar-c", "oxidized-steel", [1.18, 1.0, .08], [.055, 1.65, .055]),
+            *[part(f"gate-hinge-strap-{side}-{level}", "oxidized-steel", [x, y, .12], [.62, .075, .045])
+              for side,x in enumerate((-1.42, 1.42)) for level,y in enumerate((.42, 1.58))],
+            part("gate-centre-latch", "oxidized-steel", [0, 1.02, .14], [.16, .46, .06]),
+            part("gate-drop-bolt", "oxidized-steel", [.18, .22, .14], [.06, .42, .06]),
+            part("gate-latch-plate", "faded-green-paint", [-.12, 1.02, .13], [.22, .34, .04]),
         ],
     },
     "industrial-drum-stack": {
@@ -637,12 +666,17 @@ ASSETS = {
 
     "village-fence-gate": {
         "zone": "zone-village", "target": "village-yard-fencing",
-        "description": "Weathered rural timber gate with uneven boards and simple hinges.",
+        "description": "Weathered rural timber gate with uneven boards, diagonal brace, iron strap hinges and a simple latch.",
+        "collider": {"type": "aabb", "min": [-1.34, 0.0, -0.20], "max": [1.34, 1.90, 0.20]},
         "parts": [
             part("post-left", "weathered-wood", [-1.25, .95, 0], [.16, 1.9, .18]),
             part("post-right", "weathered-wood", [1.25, .95, 0], [.16, 1.9, .18]),
             *[part(f"board-{i}", "weathered-wood", [-.9+i*.3, .88, 0], [.25, 1.55, .12]) for i in range(7)],
             part("cross-brace", "oxidized-steel", [0, .95, .09], [2.0, .10, .08]),
+            part("hinge-upper-strap", "oxidized-steel", [-.98, 1.42, .12], [.58, .08, .045]),
+            part("hinge-lower-strap", "oxidized-steel", [-.98, .42, .12], [.58, .08, .045]),
+            part("gate-latch-loop", "oxidized-steel", [.94, .94, .12], [.20, .20, .06]),
+            part("gate-latch-pin", "oxidized-steel", [1.03, .94, .16], [.07, .32, .06]),
         ],
     },
     "village-yard-shed-kit": {
@@ -670,20 +704,30 @@ ASSETS = {
     },
     "village-woodpile": {
         "zone": "zone-village", "target": "village-yard-storage",
-        "description": "Stack of rough cut firewood logs beside an abandoned rural house.",
+        "description": "Stack of rough cut firewood logs with uneven ends, steel cradle supports and a short weathered cover board.",
+        "collider": {"type": "aabb", "min": [-0.70, 0.0, -0.42], "max": [0.70, 0.98, 0.42]},
         "parts": [
-            *[part(f"log-{i}", "weathered-wood", [-.65+(i%3)*.65, .18+(i//3)*.28, 0], [1.15, .22, .22]) for i in range(9)],
-            part("support-left", "oxidized-steel", [-.8, .28, 0], [.10, .56, .28]),
-            part("support-right", "oxidized-steel", [.8, .28, 0], [.10, .56, .28]),
+            *[part(f"log-{i}", "weathered-wood", [0, .18+(i//3)*.28, -.22+(i%3)*.22], [1.15, .22, .22]) for i in range(9)],
+            part("support-left", "oxidized-steel", [-.58, .46, 0], [.10, .92, .72]),
+            part("support-right", "oxidized-steel", [.58, .46, 0], [.10, .92, .72]),
+            part("top-weather-board", "weathered-wood", [0, .92, 0], [1.35, .08, .82]),
+            *[part(f"log-end-grain-{i}", "weathered-wood", [x, y, z], [.025, .18, .18])
+              for i,(y,z,x) in enumerate([(level, depth, end) for level in (.18,.46,.74) for depth in (-.22,0,.22) for end in (-.58,.58)])],
         ],
     },
     "village-wash-tub": {
         "zone": "zone-village", "target": "village-yard-furniture",
-        "description": "Old galvanized wash tub with rolled rim and short legs.",
+        "description": "Old galvanized wash tub with rolled rim, short legs, side handles, a leaning washboard and a worn soap block.",
+        "collider": {"type": "aabb", "min": [-0.60, 0.0, -0.43], "max": [1.02, 1.12, 0.43]},
         "parts": [
             part("basin", "oxidized-steel", [0, .48, 0], [.95, .62, .72]),
             part("rim", "faded-cream", [0, .82, 0], [1.02, .10, .78]),
             *[part(f"leg-{i}", "oxidized-steel", [x,.16,z], [.07,.32,.07]) for i,(x,z) in enumerate([(-.34,-.24),(.34,-.24),(-.34,.24),(.34,.24)])],
+            part("handle-left", "oxidized-steel", [-.53, .58, 0], [.12, .12, .12]),
+            part("handle-right", "oxidized-steel", [.53, .58, 0], [.12, .12, .12]),
+            part("washboard-board", "weathered-wood", [.84, .64, .06], [.12, .92, .54], rotation_z=-.22),
+            *[part(f"washboard-rib-{i}", "weathered-wood", [.91, .30+i*.12, .06], [.035, .045, .48], rotation_z=-.22) for i in range(6)],
+            part("soap-block", "faded-cream", [-.20, .84, .02], [.16, .06, .12]),
         ],
     },
     "woodland-utility-hut-facade-kit": {
@@ -1482,7 +1526,7 @@ ASSETS = {
     "village-cellar-entry-hatch": {
         "zone": "zone-village", "target": "village-yard-cellar-entry",
         "description": "Low concrete cellar entrance with sloped retaining cheeks, timber double hatch doors, iron strap hinges and two worn access steps.",
-        "collider": {"type": "aabb", "min": [-1.33, 0.0, -1.50], "max": [1.33, 1.96, 1.50]},
+        "collider": {"type": "aabb", "min": [-1.33, 0.0, -1.50], "max": [1.33, 1.85, 1.50]},
         "parts": [
             part("cellar-plinth", "dirty-concrete", [0, .18, 0], [2.65, .36, 2.15]),
             part("left-retaining-cheek", "concrete", [-1.0, .70, .12], [.34, 1.05, 1.82]),
@@ -1490,14 +1534,14 @@ ASSETS = {
             part("rear-wall", "dirty-concrete", [0, .70, -.72], [2.2, 1.05, .24]),
             part("left-hatch-door", "weathered-wood", [-.52, 1.26, .12], [.96, .12, 1.40], -0.18),
             part("right-hatch-door", "weathered-wood", [.52, 1.26, .12], [.96, .12, 1.40], 0.18),
-            *[part(f"hinge-{i}", "oxidized-steel", [-.88+i*.88, 1.34, .18], [.12, .08, .58]) for i in range(4)],
+            *[part(f"hinge-{i}", "oxidized-steel", [-.90+i*.60, 1.34, .18], [.12, .08, .58]) for i in range(4)],
             part("front-step", "dirty-concrete", [0, .16, 1.28], [1.55, .28, .42]),
         ],
     },
     "village-garden-tool-rack": {
         "zone": "zone-village", "target": "village-yard-garden-tools",
         "description": "Outdoor timber tool rack holding long-handled shovel, rake and fork silhouettes against a village shed wall.",
-        "collider": {"type": "aabb", "min": [-1.10, 0.0, -0.18], "max": [1.10, 2.0, 0.18]},
+        "collider": {"type": "aabb", "min": [-1.12, 0.0, -0.18], "max": [1.12, 2.0, 0.18]},
         "parts": [
             part("rack-left-post", "weathered-wood", [-1.05, 1.0, 0], [.12, 2.0, .12]),
             part("rack-right-post", "weathered-wood", [1.05, 1.0, 0], [.12, 2.0, .12]),
@@ -1576,7 +1620,7 @@ PLACEMENTS = {
 "playground-swing-frame": {"position": [-28.0, 0.0, -14.0]},
 "park-fountain": {"position": [0.0, 0.0, -42.0]},
 "village-yard-shed-kit": {"position": [-306.0, 0.0, 202.0]},
-"village-well": {"position": [-252.0, 0.0, 242.0]},
+"village-well": {"position": [-270.0, 0.0, 250.0]},
 "village-yard-gate": {"position": [-238.0, 0.0, 228.0]},
 "industrial-drum-stack": {"position": [274.0, 0.0, -258.0]},
 "industrial-valve-assembly": {"position": [242.0, 0.0, -238.0]},
@@ -1586,8 +1630,8 @@ PLACEMENTS = {
 "apartment-balcony-railing": {"position": [22.0, 0.0, -382.0]},
 "drainage-concrete-steps": {"position": [-24.0, 0.0, 344.0]},
 "village-fence-gate": {"position": [-244.0, 0.0, 236.0]},
-"village-woodpile": {"position": [-258.0, 0.0, 246.0]},
-"village-wash-tub": {"position": [-250.0, 0.0, 230.0]},
+"village-woodpile": {"position": [-272.0, 0.0, 254.0]},
+"village-wash-tub": {"position": [-235.0, 0.0, 250.0]},
 "woodland-utility-hut-facade-kit": {"position": [-278.0, 0.0, -232.0]},
 "woodland-stump-cluster": {"position": [-272.0, 0.0, -250.0]},
 "woodland-dead-shrub": {"position": [-232.0, 0.0, -258.0]},

@@ -608,6 +608,18 @@ for asset_id, expected in solid_prop_specs.items():
         require(lower_margin <= 0.50 and upper_margin <= 0.50,
                 f"{asset_id}: AABB has excessive slack on axis {axis}")
 
+# Keep the collision audit exhaustive: every generator asset with an AABB
+# collider must be represented in one of the two GLTF/accessor-bound audit sets.
+audited_collider_assets = set(village_asset_specs) | set(solid_prop_specs)
+declared_collider_assets = {
+    asset_id for asset_id, definition in ASSETS.items()
+    if isinstance(definition.get("collider"), dict)
+}
+require(audited_collider_assets == declared_collider_assets,
+        "collision audit coverage drift: "
+        f"unchecked={sorted(declared_collider_assets-audited_collider_assets)}, "
+        f"stale={sorted(audited_collider_assets-declared_collider_assets)}")
+
 # Detail regression checks for the legacy village props that were repositioned.
 well_parts = {part["name"]: part for part in ASSETS["village-well"]["parts"]}
 require(near(float(well_parts["canopy-roof-left"]["rotationZ"]), .36, 1e-4) and

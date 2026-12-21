@@ -1,26 +1,7 @@
 import * as THREE from "../../../lib/three.module.js";
 const V3=new THREE.Vector3(),BOX=new THREE.Box3(),SPHERE=new THREE.Sphere();
 const LOD_HIGH=0,LOD_MID=1,LOD_FAR=2,LOD_HIDDEN=3;
-const SURFACE_TEXTURES=new Map();
-function surfaceTexture(color){
-  const key=Number(color).toString(16);
-  if(SURFACE_TEXTURES.has(key))return SURFACE_TEXTURES.get(key);
-  const size=64,data=new Uint8Array(size*size*4),seed=(Number(color)^0x5f3759df)>>>0;
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    let n=(Math.imul(x+seed,374761393)+Math.imul(y+seed,668265263))>>>0;
-    n=Math.imul(n^(n>>>13),1274126177)>>>0;n=(n^(n>>>16))>>>0;
-    const grain=(n&31)-15,stain=((x*13+y*7+(seed&255))%47===0)?-34:0;
-    const seam=(y%16===0&&((x+seed)%29<2))?-22:0;
-    const value=Math.max(112,Math.min(246,205+grain+stain+seam)),i=(y*size+x)*4;
-    data[i]=value;data[i+1]=value;data[i+2]=value;data[i+3]=255;
-  }
-  const texture=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
-  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2,2);
-  texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
-  texture.generateMipmaps=true;texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;
-  SURFACE_TEXTURES.set(key,texture);return texture;
-}
-function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,map:surfaceTexture(color),roughness,metalness:0.02});}
+function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,roughness,metalness:0.02});}
 function transformCollider(node,meta){
   node.updateWorldMatrix(true,false);
   const matrix=node.matrixWorld;
@@ -1270,5 +1251,5 @@ export class World {
   }
   releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}if(zone.materialOverrides){for(let i=zone.materialOverrides.length-1;i>=0;i--){const override=zone.materialOverrides[i];if(override.node.material===override.applied)override.node.material=override.original;const applied=Array.isArray(override.applied)?override.applied:[override.applied];for(const material of applied)if(material&&typeof material.dispose==="function")material.dispose();}}if(zone.colliders&&zone.colliders.length){const removed=new Set(zone.colliders);this.colliders=this.colliders.filter(c=>!removed.has(c));this._rebuildGrid();}if(zone.hdri){if(this.scene.environment===zone.hdri)this.scene.environment=this.defaultEnvironment;zone.hdri.dispose();}if(zone.textureIds)for(let i=0;i<zone.textureIds.length;i++)this.textureCache.delete(zone.textureIds[i]);this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}
   update(dt,player){this.elapsed+=dt;this.zoneStreamTimer+=dt;if(this.zoneStreamTimer>=.75){this.zoneStreamTimer=0;this.updateZoneStreaming(player.position);}if(this.contactShadow)this.contactShadow.position.set(player.position.x,player.position.y+.012,player.position.z);if(this.fireLight)this.fireLight.intensity=1.05+Math.sin(this.elapsed*8)*.16+Math.sin(this.elapsed*17)*.07;this.updateLOD(player.camera.position,this.quality.farLod||68);if(this.quality.shadows)this.updateShadowCamera(player.camera.position,player.forward);if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}
-  dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);if(this.powerPlant)this.scene.remove(this.powerPlant);if(this.contactShadow){this.scene.remove(this.contactShadow);this.contactShadow.geometry.dispose();this.contactShadow.material.dispose();}if(this.contactShadowTexture)this.contactShadowTexture.dispose();const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;this.geometryCache.clear();this.textureCache.clear();SURFACE_TEXTURES.forEach(texture=>texture.dispose());SURFACE_TEXTURES.clear();}
+  dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);if(this.powerPlant)this.scene.remove(this.powerPlant);if(this.contactShadow){this.scene.remove(this.contactShadow);this.contactShadow.geometry.dispose();this.contactShadow.material.dispose();}if(this.contactShadowTexture)this.contactShadowTexture.dispose();const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;this.geometryCache.clear();this.textureCache.clear();}
 }

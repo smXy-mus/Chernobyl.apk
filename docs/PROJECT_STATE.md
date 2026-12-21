@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Audited code revision:** `803e3338fd0b85c9fcfcc731781ff814934cba7d`; latest engine-test revision: `51f0585`
+**Audited code revision:** `97ebe7633a88ded6029502e764657038d335737a` (2026-12-21); latest engine-test revision: `97ebe76`
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`
@@ -42,7 +42,7 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 - Input has touch pointer capture, action buttons, keyboard controls and pointer lock.
 - Save manager has three manual slots, auto slot, 30-second autosave, quick save and confirmed deletion.
 - An in-app autotest overlay and browser/Node smoke-test suites exist.
-- ambientCG KTX2 PBR sets, Poly Haven model files, zone manifests and checksum scripts exist.
+- Generated packaged asset catalog lists 197 files: 107 embedded glTF models, 15 Poly Haven GLB models, 66 ambientCG KTX2 maps (22 PBR sets) and 9 mono OGG ambience files. This does not complete the recorded Freesound SFX or licensed music requirements.
 
 ## Known conformance gaps
 
@@ -60,8 +60,9 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 
 ## CI at audit time
 
-- Asset validation: run #1912 completed successfully on test revision `51f0585` (engine systems, location autosave, source contracts, syntax and browser integration).
-- Android APK build: run #1722 completed successfully on code revision `803e333`; Debug and unsigned Release APK artifacts were uploaded.
+- Asset validation: run `50870409737` completed successfully on `97ebe7633a88ded6029502e764657038d335737a`; its validation job checked the bundled offline manifest, file integrity, embedded glTF/GLB resources, texture targets, engine systems, browser offline relaunch and WebGL2 integration.
+- Android APK build: run `50870409933` completed successfully on the same revision `97ebe7633a88ded6029502e764657038d335737a`.
+- The catalog currently reports 197 packaged files. The Poly Haven GLB count is 15 in both the generated catalog and the Git tree; a workflow log also contained a 21-GLB validation summary, so that summary is not used as the inventory source until reconciled.
 - Physical Android performance/compatibility acceptance has not been run.
 - No physical Android benchmark is claimed.
 

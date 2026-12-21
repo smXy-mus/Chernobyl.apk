@@ -99,6 +99,10 @@ const shadowRenderer={shadowMap:{needsUpdate:false}};
 const world = new World({scene,renderer:shadowRenderer,assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
 assert.ok(world.staticBatchStats&&world.staticBatchStats.batches>0,"static procedural meshes were not batched");
 assert.ok(world.staticBatchStats.sourceMeshes>=world.staticBatchStats.batches*2,"static batching did not combine multiple source meshes");
+assert.ok(world.staticInstanceStats&&world.staticInstanceStats.batches>0,"static InstancedMesh geometry was not batched");
+assert.ok(world.staticInstanceStats.expandedInstances>0,"static instance transforms were not preserved in merged geometry");
+assert.ok(world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement")?.geometry?.attributes?.position?.count>0,"reactor confinement source geometry was lost during batching");
+
 assert.ok(world.interactables.length>0&&world.interactables.every(object=>object.parent&&object.geometry),"static batching detached or replaced quest interactables");
 assert.ok(world.scene.getObjectByName("hotel-polissya")?.isGroup,"static batching removed a named landmark root");
 

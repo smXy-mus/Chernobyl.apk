@@ -711,16 +711,17 @@ disjoint(village_footprints["village-well"], village_footprints["village-woodpil
          "village well and firewood stack overlap")
 disjoint(village_footprints["village-yard-gate"], village_footprints["village-fence-gate"],
          "two separate village gates overlap")
-# Both gates must sit in the open front edge of a real garden plot, not
-# in the lane or in an arbitrary gap between houses.
-for asset_id, plot, half_x, half_z in (
-    ("village-yard-gate", (-313.0, -295.0, 193.5, 210.5), 1.85, .20),
-    ("village-fence-gate", (-277.0, -259.0, 193.5, 210.5), 1.34, .20),
+# Both gates sit across the side boundaries of two real garden plots.
+# Their local X axes rotate onto world Z; the AABB thickness straddles the
+# fence line while the gate leaves occupy only the existing fence span.
+for asset_id, plot, boundary_x, half_z in (
+    ("village-yard-gate", (-313.0, -295.0, 193.5, 210.5), -313.0, 1.85),
+    ("village-fence-gate", (-277.0, -259.0, 193.5, 210.5), -259.0, 1.34),
 ):
-    fp = village_footprints[asset_id]
-    require(fp[0] >= plot[0] and fp[1] <= plot[1] and
-            near(fp[2], plot[2], .02) and fp[3] <= plot[2] + .45,
-            f"{asset_id}: gate is not aligned with its garden's open front entrance")
+    x, _, z = position(asset_id)
+    require(near(x, boundary_x, .01) and
+            z-half_z >= plot[2] and z+half_z <= plot[3],
+            f"{asset_id}: rotated gate does not fit its garden side-fence opening")
 
 
 print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

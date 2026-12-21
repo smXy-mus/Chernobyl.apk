@@ -2188,7 +2188,106 @@
       ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly prop asset"
+      "source": "Original project-authored low-poly prop asset",
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            5,
+            0,
+            -35
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            17,
+            0,
+            -42
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            32,
+            0,
+            -47
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            5,
+            0,
+            -55
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            37,
+            0,
+            -57
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            -32
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            58,
+            0,
+            -69
+          ],
+          "rotation": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "position": [
+            92,
+            0,
+            -47
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        }
+      ]
     },
     "models/props/pripyat-street-lamp.gltf": {
       "required": true,
@@ -2200,7 +2299,154 @@
       ],
       "license": "CC0-1.0",
       "author": "CHERNOBYL_FP project",
-      "source": "Original project-authored low-poly prop asset"
+      "source": "Original project-authored low-poly prop asset",
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -10,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -10,
+            0,
+            -40
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -40
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -10,
+            0,
+            -58
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -58
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            38,
+            0,
+            -18
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            38,
+            0,
+            -62
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            64,
+            0,
+            -31
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            86,
+            0,
+            -57
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            4,
+            0,
+            -73
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -38,
+            0,
+            -46
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
     },
     "models/props/pripyat-electrical-cabinet.gltf": {
       "required": true,
@@ -2271,6 +2517,81 @@
         -8,
         0,
         -28
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -8,
+            0,
+            -28
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            8,
+            0,
+            -28
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -125,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            125,
+            0,
+            -100
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -125,
+            0,
+            90
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            125,
+            0,
+            90
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/industrial-pipe-rack.gltf": {
@@ -2349,6 +2670,105 @@
         15,
         0,
         -9
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            14,
+            0,
+            -9
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            5,
+            0,
+            -34
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            29,
+            0,
+            -44
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            44,
+            0,
+            -50
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -58
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            60,
+            0,
+            -66
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            82,
+            0,
+            -48
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -6,
+            0,
+            -52
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/school-desk.gltf": {
@@ -2559,6 +2979,225 @@
         -15,
         0,
         -20
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            -18,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -14,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -10,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            10,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            14,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            18,
+            0,
+            -24
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -18,
+            0,
+            -39
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -14,
+            0,
+            -39
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            14,
+            0,
+            -39
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            18,
+            0,
+            -39
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            3,
+            0,
+            -64
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            7,
+            0,
+            -64
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            11,
+            0,
+            -64
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            15,
+            0,
+            -64
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            66,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            70,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            74,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            78,
+            0,
+            -22
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/drainage-ladder.gltf": {
@@ -2585,6 +3224,57 @@
         22,
         0,
         -28
+      ],
+      "batchInstances": true,
+      "placements": [
+        {
+          "position": [
+            22,
+            0,
+            -28
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -10,
+            0,
+            -110
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            125,
+            0,
+            105
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "position": [
+            -125,
+            0,
+            -185
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
       ]
     },
     "models/environment/playground-slide.gltf": {

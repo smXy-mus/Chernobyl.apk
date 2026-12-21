@@ -87,21 +87,38 @@ runtime_assets = {
     if item.get("enabled", True)
 }
 expected_map_ids = set()
-for pack, (_target, color_id, _repeat) in selection.items():
+for pack, (target, color_id, repeat) in selection.items():
     base_id = color_id.rsplit("-", 1)[0]
-    expected_map_ids.update((color_id, base_id + "-normal", base_id + "-roughness"))
-for asset_id in sorted(expected_map_ids):
-    item = runtime_assets.get(asset_id)
-    if not item or item.get("type") != "texture" or item.get("format") != "ktx2":
-        raise SystemExit(f"Selected source pack is missing a bundled KTX2 runtime map: {asset_id}")
-    relative = Path(item.get("url", ""))
-    if relative.is_absolute() or ".." in relative.parts or not relative.parts:
-        raise SystemExit(f"Unsafe KTX2 runtime path: {asset_id}")
-    local_file = APP / relative
-    if not local_file.is_file() or local_file.stat().st_size != int(item.get("size", -1)):
-        raise SystemExit(f"Selected KTX2 runtime file is missing or has a size mismatch: {asset_id}")
+    map_specs = (
+        (color_id, "map", "srgb"),
+        (base_id + "-normal", "normalMap", "linear"),
+        (base_id + "-roughness", "roughnessMap", "linear"),
+    )
+    for asset_id, expected_slot, expected_color_space in map_specs:
+        if asset_id in expected_map_ids:
+            raise SystemExit(f"Texture converter map ID collision: {asset_id}")
+        expected_map_ids.add(asset_id)
+        item = runtime_assets.get(asset_id)
+        if not item or item.get("type") != "texture" or item.get("format") != "ktx2":
+            raise SystemExit(f"Selected source pack is missing a bundled KTX2 runtime map: {asset_id}")
+        if item.get("slot") != expected_slot or item.get("colorSpace") != expected_color_space:
+            raise SystemExit(
+                f"Incorrect PBR slot/color-space metadata for {asset_id}: "
+                f"expected {expected_slot}/{expected_color_space}"
+            )
+        if list(item.get("repeat", [])) != list(repeat):
+            raise SystemExit(f"Texture repeat metadata differs from converter selection: {asset_id}")
+        targets = item.get("targets") or ([item["target"]] if item.get("target") else [])
+        if target not in targets:
+            raise SystemExit(f"Texture {asset_id} is not wired to its declared scene target: {target}")
+        relative = Path(item.get("url", ""))
+        if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+            raise SystemExit(f"Unsafe KTX2 runtime path: {asset_id}")
+        local_file = APP / relative
+        if not local_file.is_file() or local_file.stat().st_size != int(item.get("size", -1)):
+            raise SystemExit(f"Selected KTX2 runtime file is missing or has a size mismatch: {asset_id}")
 if len(expected_map_ids) != len(selection) * 3:
-    raise SystemExit("Texture converter map IDs collide; expected exactly three distinct maps per pack")
+    raise SystemExit("Texture converter must define exactly three distinct maps per pack")
 
 world = WORLD.read_text(encoding="utf-8")
 available_model_nodes = set()

@@ -123,6 +123,41 @@ export class AudioMixer {
       osc.connect(filter);filter.connect(gain);gain.connect(this.musicNode);osc.start(now);osc.stop(now+1.82);osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();};return true;
     }catch(_){return false;}
   }
+  _getNoiseBuffer(duration=.24){
+    if(this.noiseBuffer&&this.noiseBuffer.duration>=duration)return this.noiseBuffer;
+    const length=Math.max(1,Math.floor(this.context.sampleRate*duration)),buffer=this.context.createBuffer(1,length,this.context.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++){const fade=1-i/length;data[i]=(Math.random()*2-1)*fade;}
+    this.noiseBuffer=buffer;return buffer;
+  }
+  playWeaponShot(id="pistol"){
+    if(!this.available)return false;
+    try{
+      const ctx=this.context,now=ctx.currentTime,profiles={pistol:[.16,118,.13,2100],rifle:[.22,86,.2,3100],smg:[.12,145,.105,2500],shotgun:[.28,62,.24,1700],marksman:[.25,72,.22,2800]};
+      const p=profiles[id]||profiles.pistol,master=ctx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.72,now+.004);master.gain.exponentialRampToValueAtTime(.0001,now+p[0]);master.connect(this.effectsNode);
+      const thump=ctx.createOscillator(),thumpGain=ctx.createGain();thump.type="sine";thump.frequency.setValueAtTime(p[1]*2.2,now);thump.frequency.exponentialRampToValueAtTime(p[1]*.62,now+.085);thumpGain.gain.setValueAtTime(.42,now);thumpGain.gain.exponentialRampToValueAtTime(.0001,now+.12);thump.connect(thumpGain);thumpGain.connect(master);thump.start(now);thump.stop(now+.13);
+      const crack=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),crackGain=ctx.createGain();crack.buffer=this._getNoiseBuffer(.24);filter.type="bandpass";filter.frequency.setValueAtTime(p[3],now);filter.Q.value=.72;crackGain.gain.setValueAtTime(.8,now);crackGain.gain.exponentialRampToValueAtTime(.0001,now+p[0]);crack.connect(filter);filter.connect(crackGain);crackGain.connect(master);crack.start(now);crack.stop(now+p[0]);
+      const tail=ctx.createOscillator(),tailGain=ctx.createGain();tail.type="triangle";tail.frequency.setValueAtTime(p[1]*1.6,now+.012);tail.frequency.exponentialRampToValueAtTime(38,now+p[0]);tailGain.gain.setValueAtTime(.13,now+.012);tailGain.gain.exponentialRampToValueAtTime(.0001,now+p[0]);tail.connect(tailGain);tailGain.connect(master);tail.start(now+.012);tail.stop(now+p[0]+.01);
+      const cleanup=()=>{try{master.disconnect();}catch(_){};};crack.onended=cleanup;return true;
+    }catch(_){return false;}
+  }
+  playReload(id="pistol"){
+    if(!this.available)return false;
+    try{
+      const ctx=this.context,now=ctx.currentTime,steps=id==="shotgun"?[0,.34,.68,1.02]:[0,.18,.52,.78],freq=id==="shotgun"?[720,420,860,520]:[980,560,760,430];
+      steps.forEach((offset,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=i%2?"triangle":"square";osc.frequency.setValueAtTime(freq[i],now+offset);osc.frequency.exponentialRampToValueAtTime(freq[i]*.62,now+offset+.045);gain.gain.setValueAtTime(.0001,now+offset);gain.gain.exponentialRampToValueAtTime(.055,now+offset+.004);gain.gain.exponentialRampToValueAtTime(.0001,now+offset+.065);osc.connect(gain);gain.connect(this.effectsNode);osc.start(now+offset);osc.stop(now+offset+.07);osc.onended=()=>{osc.disconnect();gain.disconnect();};});return true;
+    }catch(_){return false;}
+  }
+  playWeaponSwitch(){
+    if(!this.available)return false;
+    try{const ctx=this.context,now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="square";osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(210,now+.075);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.045,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+.09);osc.connect(gain);gain.connect(this.effectsNode);osc.start(now);osc.stop(now+.1);osc.onended=()=>{osc.disconnect();gain.disconnect();};return true;}catch(_){return false;}
+  }
+  playEnemyReact(type="stalker",down=false){
+    if(!this.available)return false;
+    try{
+      const ctx=this.context,now=ctx.currentTime,base=type==="brute"?54:type==="crawler"?118:type==="mutant"?72:88,osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+      osc.type="sawtooth";osc.frequency.setValueAtTime(base*(down?.72:1),now);osc.frequency.exponentialRampToValueAtTime(base*.48,now+.22);filter.type="lowpass";filter.frequency.value=down?380:620;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(down?.045:.028,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.25);osc.connect(filter);filter.connect(gain);gain.connect(this.effectsNode);osc.start(now);osc.stop(now+.26);osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();};return true;
+    }catch(_){return false;}
+  }
   playInteraction(important=false){
     if(!this.available)return false;
     try{

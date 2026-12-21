@@ -174,6 +174,7 @@ for asset_id, expected_transform in PLACEMENTS.items():
     candidates = (
         ROOT / "app/src/main/assets/models/props" / f"{asset_id}.gltf",
         ROOT / "app/src/main/assets/models/environment" / f"{asset_id}.gltf",
+        ROOT / "app/src/main/assets/models/polyhaven" / f"{asset_id}.glb",
     )
     model_path = next((path for path in candidates if path.is_file()), None)
     if model_path is None:
@@ -723,6 +724,9 @@ for asset_id, plot, boundary_x, half_z in (
             z-half_z >= plot[2] and z+half_z <= plot[3],
             f"{asset_id}: rotated gate does not fit its garden side-fence opening")
 
+
+require_position("plastic_monobloc_chair_01", (-255.0, 0.0, 238.0), .01)
+require_position("plastic_crate_01", (-244.0, 0.0, 242.0), .01)
 
 # Validate every generator-declared AABB collider, not only the village subset.
 # This keeps all generated collision roots and their baked geometry in sync.

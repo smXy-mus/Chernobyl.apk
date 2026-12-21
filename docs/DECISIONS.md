@@ -69,3 +69,22 @@ One directional shadow-casting light remains the invariant. Renderer now uses PC
 Keep procedural audio only for the narrow permitted cases (ambient music bed and rare phantom accents). Replace primary environmental/interaction/footstep/combat effects with verified OGA/Freesound files under CC0 or CC-BY. Store per-file attribution and normalize/convert to OGG mono where positional.
 
 **Status:** IN PROGRESS — current soundscape is a placeholder, not a completed licensed audio set.
+
+## DEC-06 — Mobile vegetation asset admission gate
+
+**Sources**
+- Part 2: tree and shrub models must come from real open packs, with format, polygon budget and LOD availability recorded.
+- Part 4: vegetation must support instancing and three LOD tiers; small distant foliage may use billboards beyond 25 m.
+- Current target: weak Android devices and a bounded offline APK payload.
+
+**Screening results**
+- Poly Haven [Tree Small 02](https://polyhaven.com/a/tree_small_02) is CC0 and has LODs, but the published model is about 5 million triangles and its full download is about 263 MB.
+- Poly Haven [Island Tree 03](https://polyhaven.com/a/island_tree_03) is CC0, but is also about 5 million triangles and about 348 MB.
+- Poly Haven [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) is CC0, but the published scene is about 8 million triangles and about 957 MB.
+- The reviewed Kenney Nature Kit trees are lightweight, but their flat/simple geometry is not suitable as the main close-range leafy canopy for this project's visual target.
+
+**Resolution**
+Do not import these high-poly tree scenes unchanged, and do not use the very low-detail pack trees as the main near-player canopy merely to increase the asset count. Keep them as rejected candidates until a verified lower-cost LOD/decimation pipeline and a visual review demonstrate that the exported GLB meets mobile memory, download and silhouette budgets. The existing procedural birch/poplar canopy remains a known temporary non-compliant blockout and must be replaced with sourced, reviewed vegetation assets.
+
+**Status:** IN PROGRESS — no new tree model is admitted by this screening. Continue searching approved sources for a suitable low-cost leafy tree and shrub set; record exact source revision, license, author, GLB size, triangle count and LODs before import.
+

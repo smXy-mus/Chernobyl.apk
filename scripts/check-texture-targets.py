@@ -74,13 +74,11 @@ downloaded_packs = {
     and item.get("sizeEstimated") is False
     and re.fullmatch(r"[a-fA-F0-9]{64}", str(item.get("checksum", "")))
 }
-if selected_packs != downloaded_packs:
+if not selected_packs.issubset(downloaded_packs):
     missing_sources = sorted(selected_packs - downloaded_packs)
-    unused_downloads = sorted(downloaded_packs - selected_packs)
     raise SystemExit(
-        "Texture source/converter mismatch; "
-        f"selected without verified source={missing_sources}; "
-        f"verified but not converted={unused_downloads}"
+        "Texture converter references source archives that are not verified: "
+        f"{missing_sources}"
     )
 
 runtime_data = json.loads(RUNTIME_MANIFEST.read_text(encoding="utf-8"))

@@ -35,7 +35,7 @@ require("chernobyl-reactor-4-new-safe-confinement" in WORLD and
 # not enough to represent the mixed birch, poplar and broadleaf cover in Pripyat.
 require("_addTreeCanopies(name,positions,shape=\"broadleaf\")" in WORLD,
         "shared instanced canopy builder is missing")
-require("this.lodGroups.push({name,center,levels,current:0})" in WORLD and
+require("this.lodGroups.push({name,center,radius,levels,current:0})" in WORLD and
         "const clusterCount=lod===0?3:(lod===1?2:1)" in WORLD,
         "tree canopy batches must retain the three distance-based LOD tiers")
 require("shape===\"willow\"" in WORLD and "shape===\"poplar\"" in WORLD and "new THREE.SphereGeometry(1,7,5)" in WORLD and

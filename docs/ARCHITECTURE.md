@@ -61,11 +61,15 @@ The target is 20–30 FPS in ordinary scenes and 15–25 FPS in demanding scenes
 
 Fragment shading and draw calls are treated as the primary performance risks. Asset disk size is not the first optimization target. Runtime memory goal is 350–450 MB maximum, including WebView overhead; it must be measured on the device.
 
-## 5. Asset pipeline
+## 5. Asset pipeline and package ceiling
 
-Source assets may come from ambientCG, Poly Haven, Kenney and Freesound, subject to each asset's license. Assets are downloaded into the repository, converted/resized offline where needed, and referenced by relative local paths. The APK must not depend on remote URLs. The Three.js runtime library and addons are stored locally under `app/src/main/assets/lib/` and are copied into the APK at build preparation time.
+The complete enabled, bundled game-asset payload may use up to 1 GiB (1,073,741,824 bytes). This is a hard upper limit, not a target to fill. It is separate from the 350–450 MB runtime RAM budget: do not decode or retain the whole asset library at once.
 
-For offline reliability the initial implementation uses APK-bundled assets and WebView's local resource loading. A separate runtime cache is unnecessary for bundled assets; if downloadable optional content is added later, it needs an explicit download manager, integrity checks, storage quota handling and offline fallback.
+Source assets may come from ambientCG, Poly Haven, Kenney and Freesound, subject to each asset's license. CC0 is preferred; CC-BY requires exact attribution; CC-BY-NC is excluded. Assets are downloaded into the repository, converted/resized offline where needed, and referenced by relative local paths. The APK must not depend on remote URLs. The Three.js runtime library and addons are stored locally under `app/src/main/assets/lib/` and are copied into the APK at build preparation time.
+
+`scripts/build-asset-manifest.py` verifies each packaged file's exact size and SHA-256, generates the runtime manifest and fails if the sum of enabled bundled assets exceeds 1 GiB. Source-only archives are tracked separately and are not automatically counted as runtime payload. The manifest and the generated APK manifest must remain synchronized.
+
+For offline reliability, the game uses APK-bundled assets and local resource loading. Zone streaming limits decoded resources to nearby content; shared geometry/materials remain alive only while referenced by active zones. Any future downloadable optional content must use an explicit download manager, integrity checks, storage quota handling and offline fallback.
 
 ## 6. Story and content
 

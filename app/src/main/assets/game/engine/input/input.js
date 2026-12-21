@@ -42,7 +42,18 @@ export class Input {
       this.keys.add(e.code);
     });
     this._on(window,"keyup",e=>this.keys.delete(e.code));
-    this._on(window,"blur",()=>{this.keys.clear();this.pointerMap.clear();this.touchMoveX=this.touchMoveY=0;this.crouch=this.sprint=this.aim=this.fire=false;if(this.stick)this.stick.style.transform="translate(0,0)";});
+    this._on(window,"blur",()=>this._resetAfterFocusLoss());
+    this._on(window,"pagehide",()=>this._resetAfterFocusLoss());
+    this._on(document,"visibilitychange",()=>{if(document.visibilityState==="hidden")this._resetAfterFocusLoss();});
+  }
+  _resetAfterFocusLoss(){
+    this.keys.clear();this.pointerMap.clear();this.lookPointer=null;
+    this.moveX=this.moveY=this.touchMoveX=this.touchMoveY=0;
+    this.jumpPressed=this.interactPressed=this.flashlightPressed=this.weaponPressed=false;
+    this.reloadPressed=this.swapPressed=false;
+    this.crouch=this.sprint=this.aim=this.fire=false;this.locked=false;
+    if(this.stick)this.stick.style.transform="translate(0,0)";
+    if(document.pointerLockElement===this.canvas)document.exitPointerLock?.();
   }
   _bindLook(){
     this._on(this.canvas,"contextmenu",e=>e.preventDefault());
@@ -69,18 +80,11 @@ export class Input {
     const result=this.sampleState;result.moveX=this.moveX;result.moveY=this.moveY;result.jumpPressed=this.jumpPressed;result.interactPressed=this.interactPressed;result.flashlightPressed=this.flashlightPressed;result.weaponPressed=this.weaponPressed;result.crouch=this.crouch;result.sprint=this.sprint;result.aim=this.aim;result.fire=this.fire;result.reloadPressed=this.reloadPressed;result.swapPressed=this.swapPressed;
     this.jumpPressed=this.interactPressed=this.flashlightPressed=this.weaponPressed=this.reloadPressed=this.swapPressed=false;return result;
   }
-  reset(){
-    this.keys.clear();this.pointerMap.clear();this.lookPointer=null;this.moveX=this.moveY=0;this.touchMoveX=this.touchMoveY=0;
-    this.jumpPressed=this.interactPressed=this.flashlightPressed=this.weaponPressed=false;
-    this.reloadPressed=this.swapPressed=false;this.crouch=this.sprint=this.aim=this.fire=false;
-    this.locked=false;
-    if(this.stick)this.stick.style.transform="translate(0,0)";
-    if(document.pointerLockElement===this.canvas)document.exitPointerLock?.();
-  }
+  reset(){this._resetAfterFocusLoss();}
   dispose(){
-    if(this.destroyed)return;this.destroyed=true;
-    if(document.pointerLockElement===this.canvas)document.exitPointerLock?.();
+    if(this.destroyed)return;
+    this._resetAfterFocusLoss();this.destroyed=true;
     for(let i=0;i<this.listeners.length;i++){const [target,type,handler,options]=this.listeners[i];target.removeEventListener(type,handler,options);}
-    this.listeners.length=0;this.keys.clear();this.pointerMap.clear();this.touchMoveX=this.touchMoveY=0;
+    this.listeners.length=0;
   }
 }

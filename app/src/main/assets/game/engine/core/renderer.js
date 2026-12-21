@@ -11,7 +11,7 @@ function makeSkyEnvironment(renderer) {
 export function createRenderer(canvas,presetId="low") {
   const quality=getQuality(presetId);
   const renderer=new THREE.WebGLRenderer({canvas,context:canvas.getContext("webgl2",{alpha:false,antialias:quality.antialias,powerPreference:"low-power"}),antialias:quality.antialias,alpha:false,depth:true,stencil:false,powerPreference:"low-power",preserveDrawingBuffer:false});
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  renderer.autoClear=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
   renderer.shadowMap.enabled=quality.shadows;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.info.autoReset=false;
   const sky=makeSkyEnvironment(renderer);
   // Allocate the full-screen post pipeline only on High; Low/Medium render directly.
@@ -35,10 +35,10 @@ export function createRenderer(canvas,presetId="low") {
   function render(scene,camera,time){
     renderer.info.reset();
     if(!quality.postEffects||!target||!postMaterial){
-      renderer.setRenderTarget(null);renderer.clear();renderer.render(scene,camera);return;
+      renderer.setRenderTarget(null);renderer.render(scene,camera);return;
     }
     postMaterial.uniforms.uTime.value=time*0.001;
-    renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,camera);
+    renderer.setRenderTarget(target);renderer.render(scene,camera);
     renderer.setRenderTarget(null);postMaterial.uniforms.tDiffuse.value=target.texture;
     renderer.render(postScene,postCamera);
   }

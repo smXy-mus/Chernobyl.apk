@@ -4,19 +4,19 @@ Offline Android first-person 3D game foundation. Native shell: Java + Android We
 
 ## Hardware target and renderer budget
 
-Target device: Redmi 12 4G, MediaTek Helio G88 / Mali-G52 MP2, 4 GB physical RAM. Keep the whole-game process target at 350–450 MB; this is a design budget, not a measured result.
+Project performance target: Helio G88 / Mali-G52 MP2 class, with the current specification's 8 GB device RAM target. The game process still has a strict 350–450 MB runtime budget; this is a design budget, not a measured result. Keep the whole-game process target at 350–450 MB; this is a design budget, not a measured result.
 
-- Internal framebuffer is calculated from the real WebView window size, never upscaled by devicePixelRatio above 1: Low max 640×360, Medium max 720×405, High max 960×540; CSS stretches it to the display.
+- Internal framebuffer is calculated from the real WebView window size, never upscaled by devicePixelRatio above 1: Low 1280×720, Medium 1280×720, High 1920×1080; CSS stretches it to the display. These are fixed project requirements, not optional caps.
 - Frame pacing target: 20–30 FPS in ordinary scenes and 15–25 FPS in heavier scenes; these are design targets, not measured results. Actual performance depends on thermal state, WebView and GPU drivers.
 - Whole-process runtime memory target: 350–450 MB; must be measured on-device.
 - Dynamic shadow-casting lights: maximum 1; disabled in the initial Low profile.
 - Static lights: maximum 4–6.
 - Draw calls: target <=180 per frame (design budget 150–200).
-- LOD transitions use a 15 m near band and a quality-dependent far transition (Low 42 m, Medium 68 m, High 95 m) with 3 m hysteresis.
+- LOD transitions use a 15 m near band and a quality-dependent far transition (Low 42 m, Medium 68 m, High 95 m) with 3 m hysteresis. Preserve near-field geometry detail across presets; presets adjust distant LOD, effects, shadows and texture streaming, not the required framebuffer dimensions.
 - Low: no dynamic shadows and no full-screen post pass. Medium: 1024 shadow map, no post pass. High: 2048 shadow map and one grade/vignette/grain pass. PCF shadows only; no PCFSoft, bloom, SSAO or volumetrics.
 - Future level content must merge static geometry, atlas materials, reuse materials, pool effects, and limit transparency/particles.
 
-These are design budgets, not a claim that the placeholder already contains a complete LOD system or has been benchmarked.
+The packaged asset payload has a hard ceiling of 1 GiB (1,073,741,824 bytes). The build-time manifest generator sums enabled bundled files and fails the build if that ceiling is exceeded. This disk/package budget is separate from the 350–450 MB runtime RAM target; zone streaming and decoded-resource ownership must keep only nearby content resident. These are design budgets, not a claim that the project has been benchmarked on-device.
 
 ## Project structure
 

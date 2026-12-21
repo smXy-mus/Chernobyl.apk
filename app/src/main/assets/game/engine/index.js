@@ -15,6 +15,29 @@ import { PerformanceMonitor } from "./core/performance.js";
 import { createCombatBridge } from "./combat-bridge.js";
 import { createViewModelBridge } from "./viewmodel-bridge.js";
 import { EnvironmentalInteractions } from "./environmental-interactions.js";
+
+const INTERACTION_WORLD_POINT = new THREE.Vector3();
+function findNearestInteractable(items, player, maxDistance = 2.8) {
+  let nearest = null;
+  let nearestDistanceSq = maxDistance * maxDistance;
+  const px = player.position.x, pz = player.position.z;
+  const fx = player.forward.x, fz = player.forward.z;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    item.getWorldPosition(INTERACTION_WORLD_POINT);
+    const dx = INTERACTION_WORLD_POINT.x - px;
+    const dz = INTERACTION_WORLD_POINT.z - pz;
+    const distanceSq = dx * dx + dz * dz;
+    if (distanceSq <= 1e-6 || distanceSq >= nearestDistanceSq) continue;
+    const distance = Math.sqrt(distanceSq);
+    if ((fx * dx + fz * dz) / distance > 0.35) {
+      nearest = item;
+      nearestDistanceSq = distanceSq;
+    }
+  }
+  return nearest;
+}
+
 function readSettings(){
   let stored={};try{stored=JSON.parse(localStorage.getItem("chernobyl-settings")||"{}")||{};}catch(_){}
   if(!stored||typeof stored!=="object"||Array.isArray(stored))stored={};
@@ -31,11 +54,11 @@ function readSettings(){
 function writeSettings(settings){try{localStorage.setItem("chernobyl-settings",JSON.stringify(settings));}catch(e){console.warn("[Settings] save failed",e);}}
 export class GameEngine {
   constructor({canvas,joystick,stick,ui,manifest=window.ASSET_MANIFEST,debugEnabled=true}){
-    this.canvas=canvas;this.joystick=joystick;this.stick=stick;this.ui=ui||{};this.manifest=manifest;this.debugEnabled=debugEnabled===true;this.settings=readSettings();this.quality=getQuality(this.settings.quality);
+    this.canvas=canvas;this.joystick=joystick;this.stick=stick;this.ui=ui||{};this.manifest=manifest;this.zoneDefinitions=new Map((this.manifest.zones||[]).map(zone=>[zone.id,zone]));this.debugEnabled=debugEnabled===true;this.settings=readSettings();this.quality=getQuality(this.settings.quality);
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x697267);this.camera=new THREE.PerspectiveCamera(this.settings.fov,1,.08,1500);
     this.renderContext=createRenderer(canvas,this.settings.quality);this.renderer=this.renderContext.renderer;this.performanceMonitor=new PerformanceMonitor({renderer:this.renderer,renderContext:this.renderContext,element:this.ui.performance,enabled:this.settings.showPerformance});this.scene.background=this.renderContext.sky.background;this.scene.environment=this.renderContext.sky.environment;
     this.world=new World({scene:this.scene,renderer:this.renderer,manifest:this.manifest,quality:this.quality});
-    this.world.sun.castShadow=this.quality.shadows;this.renderer.shadowMap.enabled=this.quality.shadows;this.world.sun.shadow.mapSize.set(this.quality.shadowMap,this.quality.shadowMap);
+    this.world.sun.castShadow=this.quality.shadows;this.renderer.shadowMap.enabled=this.quality.shadows;this.renderer.shadowMap.autoUpdate=false;this.renderer.shadowMap.needsUpdate=this.quality.shadows;this.world.sun.shadow.mapSize.set(this.quality.shadowMap,this.quality.shadowMap);
     this.player=new Player({scene:this.scene,camera:this.camera,settings:this.settings,quality:this.quality});
     this.input=new Input({canvas,joystick,stick,buttons:ui.buttons,settings:this.settings});this.input.onLookCallback=(dx,dy,invert)=>this.player.look(dx,dy,.002,invert);
     this.gameState={health:100,radiation:0,inventory:[],questFlags:{},story:{},gameTimeSeconds:0,completion:0};this._createQuestManager();this._createDiscoveryManager();
@@ -46,8 +69,8 @@ export class GameEngine {
     this.combatBridge.init();
     this.viewModelBridge=createViewModelBridge({camera:this.camera,player:this.player,combatBridge:this.combatBridge,settings:this.settings});
     this.tests=new AutoTest({world:this.world,player:this.player,saveManager:this.saves,viewModelBridge:this.viewModelBridge,audioState:()=>this.audio.getState()});
-    this.loop=new FixedLoop({hz:60,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now),onError:error=>{console.error("[Engine] frame loop stopped",error);this.pause();this._notify("ОШИБКА ДВИЖКА · "+(error&&error.message?error.message:"неизвестная ошибка"));}});
-    this.started=false;this.contextLifecycle=new WebGLContextLifecycle({canvas,onLost:()=>{this.contextWasRunning=this.started;this.pause();this._notify("ГРАФИКА ПРИОСТАНОВЛЕНА · ОЖИДАНИЕ ВОССТАНОВЛЕНИЯ WEBGL");},onRestored:()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();if(this.started)this.resume();this._notify("ГРАФИКА WEBGL ВОССТАНОВЛЕНА");}});this.lastInteraction=0;this.interactionPromptLast="";this.stepTimer=0;this.creakTimer=0;this.location="ПРИПЯТЬ · ОКРАИНА";this.currentZoneId="zone-start";this.debugAccumulator=0;this.debugOpen=false;this._bindUI();this._renderSlots();this._renderInventory();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
+    this.loop=new FixedLoop({hz:60,renderHz:this.settings.quality==="high"?60:this.settings.quality==="medium"?45:30,update:dt=>this._update(dt),render:(alpha,now)=>this._render(alpha,now),onError:error=>{console.error("[Engine] frame loop stopped",error);this.pause();this._notify("ОШИБКА ДВИЖКА · "+(error&&error.message?error.message:"неизвестная ошибка"));}});
+    this.started=false;this.contextLifecycle=new WebGLContextLifecycle({canvas,onLost:()=>{this.contextWasRunning=this.started;this.pause();this._notify("ГРАФИКА ПРИОСТАНОВЛЕНА · ОЖИДАНИЕ ВОССТАНОВЛЕНИЯ WEBGL");},onRestored:()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();this.world.shadowCameraInitialized=false;this.renderer.shadowMap.needsUpdate=this.quality.shadows;if(this.started)this.resume();this._notify("ГРАФИКА WEBGL ВОССТАНОВЛЕНА");}});this.lastInteraction=0;this.interactionPromptLast="";this.interactionPromptTimer=0;this.interactionPromptInterval=.1;this.lastStaminaHudPercent=-1;this.lastStaminaHudLow=null;this.lastStaminaHudActive=null;this.stepTimer=0;this.creakTimer=0;this.location="ПРИПЯТЬ · ОКРАИНА";this.currentZoneId="zone-start";this.debugAccumulator=0;this.debugOpen=false;this._bindUI();this._renderSlots();this._renderInventory();this.renderContext.resize();this.camera.aspect=window.innerWidth/Math.max(1,window.innerHeight);this.camera.updateProjectionMatrix();
     window.addEventListener("resize",this._onResize=()=>{this.renderContext.resize();this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();});
   }
   _createQuestManager(){this.quests=new QuestManager({state:this.gameState.story.questState||{},onChange:event=>{const definitions=this.quests?.definitions||[];const total=definitions.reduce((sum,q)=>sum+q.stages.length,0);const finished=definitions.reduce((sum,q)=>sum+(this.quests.state.completed[q.id]?q.stages.length:0),0)+(this.quests.state.activeQuest?this.quests.state.stageIndex:0);this.gameState.completion=total?Math.round(finished/total*100):0;this.gameState.story.questState=this.quests.state;this._renderQuestObjective();this._notify(event.allCompleted?"ИСТОРИЯ ПРОЙДЕНА":event.completed?"ГЛАВА ЗАВЕРШЕНА · "+event.objective:"ЭТАП ВЫПОЛНЕН · "+event.objective);if(event.completed)this.audio?.playQuestComplete();else this.audio?.playInteraction(true);}});this.gameState.story.questState=this.quests.state;this._updateStoryCompletion();this._renderQuestObjective();}
@@ -143,18 +166,28 @@ export class GameEngine {
     this.saves.startAutosave(()=>this.location);
     this._notify("СЦЕНА АКТИВНА · "+this.location+" · "+this.quests.getObjective());
   }
-  _update(dt){this.debugAccumulator+=dt;if(this.debugAccumulator>=.25){this.debugAccumulator=0;this._renderDebugStats();}const input=this.input.sample();if(this.debugOpen){this.input.reset();return;}this.player.update(dt,input,this.world);this.combatBridge.update(dt,input);this.viewModelBridge.update(dt,input);if(this.ui.staminaFill){this.ui.staminaFill.style.width=(this.player.stamina/this.player.maxStamina*100).toFixed(1)+"%";this.ui.staminaFill.classList.toggle("low",this.player.stamina<25);this.ui.staminaFill.parentElement?.classList.toggle("active",this.player.sprinting||this.player.stamina<this.player.maxStamina);}this.world.update(dt,this.player);const nextZone=this.world.activeZone||this.currentZoneId;if(nextZone!==this.currentZoneId){this.currentZoneId=nextZone;this.audio.setAmbienceZone(nextZone);}const activeZone=(this.manifest.zones||[]).find(zone=>zone.id===this.currentZoneId);if(activeZone&&activeZone.name&&activeZone.name!==this.location)this.setLocation(activeZone.name);this.environment.update(dt);this._updateInteractionPrompt();if(this.quests.update(this.player.position,this.world.landmarks||[])){}this.discoveries.update(this.player.position);this.gameState.gameTimeSeconds+=dt;const moving=Math.hypot(input.moveX,input.moveY)>.18;if(this.player.grounded&&moving){this.stepTimer+=dt;const interval=input.sprint ? .36 : .52;if(this.stepTimer>=interval){this.stepTimer-=interval;this.audio.playFootstep(this.world.getSurfaceAt(this.player.position.x,this.player.position.z));}}else this.stepTimer=0;this.creakTimer+=dt;if(this.creakTimer>31){this.creakTimer=0;this.audio.playDistantCreak();}
+  _update(dt){this.debugAccumulator+=dt;if(this.debugAccumulator>=.25){this.debugAccumulator=0;this._renderDebugStats();}const input=this.input.sample();if(this.debugOpen){this.input.reset();return;}this.player.update(dt,input,this.world);this.combatBridge.update(dt,input);this.viewModelBridge.update(dt,input);if(this.ui.staminaFill){
+      const percent=(this.player.stamina/this.player.maxStamina*100).toFixed(1);
+      if(percent!==this.lastStaminaHudPercent){this.ui.staminaFill.style.width=percent+"%";this.lastStaminaHudPercent=percent;}
+      const low=this.player.stamina<25;
+      if(low!==this.lastStaminaHudLow){this.ui.staminaFill.classList.toggle("low",low);this.lastStaminaHudLow=low;}
+      const active=this.player.sprinting||this.player.stamina<this.player.maxStamina;
+      if(active!==this.lastStaminaHudActive){this.ui.staminaFill.parentElement?.classList.toggle("active",active);this.lastStaminaHudActive=active;}
+    }this.world.update(dt,this.player);const nextZone=this.world.activeZone||this.currentZoneId;if(nextZone!==this.currentZoneId){this.currentZoneId=nextZone;this.audio.setAmbienceZone(nextZone);}const activeZone=this.zoneDefinitions.get(this.currentZoneId);if(activeZone&&activeZone.name&&activeZone.name!==this.location)this.setLocation(activeZone.name);this.environment.update(dt);this._updateInteractionPrompt(dt);if(this.quests.update(this.player.position,this.world.landmarks||[])){}this.discoveries.update(this.player.position);this.gameState.gameTimeSeconds+=dt;const moving=Math.hypot(input.moveX,input.moveY)>.18;if(this.player.grounded&&moving){this.stepTimer+=dt;const interval=this.player.sprinting ? .36 : this.player.crouched ? .78 : this.player.aiming ? .62 : .52;if(this.stepTimer>=interval){this.stepTimer-=interval;this.audio.playFootstep(this.world.getSurfaceAt(this.player.position.x,this.player.position.z));}}else this.stepTimer=0;this.creakTimer+=dt;if(this.creakTimer>31){this.creakTimer=0;this.audio.playDistantCreak();}
     if(input.flashlightPressed)this._notify(this.player.flashlightOn?"Фонарь включён":"Фонарь выключен");
     if(input.weaponPressed)this._notify("Снаряжение готово");
     if(input.interactPressed)this._interact();
   }
-  _updateInteractionPrompt(){
+  _updateInteractionPrompt(dt){
     const element=this.ui.interactionPrompt;if(!element)return;
+    this.interactionPromptTimer+=Math.max(0,Number(dt)||0);
+    if(this.interactionPromptTimer<this.interactionPromptInterval)return;
+    this.interactionPromptTimer%=this.interactionPromptInterval;
     let prompt=this.environment.getPrompt(this.player);
-    if(!prompt){let nearest=null,dist=2.8;const point=new THREE.Vector3();for(const item of this.world.interactables||[]){item.getWorldPosition(point);const offset=point.clone().sub(this.player.position);offset.y=0;const d=offset.length();if(d<dist&&d>.001&&this.player.forward.dot(offset.normalize())>.35){nearest=item;dist=d;}}if(nearest)prompt="E · ОСМОТРЕТЬ";}
+    if(!prompt&&findNearestInteractable(this.world.interactables||[],this.player))prompt="E · ОСМОТРЕТЬ";
     if(prompt!==this.interactionPromptLast){element.textContent=prompt;element.classList.toggle("visible",!!prompt);this.interactionPromptLast=prompt;}
   }
-  _interact(){const now=performance.now();if(now-this.lastInteraction<300)return;this.lastInteraction=now;if(this.environment.interact(this.player))return;let nearest=null,dist=2.8;const worldPosition=new THREE.Vector3();const items=this.world.interactables||[];for(let i=0;i<items.length;i++){const item=items[i];item.getWorldPosition(worldPosition);const offset=worldPosition.clone().sub(this.player.position);offset.y=0;const d=offset.length();if(d<dist&&d>.001&&this.player.forward.dot(offset.normalize())>.35){dist=d;nearest=item;}}if(nearest){nearest.getWorldPosition(worldPosition);this.player.lookAt(worldPosition);const target=nearest.userData.questTarget||nearest.name;this.gameState.questFlags[nearest.userData.flag||target]=true;if(target==="field-note"&&!this.gameState.inventory.includes("Записка"))this.gameState.inventory.push("Записка");if(target==="bus-stop-timetable"&&!this.gameState.inventory.includes("Расписание"))this.gameState.inventory.push("Расписание");if(target==="radio-log"){if(!this.gameState.inventory.includes("Диктофонная запись"))this.gameState.inventory.push("Диктофонная запись");this.audio.playRadioStatic();}if(target==="hospital-register"&&!this.gameState.inventory.includes("Страница журнала"))this.gameState.inventory.push("Страница журнала");if(target==="cinema-poster"&&!this.gameState.inventory.includes("Афиша «Прометей»"))this.gameState.inventory.push("Афиша «Прометей»");if(target==="park-map"&&!this.gameState.inventory.includes("Схема парка"))this.gameState.inventory.push("Схема парка");this._renderInventory();const advanced=this.quests.onInteract(target);if(!advanced){this.audio.playInteraction(false);this._notify(nearest.userData.message||"Вы осмотрели объект.");}}else this._notify("Посмотрите на объект поблизости и подойдите ближе.");}
+  _interact(){const now=performance.now();if(now-this.lastInteraction<300)return;this.lastInteraction=now;if(this.environment.interact(this.player))return;const nearest=findNearestInteractable(this.world.interactables||[],this.player);if(nearest){nearest.getWorldPosition(INTERACTION_WORLD_POINT);this.player.lookAt(INTERACTION_WORLD_POINT);const target=nearest.userData.questTarget||nearest.name;this.gameState.questFlags[nearest.userData.flag||target]=true;if(target==="field-note"&&!this.gameState.inventory.includes("Записка"))this.gameState.inventory.push("Записка");if(target==="bus-stop-timetable"&&!this.gameState.inventory.includes("Расписание"))this.gameState.inventory.push("Расписание");if(target==="radio-log"){if(!this.gameState.inventory.includes("Диктофонная запись"))this.gameState.inventory.push("Диктофонная запись");this.audio.playRadioStatic();}if(target==="hospital-register"&&!this.gameState.inventory.includes("Страница журнала"))this.gameState.inventory.push("Страница журнала");if(target==="cinema-poster"&&!this.gameState.inventory.includes("Афиша «Прометей»"))this.gameState.inventory.push("Афиша «Прометей»");if(target==="park-map"&&!this.gameState.inventory.includes("Схема парка"))this.gameState.inventory.push("Схема парка");this._renderInventory();const advanced=this.quests.onInteract(target);if(!advanced){this.audio.playInteraction(false);this._notify(nearest.userData.message||"Вы осмотрели объект.");}}else this._notify("Посмотрите на объект поблизости и подойдите ближе.");}
   _render(alpha,now){this.player.interpolate(alpha);this.combatBridge.applyCameraShake(this.camera,1/60);this.renderContext.render(this.scene,this.camera,now);this.performanceMonitor.frame(now);}
   pause(){
     this.input.reset();

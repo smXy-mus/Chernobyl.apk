@@ -27,10 +27,30 @@ const THREE = await import("../app/src/main/assets/lib/three.module.js");
 const { World } = await import("../app/src/main/assets/game/engine/world/world.js");
 const { DiscoveryManager } = await import("../app/src/main/assets/game/engine/world/discovery-manager.js");
 const { Player } = await import("../app/src/main/assets/game/engine/player/player.js");
+const playerSource = await readFile(new URL("../app/src/main/assets/game/engine/player/player.js", import.meta.url), "utf8");
+assert.doesNotMatch(playerSource, /this\.forward\.set\(-Math\.sin\(this\.yaw\)\*Math\.cos\(this\.pitch\)/, "player update must not calculate a pitch-dependent forward vector that is immediately overwritten");
+
 const { SaveManager } = await import("../app/src/main/assets/game/engine/save/save.js");
 const { EnvironmentalInteractions } = await import("../app/src/main/assets/game/engine/environmental-interactions.js");
 const { WebGLContextLifecycle } = await import("../app/src/main/assets/game/engine/core/webgl-lifecycle.js");
 const { QUALITY_PRESETS, getRenderSize } = await import("../app/src/main/assets/game/engine/core/quality.js");
+const rendererSource = await readFile(new URL("../app/src/main/assets/game/engine/core/renderer.js", import.meta.url), "utf8");
+assert.match(rendererSource, /renderer\.autoClear=true/, "renderer must retain automatic framebuffer clearing");
+assert.doesNotMatch(rendererSource, /renderer\.clear\(\)/, "renderer must not issue redundant explicit clears before auto-clearing render calls");
+const engineSource = await readFile(new URL("../app/src/main/assets/game/engine/index.js", import.meta.url), "utf8");
+assert.match(engineSource, /shadowMap\.autoUpdate\s*=\s*false/, "mobile engine must avoid refreshing shadow maps on every rendered frame");
+assert.match(engineSource, /shadowCameraInitialized=false/, "WebGL context restoration must invalidate the cached shadow-camera position");
+assert.match(engineSource, /shadowMap\.needsUpdate=this\.quality\.shadows/, "WebGL context restoration must request one fresh shadow map when shadows are enabled");
+assert.match(engineSource, /const interval=this\.player\.sprinting/, "footstep cadence must follow actual sprint eligibility rather than the raw sprint input");
+assert.match(engineSource, /interactionPromptTimer<this\.interactionPromptInterval/, "interaction prompt target scans must be throttled independently of the 60 Hz simulation");
+assert.match(engineSource, /lastStaminaHudPercent/, "stamina HUD must avoid redundant DOM writes when its displayed percentage is unchanged");
+assert.match(engineSource, /this\.player\.stamina\/this\.player\.maxStamina\*100\)\.toFixed\(1\)/, "stamina HUD must preserve its original one-decimal display precision");
+assert.match(engineSource, /zoneDefinitions=new Map/, "active zone definitions should be indexed once rather than linearly searched on every simulation tick");
+
+const interactionSource = await readFile(new URL("../app/src/main/assets/game/engine/environmental-interactions.js", import.meta.url), "utf8");
+assert.match(interactionSource, /this\.interactionCandidates=\[/, "interaction target candidates should be cached instead of allocated every update");
+assert.match(interactionSource, /getCollisionCandidates\?this\.world\.getCollisionCandidates/, "interaction line-of-sight must use the world collision broadphase");
+assert.doesNotMatch(interactionSource, /player\.forward\.dot\(_offset\.clone\(\)/, "interaction visibility must not clone a vector every prompt update");
 class FakeCanvas {
   constructor(){this.listeners=new Map();}
   addEventListener(type,listener){if(!this.listeners.has(type))this.listeners.set(type,new Set());this.listeners.get(type).add(listener);}
@@ -74,12 +94,66 @@ assert.equal(highSize.width,1920,"High must render at 1080p width");
 assert.equal(highSize.height,1080,"High must render at 1080p height");
 assert.ok(highSize.width*highSize.height<=QUALITY_PRESETS.high.maxPixels,"High exceeded its 1080p pixel budget");
 const scene = new THREE.Scene();
-const world = new World({scene,renderer:{},assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
+const shadowRenderer={shadowMap:{needsUpdate:false}};
+const world = new World({scene,renderer:shadowRenderer,assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
+
+// Collision-grid completeness: every collider whose XZ bounds overlap the
+// player's query footprint must be returned, including negative cell edges.
+const gridProbeAabb=world.addCollider({type:"aabb",id:"smoke-grid-boundary-aabb",min:[7.92,0,-8.08],max:[8.12,2,-7.88]});
+const gridProbeSphere=world.addCollider({type:"sphere",id:"smoke-grid-boundary-sphere",center:[-8,1,8],radius:.42});
+let gridSeed=0x51f15e;
+const nextGridRandom=()=>{gridSeed=(gridSeed*1664525+1013904223)>>>0;return gridSeed/4294967296;};
+const gridQueries=[[-8.25,7.75],[7.75,-8.25],[0,0],[15.9,-16.1],[-16.1,15.9]];
+for(let i=0;i<120;i++)gridQueries.push([(nextGridRandom()-.5)*110,(nextGridRandom()-.5)*110]);
+for(const [qx,qz] of gridQueries){
+  const candidates=world.getCollisionCandidates(qx,qz),candidateSet=new Set(candidates),radius=.36;
+  for(const collider of world.colliders){
+    const minX=collider.type==="sphere"?collider.center[0]-collider.radius:collider.min[0];
+    const maxX=collider.type==="sphere"?collider.center[0]+collider.radius:collider.max[0];
+    const minZ=collider.type==="sphere"?collider.center[2]-collider.radius:collider.min[2];
+    const maxZ=collider.type==="sphere"?collider.center[2]+collider.radius:collider.max[2];
+    const overlaps=minX<qx+radius&&maxX>qx-radius&&minZ<qz+radius&&maxZ>qz-radius;
+    if(overlaps)assert.ok(candidateSet.has(collider),"collision grid omitted an overlapping collider near "+qx+","+qz+" ("+collider.id+")");
+  }
+}
+assert.ok(world.getCollisionCandidates(8, -8).includes(gridProbeAabb),"grid missed an AABB spanning a positive/negative cell boundary");
+assert.ok(world.getCollisionCandidates(-8, 8).includes(gridProbeSphere),"grid missed a sphere spanning a negative/positive cell boundary");
+assert.equal(world.removeCollider(gridProbeAabb),true,"grid probe AABB removal failed");
+assert.equal(world.removeCollider(gridProbeSphere),true,"grid probe sphere removal failed");
+assert.equal(world.getCollisionCandidates(8,-8).includes(gridProbeAabb),false,"removed AABB remained in the collision grid");
+assert.equal(world.getCollisionCandidates(-8,8).includes(gridProbeSphere),false,"removed sphere remained in the collision grid");
+console.log("Collision-grid completeness and boundary probes: PASS");
+const shadowFocus=new THREE.Vector3(2,3,4),shadowDirection=new THREE.Vector3(0,0,-1);
+assert.equal(world.updateShadowCamera(shadowFocus,shadowDirection),true,"initial shadow camera placement must request a fresh shadow map");
+assert.equal(shadowRenderer.shadowMap.needsUpdate,true,"moving the throttled shadow camera must request a fresh shadow map");
+shadowRenderer.shadowMap.needsUpdate=false;
+assert.equal(world.updateShadowCamera(shadowFocus,shadowDirection),false,"stationary shadow camera must not request another shadow-map render");
+assert.equal(shadowRenderer.shadowMap.needsUpdate,false,"stationary shadow camera dirtied the shadow map");
+assert.equal(world.updateShadowCamera(new THREE.Vector3(2.5,3,4),shadowDirection),true,"shadow camera must refresh after meaningful player movement");
+assert.equal(shadowRenderer.shadowMap.needsUpdate,true,"moved shadow camera did not request a fresh shadow map");
+shadowRenderer.shadowMap.needsUpdate=false;world.shadowCameraInitialized=false;
+assert.equal(world.updateShadowCamera(new THREE.Vector3(2.5,3,4),shadowDirection),true,"context restoration must force one shadow-camera refresh even when the player is stationary");
 const lodProbe=new THREE.Group();
 lodProbe.position.set(0,0,0);
 lodProbe.userData.level=0;
 lodProbe.userData.levels=[{visible:true},{visible:false},{visible:false}];
 world.lodObjects.push(lodProbe);
+let lodVisibilityWrites=0;
+const trackedLevel=initial=>({value:initial,get visible(){return this.value;},set visible(value){lodVisibilityWrites++;this.value=value;}});
+const trackedLod={position:new THREE.Vector3(),userData:{level:0,levels:[trackedLevel(true),trackedLevel(false),trackedLevel(false)]}};
+world.lodObjects.push(trackedLod);
+World.prototype.updateLOD.call({lodObjects:[trackedLod],lodGroups:[]},new THREE.Vector3(0,0,0),42);
+assert.equal(lodVisibilityWrites,0,"stable LOD state must not rewrite mesh visibility every update");
+World.prototype.updateLOD.call({lodObjects:[trackedLod],lodGroups:[]},new THREE.Vector3(16,0,0),42);
+assert.equal(lodVisibilityWrites,2,"LOD transition must only write the two visibility flags that actually change");
+let groupVisibilityWrites=0;
+const trackedGroupLevel=initial=>({value:initial,get visible(){return this.value;},set visible(value){groupVisibilityWrites++;this.value=value;}});
+const trackedGroup={center:new THREE.Vector3(),radius:0,levels:[trackedGroupLevel(true),trackedGroupLevel(false),trackedGroupLevel(false)],current:0};
+world.lodGroups.push(trackedGroup);
+World.prototype.updateLOD.call({lodObjects:[],lodGroups:[trackedGroup]},new THREE.Vector3(0,0,0),42);
+assert.equal(groupVisibilityWrites,0,"stable LOD group must not rewrite mesh visibility every update");
+World.prototype.updateLOD.call({lodObjects:[],lodGroups:[trackedGroup]},new THREE.Vector3(16,0,0),42);
+assert.equal(groupVisibilityWrites,2,"LOD group transition must only write changed visibility flags");
 const lodCamera=new THREE.Vector3(14,0,0);
 world.updateLOD(lodCamera,42);
 assert.equal(lodProbe.userData.level,0,"LOD0 should remain active inside 15m");
@@ -99,6 +173,17 @@ lodCamera.x=43.1;world.updateLOD(lodCamera,42);
 assert.equal(lodProbe.userData.level,3,"Low preset should cull far LOD beyond its draw distance");
 lodCamera.x=39.9;world.updateLOD(lodCamera,42);
 assert.equal(lodProbe.userData.level,2,"Culled LOD should return after 3m hysteresis");
+const boundedLodGroup={name:"bounded-lod-probe",center:new THREE.Vector3(0,0,0),radius:30,levels:[{visible:true},{visible:false},{visible:false}],current:0};
+world.lodGroups.push(boundedLodGroup);
+const boundedCamera=new THREE.Vector3(44,0,0);
+world.updateLOD(boundedCamera,42);
+assert.equal(boundedLodGroup.current,0,"large vegetation group must remain high LOD while its nearest edge is within 15m");
+boundedCamera.x=71;world.updateLOD(boundedCamera,42);world.updateLOD(boundedCamera,42);
+assert.equal(boundedLodGroup.current,2,"bounded vegetation group should transition down when its nearest edge passes 40m");
+boundedCamera.x=74;world.updateLOD(boundedCamera,42);
+assert.equal(boundedLodGroup.current,3,"bounded vegetation group should hide only after its nearest edge passes the draw distance");
+boundedCamera.x=68.9;world.updateLOD(boundedCamera,42);
+assert.equal(boundedLodGroup.current,2,"bounded vegetation group should reappear when its nearest edge enters the return distance");
 assert.ok(world.instanced.length >= 4, "instanced vegetation/props missing");
 assert.ok(world.lodGroups.some(group=>group.name==="pripyat-poplar"),"central Pripyat poplar belt missing");
 assert.ok(world.lodGroups.some(group=>group.name==="woodland-dense-birch"),"woodland birch canopy group missing");
@@ -374,6 +459,22 @@ staminaPlayer.loadState({position:[0,0,4]});
 assert.equal(staminaPlayer.flashlightOn,false,"legacy save did not default flashlight to off");
 assert.equal(staminaPlayer.flashlight.intensity,0,"legacy save left flashlight illuminated");
 staminaPlayer.dispose();
+const movementWorld={collides:()=>false,getGroundHeight:()=>0,getLandingHeight:()=>null};
+const movementProbe=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});
+movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:false,aim:false},movementWorld);
+const normalMoveDistance=Math.abs(movementProbe.position.z);
+movementProbe.loadState({position:[0,0,0]});
+movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:true,sprint:false,aim:false},movementWorld);
+const crouchMoveDistance=Math.abs(movementProbe.position.z);
+assert.ok(crouchMoveDistance<normalMoveDistance*.6,"crouch movement should be meaningfully slower than walking");
+movementProbe.loadState({position:[0,0,0]});
+movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:false,aim:true},movementWorld);
+const aimMoveDistance=Math.abs(movementProbe.position.z);
+assert.ok(aimMoveDistance<normalMoveDistance&&aimMoveDistance>crouchMoveDistance,"aim movement speed should sit between walking and crouching");
+movementProbe.loadState({position:[0,0,0],stamina:100});
+movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:true,aim:true},movementWorld);
+assert.equal(movementProbe.sprinting,false,"aiming must suppress sprint state");
+movementProbe.dispose();
 const startZ=player.position.z;
 player.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:false,aim:false},world);
 assert.ok(player.position.z<startZ,"forward movement failed");
@@ -401,7 +502,7 @@ assert.ok(Math.abs(ceilingPlayer.pitch)<=1.35,"loaded pitch was not clamped");
 ceilingPlayer.dispose();
 player.interpolate(.5);
 assert.ok(Math.abs((camera.position.y-player.renderPosition.y)-((player.previousCameraOffsetY+player.cameraOffsetY)*.5))<1e-6,"crouch camera height interpolation failed");
-const lodGroup=world.lodGroups[0],lodOrigin=lodGroup.center.clone();lodGroup.current=0;
+const lodOrigin=new THREE.Vector3(0,0,0),lodGroup={center:lodOrigin,radius:0,levels:[{visible:true},{visible:false},{visible:false}],current:0};world.lodGroups.push(lodGroup);
 world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,19)),42);
 assert.equal(lodGroup.current,1,"LOD0 should transition to LOD1 beyond 15m");
 world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,13)),42);
@@ -417,7 +518,7 @@ world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,35)),42);
 assert.equal(lodGroup.current,1,"LOD2 should return to LOD1 inside 37m");
 world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,60)),68);
 world.updateLOD(lodOrigin.clone().add(new THREE.Vector3(0,0,60)),68);
-assert.ok(world.lodGroups.length>0 && world.lodGroups[0].current===2,"far vegetation LOD transition failed");
+assert.equal(lodGroup.current,2,"far vegetation LOD transition failed");
 player.position.set(43.3,0,-17.9);player.velocity.set(0,0,0);player.grounded=true;
 for(let i=0;i<12;i++)player.update(1/60,{moveX:1,moveY:1,crouch:false,sprint:false,aim:false},world);
 assert.ok(player.position.x<=43.7,"axis-separated collision did not block horizontal penetration at the Hotel Polissya footprint");
@@ -435,7 +536,68 @@ saves.save("auto","Pripyat");assert.ok(saves.list().find(x=>x.slot==="auto").exi
 assert.ok(saves.delete("slot1"),"confirmed slot deletion failed");
 saves.quickSave("Pause checkpoint");assert.equal(saves.load("auto").location,"Pause checkpoint","quick-save checkpoint round-trip failed");
 assert.equal(saves.formatSlot({slot:"slot1",exists:true,data:{updatedAt:"2026-01-01T00:00:00.000Z",location:"Pripyat",gameTime:125,completion:12}}).includes("2:05"),true,"save slot game-time formatting failed");
-const zone=await world.loadZone("smoke-zone");assert.ok(zone.loaded,"zone lazy load failed");world.releaseZone("smoke-zone");
+world.zoneRetryAttempts.set("smoke-zone",2);world.zoneRetryAfter.set("smoke-zone",999);
+const zone=await world.loadZone("smoke-zone");assert.ok(zone.loaded,"zone lazy load failed");
+assert.equal(world.zoneRetryAttempts.has("smoke-zone"),false,"successful direct zone load retained prior retry attempts");
+assert.equal(world.zoneRetryAfter.has("smoke-zone"),false,"successful direct zone load retained its retry cooldown");
+world.releaseZone("smoke-zone");
+world.manifest={assets:[],zones:[
+  {id:"stream-far-first",assets:[],center:[30,0,0],radius:50},
+  {id:"stream-near-second",assets:[],center:[5,0,0],radius:50}
+]};
+world.zoneLoading.clear();
+let selectedStreamingZone=null;
+const originalLoadZone=world.loadZone;
+world.loadZone=id=>{selectedStreamingZone=id;return Promise.resolve({id,loaded:true});};
+world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.equal(selectedStreamingZone,"stream-near-second","streaming must load the nearest missing district before manifest-order neighbors");
+world.loadZone=originalLoadZone;
+await Promise.resolve();await Promise.resolve();
+world.zoneLoading.clear();
+// Failed offline/required-asset loads must back off instead of retrying every
+// streaming tick; a successful retry clears the cooldown state.
+world.manifest={assets:[],zones:[{id:"stream-retry-probe",assets:[],center:[0,0,0],radius:30}]};
+world.zoneLoading.clear();world.zoneRetryAttempts.clear();world.zoneRetryAfter.clear();
+let failedStreamCalls=0;
+world.elapsed=100;
+world.loadZone=()=>{failedStreamCalls++;return Promise.reject(new Error("synthetic offline failure"));};
+world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.equal(failedStreamCalls,1,"initial missing district load was not started");
+await Promise.resolve();await Promise.resolve();await Promise.resolve();
+assert.equal(world.zoneLoading.size,0,"failed stream left its single-flight marker stuck");
+assert.equal(world.zoneRetryAttempts.get("stream-retry-probe"),1,"failed stream did not record its first retry attempt");
+assert.equal(world.zoneRetryAfter.get("stream-retry-probe"),101.5,"first stream retry delay must be 1.5 seconds");
+world.elapsed=101.49;world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.equal(failedStreamCalls,1,"failed district retried before its cooldown expired");
+world.elapsed=101.5;world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.equal(failedStreamCalls,2,"failed district did not retry after its cooldown expired");
+await Promise.resolve();await Promise.resolve();await Promise.resolve();
+assert.equal(world.zoneRetryAttempts.get("stream-retry-probe"),2,"repeated stream failure did not increase its backoff attempt");
+assert.equal(world.zoneRetryAfter.get("stream-retry-probe"),104.5,"second stream retry delay must grow exponentially");
+world.elapsed=104.5;
+world.loadZone=()=>Promise.resolve({id:"stream-retry-probe",loaded:true});
+world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+await Promise.resolve();await Promise.resolve();await Promise.resolve();
+assert.equal(world.zoneRetryAttempts.has("stream-retry-probe"),false,"successful district load retained retry attempts");
+assert.equal(world.zoneRetryAfter.has("stream-retry-probe"),false,"successful district load retained its retry cooldown");
+world.zoneLoading.clear();world.zoneRetryAttempts.clear();world.zoneRetryAfter.clear();
+world.elapsed=0;world.loadZone=originalLoadZone;
+// A slow district load must remain single-flight even when several update ticks request streaming.
+world.manifest={assets:[],zones:[
+  {id:"stream-flight-a",assets:[],center:[0,0,0],radius:30},
+  {id:"stream-flight-b",assets:[],center:[4,0,0],radius:30}
+]};
+let finishStreamLoad;
+let streamLoadCalls=0;
+world.loadZone=id=>{streamLoadCalls++;return new Promise(resolve=>{finishStreamLoad=()=>resolve({id,loaded:true});});};
+world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.equal(streamLoadCalls,1,"overlapping update ticks started more than one streamed-zone load");
+assert.equal(world.zoneLoading.size,1,"single-flight streaming did not retain its in-flight zone marker");
+finishStreamLoad();
+await Promise.resolve();await Promise.resolve();
+world.zoneLoading.clear();
+world.loadZone=originalLoadZone;
 world.manifest={assets:[],zones:[
   {id:"stream-zone-a",assets:[],center:[0,0,0],radius:20},
   {id:"stream-zone-b",assets:[],center:[100,0,0],radius:20}

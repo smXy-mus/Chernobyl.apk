@@ -42,7 +42,7 @@ function transformCollider(node,meta){
 export class World {
   constructor({scene,renderer,assetRuntime=window.AssetRuntime,manifest=window.ASSET_MANIFEST,quality={id:"low",farLod:68,particles:0.5,textureScale:0.5}}){
     this.scene=scene;this.renderer=renderer;this.runtime=assetRuntime;this.manifest=manifest||{zones:[]};this.quality=quality;this.defaultEnvironment=scene.environment;this.geometryCache=new Map();this.textureCache=new Map();this.zones=new Map();this.activeZone=null;this.zoneLoading=new Set();this.zoneStreamTimer=0;
-    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.queryStamp=0;this.lodObjects=[];this.lodGroups=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;
+    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.queryStamp=0;this.zoneRetryAttempts=new Map();this.zoneRetryAfter=new Map();this.lodObjects=[];this.lodGroups=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;this.lodUpdateTimer=0;this.lodUpdateInterval=.15;this.shadowUpdateTimer=0;this.shadowUpdateInterval=.05;this.shadowCameraFocus=new THREE.Vector3();this.shadowCameraDirection=new THREE.Vector3();this.shadowCameraInitialized=false;
     this.ambient=new THREE.HemisphereLight(0x9ca99b,0x262b25,1.05);scene.add(this.ambient);
     this.sun=new THREE.DirectionalLight(0xc3c6b6,1.45);this.sun.castShadow=this.quality.id!=="low";this.sun.shadow.mapSize.set(1024,1024);this.sun.shadow.camera.near=1;this.sun.shadow.camera.far=48;this.sun.shadow.camera.left=-18;this.sun.shadow.camera.right=18;this.sun.shadow.camera.top=18;this.sun.shadow.camera.bottom=-18;this.sun.shadow.bias=-0.00025;scene.add(this.sun);scene.add(this.sun.target);
     this.scene.fog=new THREE.FogExp2(0x697267,0.022);
@@ -1044,8 +1044,10 @@ export class World {
     const leafMats=leafPalette.map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
     const levels=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
     const center=new THREE.Vector3();
-    for(let i=0;i<positions.length;i++)center.add(new THREE.Vector3(positions[i][0],0,positions[i][2]));
+    for(let i=0;i<positions.length;i++){center.x+=positions[i][0];center.z+=positions[i][2];}
     center.multiplyScalar(1/Math.max(1,positions.length));
+    let radiusSq=0;for(let i=0;i<positions.length;i++){const dx=positions[i][0]-center.x,dz=positions[i][2]-center.z;radiusSq=Math.max(radiusSq,dx*dx+dz*dz);}
+    const radius=Math.sqrt(radiusSq);
     const dummy=new THREE.Object3D();
     for(let lod=0;lod<3;lod++){
       const level=levels[lod];level.name=name+"-lod-"+lod;
@@ -1072,12 +1074,12 @@ export class World {
       for(let layer=0;layer<clusters.length;layer++){const mesh=clusters[layer];mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.castShadow=false;mesh.receiveShadow=false;level.add(mesh);this.instanced.push(mesh);}
       level.visible=lod===0;this.scene.add(level);
     }
-    this.lodGroups.push({name,center,levels,current:0});
+    this.lodGroups.push({name,center,radius,levels,current:0});
     return levels;
   }
   _addInstancedLOD(name,highGeometry,midGeometry,farGeometry,material,positions){
     const levels=[highGeometry,midGeometry,farGeometry].map((geometry,index)=>{const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%Math.PI;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}mesh.instanceMatrix.needsUpdate=true;mesh.name=name+"-lod-"+index;mesh.castShadow=false;mesh.receiveShadow=false;mesh.visible=index===0;this.scene.add(mesh);this.instanced.push(mesh);return mesh;});
-    const center=new THREE.Vector3();for(let i=0;i<positions.length;i++)center.add(new THREE.Vector3(positions[i][0],positions[i][1],positions[i][2]));center.multiplyScalar(1/Math.max(1,positions.length));this.lodGroups.push({name,center,levels,current:0});return levels;
+    const center=new THREE.Vector3();for(let i=0;i<positions.length;i++){center.x+=positions[i][0];center.z+=positions[i][2];}center.multiplyScalar(1/Math.max(1,positions.length));let radiusSq=0;for(let i=0;i<positions.length;i++){const dx=positions[i][0]-center.x,dz=positions[i][2]-center.z;radiusSq=Math.max(radiusSq,dx*dx+dz*dz);}const radius=Math.sqrt(radiusSq);this.lodGroups.push({name,center,radius,levels,current:0});return levels;
   }
   _addBillboards(){
     const geo=new THREE.PlaneGeometry(1.4,1.2),mat=new THREE.MeshBasicMaterial({color:0x526047,transparent:true,side:THREE.DoubleSide,depthWrite:false});
@@ -1143,51 +1145,66 @@ export class World {
     return landing;
   }
   updateLOD(cameraPosition,farDistance=68){
-    const midEnter=15,midExit=12,farEnter=40,farExit=37,maxDistance=Math.max(43,farDistance||68),returnDistance=maxDistance-3;
-    for(let i=0;i<this.lodObjects.length;i++){const obj=this.lodObjects[i],d=obj.position.distanceTo(cameraPosition),old=obj.userData.level;let next=old;
-      if(old!==LOD_HIDDEN&&d>maxDistance)next=LOD_HIDDEN;
-      else if(old===LOD_HIDDEN&&d<returnDistance)next=LOD_FAR;
-      else if(old===LOD_HIGH){if(d>midEnter)next=LOD_MID;}
-      else if(old===LOD_MID){if(d<midExit)next=LOD_HIGH;else if(d>farEnter)next=LOD_FAR;}
-      else if(old===LOD_FAR&&d<farExit)next=LOD_MID;
-      obj.userData.level=next;const levels=obj.userData.levels;for(let j=0;j<levels.length;j++)levels[j].visible=j===next;
+    const midEnterSq=225,midExitSq=144,farEnterSq=1600,farExitSq=1369,maxDistance=Math.max(43,farDistance||68),returnDistance=maxDistance-3,maxDistanceSq=maxDistance*maxDistance,returnDistanceSq=returnDistance*returnDistance;
+    for(let i=0;i<this.lodObjects.length;i++){const obj=this.lodObjects[i],distanceSq=obj.position.distanceToSquared(cameraPosition),old=obj.userData.level;let next=old;
+      if(old!==LOD_HIDDEN&&distanceSq>maxDistanceSq)next=LOD_HIDDEN;
+      else if(old===LOD_HIDDEN&&distanceSq<returnDistanceSq)next=LOD_FAR;
+      else if(old===LOD_HIGH){if(distanceSq>midEnterSq)next=LOD_MID;}
+      else if(old===LOD_MID){if(distanceSq<midExitSq)next=LOD_HIGH;else if(distanceSq>farEnterSq)next=LOD_FAR;}
+      else if(old===LOD_FAR&&distanceSq<farExitSq)next=LOD_MID;
+      if(next!==old){obj.userData.level=next;const levels=obj.userData.levels;for(let j=0;j<levels.length;j++){const visible=j===next;if(levels[j].visible!==visible)levels[j].visible=visible;}}
     }
-    for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],d=group.center.distanceTo(cameraPosition);let next=group.current;
-      if(next!==LOD_HIDDEN&&d>maxDistance)next=LOD_HIDDEN;
-      else if(next===LOD_HIDDEN&&d<returnDistance)next=LOD_FAR;
-      else if(next===LOD_HIGH&&d>midEnter)next=LOD_MID;
-      else if(next===LOD_MID){if(d<midExit)next=LOD_HIGH;else if(d>farEnter)next=LOD_FAR;}
-      else if(next===LOD_FAR&&d<farExit)next=LOD_MID;
-      group.current=next;for(let j=0;j<3;j++)group.levels[j].visible=j===next;
+    for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],distanceSq=group.center.distanceToSquared(cameraPosition),radius=group.radius||0,groupMidEnterSq=(15+radius)*(15+radius),groupMidExitSq=(12+radius)*(12+radius),groupFarEnterSq=(40+radius)*(40+radius),groupFarExitSq=(37+radius)*(37+radius),groupMaxDistanceSq=(maxDistance+radius)*(maxDistance+radius),groupReturnDistanceSq=(returnDistance+radius)*(returnDistance+radius);let next=group.current;
+      if(next!==LOD_HIDDEN&&distanceSq>groupMaxDistanceSq)next=LOD_HIDDEN;
+      else if(next===LOD_HIDDEN&&distanceSq<groupReturnDistanceSq)next=LOD_FAR;
+      else if(next===LOD_HIGH&&distanceSq>groupMidEnterSq)next=LOD_MID;
+      else if(next===LOD_MID){if(distanceSq<groupMidExitSq)next=LOD_HIGH;else if(distanceSq>groupFarEnterSq)next=LOD_FAR;}
+      else if(next===LOD_FAR&&distanceSq<groupFarExitSq)next=LOD_MID;
+      if(next!==group.current){group.current=next;for(let j=0;j<3;j++){const visible=j===next;if(group.levels[j].visible!==visible)group.levels[j].visible=visible;}}
     }
   }
   updateShadowCamera(position,direction){
-    this.sun.position.set(position.x- direction.x*13,position.y+18,position.z-direction.z*13);this.sun.target.position.set(position.x,position.y,position.z-8);this.sun.target.updateMatrixWorld();this.sun.shadow.camera.position.copy(this.sun.position);this.sun.shadow.camera.lookAt(this.sun.target.position);this.sun.shadow.camera.updateProjectionMatrix();
+    const dx=position.x-this.shadowCameraFocus.x,dy=position.y-this.shadowCameraFocus.y,dz=position.z-this.shadowCameraFocus.z;
+    const directionDot=direction.x*this.shadowCameraDirection.x+direction.y*this.shadowCameraDirection.y+direction.z*this.shadowCameraDirection.z;
+    if(this.shadowCameraInitialized&&dx*dx+dy*dy+dz*dz<.16&&directionDot>.99995)return false;
+    this.shadowCameraFocus.copy(position);this.shadowCameraDirection.copy(direction);this.shadowCameraInitialized=true;
+    this.sun.position.set(position.x-direction.x*13,position.y+18,position.z-direction.z*13);this.sun.target.position.set(position.x,position.y,position.z-8);this.sun.target.updateMatrixWorld();this.sun.shadow.camera.position.copy(this.sun.position);this.sun.shadow.camera.lookAt(this.sun.target.position);this.sun.shadow.camera.updateProjectionMatrix();if(this.renderer&&this.renderer.shadowMap)this.renderer.shadowMap.needsUpdate=true;
+    return true;
   }
   updateZoneStreaming(position){
     const definitions=this.manifest.zones||[],desired=new Set();
+    let nearestMissing=null,nearestMissingDistance=Infinity,nearestLoaded=null,nearestLoadedDistance=Infinity;
     for(let i=0;i<definitions.length;i++){
       const def=definitions[i];if(!Array.isArray(def.center)||def.center.length<3)continue;
-      const dx=position.x-def.center[0],dz=position.z-def.center[2],radius=Math.max(40,Number(def.radius)||185);
-      if(dx*dx+dz*dz<=radius*radius){
-        desired.add(def.id);
-        const current=this.zones.get(def.id);
-        if((!current||!current.loaded)&&!this.zoneLoading.has(def.id)&&this.zoneLoading.size===0){
-          this.zoneLoading.add(def.id);
-          this.loadZone(def.id).catch(error=>console.warn("[World] streaming zone failed:",def.id,error)).finally(()=>this.zoneLoading.delete(def.id));
-        }
+      const dx=position.x-def.center[0],dz=position.z-def.center[2],distance=dx*dx+dz*dz,radius=Math.max(40,Number(def.radius)||185);
+      if(distance>radius*radius)continue;
+      desired.add(def.id);
+      const current=this.zones.get(def.id);
+      if(current&&current.loaded){
+        if(distance<nearestLoadedDistance){nearestLoadedDistance=distance;nearestLoaded=def.id;}
+      }else if(!this.zoneLoading.has(def.id)&&this.elapsed>=(this.zoneRetryAfter.get(def.id)||0)&&distance<nearestMissingDistance){
+        nearestMissingDistance=distance;nearestMissing=def.id;
       }
     }
-    let nearestZone=null,nearestDistance=Infinity;
-    for(let i=0;i<definitions.length;i++){
-      const def=definitions[i];if(!desired.has(def.id)||!this.zones.get(def.id)?.loaded)continue;
-      const dx=position.x-def.center[0],dz=position.z-def.center[2],distance=dx*dx+dz*dz;
-      if(distance<nearestDistance){nearestDistance=distance;nearestZone=def.id;}
+    if(nearestLoaded)this.activeZone=nearestLoaded;
+    // Load the closest missing district first; keep a single in-flight zone to
+    // avoid simultaneous GLTF/KTX2 peaks on low-memory Android devices.
+    if(nearestMissing&&this.zoneLoading.size===0){
+      this.zoneLoading.add(nearestMissing);
+      this.loadZone(nearestMissing).then(()=>{
+        this.zoneRetryAttempts.delete(nearestMissing);this.zoneRetryAfter.delete(nearestMissing);
+      }).catch(error=>{
+        const attempts=Math.min(6,(this.zoneRetryAttempts.get(nearestMissing)||0)+1);
+        const retryDelay=Math.min(30,1.5*Math.pow(2,attempts-1));
+        this.zoneRetryAttempts.set(nearestMissing,attempts);
+        this.zoneRetryAfter.set(nearestMissing,this.elapsed+retryDelay);
+        console.warn("[World] streaming zone failed; retry in "+retryDelay.toFixed(1)+"s:",nearestMissing,error);
+      }).finally(()=>this.zoneLoading.delete(nearestMissing));
     }
-    if(nearestZone)this.activeZone=nearestZone;
     for(const [id,zone] of this.zones){
       if(!zone.loaded||this.zoneLoading.has(id))continue;
-      const def=definitions.find(item=>item.id===id);
+      let def=null;
+      for(let i=0;i<definitions.length;i++)if(definitions[i].id===id){def=definitions[i];break;}
       if(!def||!Array.isArray(def.center))continue;
       const dx=position.x-def.center[0],dz=position.z-def.center[2],radius=Math.max(40,Number(def.radius)||185)+35;
       if(dx*dx+dz*dz>radius*radius&&!desired.has(id))this.releaseZone(id);
@@ -1265,10 +1282,10 @@ export class World {
           for(let mi=0;mi<clonedMaterials.length;mi++){if(!clonedMaterials[mi])continue;clonedMaterials[mi][entry.slot]=entry.texture;clonedMaterials[mi].needsUpdate=true;}
         }
       }
-      zone.loaded=true;this.activeZone=zoneId;return zone;
+      zone.loaded=true;this.activeZone=zoneId;this.zoneRetryAttempts.delete(zoneId);this.zoneRetryAfter.delete(zoneId);return zone;
     }catch(e){this.releaseZone(zoneId);throw e;}
   }
   releaseZone(zoneId){const zone=this.zones.get(zoneId);if(zone){for(let i=0;i<zone.objects.length;i++){const o=zone.objects[i];if(o.parent)o.parent.remove(o);}if(zone.materialOverrides){for(let i=zone.materialOverrides.length-1;i>=0;i--){const override=zone.materialOverrides[i];if(override.node.material===override.applied)override.node.material=override.original;const applied=Array.isArray(override.applied)?override.applied:[override.applied];for(const material of applied)if(material&&typeof material.dispose==="function")material.dispose();}}if(zone.colliders&&zone.colliders.length){const removed=new Set(zone.colliders);this.colliders=this.colliders.filter(c=>!removed.has(c));this._rebuildGrid();}if(zone.hdri){if(this.scene.environment===zone.hdri)this.scene.environment=this.defaultEnvironment;zone.hdri.dispose();}if(zone.textureIds)for(let i=0;i<zone.textureIds.length;i++)this.textureCache.delete(zone.textureIds[i]);this.zones.delete(zoneId);}if(this.runtime)this.runtime.releaseZone(zoneId);if(window.AssetManager)window.AssetManager.releaseZone(zoneId);if(this.activeZone===zoneId)this.activeZone=null;}
-  update(dt,player){this.elapsed+=dt;this.zoneStreamTimer+=dt;if(this.zoneStreamTimer>=.75){this.zoneStreamTimer=0;this.updateZoneStreaming(player.position);}if(this.contactShadow)this.contactShadow.position.set(player.position.x,player.position.y+.012,player.position.z);if(this.fireLight)this.fireLight.intensity=1.05+Math.sin(this.elapsed*8)*.16+Math.sin(this.elapsed*17)*.07;this.updateLOD(player.camera.position,this.quality.farLod||68);if(this.quality.shadows)this.updateShadowCamera(player.camera.position,player.forward);if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}
+  update(dt,player){this.elapsed+=dt;this.zoneStreamTimer+=dt;if(this.zoneStreamTimer>=.75){this.zoneStreamTimer%=.75;this.updateZoneStreaming(player.position);}if(this.contactShadow)this.contactShadow.position.set(player.position.x,player.position.y+.012,player.position.z);if(this.fireLight)this.fireLight.intensity=1.05+Math.sin(this.elapsed*8)*.16+Math.sin(this.elapsed*17)*.07;this.lodUpdateTimer+=dt;if(this.lodUpdateTimer>=this.lodUpdateInterval){this.lodUpdateTimer%=this.lodUpdateInterval;this.updateLOD(player.camera.position,this.quality.farLod||68);}if(this.quality.shadows){this.shadowUpdateTimer+=dt;if(this.shadowUpdateTimer>=this.shadowUpdateInterval){this.shadowUpdateTimer%=this.shadowUpdateInterval;this.updateShadowCamera(player.camera.position,player.forward);}}if(this.dust){const p=this.dust.geometry.attributes.position.array,v=this.dust.userData.velocities;for(let i=0;i<p.length;i+=3){p[i]+=v[i]*dt;p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt;if(p[i+1]>4.5)p[i+1]=.2;if(p[i]<player.position.x-12)p[i]=player.position.x+12;if(p[i]>player.position.x+12)p[i]=player.position.x-12;}this.dust.geometry.attributes.position.needsUpdate=true;}this.billboardTimer+=dt;if(this.billboardMesh&&this.billboardTimer>.25){this.billboardTimer=0;for(let i=0;i<50;i++){const x=this.billboardPositions[i*3],z=this.billboardPositions[i*3+2],dx=x-player.position.x,dz=z-player.position.z,far=dx*dx+dz*dz>625;this.billboardDummy.position.set(x,far?.6:-1000,z);this.billboardDummy.scale.setScalar(far?1:0);this.billboardDummy.rotation.y=(i%4)*Math.PI/2;this.billboardDummy.updateMatrix();this.billboardMesh.setMatrixAt(i,this.billboardDummy.matrix);}this.billboardMesh.instanceMatrix.needsUpdate=true;}}
   dispose(){for(const id of Array.from(this.zones.keys()))this.releaseZone(id);if(this.powerPlant)this.scene.remove(this.powerPlant);if(this.contactShadow){this.scene.remove(this.contactShadow);this.contactShadow.geometry.dispose();this.contactShadow.material.dispose();}if(this.contactShadowTexture)this.contactShadowTexture.dispose();const geometries=new Set(),materials=new Set();this.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.instanced.length=0;this.geometryCache.clear();this.textureCache.clear();SURFACE_TEXTURES.forEach(texture=>texture.dispose());SURFACE_TEXTURES.clear();}
 }

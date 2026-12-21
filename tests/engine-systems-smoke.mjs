@@ -677,45 +677,28 @@ world.releaseZone("optional-fail-zone");
 world.runtime={loadGLB:async()=>{throw new Error("simulated mandatory model failure");},releaseZone:()=>{}};
 world.manifest={assets:[{id:"mandatory-model",type:"model",url:"models/mandatory.gltf",required:true}],zones:[{id:"mandatory-fail-zone",assets:["mandatory-model"]}]};
 await assert.rejects(world.loadZone("mandatory-fail-zone"),/mandatory-model.*simulated mandatory model failure/,"mandatory asset failure must remain fatal and identify the file");
-// Static InstancedMesh batching must release the replaced instance buffers and
-// source geometry, while preserving shared and explicitly cached geometries.
+// Repeated environment assets must remain InstancedMesh objects. Instancing
+// is the memory-efficient path required for grass, trees and repeated props;
+// flattening every instance into cloned geometry multiplies vertex storage.
 {
   const batchScene=new THREE.Scene();
-  const sourceGeometry=new THREE.BoxGeometry(1,1,1);
-  const sourceMaterial=new THREE.MeshBasicMaterial();
-  const sourceA=new THREE.InstancedMesh(sourceGeometry,sourceMaterial,2);
-  sourceA.count=2;
-  sourceA.setMatrixAt(0,new THREE.Matrix4().makeTranslation(2,0,0));
-  sourceA.setMatrixAt(1,new THREE.Matrix4().makeTranslation(4,0,0));
-  batchScene.add(sourceA);
-  let instanceBufferReleased=0,sourceGeometryReleased=0;
-  sourceA.addEventListener("dispose",()=>instanceBufferReleased++);
-  sourceGeometry.addEventListener("dispose",()=>sourceGeometryReleased++);
+  const grassGeometry=new THREE.ConeGeometry(.13,.62,3);
+  const grassMaterial=new THREE.MeshBasicMaterial();
+  const grass=new THREE.InstancedMesh(grassGeometry,grassMaterial,3);
+  grass.name="zone-grass";
+  grass.count=3;
+  grass.setMatrixAt(0,new THREE.Matrix4().makeTranslation(1,0,0));
+  grass.setMatrixAt(1,new THREE.Matrix4().makeTranslation(2,0,0));
+  grass.setMatrixAt(2,new THREE.Matrix4().makeTranslation(3,0,0));
+  batchScene.add(grass);
   const batchWorld=Object.create(World.prototype);
-  Object.assign(batchWorld,{scene:batchScene,lodGroups:[],powerPlant:null,billboardMesh:null,staticBatchObjects:[],geometryCache:new Map()});
-  batchWorld._mergeStaticInstances();
-  assert.equal(sourceA.parent,null,"batched InstancedMesh remained attached to the scene");
-  assert.equal(instanceBufferReleased,1,"replaced InstancedMesh GPU instance buffers were not released");
-  assert.equal(sourceGeometryReleased,1,"unshared source geometry was not released after batching");
-  assert.ok(batchScene.children.some(object=>object.name.startsWith("static-instance-batch-")),"static instance replacement batch was not added");
-  assert.equal(batchWorld.staticInstanceStats.expandedInstances,2,"static instance batch lost an instance");
-
-  const sharedScene=new THREE.Scene(),sharedGeometry=new THREE.BoxGeometry(.5,.5,.5),sharedMaterial=new THREE.MeshBasicMaterial();
-  const sharedA=new THREE.InstancedMesh(sharedGeometry,sharedMaterial,1),sharedB=new THREE.InstancedMesh(sharedGeometry,sharedMaterial,1);
-  sharedScene.add(sharedA,sharedB);
-  let sharedDisposeCount=0;sharedGeometry.addEventListener("dispose",()=>sharedDisposeCount++);
-  const sharedWorld=Object.create(World.prototype);
-  Object.assign(sharedWorld,{scene:sharedScene,lodGroups:[],powerPlant:null,billboardMesh:null,staticBatchObjects:[],geometryCache:new Map()});
-  sharedWorld._mergeStaticInstances();
-  assert.equal(sharedDisposeCount,1,"shared source geometry must be disposed exactly once after its final owner is removed");
-
-  const cachedScene=new THREE.Scene(),cachedGeometry=new THREE.BoxGeometry(.25,.25,.25),cachedMesh=new THREE.InstancedMesh(cachedGeometry,new THREE.MeshBasicMaterial(),1);
-  cachedScene.add(cachedMesh);
-  let cachedDisposeCount=0;cachedGeometry.addEventListener("dispose",()=>cachedDisposeCount++);
-  const cachedWorld=Object.create(World.prototype);
-  Object.assign(cachedWorld,{scene:cachedScene,lodGroups:[],powerPlant:null,billboardMesh:null,staticBatchObjects:[],geometryCache:new Map([["retained",cachedGeometry]])});
-  cachedWorld._mergeStaticInstances();
-  assert.equal(cachedDisposeCount,0,"geometry owned by the world geometry cache must remain alive after instance batching");
+  Object.assign(batchWorld,{scene:batchScene,interactables:[],lodGroups:[],powerPlant:null,contactShadow:null,geometryCache:new Map(),staticBatchObjects:[]});
+  batchWorld._mergeStaticGeometry();
+  assert.equal(grass.parent,batchScene,"static geometry batching detached the instanced grass zone");
+  assert.equal(grass.count,3,"static geometry batching changed the number of repeated grass instances");
+  assert.equal(grass.geometry,grassGeometry,"static geometry batching replaced the shared instanced geometry");
+  assert.equal(grass.visible,true,"static geometry batching hid a repeated instanced object");
+  assert.equal(batchWorld.staticInstanceStats,undefined,"world must not expand instanced assets into ordinary geometry batches");
 }
 player.dispose();world.dispose();
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, KTX2 material overrides and optional-asset startup fallback: PASS");

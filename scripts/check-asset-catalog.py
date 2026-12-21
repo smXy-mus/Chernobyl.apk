@@ -53,6 +53,11 @@ table = [split_row(line) for line in lines if line.lstrip().startswith("|")]
 table = [row for row in table if row]
 if len(table) < 2 or table[0] != EXPECTED_HEADER:
     raise SystemExit("Asset catalog header does not match the 12-column provenance schema.")
+separator = table[1]
+if len(separator) != len(EXPECTED_HEADER) or any(
+    not re.fullmatch(r":?-{3,}:?", cell) for cell in separator
+):
+    raise SystemExit("Asset catalog Markdown separator must define all 12 columns.")
 rows = table[2:]  # Header followed by Markdown separator.
 errors = []
 seen = set()

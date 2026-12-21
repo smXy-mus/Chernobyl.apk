@@ -120,6 +120,49 @@ def gltf_complexity(path):
     }
 
 
+def generated_model_zone_extent(path, position, rotation, scale, zone_center):
+    """Measure the farthest generated mesh corner from its streaming-zone centre."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if "CHERNOBYL_FP merged environment asset generator" not in document.get("asset", {}).get("generator", ""):
+        return None
+    accessors = document.get("accessors", [])
+    scale_values = scale if isinstance(scale, list) else [scale, scale, scale]
+    rotation = rotation if isinstance(rotation, list) else [0.0, 0.0, 0.0]
+    if len(scale_values) != 3 or len(rotation) != 3:
+        raise SystemExit(f"Invalid generated model transform: {path}")
+    sx, sy, sz = (float(value) for value in scale_values)
+    rx, ry, rz = (float(value) for value in rotation)
+    cx, sxr = math.cos(rx), math.sin(rx)
+    cy, syr = math.cos(ry), math.sin(ry)
+    cz, szr = math.cos(rz), math.sin(rz)
+    max_distance = 0.0
+    found_bounds = False
+    for mesh in document.get("meshes", []):
+        for primitive in mesh.get("primitives", []):
+            index = primitive.get("attributes", {}).get("POSITION")
+            if index is None:
+                continue
+            accessor = accessors[int(index)]
+            minimum, maximum = accessor.get("min"), accessor.get("max")
+            if not isinstance(minimum, list) or not isinstance(maximum, list):
+                raise SystemExit(f"Generated model POSITION accessor lacks bounds: {path}")
+            found_bounds = True
+            for x in (float(minimum[0]), float(maximum[0])):
+                for y in (float(minimum[1]), float(maximum[1])):
+                    for z in (float(minimum[2]), float(maximum[2])):
+                        x, y, z = x * sx, y * sy, z * sz
+                        # Three.js Euler XYZ rotation, matching Object3D.rotation.
+                        world_x = cy * cz * x + (cx * szr * -1 + sxr * syr * cz) * y + (sxr * szr + cx * syr * cz) * z
+                        world_y = cy * szr * x + (cx * cz + sxr * syr * szr) * y + (-sxr * cz + cx * syr * szr) * z
+                        world_z = -syr * x + sxr * cy * y + cx * cy * z
+                        dx = float(position[0]) + world_x - float(zone_center[0])
+                        dz = float(position[2]) + world_z - float(zone_center[2])
+                        max_distance = max(max_distance, math.hypot(dx, dz))
+    if not found_bounds:
+        raise SystemExit(f"Generated model contains no bounded POSITION geometry: {path}")
+    return max_distance
+
+
 def validate_glb(path):
     """Validate a self-contained glTF 2.0 binary container."""
     payload = path.read_bytes()
@@ -198,6 +241,8 @@ def validate_glb(path):
 def main():
     source_runtime = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
     source_items = source_runtime.get("assets", [])
+    generated_extent_checks = 0
+    widest_zone_extent = (0.0, None)
     local_metadata = source_runtime.get("localAssets", {})
     for url, metadata in local_metadata.items():
         for key in ("license", "author", "source"):
@@ -272,11 +317,30 @@ def main():
                 raise SystemExit(
                     f"Model is outside its streaming zone ({distance:.1f}m > {radius:.1f}m): {url} [{zone_id}]"
                 )
+            if url.lower().endswith(".gltf"):
+                extent = generated_model_zone_extent(
+                    APP / url, position, metadata.get("rotation", [0.0, 0.0, 0.0]),
+                    metadata.get("scale", 1.0), center
+                )
+                if extent is not None:
+                    generated_extent_checks += 1
+                    if extent > widest_zone_extent[0]:
+                        widest_zone_extent = (extent, url)
+                    if extent > radius + 0.25:
+                        raise SystemExit(
+                            f"Generated model geometry crosses its streaming-zone radius "
+                            f"({extent:.1f}m > {radius:.1f}m): {url} [{zone_id}]"
+                        )
         if "scale" in metadata:
             value = metadata["scale"]
             values = value if isinstance(value, list) else [value] * 3
             if len(values) != 3 or any(not isinstance(v, (int, float)) or v <= 0 for v in values):
                 raise SystemExit(f"Invalid scale transform for {url}")
+
+    if generated_extent_checks:
+        print(f"Generated model footprint audit: {generated_extent_checks} models checked; "
+              f"farthest geometry edge {widest_zone_extent[0]:.1f}m "
+              f"({widest_zone_extent[1]}) from its zone centre")
 
     bundled = [item for item in assets if item.get("bundled") and item.get("enabled", True)]
     total = sum(int(item.get("size", 0)) for item in bundled)

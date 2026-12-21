@@ -96,7 +96,7 @@ grep -q 'chernobyl-reactor-4-new-safe-confinement' app/src/main/assets/game/engi
 grep -q 'PerspectiveCamera(this.settings.fov,1,.08,1500)' app/src/main/assets/game/engine/index.js
 grep -q 'getPackagedBytes: packagedBytes' app/src/main/assets/game/asset-manager.js
 grep -Fq 'MAX_RUNTIME_BYTES = 1024 * 1024 * 1024' scripts/build-asset-manifest.py
-grep -Fq 'TEX="$ROOT/assets/source-textures"' scripts/download-assets.sh
+grep -Fq 'exec bash "$ROOT/scripts/download-selected-textures.sh"' scripts/download-assets.sh
 ! grep -Fq 'app/src/main/assets/textures/source' scripts/download-assets.sh
 grep -Fq 'source_dir = ROOT / "assets/source-textures"' scripts/build-asset-manifest.py
 grep -q 'models/props/field-radio.gltf' assets/manifest/runtime-assets.json

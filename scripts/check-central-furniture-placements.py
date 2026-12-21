@@ -54,6 +54,21 @@ for path, (x, z) in placements.items():
         if math.hypot(dx, dz) < 8:
             raise SystemExit(f"Central furniture audit failed: {path} crowds {name}")
 
+# The two northern microdistrict blocks end at z=-100; retain a 4 m service gap
+# for the furniture's physical footprint rather than placing props against the facade.
+for path, (x, z) in placements.items():
+    for name, bx, bz, width, depth in (
+        ("microdistrict-3 west block", -25, -104, 38, 12),
+        ("microdistrict-3 east block", 27, -106, 40, 12),
+    ):
+        dx = max(abs(x - bx) - width / 2, 0)
+        dz = max(abs(z - bz) - depth / 2, 0)
+        if math.hypot(dx, dz) < 4:
+            raise SystemExit(f"Central furniture audit failed: {path} crowds {name}")
+    # Lenin Avenue, its east/west sidewalks and the east residential road.
+    if abs(x) < 10 or (6 <= x <= 10) or (35 <= x <= 43 and -125 <= z <= -29):
+        raise SystemExit(f"Central furniture audit failed: {path} blocks a street or sidewalk")
+
 # Stadium's outer track, the fenced playground and fairground are distinct walkable zones.
 if math.hypot(placements["models/polyhaven/modular_street_seating.glb"][0] - 57,
               placements["models/polyhaven/modular_street_seating.glb"][1] + 112) < 32:

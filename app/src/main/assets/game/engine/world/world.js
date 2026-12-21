@@ -177,16 +177,17 @@ export class World {
       return geometry.type+"|"+parameters+"|"+attributes+"|"+(geometry.index?geometry.index.count:0);
     };
     this.scene.traverse(mesh=>{
-      if(!mesh.isInstancedMesh||mesh===this.billboardMesh||mesh.count<=0||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
+      if(!mesh.isInstancedMesh||mesh===this.billboardMesh||!mesh.visible||mesh.count<=0||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))return;
+      if(mesh.material.transparent||mesh.material.opacity<1||mesh.material.clippingPlanes)return;
       if(mesh.name==="roadside-grass"||mesh.name==="vegetation-billboards"||mesh.userData?.dynamic)return;
       if(lodLevels.has(mesh)||this.interactables.includes(mesh))return;
       let ancestor=mesh.parent,skip=false;
       while(ancestor&&ancestor!==this.scene){
-        if(ancestor.userData?.levels){skip=true;break;}
+        if(!ancestor.visible||ancestor.userData?.levels){skip=true;break;}
         ancestor=ancestor.parent;
       }
       if(skip)return;
-      const key=signatureFor(mesh.geometry)+"|"+mesh.material.uuid+"|"+(mesh.instanceColor?"color":"plain")+"|"+(mesh.castShadow?1:0)+(mesh.receiveShadow?1:0);
+      const key=signatureFor(mesh.geometry)+"|"+mesh.material.uuid+"|"+(mesh.instanceColor?"color":"plain")+"|"+(mesh.castShadow?1:0)+(mesh.receiveShadow?1:0)+"|r"+mesh.renderOrder+"|l"+mesh.layers.mask;
       const center=mesh.getWorldPosition(new THREE.Vector3());
       const cellX=Math.floor(center.x/cellSize),cellZ=Math.floor(center.z/cellSize);
       const groupKey=cellX+":"+cellZ+":"+key;
@@ -201,6 +202,7 @@ export class World {
       const merged=new THREE.InstancedMesh(group.geometry,group.material,group.count);
       merged.name="static-instances-"+group.cellX+"-"+group.cellZ+"-"+(++mergedGroups);
       merged.castShadow=group.castShadow;merged.receiveShadow=group.receiveShadow;
+      merged.renderOrder=group.items[0].renderOrder;merged.layers.mask=group.items[0].layers.mask;
       merged.frustumCulled=true;
       if(group.hasColor)merged.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(group.count*3),3);
       const worldMatrix=new THREE.Matrix4(),localMatrix=new THREE.Matrix4(),color=new THREE.Color();

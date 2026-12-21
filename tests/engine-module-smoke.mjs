@@ -256,7 +256,15 @@ const redecodedAudio=await audioRuntime.decodeAudio("audio-cache-retry",audioCac
 assert.notEqual(redecodedAudio,cachedAudioA,"cleared audio cache should decode a fresh buffer");
 assert.equal(audioDecodeCalls,3,"cleared audio cache should not reuse the previous AudioBuffer");
 audioRuntime.clearDecodedAudio(audioCacheContext);
-console.log("AudioBuffer decode deduplication, failure retry and context cleanup: PASS");
+let oversizedDecodeCalls=0;
+const oversizedAudioContext={async decodeAudioData(){oversizedDecodeCalls++;return {length:4*1024*1024,numberOfChannels:2};}};
+await audioRuntime.decodeAudio("oversized-audio",oversizedAudioContext);
+assert.equal(audioRuntime.getAudioCacheStats(oversizedAudioContext).bufferCount,0,"oversized decoded audio must not remain cached");
+assert.equal(audioRuntime.getAudioCacheStats(oversizedAudioContext).decodedBytes,0,"oversized decoded audio must not consume the cache budget");
+await audioRuntime.decodeAudio("oversized-audio",oversizedAudioContext);
+assert.equal(oversizedDecodeCalls,2,"oversized audio should be decoded again instead of bypassing the cache budget");
+audioRuntime.clearDecodedAudio(oversizedAudioContext);
+console.log("AudioBuffer decode deduplication, failure retry, 24 MiB cache budget and context cleanup: PASS");
 
 const decodedAudioIds = [];
 const clearedAudioContexts = [];

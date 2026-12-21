@@ -112,7 +112,7 @@ export class CombatSystem {
       const hits=this.raycaster.intersectObjects(meshes,false);if(!hits.length)continue;
       const root=hits[0].object.userData.enemyRoot,enemy=this.enemies.find(e=>e.group===root);if(!enemy||enemy.hp<=0)continue;
       enemy.hp=Math.max(0,enemy.hp-data.damage);enemy.alert=true;enemy.stun=Math.max(enemy.stun,.12);if(this.elapsed-enemy.lastVocalAt>.32){this.audio?.playEnemyReact?.(enemy.type,enemy.hp<=0);enemy.lastVocalAt=this.elapsed;}this.stats.hits++;hitAny=true;this.hitMarkerValue=.12;this.ui.hitMarker?.();
-      if(enemy.hp===0){enemy.dead=true;this.stats.kills++;this.killMarkerValue=.25;this.ui.killMarker?.();}
+      if(enemy.hp===0){enemy.dead=true;this.audio?.playEnemyDeath?.(enemy.type);this.stats.kills++;this.killMarkerValue=.25;this.ui.killMarker?.();}
     }
     this.shakeValue=Math.min(1,this.shakeValue+data.recoil);this.weaponKick=Math.min(.18,(this.weaponKick||0)+data.recoil);this.audio?.playWeaponShot?.(this.weaponId);this._updateHud();return true;
   }
@@ -152,7 +152,7 @@ export class CombatSystem {
       const dist=e.group.position.distanceTo(p);this._animateEnemy(e,step,dist);if(e.hp<=0){if(e.corpseTimer>12){this.scene.remove(e.group);e.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});this.enemies.splice(i,1);}continue;}
       this.tmp.subVectors(p,e.group.position);this.tmp.y=0;
       if(dist>54)continue;
-      if(dist<e.range){e.attackTimer-=step;if(e.attackTimer<=0){this.gameState.health=Math.max(0,this.gameState.health-e.damage);e.attackTimer=e.attackCd;this.ui.hurt?.();if(this.gameState.health===0)this.ui.playerDied?.();}}
+      if(dist<e.range){e.attackTimer-=step;if(e.attackTimer<=0){this.gameState.health=Math.max(0,this.gameState.health-e.damage);this.audio?.playEnemyAttack?.(e.type);e.attackTimer=e.attackCd;this.ui.hurt?.();if(this.gameState.health===0)this.ui.playerDied?.();}}
       else if(dist>.85){this.tmp.normalize();const speed=e.speed*(dist>16?1.12:1),nx=e.group.position.x+this.tmp.x*speed*step,nz=e.group.position.z+this.tmp.z*speed*step;if(!this.world?.collides?.({x:nx,y:0,z:nz},.38*ENEMY_TYPES[e.type].scale,1.7*ENEMY_TYPES[e.type].scale))e.group.position.set(nx,e.group.position.y,nz);}
       e.group.lookAt(p.x,e.group.position.y,p.z);
     }

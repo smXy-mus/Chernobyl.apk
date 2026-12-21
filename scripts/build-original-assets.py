@@ -1456,7 +1456,7 @@ ASSETS = {
     "village-yard-picket-fence-run": {
         "zone": "zone-village", "target": "village-yard-fence-line",
         "description": "Long weathered rural timber fence run with uneven pickets, capped posts and two rails; static village yard scenery.",
-        "collider": {"min": [-8.1, 0.0, -0.10], "max": [8.1, 1.9, 0.12]},
+        "collider": {"type": "aabb", "min": [-8.1, 0.0, -0.10], "max": [8.1, 1.9, 0.12]},
         "parts": [
             *[part(f"fence-post-{i}", "weathered-wood", [-8.0+i*2.0, 0.95, 0], [.18, 1.9, .18]) for i in range(9)],
             *[part(f"fence-top-rail-{i}", "weathered-wood", [-7.0+i*2.0, 1.42, 0], [1.95, .13, .14]) for i in range(8)],
@@ -1467,7 +1467,7 @@ ASSETS = {
     "village-outdoor-masonry-stove": {
         "zone": "zone-village", "target": "village-yard-outdoor-stove",
         "description": "Small rural masonry cooking stove with firebox recess, broad top slab and weathered chimney stack; non-interactive scenery.",
-        "collider": {"min": [-1.03, 0.0, -0.68], "max": [1.03, 2.87, 0.68]},
+        "collider": {"type": "aabb", "min": [-1.03, 0.0, -0.68], "max": [1.03, 2.87, 0.68]},
         "parts": [
             part("stove-foundation", "dirty-concrete", [0, .16, 0], [1.85, .32, 1.35]),
             part("masonry-body", "concrete", [0, .88, 0], [1.55, 1.35, 1.08]),
@@ -1482,7 +1482,7 @@ ASSETS = {
     "village-cellar-entry-hatch": {
         "zone": "zone-village", "target": "village-yard-cellar-entry",
         "description": "Low concrete cellar entrance with sloped retaining cheeks, timber double hatch doors, iron strap hinges and two worn access steps.",
-        "collider": {"min": [-1.33, 0.0, -1.50], "max": [1.33, 1.96, 1.50]},
+        "collider": {"type": "aabb", "min": [-1.33, 0.0, -1.50], "max": [1.33, 1.96, 1.50]},
         "parts": [
             part("cellar-plinth", "dirty-concrete", [0, .18, 0], [2.65, .36, 2.15]),
             part("left-retaining-cheek", "concrete", [-1.0, .70, .12], [.34, 1.05, 1.82]),
@@ -1497,7 +1497,7 @@ ASSETS = {
     "village-garden-tool-rack": {
         "zone": "zone-village", "target": "village-yard-garden-tools",
         "description": "Outdoor timber tool rack holding long-handled shovel, rake and fork silhouettes against a village shed wall.",
-        "collider": {"min": [-1.10, 0.0, -0.18], "max": [1.10, 2.0, 0.18]},
+        "collider": {"type": "aabb", "min": [-1.10, 0.0, -0.18], "max": [1.10, 2.0, 0.18]},
         "parts": [
             part("rack-left-post", "weathered-wood", [-1.05, 1.0, 0], [.12, 2.0, .12]),
             part("rack-right-post", "weathered-wood", [1.05, 1.0, 0], [.12, 2.0, .12]),
@@ -1513,7 +1513,7 @@ ASSETS = {
     "village-roadside-route-board": {
         "zone": "zone-village", "target": "village-roadside-signpost",
         "description": "Weathered rural roadside information board on two timber posts with faded cream sign face and narrow metal rain cap; blank, no invented place names.",
-        "collider": {"min": [-1.28, 0.0, -0.18], "max": [1.28, 3.10, 0.18]},
+        "collider": {"type": "aabb", "min": [-1.28, 0.0, -0.18], "max": [1.28, 3.10, 0.18]},
         "parts": [
             part("left-sign-post", "weathered-wood", [-1.0, 1.55, 0], [.16, 3.1, .16]),
             part("right-sign-post", "weathered-wood", [1.0, 1.55, 0], [.16, 3.1, .16]),

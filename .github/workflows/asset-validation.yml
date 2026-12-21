@@ -58,6 +58,7 @@ jobs:
           bash -n scripts/download-assets.sh
           bash -n scripts/download-selected-textures.sh
           python -m py_compile scripts/convert-ambientcg-textures.py scripts/check-texture-targets.py scripts/download-polyhaven-models.py
+          python tests/polyhaven-downloader-smoke.py
           bash -n scripts/download-three-addons.sh
       - name: Run browser integration tests
         run: |

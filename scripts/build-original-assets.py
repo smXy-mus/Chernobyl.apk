@@ -54,6 +54,7 @@ PIXEL_FONT = {
     "П": ("11111", "10001", "10001", "10001", "10001", "10001", "10001"),
     "О": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
     "Л": ("00111", "01001", "10001", "10001", "10001", "10001", "10001"),
+    "Ь": ("10000", "10000", "10000", "11110", "10001", "10001", "11110"),
     "І": ("00100", "00100", "00100", "00100", "00100", "00100", "00100"),
     "С": ("01111", "10000", "10000", "10000", "10000", "10000", "01111"),
     "Я": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
@@ -1051,13 +1052,14 @@ ASSETS = {
 
     "hotel-polissya-rooftop-sign-frame": {
         "zone": "zone-start", "target": "hotel-roof-sign-panel",
-        "description": "Original low-poly rooftop sign support and raised parapet frame for the Hotel Polissya skyline silhouette; blank geometry with no copied lettering.",
+        "description": "Original low-poly rooftop sign frame with raised Cyrillic lettering reading ГОТЕЛЬ ПОЛІССЯ, matching the historic Hotel Polissya skyline sign.",
         "parts": [
             part("sign-backplate", "dirty-concrete", [0, .9, 0], [15.8, 1.8, .34]),
-            *[part(f"sign-upright-{i}", "oxidized-steel", [-6.6+i*3.3, 2.0, .24], [.16, 2.4, .16]) for i in range(5)],
+            *[part(f"sign-upright-{i}", "oxidized-steel", [x, 2.0, .24], [.16, 2.4, .16])
+              for i, x in enumerate((-6.6, -4.2, 4.2, 6.6))],
             *[part(f"sign-crossbar-{i}", "oxidized-steel", [0, 3.15+i*.55, .24], [14.2, .12, .14]) for i in range(2)],
             part("roof-parapet", "concrete", [0, .18, -.35], [17.0, .36, 1.2]),
-            *pixel_text("ПОЛІССЯ", "faded-cream", [0, 3.18, .28], cell=.10, depth=.055),
+            *pixel_text("ГОТЕЛЬ ПОЛІССЯ", "faded-cream", [0, 3.18, .28], cell=.085, depth=.055),
         ],
     },
     "hotel-polissya-entry-canopy": {

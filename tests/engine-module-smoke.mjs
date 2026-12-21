@@ -64,6 +64,15 @@ for (const timestamp of [1, 17, 34, 50, 67, 84, 101]) pacedLoop.frame(timestamp)
 pacedLoop.stop();
 assert.equal(renderCount, 3, "30 Hz render pacing should render three times across the 100 ms sample");
 assert.equal(updateCount, 6, "render pacing must preserve the fixed 60 Hz simulation updates");
+let zeroTimestampRenderCount=0;
+const zeroTimestampLoop=new FixedLoop({hz:60,renderHz:30,update:()=>{},render:()=>zeroTimestampRenderCount++});
+zeroTimestampLoop.start();
+zeroTimestampLoop.frame(0);
+zeroTimestampLoop.frame(17);
+assert.equal(zeroTimestampRenderCount,1,"zero-based RAF timestamps must not bypass the 30 Hz render interval");
+zeroTimestampLoop.frame(34);
+assert.equal(zeroTimestampRenderCount,2,"zero-based RAF timestamps must resume rendering at the configured interval");
+zeroTimestampLoop.stop();
 const activeHtml = await readFile(new URL("../app/src/main/assets/index.html", import.meta.url), "utf8");
 const actionButtons = [...activeHtml.matchAll(/<button[^>]*data-action="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
 assert.equal(actionButtons.length, 10, "all ten touch actions must remain available");

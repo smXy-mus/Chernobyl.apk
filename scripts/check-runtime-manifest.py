@@ -186,11 +186,18 @@ def validate_polyhaven_physical_scale(url, metadata, document):
     scale = scale if isinstance(scale, list) else [scale] * 3
     if len(scale) != 3:
         raise SystemExit(f"Poly Haven GLB has invalid 3D scale: {url}")
-    dimensions = []
-    for axis in range(3):
-        lower = min(float(accessor["min"][axis]) for accessor in accessors)
-        upper = max(float(accessor["max"][axis]) for accessor in accessors)
-        dimensions.append((upper - lower) * float(scale[axis]))
+    lower_bounds = [
+        min(float(accessor["min"][axis]) for accessor in accessors)
+        for axis in range(3)
+    ]
+    upper_bounds = [
+        max(float(accessor["max"][axis]) for accessor in accessors)
+        for axis in range(3)
+    ]
+    dimensions = [
+        (upper_bounds[axis] - lower_bounds[axis]) * float(scale[axis])
+        for axis in range(3)
+    ]
     largest = max(dimensions)
     if not 0.30 <= largest <= 3.0:
         raise SystemExit(
@@ -201,10 +208,10 @@ def validate_polyhaven_physical_scale(url, metadata, document):
         position = metadata.get("position")
         if not isinstance(position, list) or len(position) != 3:
             raise SystemExit(f"Village roadside prop lacks a 3D position: {url}")
-        world_min_x = float(position[0]) + lower[0] * float(scale[0])
-        world_max_x = float(position[0]) + upper[0] * float(scale[0])
-        world_min_z = float(position[2]) + lower[2] * float(scale[2])
-        world_max_z = float(position[2]) + upper[2] * float(scale[2])
+        world_min_x = float(position[0]) + lower_bounds[0] * float(scale[0])
+        world_max_x = float(position[0]) + upper_bounds[0] * float(scale[0])
+        world_min_z = float(position[2]) + lower_bounds[2] * float(scale[2])
+        world_max_z = float(position[2]) + upper_bounds[2] * float(scale[2])
         lane = (-253.0, -247.0, 162.5, 307.5)
         overlaps_lane = (
             world_min_x < lane[1] and world_max_x > lane[0] and

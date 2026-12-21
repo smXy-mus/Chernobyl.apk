@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Latest fully validated code revision:** `aba4b96584d064f3cd63b9eeccf734b0948c615b` (2026-12-21). Asset Validation run `50884935809` passed, including the 21/21 Poly Haven import audit and browser tests. Android build run `50884935680` passed: Debug and Release APKs built and uploaded; Windows setup validation passed. The Android run also published `chernobyl-asset-audit` (61,897 bytes) containing the generated inventory and manifests. The 12-column catalog-vs-manifest checker passed in Android CI. New hardening fixes the Markdown table separator and moves the catalog audit into Asset Validation CI (`8a5e7588d628478967625d69421441aa3f45f183`, `7a384f9001fe81a82e8d080470c44e22582d048f`, `902f5f1c1da468d14fb26aeca23a5800603bc46b`); these newer runs are pending.
+**Latest fully validated code revision:** `dfa44c2febbeaa82def610aee60a6ab9f089b7d5` (2026-12-21). Asset Validation run `50891007221` passed all source/manifest checks, JavaScript checks and browser integration tests. Android build run `50891007431` passed Windows setup validation, engine/quest/browser tests, all 21 pinned Poly Haven model downloads/import checks, ambientCG texture conversion, manifest/catalog validation, and Debug + Release APK builds. The run published `chernobyl-android-apks` (244,485,084 bytes) and `chernobyl-asset-audit` (62,423 bytes). The 13-column catalog checker and exact upstream URL fields passed on this revision.
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`

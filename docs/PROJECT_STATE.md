@@ -34,8 +34,8 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 
 ## Asset audit pipeline
 
-- Android CI generates the 12-column exact asset catalog from the packaged manifest, validates that every bundled URL appears exactly once with exact byte size and SHA-256, and uploads the catalog plus runtime/source manifests and generated app manifest as the `chernobyl-asset-audit` artifact.
-- The catalog checker is `scripts/check-asset-catalog.py`; it validates all 13 columns against the generated manifest, including exact sizes, SHA-256, upstream revision/MD5/variant and direct source-file URLs. `scripts/build-asset-manifest.py` maps converted ambientCG textures back to their exact source archive URLs; Poly Haven source URLs come from the pinned importer. The initial catalog check passed in Android CI; the expanded direct-URL comparison is pending its first CI pass.
+- Android CI generates the 13-column exact asset catalog from the packaged manifest, validates that every bundled URL appears exactly once with exact byte size and SHA-256, and uploads the catalog plus runtime/source manifests and generated app manifest as the `chernobyl-asset-audit` artifact.
+- The catalog checker is `scripts/check-asset-catalog.py`; it validates all 13 columns against the generated manifest, including exact sizes, SHA-256, upstream revision/MD5/variant and direct source-file URLs. `scripts/build-asset-manifest.py` maps converted ambientCG textures back to their exact source archive URLs; Poly Haven source URLs come from the pinned importer. The full 13-column comparison passed in Asset Validation and Android Build run `50891007221` / `50891007431` on `dfa44c2`. A follow-up check now independently cross-checks each ambientCG file URL against `asset-sources.json` and checks Poly Haven source revision/MD5 fields; that additional gate is pending CI.
 
 ## Confirmed strengths
 
@@ -71,8 +71,8 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 
 ## CI at audit time
 
-- Asset validation: run `50882087947` completed successfully on `5d2b202599e4a6596ecdc81a0d45161df91bc7a1`; all manifest/source checks, JavaScript checks and browser integration scenarios passed, including in-flight shared-zone release, reinitialization and offline relaunch.
-- Android APK build: run `50881828936` completed its Debug and Release APK build and uploaded artifact `chernobyl-android-apks` (244,484,710 bytes) on `c38b8f22e48e91c1741dc508ec80a94c1edb68cf`. The Android build for `5d2b202` is still running; the current source-lock commit `308431d` has new CI runs pending.
+- Asset validation: run `50891007221` completed successfully on `dfa44c2febbeaa82def610aee60a6ab9f089b7d5`; 13-column catalog/source URL validation, all manifest/source checks, JavaScript checks and browser integration scenarios passed.
+- Android APK build: run `50891007431` completed Debug and Release APK builds on `dfa44c2febbeaa82def610aee60a6ab9f089b7d5` and uploaded `chernobyl-android-apks` (244,485,084 bytes) plus `chernobyl-asset-audit` (62,423 bytes).
 - The committed static catalog reports 197 files (107 embedded glTF, 15 committed Poly Haven GLB, 66 KTX2 maps and 9 OGG ambience files). CI downloads six additional Poly Haven GLBs, so its APK contains 203 catalogued asset files. All 21 selected Poly Haven models are mandatory and now have immutable `files_hash` source-revision pins; the import audit also checks GLB headers, CC0 provenance, source-file MD5/URL/variant and reviewed placement.
 - Physical Android performance/compatibility acceptance has not been run.
 - No physical Android benchmark is claimed.

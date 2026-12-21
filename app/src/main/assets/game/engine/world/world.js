@@ -1339,7 +1339,7 @@ export class World {
             texture.repeat.set(Number(asset.repeat[0])||1,Number(asset.repeat[1])||1);
           }
           texture.needsUpdate=true;
-          zone.textures.push({texture,target:asset.target||"",targets:Array.isArray(asset.targets)?asset.targets:[],slot:asset.slot||"map"});zone.textureIds.push(selectedId);this.textureCache.set(selectedId,texture);
+          zone.textures.push({texture,target:asset.target||"",targets:Array.isArray(asset.targets)?asset.targets:[],targetsByZone:asset.targetsByZone&&typeof asset.targetsByZone==="object"?asset.targetsByZone:null,slot:asset.slot||"map"});zone.textureIds.push(selectedId);this.textureCache.set(selectedId,texture);
         }
         if(asset.type==="hdri"){
           try{

@@ -141,7 +141,59 @@ require(all(name in MODULE.MATS for name in wheel_materials),
 # centres/radii; otherwise the models can pass validation but never stream in-game.
 import json
 runtime_data = json.loads((ROOT / "assets/manifest/runtime-assets.json").read_text(encoding="utf-8"))
+runtime_local_assets = runtime_data.get("localAssets", {})
+# Every generated environment GLTF must have runtime metadata matching the exact
+# generator transform. This catches stale positions that would otherwise pass
+# source-only geometry checks but place the packaged model somewhere else in-game.
+for asset_id, spec in ASSETS.items():
+    relative = f"models/environment/{asset_id}.gltf"
+    metadata = runtime_local_assets.get(relative)
+    require(isinstance(metadata, dict),
+            f"{asset_id}: missing runtime localAssets metadata for {relative}")
+    require(metadata.get("zone") == spec["zone"] and
+            metadata.get("target") == spec["target"],
+            f"{asset_id}: runtime zone/target differs from generator metadata")
+    expected_transform = PLACEMENTS[asset_id]
+    for transform_key in ("position", "rotation", "scale"):
+        expected = expected_transform.get(transform_key)
+        actual = metadata.get(transform_key)
+        if expected is None:
+            require(actual is None,
+                    f"{asset_id}: stale runtime {transform_key} remains after generator transform removal")
+            continue
+        require(isinstance(actual, (list, tuple)) and len(actual) == len(expected) and
+                all(near(float(a), float(e), 1e-4) for a, e in zip(actual, expected)),
+                f"{asset_id}: runtime {transform_key} {actual} differs from generator {expected}")
+
 runtime_zones = {item["id"]: item for item in runtime_data.get("zones", [])}
+# First-wave props are generated outside ASSETS, but their manifest transforms
+# are still applied by the same placement table and must not retain stale values.
+for asset_id, expected_transform in PLACEMENTS.items():
+    if asset_id in ASSETS:
+        continue
+    candidates = (
+        ROOT / "app/src/main/assets/models/props" / f"{asset_id}.gltf",
+        ROOT / "app/src/main/assets/models/environment" / f"{asset_id}.gltf",
+        ROOT / "app/src/main/assets/models/polyhaven" / f"{asset_id}.glb",
+    )
+    model_path = next((path for path in candidates if path.is_file()), None)
+    if model_path is None:
+        continue
+    relative = model_path.relative_to(ROOT / "app/src/main/assets").as_posix()
+    metadata = runtime_local_assets.get(relative)
+    require(isinstance(metadata, dict),
+            f"{asset_id}: missing runtime localAssets metadata for {relative}")
+    for transform_key in ("position", "rotation", "scale"):
+        expected = expected_transform.get(transform_key)
+        actual = metadata.get(transform_key)
+        if expected is None:
+            require(actual is None,
+                    f"{asset_id}: stale runtime {transform_key} remains after generator transform removal")
+            continue
+        require(isinstance(actual, (list, tuple)) and len(actual) == len(expected) and
+                all(near(float(a), float(e), 1e-4) for a, e in zip(actual, expected)),
+                f"{asset_id}: runtime {transform_key} {actual} differs from generator {expected}")
+
 for zone_id, (center, radius) in MODULE.ZONE_LAYOUT.items():
     require(zone_id in runtime_zones, f"{zone_id}: missing runtime streaming definition")
     definition = runtime_zones[zone_id]
@@ -316,12 +368,12 @@ village_asset_specs = {
                   "canopy-roof-right", "canopy-ridge-cap"},
     },
     "village-yard-gate": {
-        "position": (-238.0, 0.0, 228.0),
+        "position": (-313.0, 0.0, 202.0),
         "parts": {"post-left", "gate-left-frame", "gate-hinge-strap-0-0",
                   "gate-centre-latch", "gate-drop-bolt"},
     },
     "village-fence-gate": {
-        "position": (-244.0, 0.0, 236.0),
+        "position": (-259.0, 0.0, 202.0),
         "parts": {"post-left", "board-0", "cross-brace",
                   "hinge-upper-strap", "gate-latch-pin"},
     },
@@ -615,6 +667,10 @@ require(sum(name.startswith("gate-hinge-strap-") for name in yard_gate_parts) ==
 require({"hinge-upper-strap", "hinge-lower-strap", "gate-latch-loop", "gate-latch-pin"}
         <= set(fence_gate_parts),
         "timber garden gate is missing its hinge or latch detail")
+for asset_id in ("village-yard-gate", "village-fence-gate"):
+    rotation = PLACEMENTS[asset_id].get("rotation", (0.0, 0.0, 0.0))
+    require(len(rotation) == 3 and near(float(rotation[1]), math.pi / 2.0, 1e-4),
+            f"{asset_id}: gate must rotate into its garden side-fence opening")
 
 woodpile_parts = ASSETS["village-woodpile"]["parts"]
 woodpile_logs = [part for part in woodpile_parts if part["name"].startswith("log-")
@@ -723,5 +779,75 @@ disjoint(village_footprints["village-well"], village_footprints["village-woodpil
          "village well and firewood stack overlap")
 disjoint(village_footprints["village-yard-gate"], village_footprints["village-fence-gate"],
          "two separate village gates overlap")
+# Both gates sit across the side boundaries of two real garden plots.
+# Their local X axes rotate onto world Z; the AABB thickness straddles the
+# fence line while the gate leaves occupy only the existing fence span.
+for asset_id, plot, boundary_x, half_z in (
+    ("village-yard-gate", (-313.0, -295.0, 193.5, 210.5), -313.0, 1.85),
+    ("village-fence-gate", (-277.0, -259.0, 193.5, 210.5), -259.0, 1.34),
+):
+    x, _, z = position(asset_id)
+    require(near(x, boundary_x, .01) and
+            z-half_z >= plot[2] and z+half_z <= plot[3],
+            f"{asset_id}: rotated gate does not fit its garden side-fence opening")
+
+
+require_position("plastic_monobloc_chair_01", (-255.0, 0.0, 238.0), .01)
+require_position("plastic_crate_01", (-244.0, 0.0, 242.0), .01)
+
+require_position("industrial-damaged-cabinet", (256.0, 0.0, -254.0), .01)
+cabinet_collider = ASSETS["industrial-damaged-cabinet"]["collider"]
+cabinet_position = position("industrial-damaged-cabinet")
+require(cabinet_position[0] + float(cabinet_collider["min"][0]) > 254.0,
+        "industrial damaged cabinet collider still intrudes into the 8 m yard road")
+
+# Validate every generator-declared AABB collider, not only the village subset.
+# This keeps all generated collision roots and their baked geometry in sync.
+for asset_id, spec in ASSETS.items():
+    collider = spec.get("collider")
+    if collider is None:
+        continue
+    require(isinstance(collider, dict) and collider.get("type") == "aabb" and
+            len(collider.get("min", [])) == 3 and len(collider.get("max", [])) == 3 and
+            all(float(collider["min"][axis]) < float(collider["max"][axis]) for axis in range(3)),
+            f"{asset_id}: invalid generated AABB collider definition")
+    gltf_path = ROOT / "app/src/main/assets/models/environment" / f"{asset_id}.gltf"
+    require(gltf_path.is_file(), f"{asset_id}: collider model file is missing")
+    gltf = json.loads(gltf_path.read_text(encoding="utf-8"))
+    root = next((node for node in gltf.get("nodes", [])
+                 if node.get("name") == f"{asset_id}-collision-root"), None)
+    require(root is not None, f"{asset_id}: collision root is missing from generated GLTF")
+    require(root.get("extras", {}).get("collider") == collider,
+            f"{asset_id}: generated GLTF collider differs from ASSETS")
+    children = root.get("children", [])
+    materials = {part["material"] for part in spec["parts"]}
+    expected_children = {
+        index for index, node in enumerate(gltf.get("nodes", []))
+        if node.get("name") in materials and "mesh" in node
+    }
+    require(len(expected_children) == len(materials) and
+            set(children) == expected_children,
+            f"{asset_id}: collision root does not parent every merged material mesh")
+    geometry_bounds = []
+    for child_index in children:
+        mesh_index = gltf["nodes"][child_index]["mesh"]
+        require(0 <= mesh_index < len(gltf.get("meshes", [])),
+                f"{asset_id}: collision child references an invalid mesh")
+        for primitive in gltf["meshes"][mesh_index].get("primitives", []):
+            accessor_index = primitive.get("attributes", {}).get("POSITION")
+            require(isinstance(accessor_index, int) and
+                    0 <= accessor_index < len(gltf.get("accessors", [])),
+                    f"{asset_id}: collision mesh lacks POSITION bounds")
+            accessor = gltf["accessors"][accessor_index]
+            require(len(accessor.get("min", [])) == 3 and len(accessor.get("max", [])) == 3,
+                    f"{asset_id}: collision mesh has malformed POSITION bounds")
+            geometry_bounds.append((accessor["min"], accessor["max"]))
+    require(bool(geometry_bounds), f"{asset_id}: collider has no mesh geometry")
+    for axis in range(3):
+        geometry_min = min(float(bounds[0][axis]) for bounds in geometry_bounds)
+        geometry_max = max(float(bounds[1][axis]) for bounds in geometry_bounds)
+        require(float(collider["min"][axis]) <= geometry_min + .015 and
+                float(collider["max"][axis]) >= geometry_max - .015,
+                f"{asset_id}: AABB does not enclose generated geometry on axis {axis}")
 
 print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

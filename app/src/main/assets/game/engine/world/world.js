@@ -187,11 +187,13 @@ export class World {
     const road=(name,w,d,x,z)=>{const m=addBox(this.scene,name,[w,.045,d],[x,-.015,z],roadMat,false);m.rotation.x=0;};
     road("lenin-avenue",12,184,0,-49);
     road("central-cross-street",126,10,0,-35);
-    road("residential-east-road",8,96,39,-77);
+    road("residential-east-road",8,94,55,-78);
     road("residential-west-road",8,92,-42,-78);
     addBox(this.scene,"square-paving",[76,.08,56],[0,-.015,-31],makeMaterial(0x555950),false);
     const sidewalk=(name,w,d,x,z)=>addBox(this.scene,name,[w,.16,d],[x,.045,z],sidewalkMat,false);
     sidewalk("west-sidewalk",2,184,-7.2,-49);sidewalk("east-sidewalk",2,184,7.2,-49);
+    sidewalk("residential-east-sidewalk-west",2,94,50,-78);
+    sidewalk("residential-east-sidewalk-east",2,94,60,-78);
     sidewalk("square-north-walk",76,2,0,-24);sidewalk("square-south-walk",76,2,0,-39);
     sidewalk("crosswalk-west",2,10,-15,-35);sidewalk("crosswalk-east",2,10,15,-35);
     // Faded lane markings are one instanced draw call.
@@ -454,9 +456,9 @@ export class World {
     this.scene.fog=new THREE.FogExp2(0x697267,0.0135);
     // Clear metadata for level select, map/debug overlays and future quest scripting.
     this.landmarks=[
-      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[31,0,-24]},
+      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[55,0,-24]},
       {id:"energetik",name:"Дворец культуры «Энергетик»",position:[26,0,-30]},
-      {id:"prometheus",name:"Кинотеатр «Прометей»",position:[59,0,-43]},
+      {id:"prometheus",name:"Кинотеатр «Прометей»",position:[75,0,-43]},
       {id:"fairground",name:"Парк аттракционов",position:[21,0,-48]},
       {id:"stadium",name:"Стадион «Авангард»",position:[57,0,-112]},
       {id:"hospital-126",name:"Городская больница №126",position:[74,0,-61]},
@@ -688,11 +690,32 @@ export class World {
       for(const sx of [-1,1])for(const sz of [-1,1])gardenFencePosts.push({x:x+sx*9,y:.43,z:gardenZ+sz*8.5});
       for(const y of [.3,.72]){
         gardenFenceBack.push({x,y,z:gardenZ+8.5});
-        for(const sx of [-1,1])gardenFenceSides.push({x:x+sx*9,y,z:gardenZ});
+        for(const sx of [-1,1]){
+          const sideX=x+sx*9;
+          // The west side of garden 0 and east side of garden 1 contain the
+          // two streamed gate models. Split both rails so the gate posts sit
+          // in a real opening instead of intersecting an unbroken fence.
+          const gateHalf=(i===0&&sx===-1)?1.85:(i===1&&sx===1)?1.34:0;
+          if(gateHalf){
+            const segmentLength=8.5-gateHalf,segmentOffset=(8.5+gateHalf)/2;
+            gardenFenceSides.push({x:sideX,y,z:gardenZ-segmentOffset,sz:segmentLength/17});
+            gardenFenceSides.push({x:sideX,y,z:gardenZ+segmentOffset,sz:segmentLength/17});
+          }else{
+            gardenFenceSides.push({x:sideX,y,z:gardenZ});
+          }
+        }
       }
       this.addCollider({type:"aabb",id:"village-garden-fence-back-"+i,min:[x-9,0,gardenZ+8.46],max:[x+9,.86,gardenZ+8.54]});
-      this.addCollider({type:"aabb",id:"village-garden-fence-left-"+i,min:[x-9.04,0,gardenZ-8.5],max:[x-8.96,.86,gardenZ+8.5]});
-      this.addCollider({type:"aabb",id:"village-garden-fence-right-"+i,min:[x+8.96,0,gardenZ-8.5],max:[x+9.04,.86,gardenZ+8.5]});
+      for(const sx of [-1,1]){
+        const sideX=x+sx*9;
+        const gateHalf=(i===0&&sx===-1)?1.85:(i===1&&sx===1)?1.34:0;
+        if(gateHalf){
+          this.addCollider({type:"aabb",id:"village-garden-fence-side-"+i+"-"+(sx===-1?"left":"right")+"-south",min:[sideX-.04,0,gardenZ-8.5],max:[sideX+.04,.86,gardenZ-gateHalf]});
+          this.addCollider({type:"aabb",id:"village-garden-fence-side-"+i+"-"+(sx===-1?"left":"right")+"-north",min:[sideX-.04,0,gardenZ+gateHalf],max:[sideX+.04,.86,gardenZ+8.5]});
+        }else{
+          this.addCollider({type:"aabb",id:"village-garden-fence-"+(sx===-1?"left":"right")+"-"+i,min:[sideX-.04,0,gardenZ-8.5],max:[sideX+.04,.86,gardenZ+8.5]});
+        }
+      }
     }
     instanceBatch("village-house-porches",new THREE.BoxGeometry(4,.16,2),concrete,porchItems);
     instanceBatch("village-garden-plots",new THREE.BoxGeometry(18,.035,17),makeMaterial(0x535748),gardenItems);

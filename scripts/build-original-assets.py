@@ -1673,7 +1673,8 @@ PLACEMENTS = {
 "park-fountain": {"position": [0.0, 0.0, -42.0]},
 "village-yard-shed-kit": {"position": [-306.0, 0.0, 202.0]},
 "village-well": {"position": [-270.0, 0.0, 250.0]},
-"village-yard-gate": {"position": [-238.0, 0.0, 228.0]},
+"village-yard-gate": {"position": [-313.0, 0.0, 202.0], "rotation": [0.0, math.pi / 2.0, 0.0]},
+"industrial-damaged-cabinet": {"position": [256.0, 0.0, -254.0]},
 "industrial-drum-stack": {"position": [274.0, 0.0, -258.0]},
 "industrial-valve-assembly": {"position": [242.0, 0.0, -238.0]},
 "railway-crossing-barrier": {"position": [232.0, 0.0, 264.0]},
@@ -1681,9 +1682,11 @@ PLACEMENTS = {
 "school-corridor-door": {"position": [5.0, 0.0, -372.0]},
 "apartment-balcony-railing": {"position": [22.0, 0.0, -382.0]},
 "drainage-concrete-steps": {"position": [-24.0, 0.0, 344.0]},
-"village-fence-gate": {"position": [-244.0, 0.0, 236.0]},
+"village-fence-gate": {"position": [-259.0, 0.0, 202.0], "rotation": [0.0, math.pi / 2.0, 0.0]},
 "village-woodpile": {"position": [-272.0, 0.0, 254.0]},
 "village-wash-tub": {"position": [-235.0, 0.0, 250.0]},
+"plastic_monobloc_chair_01": {"position": [-255.0, 0.0, 238.0], "scale": [1.02291, 1.02291, 1.02291]},
+"plastic_crate_01": {"position": [-244.0, 0.0, 242.0], "scale": [1.47057, 1.47057, 1.47057]},
 "woodland-utility-hut-facade-kit": {"position": [-278.0, 0.0, -232.0]},
 "woodland-stump-cluster": {"position": [-272.0, 0.0, -250.0]},
 "woodland-dead-shrub": {"position": [-232.0, 0.0, -258.0]},
@@ -2048,7 +2051,11 @@ def main():
         metadata.update({"required": False, "zone": spec["zone"], "target": spec["target"],
                          "license": "CC0-1.0", "author": "CHERNOBYL_FP project",
                          "source": "Original project-authored low-poly environment asset"})
-        metadata.update(PLACEMENTS.get(asset_id, {}))
+        # The generator placement table is authoritative. Remove stale transforms
+        # before applying it so a deleted rotation/scale cannot survive in runtime JSON.
+        for transform_key in ("position", "rotation", "scale"):
+            metadata.pop(transform_key, None)
+        metadata.update(PLACEMENTS[asset_id])
         if metadata != local.get(relative, {}):
             changed = True
         local[relative] = metadata
@@ -2059,12 +2066,16 @@ def main():
         candidates = [
             ROOT / "app/src/main/assets/models/props" / f"{asset_id}.gltf",
             MODEL_DIR / f"{asset_id}.gltf",
+            ROOT / "app/src/main/assets/models/polyhaven" / f"{asset_id}.glb",
         ]
         for model_path in candidates:
             if not model_path.is_file():
                 continue
             relative = model_path.relative_to(ROOT / "app/src/main/assets").as_posix()
             metadata = dict(local.get(relative, {}))
+            # Keep first-wave prop transforms just as authoritative as environment kits.
+            for transform_key in ("position", "rotation", "scale"):
+                metadata.pop(transform_key, None)
             metadata.update(transform)
             if metadata != local.get(relative, {}):
                 changed = True

@@ -166,6 +166,33 @@ for asset_id, spec in ASSETS.items():
                 f"{asset_id}: runtime {transform_key} {actual} differs from generator {expected}")
 
 runtime_zones = {item["id"]: item for item in runtime_data.get("zones", [])}
+# First-wave props are generated outside ASSETS, but their manifest transforms
+# are still applied by the same placement table and must not retain stale values.
+for asset_id, expected_transform in PLACEMENTS.items():
+    if asset_id in ASSETS:
+        continue
+    candidates = (
+        ROOT / "app/src/main/assets/models/props" / f"{asset_id}.gltf",
+        ROOT / "app/src/main/assets/models/environment" / f"{asset_id}.gltf",
+    )
+    model_path = next((path for path in candidates if path.is_file()), None)
+    if model_path is None:
+        continue
+    relative = model_path.relative_to(ROOT / "app/src/main/assets").as_posix()
+    metadata = runtime_local_assets.get(relative)
+    require(isinstance(metadata, dict),
+            f"{asset_id}: missing runtime localAssets metadata for {relative}")
+    for transform_key in ("position", "rotation", "scale"):
+        expected = expected_transform.get(transform_key)
+        actual = metadata.get(transform_key)
+        if expected is None:
+            require(actual is None,
+                    f"{asset_id}: stale runtime {transform_key} remains after generator transform removal")
+            continue
+        require(isinstance(actual, (list, tuple)) and len(actual) == len(expected) and
+                all(near(float(a), float(e), 1e-4) for a, e in zip(actual, expected)),
+                f"{asset_id}: runtime {transform_key} {actual} differs from generator {expected}")
+
 for zone_id, (center, radius) in MODULE.ZONE_LAYOUT.items():
     require(zone_id in runtime_zones, f"{zone_id}: missing runtime streaming definition")
     definition = runtime_zones[zone_id]

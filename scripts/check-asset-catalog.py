@@ -10,7 +10,7 @@ MANIFEST = ROOT / "assets/manifest.js"
 EXPECTED_HEADER = [
     "Exact filename", "Format", "Exact bytes", "SHA-256", "Zone(s)",
     "Placements", "License", "Creator", "Source revision",
-    "Source file MD5", "Source variant", "Purpose / source",
+    "Source file MD5", "Source variant", "Source file URL", "Purpose / source",
 ]
 
 
@@ -70,7 +70,7 @@ for index, row in enumerate(rows, start=1):
     if len(row) != len(EXPECTED_HEADER):
         errors.append(f"row {index}: expected 12 columns, got {len(row)}")
         continue
-    filename, fmt, size, digest, zones, placements, license_name, creator, revision, source_md5, variant, purpose = row
+    filename, fmt, size, digest, zones, placements, license_name, creator, revision, source_md5, variant, source_file_url, purpose = row
     if not filename or filename in seen:
         errors.append(f"row {index}: empty or duplicate filename {filename!r}")
     seen.add(filename)
@@ -96,6 +96,7 @@ for index, row in enumerate(rows, start=1):
         item.get("sourceRevision", "—"),
         item.get("sourceFileMD5", "—"),
         item.get("sourceVariantPath", "—"),
+        item.get("sourceFileURL", "—"),
         expected_purpose,
     ]
     for column, (actual, wanted) in enumerate(zip(row, expected_row), start=1):

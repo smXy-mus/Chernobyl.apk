@@ -162,13 +162,13 @@ No third-party music is selected or bundled. The initial game build uses procedu
 
 ## Count and budget
 
-- 37 CC0 ambientCG texture source packs (source ZIPs; not runtime KTX2 files).
+- 41 CC0 ambientCG texture source candidates; 22 packs are converted to 66 shipped KTX2 maps, while 19 remain unshipped candidates.
 - 5 Poly Haven model source candidates; oversized scans are reference-only and must be converted to optimized derivatives.
-- 5 individually verified CC0 audio source candidates; not yet converted or bundled.
+- 5 individually verified CC0 audio source candidates; not yet converted or bundled. The APK separately contains nine original synthesized OGG ambience loops; none of the five field recordings below is currently shipped.
 - 2 Poly Haven CC0 HDRI/sky candidates; exact 1K file size and checksum still need to be recorded before bundling.
 - 0 music files selected or shipped; the runtime uses procedural ambience only.
 
-There are 49 catalogued source candidates across textures, models, audio and sky. This is a source manifest, not a claim that the files are all downloaded or integrated. The runtime APK currently contains five original low-poly GLTF props.
+There are 53 catalogued source candidates across textures, models, audio and sky. This is a source manifest, not a claim that the candidates are all downloaded or integrated. The generated offline runtime catalog currently contains 197 packaged files: 122 models (107 GLTF and 15 GLB), nine original mono OGG ambience loops, and 66 KTX2 maps, totaling 107.03 MiB. The 19 unshipped texture candidates, five audio recordings, two HDRI candidates and zero music tracks remain explicit gaps or optional candidates; they must not be counted as shipped assets.
 
 ### Final shipped asset budget: 1 GiB (1024 MiB) maximum
 

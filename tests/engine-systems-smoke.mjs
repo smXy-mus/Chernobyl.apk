@@ -86,6 +86,27 @@ for (const [landmarkId, expectedPosition] of [
   assert.deepEqual(landmark.position, expectedPosition,
                    landmarkId+" marker must match its actual building anchor");
 }
+const reactorLandmark = world.landmarks.find(item => item.id === "chernobyl-npp-unit-4");
+assert.ok(reactorLandmark, "Unit 4 skyline landmark marker is missing");
+assert.deepEqual(reactorLandmark.position, [670,0,740],
+                 "Unit 4 must remain southeast of Pripyat as a distant skyline reference");
+assert.deepEqual(world.powerPlant.position.toArray(), [670,0,740],
+                 "New Safe Confinement must share the distant Unit 4 landmark position");
+const reactorMaterials = [];
+world.powerPlant.traverse(node => {
+  if (!node.isMesh) return;
+  for (const material of (Array.isArray(node.material) ? node.material : [node.material])) {
+    if (material) reactorMaterials.push(material);
+  }
+});
+assert.ok(reactorMaterials.length>0, "distant Unit 4 silhouette must contain visible meshes");
+assert.ok(reactorMaterials.every(material => material.fog===false),
+          "distant Unit 4 materials must remain exempt from city fog");
+const engineSource = await readFile(
+  new URL("../app/src/main/assets/game/engine/index.js", import.meta.url), "utf8"
+);
+assert.match(engineSource, /PerspectiveCamera\(this\.settings\.fov,1,\.08,1500\)/,
+             "camera far plane must retain the 1,500 m range needed to see Unit 4");
 const westGardenGateFence = world.colliders
   .filter(collider => collider.id.startsWith("village-garden-fence-side-0-left-"))
   .sort((a,b)=>a.min[2]-b.min[2]);

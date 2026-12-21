@@ -35,7 +35,7 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 ## Asset audit pipeline
 
 - Android CI generates the 12-column exact asset catalog from the packaged manifest, validates that every bundled URL appears exactly once with exact byte size and SHA-256, and uploads the catalog plus runtime/source manifests and generated app manifest as the `chernobyl-asset-audit` artifact.
-- The catalog checker is `scripts/check-asset-catalog.py`; it validates schema, row uniqueness, file count, exact sizes and SHA-256 formatting. Its first CI run is pending and must pass before this check is treated as verified.
+- The catalog checker is `scripts/check-asset-catalog.py`; it validates all 13 columns against the generated manifest, including exact sizes, SHA-256, upstream revision/MD5/variant and direct source-file URLs. `scripts/build-asset-manifest.py` maps converted ambientCG textures back to their exact source archive URLs; Poly Haven source URLs come from the pinned importer. The initial catalog check passed in Android CI; the expanded direct-URL comparison is pending its first CI pass.
 
 ## Confirmed strengths
 

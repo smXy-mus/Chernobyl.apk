@@ -32,7 +32,7 @@ export class Player {
     const staminaDt=Math.max(0,Math.min(.1,dt));
     if(wantsSprint){this.stamina=Math.max(0,this.stamina-this.staminaDrain*staminaDt);}else{this.stamina=Math.min(this.maxStamina,this.stamina+this.staminaRecovery*staminaDt);}
     this.sprinting=wantsSprint&&this.stamina>0;
-    const movementScale=this.crouched?.55:(this.aiming?.78:1);const speed=(this.sprinting?this.sprintSpeed:this.speed)*movementScale;
+    const movementScale=this.crouched ? 0.55 : (this.aiming ? 0.78 : 1);const speed=(this.sprinting?this.sprintSpeed:this.speed)*movementScale;
     NEXT.copy(this.position);NEXT.x=this.position.x+MOVE.x*speed*dt;if(!world.collides(NEXT,this.radius,this.height))this.position.x=NEXT.x;NEXT.copy(this.position);NEXT.z=this.position.z+MOVE.z*speed*dt;if(!world.collides(NEXT,this.radius,this.height))this.position.z=NEXT.z;
     this.grounded=false;
     this.velocity.y-=this.gravity*dt;this.position.y+=this.velocity.y*dt;

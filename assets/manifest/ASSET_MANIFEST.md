@@ -119,9 +119,12 @@ The wider source manifest contains 37 planned 1K-JPG archive candidates. Thirtee
 
 The 37 source archives total approximately **250 MB** (rounded from page-listed archive sizes; downloading the complete shortlist reaches the project's hard source-staging ceiling) before extraction. Download only selected variants; do not keep both 1K and 2K tiers in the APK. The pack pages identify PBR maps; map filenames inside each ZIP must be read from the archive rather than guessed.
 
-## CI-validated Poly Haven models — not yet committed to the APK
+## CI-downloaded Poly Haven models — absent from main tree, included in CI APK
 
-The asset-validation and Android APK workflows download these six additional CC0 models from pinned Poly Haven source revisions, verify the selected source-file MD5, validate each embedded GLB and include them in the generated APK asset manifest. They are **not committed to the current main Git tree or the static 197-file catalog**, but the CI-built APK includes them after the download step. The downloader now treats all 21 selected Poly Haven models as required: any missing or invalid model fails the package pipeline.
+The asset-validation and Android APK workflows download these six additional CC0 models from pinned Poly Haven source revisions, verify the selected source-file MD5, validate each embedded GLB and include them in the generated APK asset manifest. They are **not committed to the current main Git tree or the static 197-file catalog**, but the CI-built APK includes them after the download step. The downloader treats all 21 selected Poly Haven models as required: any missing or invalid model fails the package pipeline.
+
+**Source revision pin audit (2026-12-21):** the importer currently enforces Poly Haven `files_hash` pins for 6 of its 21 model IDs (`industrial_storage_cart`, `portable_generator`, `plastic_crate_02`, `wooden_ladder`, `tool_cart`, `metal_office_desk`). The other 15 committed GLBs have exact packaged-file hashes in the static catalog, but their importer entries do not enforce an upstream `files_hash`; CI checks the downloaded file against the live API MD5 for that run. Those 15 can therefore change if Poly Haven replaces an upstream file. Do not describe all 21 upstream revisions as pinned until the remaining 15 have immutable source pins.
+
 
 | Runtime filename | Exact source page | Downloaded GLB bytes | License / creator | Intended use | Pinned Poly Haven files_hash |
 |---|---|---:|---|---|---|

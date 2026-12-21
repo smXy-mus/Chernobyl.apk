@@ -402,9 +402,13 @@ solid_prop_specs = {
         "zone": "zone-start", "position": (4.0, 0.0, -24.0),
         "parts": {"barrier-body", "base-foot", "reflector-left", "reflector-right"},
     },
-    "soviet-road-sign": {
-        "zone": "zone-start", "position": (-8.0, 0.0, -28.0),
-        "parts": {"sign-post", "sign-panel", "sign-face", "post-foot"},
+    "industrial-damaged-cabinet": {
+        "zone": "zone-industrial", "position": (248.0, 0.0, -254.0),
+        "parts": {"cabinet-body", "front-panel", "side-panel", "base", "warning-plate"},
+    },
+    "industrial-concrete-pipe": {
+        "zone": "zone-industrial", "position": (278.0, 0.0, -246.0),
+        "parts": {"pipe-shell", "inner-dark", "rim"},
     },
     "water-pump-unit": {
         "zone": "zone-woodland", "position": (-256.0, 0.0, -246.0),
@@ -419,11 +423,6 @@ solid_prop_specs = {
     "park-trash-bin": {
         "zone": "zone-start", "position": (15.0, 0.0, -9.0),
         "parts": {"bin-body", "bin-rim", "bin-lid", "leg-a", "leg-b", "leg-c", "leg-d"},
-    },
-    "utility-pole": {
-        "zone": "zone-woodland", "position": (-270.0, 0.0, -230.0),
-        "parts": {"pole", "crossarm", "insulator-left", "insulator-mid-left",
-                  "insulator-mid-right", "insulator-right", "base"},
     },
     "industrial-cable-reel": {
         "zone": "zone-industrial", "position": (264.0, 0.0, -260.0),

@@ -21,7 +21,7 @@ function readSettings(){
   const number=(value,fallback,min,max)=>{const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;};
   return {
     quality:["low","medium","high"].includes(stored.quality)?stored.quality:"low",
-    fov:number(stored.fov,80,75,85),cameraHeight:number(stored.cameraHeight,1.7,1.65,1.75),
+    fov:number(stored.fov,72,65,85),cameraHeight:number(stored.cameraHeight,1.7,1.65,1.75),
     sensitivity:number(stored.sensitivity,1,.3,2.5),invertY:stored.invertY===true,
     reduceMotion:stored.reduceMotion===true,showPerformance:stored.showPerformance===true,
     viewModelEnabled:stored.viewModelEnabled!==false,viewModelScale:number(stored.viewModelScale,.9,.75,1.2),

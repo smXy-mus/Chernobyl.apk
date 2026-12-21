@@ -48,15 +48,14 @@ These boundaries are implemented across the game modules under `app/src/main/ass
 
 The target is 20–30 FPS in ordinary scenes and 15–25 FPS in demanding scenes, not a guaranteed frame rate.
 
-- Start at 640×360 internal resolution; allow 480×270 for low mode.
-- Medium 720×405 and High 960×540 are optional and should be enabled only after on-device profiling.
-- No MSAA; no expensive screen-space effects in the baseline.
-- Avoid full-screen transparent layers and stacked particle effects.
+- Low and Medium target 1280×720 internal resolution; High targets 1920×1080. The saved pixel-ratio scale and devicePixelRatio are clamped by preset dimensions and pixel budget. Exact 1080p is 2,073,600 pixels; the strict 2.0 M cap conflict is tracked in docs/DECISIONS.md.
+- Low disables dynamic shadows and antialiasing. Medium uses one 1024 PCFSoft directional shadow map; High uses the same 1024 map plus one grade/vignette/grain fullscreen pass and antialiasing.
+- No bloom or SSAO; avoid stacked full-screen transparent layers and particle effects.
 - Use fog to hide distant geometry and reduce visible scene complexity.
 - Merge static geometry by material/area; keep draw calls low.
-- Use baked lighting or vertex colors for static environments. Avoid real-time shadow maps on the baseline device.
+- Use sourced PBR materials, baked/contact AO where appropriate, and emissive cues; do not replace primary pack assets with procedural stand-ins.
 - Prefer small material count, texture atlases, compressed textures where supported, and low-poly collision meshes.
-- Limit dynamic lights to a small number; use ambient light plus baked/emissive cues.
+- Limit dynamic lights to one shadow-casting directional light and a small number of non-shadow local lights.
 - Cap rendering to roughly 30 FPS initially; lower quality if sustained frame time exceeds budget.
 
 Fragment shading and draw calls are treated as the primary performance risks. Asset disk size is not the first optimization target. Runtime memory goal is 350–450 MB maximum, including WebView overhead; it must be measured on the device.

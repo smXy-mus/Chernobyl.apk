@@ -59,11 +59,12 @@ jobs:
 
       - name: Download verified Poly Haven CC0 environment models
         run: |
-          python3 -m py_compile scripts/download-polyhaven-models.py scripts/check-polyhaven-imports.py scripts/check-woodland-model-placements.py scripts/check-industrial-model-placements.py
+          python3 -m py_compile scripts/download-polyhaven-models.py scripts/check-polyhaven-imports.py scripts/check-woodland-model-placements.py scripts/check-industrial-model-placements.py scripts/check-village-model-placements.py
           python3 scripts/download-polyhaven-models.py
           python3 scripts/check-polyhaven-imports.py
           python3 scripts/check-woodland-model-placements.py
           python3 scripts/check-industrial-model-placements.py
+          python3 scripts/check-village-model-placements.py
 
       - name: Cache validated ambientCG source archives
         uses: actions/cache@v4

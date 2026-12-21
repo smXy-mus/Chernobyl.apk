@@ -189,6 +189,8 @@ Install:
 
 ## Portable PC build (Windows)
 
+For the full step-by-step guide, see [docs/WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md). It covers ZIP download, PowerShell setup, first build, APK installation, repeat builds and troubleshooting.
+
 The portable build keeps the complete toolchain and its caches inside the project folder. Nothing is installed system-wide. Download the repository as a ZIP from GitHub and extract it to a folder such as `CHERNOBYL_BUILD`, then open PowerShell in that folder:
 
 ```powershell

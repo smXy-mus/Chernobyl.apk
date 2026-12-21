@@ -110,9 +110,14 @@ assert.equal(world.removeCollider(gridProbeSphere),true,"grid probe sphere remov
 assert.equal(world.getCollisionCandidates(8,-8).includes(gridProbeAabb),false,"removed AABB remained in the collision grid");
 assert.equal(world.getCollisionCandidates(-8,8).includes(gridProbeSphere),false,"removed sphere remained in the collision grid");
 console.log("Collision-grid completeness and boundary probes: PASS");
-world.updateShadowCamera(new THREE.Vector3(2,3,4),new THREE.Vector3(0,0,-1));
+const shadowFocus=new THREE.Vector3(2,3,4),shadowDirection=new THREE.Vector3(0,0,-1);
+assert.equal(world.updateShadowCamera(shadowFocus,shadowDirection),true,"initial shadow camera placement must request a fresh shadow map");
 assert.equal(shadowRenderer.shadowMap.needsUpdate,true,"moving the throttled shadow camera must request a fresh shadow map");
 shadowRenderer.shadowMap.needsUpdate=false;
+assert.equal(world.updateShadowCamera(shadowFocus,shadowDirection),false,"stationary shadow camera must not request another shadow-map render");
+assert.equal(shadowRenderer.shadowMap.needsUpdate,false,"stationary shadow camera dirtied the shadow map");
+assert.equal(world.updateShadowCamera(new THREE.Vector3(2.5,3,4),shadowDirection),true,"shadow camera must refresh after meaningful player movement");
+assert.equal(shadowRenderer.shadowMap.needsUpdate,true,"moved shadow camera did not request a fresh shadow map");
 const lodProbe=new THREE.Group();
 lodProbe.position.set(0,0,0);
 lodProbe.userData.level=0;

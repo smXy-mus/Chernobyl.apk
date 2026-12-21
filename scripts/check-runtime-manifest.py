@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app/src/main/assets"
 LIMIT = 1024 * 1024 * 1024
+MAX_MODEL_TRIANGLES = 16000
 COMPONENTS = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
 TYPE_WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 4, "MAT3": 9, "MAT4": 16}
 
@@ -300,12 +301,22 @@ def main():
             if item.get("type") == "model":
                 document = json.loads(path.read_text(encoding="utf-8"))
                 stats = gltf_complexity(document)
+                if stats["triangles"] > MAX_MODEL_TRIANGLES:
+                    raise SystemExit(
+                        f"Model exceeds mobile triangle budget: {item['id']} "
+                        f"has {stats['triangles']:,} triangles; limit {MAX_MODEL_TRIANGLES:,}"
+                    )
                 model_complexity.append((item["id"], stats))
         elif item.get("format") == "glb":
             node_count, document = validate_glb(path)
             print(f"Validated GLB: {item['id']} ({node_count} nodes; embedded resources only)")
             if item.get("type") == "model":
                 stats = gltf_complexity(document)
+                if stats["triangles"] > MAX_MODEL_TRIANGLES:
+                    raise SystemExit(
+                        f"Model exceeds mobile triangle budget: {item['id']} "
+                        f"has {stats['triangles']:,} triangles; limit {MAX_MODEL_TRIANGLES:,}"
+                    )
                 model_complexity.append((item["id"], stats))
     model_stats_by_id = {
         asset_id: stats for asset_id, stats in model_complexity

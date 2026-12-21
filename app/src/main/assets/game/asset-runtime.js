@@ -267,14 +267,23 @@
   function disposeObject3D(root) {
     if (!root || typeof root.traverse !== "function") return;
     if (root.parent) root.parent.remove(root);
+    var geometries = new Set(), materialsSeen = new Set(), textures = new Set();
     root.traverse(function (node) {
-      if (node.geometry && typeof node.geometry.dispose === "function") node.geometry.dispose();
+      var geometry = node.geometry;
+      if (geometry && !geometries.has(geometry)) {
+        geometries.add(geometry);
+        if (typeof geometry.dispose === "function") geometry.dispose();
+      }
       var materials = node.material ? (Array.isArray(node.material) ? node.material : [node.material]) : [];
       materials.forEach(function (material) {
-        if (!material) return;
+        if (!material || materialsSeen.has(material)) return;
+        materialsSeen.add(material);
         Object.keys(material).forEach(function (key) {
           var value = material[key];
-          if (value && value.isTexture && typeof value.dispose === "function") value.dispose();
+          if (value && value.isTexture && !textures.has(value)) {
+            textures.add(value);
+            if (typeof value.dispose === "function") value.dispose();
+          }
         });
         if (typeof material.dispose === "function") material.dispose();
       });

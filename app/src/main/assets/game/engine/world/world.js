@@ -604,7 +604,7 @@ export class World {
     instanceBatch("district-road-edge-lines-x",new THREE.BoxGeometry(1,.014,.08),lanePaint,xRoadEdges);
 
     // Roadside tree belts give the long inter-district connectors a readable scale
-    // transition. Two instanced batches keep the added vegetation to two draw calls.
+    // transition. Three instanced batches keep the added draw-call cost bounded.
     const connectorTreeTrunks=[],connectorTreeCrowns=[],connectorShrubs=[];
     const addTreeLine=(axis,fixed,from,to,count,offset)=>{
       for(let i=0;i<count;i++){

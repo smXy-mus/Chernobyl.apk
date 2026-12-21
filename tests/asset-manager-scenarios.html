@@ -116,10 +116,15 @@
       var sharedCached = await AssetManager.get("scenario-file");
       check(new TextDecoder().decode(sharedCached) === "asset-test-v1",
         "shared asset was evicted while another zone still referenced it.");
+      await AssetManager.preloadZone("zone-start");
       AssetManager.releaseZone("zone-woodland");
+      var reloadedCached = await AssetManager.get("scenario-file");
+      check(new TextDecoder().decode(reloadedCached) === "asset-test-v1",
+        "re-entering a zone did not reacquire its shared RAM asset reference.");
+      AssetManager.releaseZone("zone-start");
       var releasedMiss = false;
       try { await AssetManager.get("scenario-file"); } catch (e) { releasedMiss = e.code === "OFFLINE_MISS"; }
-      check(releasedMiss, "shared asset remained in RAM after its final zone released it.");
+      check(releasedMiss, "shared asset remained in RAM after its final active zone released it.");
       check(calls === 1, "shared-zone cache test made an unexpected network request.");
       out.textContent = "PASS: shared RAM asset survives the first zone release and is evicted after the final zone exits.";
       return;

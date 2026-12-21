@@ -485,6 +485,20 @@ crouchClearanceProbe.update(1/60,{moveX:0,moveY:0,crouch:false,sprint:false,aim:
 assert.equal(crouchClearanceProbe.crouched,false,"player did not stand after ceiling clearance became available");
 assert.equal(crouchClearanceProbe.height,1.7,"standing player height was not restored");
 crouchClearanceProbe.dispose();
+const jumpProbe=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});
+jumpProbe.update(1/60,{moveX:0,moveY:0,jumpPressed:true,crouch:false,sprint:false,aim:false},movementWorld);
+assert.equal(jumpProbe.grounded,false,"jump input did not leave the grounded state");
+assert.ok(jumpProbe.velocity.y>0,"jump did not apply upward velocity");
+for(let i=0;i<120;i++)jumpProbe.update(1/60,{moveX:0,moveY:0,crouch:false,sprint:false,aim:false},movementWorld);
+assert.equal(jumpProbe.grounded,true,"player did not land after a complete jump arc");
+assert.ok(Math.abs(jumpProbe.position.y)<1e-6,"player did not settle on the ground after landing");
+jumpProbe.dispose();
+const wallProbe=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});
+const wallWorld={collides:position=>position.x>.02,getGroundHeight:()=>0,getLandingHeight:()=>null};
+wallProbe.update(1/60,{moveX:1,moveY:0,crouch:false,sprint:false,aim:false},wallWorld);
+assert.equal(wallProbe.position.x,0,"horizontal collision allowed the player to move through a wall");
+wallProbe.dispose();
+
 
 movementProbe.loadState({position:[0,0,0],stamina:100});
 movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:true,aim:true},movementWorld);

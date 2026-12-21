@@ -448,7 +448,7 @@ require(shed_parts["shed-roof-left"]["material"] == "oxidized-steel" and
         "rural shed roof must have weathered sheet metal and a raised ridge cap")
 for seam in (shed_parts[f"shed-roof-seam-{i}"] for i in range(11)):
     x = float(seam["translation"][0])
-    expected_y = 2.72 + (1.12-abs(x))*.354 + .025
+    expected_y = 2.72 + (1.12-abs(x))*.354 + .12
     require(near(float(seam["translation"][1]), expected_y, .002),
             "rural shed roof seam does not follow the roof pitch")
 require("rain-gutter" in shed_parts and "rain-downpipe-elbow" in shed_parts and

@@ -72,7 +72,7 @@ def finite_vector(value, length: int, label: str) -> None:
     require(isinstance(value, list) and len(value) == length, label + " must be a vector of length " + str(length))
     require(all(isinstance(v, (int, float)) and math.isfinite(v) for v in value), label + " contains a non-finite coordinate")
 
-require(int(DATA.get("version", 0)) >= 57, "runtime manifest version must be at least 53")
+require(int(DATA.get("version", 0)) >= 58, "runtime manifest version must be at least 53")
 for path, expected_count in EXPECTED.items():
     metadata = LOCAL.get(path)
     require(isinstance(metadata, dict), path + " is missing local asset metadata")
@@ -161,14 +161,22 @@ def texture_targets(asset_id: str) -> set[str]:
     return scoped_targets | set(asset.get("targets", [])) | ({asset["target"]} if asset.get("target") else set())
 
 for asset in DATA.get("assets", []):
-    if asset.get("type") != "texture":
+    if asset.get("type") != "texture" or not asset.get("targetsByZone"):
         continue
     owners = {}
-    for zone_id, targets in asset.get("targetsByZone", {}).items():
+    scoped_targets = []
+    for zone_id, targets in asset["targetsByZone"].items():
         for target in targets:
             require(target not in owners or owners[target] == zone_id,
                     f"{asset['id']} assigns {target} to multiple streamed zones")
             owners[target] = zone_id
+            scoped_targets.append(target)
+    require(set(asset.get("targets", [])) == set(scoped_targets),
+            f"{asset['id']} flat target list must match its zone-scoped targets")
+    require(set(asset.get("zones", [])) == set(asset["targetsByZone"]),
+            f"{asset['id']} must only load in zones that use its targets")
+    require(asset.get("target") in set(scoped_targets),
+            f"{asset['id']} primary target must belong to a streamed zone")
 
 require({"dirty-concrete", "faded-cream"} <= texture_targets("surface-plaster001-color"),
         "plaster color map must cover the concrete and faded-cream facade materials")

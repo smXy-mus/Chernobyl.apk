@@ -42,7 +42,7 @@ function transformCollider(node,meta){
 export class World {
   constructor({scene,renderer,assetRuntime=window.AssetRuntime,manifest=window.ASSET_MANIFEST,quality={id:"low",farLod:68,particles:0.5,textureScale:0.5}}){
     this.scene=scene;this.renderer=renderer;this.runtime=assetRuntime;this.manifest=manifest||{zones:[]};this.quality=quality;this.defaultEnvironment=scene.environment;this.geometryCache=new Map();this.textureCache=new Map();this.zones=new Map();this.activeZone=null;this.zoneLoading=new Set();this.zoneStreamTimer=0;
-    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.queryStamp=0;this.lodObjects=[];this.lodGroups=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;this.lodUpdateTimer=0;this.lodUpdateInterval=.15;this.shadowUpdateTimer=0;this.shadowUpdateInterval=.05;
+    this.colliders=[];this.grid=new Map();this.gridSize=8;this.candidateBuffer=[];this.queryStamp=0;this.zoneRetryAttempts=new Map();this.zoneRetryAfter=new Map();this.lodObjects=[];this.lodGroups=[];this.pools=new Map();this.instanced=[];this.ramps=[];this.interactables=[];this.billboardMesh=null;this.billboardPositions=null;this.billboardDummy=new THREE.Object3D();this.billboardTimer=0;this.elapsed=0;this.lodUpdateTimer=0;this.lodUpdateInterval=.15;this.shadowUpdateTimer=0;this.shadowUpdateInterval=.05;
     this.ambient=new THREE.HemisphereLight(0x9ca99b,0x262b25,1.05);scene.add(this.ambient);
     this.sun=new THREE.DirectionalLight(0xc3c6b6,1.45);this.sun.castShadow=this.quality.id!=="low";this.sun.shadow.mapSize.set(1024,1024);this.sun.shadow.camera.near=1;this.sun.shadow.camera.far=48;this.sun.shadow.camera.left=-18;this.sun.shadow.camera.right=18;this.sun.shadow.camera.top=18;this.sun.shadow.camera.bottom=-18;this.sun.shadow.bias=-0.00025;scene.add(this.sun);scene.add(this.sun.target);
     this.scene.fog=new THREE.FogExp2(0x697267,0.022);
@@ -1177,7 +1177,7 @@ export class World {
       const current=this.zones.get(def.id);
       if(current&&current.loaded){
         if(distance<nearestLoadedDistance){nearestLoadedDistance=distance;nearestLoaded=def.id;}
-      }else if(!this.zoneLoading.has(def.id)&&distance<nearestMissingDistance){
+      }else if(!this.zoneLoading.has(def.id)&&this.elapsed>=(this.zoneRetryAfter.get(def.id)||0)&&distance<nearestMissingDistance){
         nearestMissingDistance=distance;nearestMissing=def.id;
       }
     }
@@ -1186,7 +1186,15 @@ export class World {
     // avoid simultaneous GLTF/KTX2 peaks on low-memory Android devices.
     if(nearestMissing&&this.zoneLoading.size===0){
       this.zoneLoading.add(nearestMissing);
-      this.loadZone(nearestMissing).catch(error=>console.warn("[World] streaming zone failed:",nearestMissing,error)).finally(()=>this.zoneLoading.delete(nearestMissing));
+      this.loadZone(nearestMissing).then(()=>{
+        this.zoneRetryAttempts.delete(nearestMissing);this.zoneRetryAfter.delete(nearestMissing);
+      }).catch(error=>{
+        const attempts=Math.min(6,(this.zoneRetryAttempts.get(nearestMissing)||0)+1);
+        const retryDelay=Math.min(30,1.5*Math.pow(2,attempts-1));
+        this.zoneRetryAttempts.set(nearestMissing,attempts);
+        this.zoneRetryAfter.set(nearestMissing,this.elapsed+retryDelay);
+        console.warn("[World] streaming zone failed; retry in "+retryDelay.toFixed(1)+"s:",nearestMissing,error);
+      }).finally(()=>this.zoneLoading.delete(nearestMissing));
     }
     for(const [id,zone] of this.zones){
       if(!zone.loaded||this.zoneLoading.has(id))continue;

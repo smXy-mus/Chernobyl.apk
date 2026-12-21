@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Latest fully validated code revision:** `c56d0429180061dbcea93ece3b7c62c8e472e1bb` (2026-12-21); Asset Validation run `50882964317` passed, including the 21/21 Poly Haven import audit and browser asset tests. Android build run `50882964121` completed successfully: Debug and Release APKs built and uploaded; Windows setup validation passed. The subsequent workflow-only change `65fc107f7c3e6550f8c83a4edd4c981ecfae02c9` adds a separate generated asset-audit artifact and is awaiting its own CI run.
+**Latest fully validated code revision:** `c56d0429180061dbcea93ece3b7c62c8e472e1bb` (2026-12-21); Asset Validation run `50882964317` passed, including the 21/21 Poly Haven import audit and browser asset tests. Android build run `50882964121` completed successfully: Debug and Release APKs built and uploaded; Windows setup validation passed. Subsequent CI hardening adds a generated asset-audit artifact (`65fc107f7c3e6550f8c83a4edd4c981ecfae02c9`) and a 12-column catalog-vs-manifest checker (`4566290ea6b3da3653bf56a22e5747a13b4959ef`, parser correction `1de79fa80c6b68959a25a7e9ba0e9aed9e33c2c4`, workflow integration `c697c49e2b013b3bb3d0e5c57ee7c0162163468d`). CI for the latest checker integration is pending; it is not yet marked verified.
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`
@@ -31,6 +31,11 @@ The main engine modules already exist; the work is an audit and conformance pass
 - Asset delivery: `app/src/main/assets/game/asset-manager.js`, `asset-runtime.js`, `app/src/main/assets/manifest.js`
 
 The repository contains 296 tracked files at the audited tree snapshot. The game already has a large world module and multiple runtime systems, but that is not equivalent to acceptance-complete implementation.
+
+## Asset audit pipeline
+
+- Android CI generates the 12-column exact asset catalog from the packaged manifest, validates that every bundled URL appears exactly once with exact byte size and SHA-256, and uploads the catalog plus runtime/source manifests and generated app manifest as the `chernobyl-asset-audit` artifact.
+- The catalog checker is `scripts/check-asset-catalog.py`; it validates schema, row uniqueness, file count, exact sizes and SHA-256 formatting. Its first CI run is pending and must pass before this check is treated as verified.
 
 ## Confirmed strengths
 

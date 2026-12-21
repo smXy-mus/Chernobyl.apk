@@ -1,5 +1,5 @@
 {
-  "version": 55,
+  "version": 56,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -50,7 +50,39 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Asphalt001"
+      "source": "https://ambientcg.com/view?id=Asphalt001",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue",
+          "north-west-connector",
+          "north-east-connector",
+          "south-west-connector",
+          "south-east-connector",
+          "far-north-avenue",
+          "far-south-avenue",
+          "west-cross-avenue",
+          "east-cross-avenue"
+        ],
+        "zone-industrial": [
+          "industrial-yard-main-road",
+          "industrial-yard-apron"
+        ],
+        "zone-woodland": [
+          "woodland-service-track"
+        ],
+        "zone-village": [
+          "village-main-lane",
+          "village-cross-lane"
+        ],
+        "zone-estate": [
+          "outer-estate-boulevard",
+          "outer-estate-east-street",
+          "outer-estate-west-street"
+        ],
+        "zone-railway": [
+          "railway-track-beds"
+        ]
+      }
     },
     {
       "id": "surface-asphalt001-normal",
@@ -101,7 +133,39 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Asphalt001"
+      "source": "https://ambientcg.com/view?id=Asphalt001",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue",
+          "north-west-connector",
+          "north-east-connector",
+          "south-west-connector",
+          "south-east-connector",
+          "far-north-avenue",
+          "far-south-avenue",
+          "west-cross-avenue",
+          "east-cross-avenue"
+        ],
+        "zone-industrial": [
+          "industrial-yard-main-road",
+          "industrial-yard-apron"
+        ],
+        "zone-woodland": [
+          "woodland-service-track"
+        ],
+        "zone-village": [
+          "village-main-lane",
+          "village-cross-lane"
+        ],
+        "zone-estate": [
+          "outer-estate-boulevard",
+          "outer-estate-east-street",
+          "outer-estate-west-street"
+        ],
+        "zone-railway": [
+          "railway-track-beds"
+        ]
+      }
     },
     {
       "id": "surface-asphalt001-roughness",
@@ -152,7 +216,39 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Asphalt001"
+      "source": "https://ambientcg.com/view?id=Asphalt001",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue",
+          "north-west-connector",
+          "north-east-connector",
+          "south-west-connector",
+          "south-east-connector",
+          "far-north-avenue",
+          "far-south-avenue",
+          "west-cross-avenue",
+          "east-cross-avenue"
+        ],
+        "zone-industrial": [
+          "industrial-yard-main-road",
+          "industrial-yard-apron"
+        ],
+        "zone-woodland": [
+          "woodland-service-track"
+        ],
+        "zone-village": [
+          "village-main-lane",
+          "village-cross-lane"
+        ],
+        "zone-estate": [
+          "outer-estate-boulevard",
+          "outer-estate-east-street",
+          "outer-estate-west-street"
+        ],
+        "zone-railway": [
+          "railway-track-beds"
+        ]
+      }
     },
     {
       "id": "surface-bricks097-color",
@@ -178,7 +274,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks097"
+      "source": "https://ambientcg.com/view?id=Bricks097",
+      "targetsByZone": {
+        "zone-start": [
+          "jupiter-factory-distant-block-shell"
+        ]
+      }
     },
     {
       "id": "surface-bricks097-normal",
@@ -204,7 +305,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks097"
+      "source": "https://ambientcg.com/view?id=Bricks097",
+      "targetsByZone": {
+        "zone-start": [
+          "jupiter-factory-distant-block-shell"
+        ]
+      }
     },
     {
       "id": "surface-bricks097-roughness",
@@ -230,7 +336,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks097"
+      "source": "https://ambientcg.com/view?id=Bricks097",
+      "targetsByZone": {
+        "zone-start": [
+          "jupiter-factory-distant-block-shell"
+        ]
+      }
     },
     {
       "id": "surface-bricks100-color",
@@ -278,7 +389,32 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks100"
+      "source": "https://ambientcg.com/view?id=Bricks100",
+      "targetsByZone": {
+        "zone-village": [
+          "village-house-0-shell",
+          "village-house-1-shell",
+          "village-house-2-shell",
+          "village-house-3-shell",
+          "village-house-4-shell",
+          "village-house-5-shell",
+          "village-house-6-shell",
+          "village-house-7-shell",
+          "village-house-8-shell",
+          "village-house-9-shell",
+          "village-house-10-shell",
+          "village-house-11-shell"
+        ],
+        "zone-industrial": [
+          "industrial-long-workshop-0-shell",
+          "industrial-long-workshop-1-shell",
+          "industrial-long-workshop-2-shell",
+          "industrial-long-workshop-3-shell"
+        ],
+        "zone-railway": [
+          "railway-depot-shell"
+        ]
+      }
     },
     {
       "id": "surface-bricks100-normal",
@@ -326,7 +462,32 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks100"
+      "source": "https://ambientcg.com/view?id=Bricks100",
+      "targetsByZone": {
+        "zone-village": [
+          "village-house-0-shell",
+          "village-house-1-shell",
+          "village-house-2-shell",
+          "village-house-3-shell",
+          "village-house-4-shell",
+          "village-house-5-shell",
+          "village-house-6-shell",
+          "village-house-7-shell",
+          "village-house-8-shell",
+          "village-house-9-shell",
+          "village-house-10-shell",
+          "village-house-11-shell"
+        ],
+        "zone-industrial": [
+          "industrial-long-workshop-0-shell",
+          "industrial-long-workshop-1-shell",
+          "industrial-long-workshop-2-shell",
+          "industrial-long-workshop-3-shell"
+        ],
+        "zone-railway": [
+          "railway-depot-shell"
+        ]
+      }
     },
     {
       "id": "surface-bricks100-roughness",
@@ -374,7 +535,32 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Bricks100"
+      "source": "https://ambientcg.com/view?id=Bricks100",
+      "targetsByZone": {
+        "zone-village": [
+          "village-house-0-shell",
+          "village-house-1-shell",
+          "village-house-2-shell",
+          "village-house-3-shell",
+          "village-house-4-shell",
+          "village-house-5-shell",
+          "village-house-6-shell",
+          "village-house-7-shell",
+          "village-house-8-shell",
+          "village-house-9-shell",
+          "village-house-10-shell",
+          "village-house-11-shell"
+        ],
+        "zone-industrial": [
+          "industrial-long-workshop-0-shell",
+          "industrial-long-workshop-1-shell",
+          "industrial-long-workshop-2-shell",
+          "industrial-long-workshop-3-shell"
+        ],
+        "zone-railway": [
+          "railway-depot-shell"
+        ]
+      }
     },
     {
       "id": "surface-concrete034-color",
@@ -405,7 +591,17 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete034"
+      "source": "https://ambientcg.com/view?id=Concrete034",
+      "targetsByZone": {
+        "zone-estate": [
+          "outer-estate-school-shell"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-warehouse-west-shell",
+          "yaniv-cargo-warehouse-east-shell",
+          "yaniv-cargo-port-gatehouse-shell"
+        ]
+      }
     },
     {
       "id": "surface-concrete034-normal",
@@ -436,7 +632,17 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete034"
+      "source": "https://ambientcg.com/view?id=Concrete034",
+      "targetsByZone": {
+        "zone-estate": [
+          "outer-estate-school-shell"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-warehouse-west-shell",
+          "yaniv-cargo-warehouse-east-shell",
+          "yaniv-cargo-port-gatehouse-shell"
+        ]
+      }
     },
     {
       "id": "surface-concrete034-roughness",
@@ -467,7 +673,17 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete034"
+      "source": "https://ambientcg.com/view?id=Concrete034",
+      "targetsByZone": {
+        "zone-estate": [
+          "outer-estate-school-shell"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-warehouse-west-shell",
+          "yaniv-cargo-warehouse-east-shell",
+          "yaniv-cargo-port-gatehouse-shell"
+        ]
+      }
     },
     {
       "id": "surface-concrete038-color",
@@ -495,7 +711,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete038"
+      "source": "https://ambientcg.com/view?id=Concrete038",
+      "targetsByZone": {
+        "zone-start": [
+          "concrete"
+        ]
+      }
     },
     {
       "id": "surface-concrete038-normal",
@@ -523,7 +744,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete038"
+      "source": "https://ambientcg.com/view?id=Concrete038",
+      "targetsByZone": {
+        "zone-start": [
+          "concrete"
+        ]
+      }
     },
     {
       "id": "surface-concrete038-roughness",
@@ -551,7 +777,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete038"
+      "source": "https://ambientcg.com/view?id=Concrete038",
+      "targetsByZone": {
+        "zone-start": [
+          "concrete"
+        ]
+      }
     },
     {
       "id": "surface-concrete041b-color",
@@ -582,7 +813,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete041B"
+      "source": "https://ambientcg.com/view?id=Concrete041B",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks",
+          "drainage-maintenance-bridges"
+        ],
+        "zone-railway": [
+          "railway-platform"
+        ]
+      }
     },
     {
       "id": "surface-concrete041b-normal",
@@ -613,7 +853,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete041B"
+      "source": "https://ambientcg.com/view?id=Concrete041B",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks",
+          "drainage-maintenance-bridges"
+        ],
+        "zone-railway": [
+          "railway-platform"
+        ]
+      }
     },
     {
       "id": "surface-concrete041b-roughness",
@@ -644,7 +893,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete041B"
+      "source": "https://ambientcg.com/view?id=Concrete041B",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks",
+          "drainage-maintenance-bridges"
+        ],
+        "zone-railway": [
+          "railway-platform"
+        ]
+      }
     },
     {
       "id": "surface-concrete043b-color",
@@ -663,7 +921,8 @@
         "zone-industrial",
         "zone-railway",
         "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "global"
       ],
       "target": "pripyat-ground",
       "targets": [
@@ -684,7 +943,22 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete043B"
+      "source": "https://ambientcg.com/view?id=Concrete043B",
+      "targetsByZone": {
+        "global": [
+          "pripyat-ground"
+        ],
+        "zone-industrial": [
+          "industrial-workshop-loading-docks",
+          "industrial-workshop-loading-ramps"
+        ],
+        "zone-village": [
+          "village-house-porches"
+        ],
+        "zone-estate": [
+          "outer-estate-playground-slide"
+        ]
+      }
     },
     {
       "id": "surface-concrete043b-normal",
@@ -703,7 +977,8 @@
         "zone-industrial",
         "zone-railway",
         "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "global"
       ],
       "target": "pripyat-ground",
       "targets": [
@@ -724,7 +999,22 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete043B"
+      "source": "https://ambientcg.com/view?id=Concrete043B",
+      "targetsByZone": {
+        "global": [
+          "pripyat-ground"
+        ],
+        "zone-industrial": [
+          "industrial-workshop-loading-docks",
+          "industrial-workshop-loading-ramps"
+        ],
+        "zone-village": [
+          "village-house-porches"
+        ],
+        "zone-estate": [
+          "outer-estate-playground-slide"
+        ]
+      }
     },
     {
       "id": "surface-concrete043b-roughness",
@@ -743,7 +1033,8 @@
         "zone-industrial",
         "zone-railway",
         "zone-drainage",
-        "zone-estate"
+        "zone-estate",
+        "global"
       ],
       "target": "pripyat-ground",
       "targets": [
@@ -764,7 +1055,22 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete043B"
+      "source": "https://ambientcg.com/view?id=Concrete043B",
+      "targetsByZone": {
+        "global": [
+          "pripyat-ground"
+        ],
+        "zone-industrial": [
+          "industrial-workshop-loading-docks",
+          "industrial-workshop-loading-ramps"
+        ],
+        "zone-village": [
+          "village-house-porches"
+        ],
+        "zone-estate": [
+          "outer-estate-playground-slide"
+        ]
+      }
     },
     {
       "id": "surface-concrete049-color",
@@ -790,7 +1096,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete049"
+      "source": "https://ambientcg.com/view?id=Concrete049",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue"
+        ]
+      }
     },
     {
       "id": "surface-concrete049-normal",
@@ -816,7 +1127,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete049"
+      "source": "https://ambientcg.com/view?id=Concrete049",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue"
+        ]
+      }
     },
     {
       "id": "surface-concrete049-roughness",
@@ -842,7 +1158,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Concrete049"
+      "source": "https://ambientcg.com/view?id=Concrete049",
+      "targetsByZone": {
+        "zone-start": [
+          "lenin-avenue"
+        ]
+      }
     },
     {
       "id": "surface-grass001-color",
@@ -856,7 +1177,8 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start"
+        "zone-start",
+        "zone-woodland"
       ],
       "target": "woodland-clearing",
       "targets": [],
@@ -868,7 +1190,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Grass001"
+      "source": "https://ambientcg.com/view?id=Grass001",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing"
+        ]
+      }
     },
     {
       "id": "surface-grass001-normal",
@@ -882,7 +1209,8 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start"
+        "zone-start",
+        "zone-woodland"
       ],
       "target": "woodland-clearing",
       "targets": [],
@@ -894,7 +1222,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Grass001"
+      "source": "https://ambientcg.com/view?id=Grass001",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing"
+        ]
+      }
     },
     {
       "id": "surface-grass001-roughness",
@@ -908,7 +1241,8 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start"
+        "zone-start",
+        "zone-woodland"
       ],
       "target": "woodland-clearing",
       "targets": [],
@@ -920,7 +1254,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Grass001"
+      "source": "https://ambientcg.com/view?id=Grass001",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing"
+        ]
+      }
     },
     {
       "id": "surface-ground012-color",
@@ -949,7 +1288,13 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground012"
+      "source": "https://ambientcg.com/view?id=Ground012",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing",
+          "woodland-service-track"
+        ]
+      }
     },
     {
       "id": "surface-ground012-normal",
@@ -978,7 +1323,13 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground012"
+      "source": "https://ambientcg.com/view?id=Ground012",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing",
+          "woodland-service-track"
+        ]
+      }
     },
     {
       "id": "surface-ground012-roughness",
@@ -1007,7 +1358,13 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground012"
+      "source": "https://ambientcg.com/view?id=Ground012",
+      "targetsByZone": {
+        "zone-woodland": [
+          "woodland-clearing",
+          "woodland-service-track"
+        ]
+      }
     },
     {
       "id": "surface-ground111-color",
@@ -1045,7 +1402,26 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground111"
+      "source": "https://ambientcg.com/view?id=Ground111",
+      "targetsByZone": {
+        "zone-start": [
+          "fairground-path"
+        ],
+        "zone-woodland": [
+          "woodland-clearing"
+        ],
+        "zone-village": [
+          "village-fringe-ground",
+          "village-garden-plots"
+        ],
+        "zone-estate": [
+          "outer-estate-ground",
+          "outer-estate-playground-surface"
+        ],
+        "zone-drainage": [
+          "drainage-reserve-ground"
+        ]
+      }
     },
     {
       "id": "surface-ground111-normal",
@@ -1083,7 +1459,26 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground111"
+      "source": "https://ambientcg.com/view?id=Ground111",
+      "targetsByZone": {
+        "zone-start": [
+          "fairground-path"
+        ],
+        "zone-woodland": [
+          "woodland-clearing"
+        ],
+        "zone-village": [
+          "village-fringe-ground",
+          "village-garden-plots"
+        ],
+        "zone-estate": [
+          "outer-estate-ground",
+          "outer-estate-playground-surface"
+        ],
+        "zone-drainage": [
+          "drainage-reserve-ground"
+        ]
+      }
     },
     {
       "id": "surface-ground111-roughness",
@@ -1121,7 +1516,26 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Ground111"
+      "source": "https://ambientcg.com/view?id=Ground111",
+      "targetsByZone": {
+        "zone-start": [
+          "fairground-path"
+        ],
+        "zone-woodland": [
+          "woodland-clearing"
+        ],
+        "zone-village": [
+          "village-fringe-ground",
+          "village-garden-plots"
+        ],
+        "zone-estate": [
+          "outer-estate-ground",
+          "outer-estate-playground-surface"
+        ],
+        "zone-drainage": [
+          "drainage-reserve-ground"
+        ]
+      }
     },
     {
       "id": "surface-metal001-color",
@@ -1154,7 +1568,19 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal001"
+      "source": "https://ambientcg.com/view?id=Metal001",
+      "targetsByZone": {
+        "zone-start": [
+          "lamp-post"
+        ],
+        "zone-railway": [
+          "railway-rails"
+        ],
+        "zone-woodland": [
+          "woodland-utility-poles",
+          "woodland-power-crossarms"
+        ]
+      }
     },
     {
       "id": "surface-metal001-normal",
@@ -1187,7 +1613,19 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal001"
+      "source": "https://ambientcg.com/view?id=Metal001",
+      "targetsByZone": {
+        "zone-start": [
+          "lamp-post"
+        ],
+        "zone-railway": [
+          "railway-rails"
+        ],
+        "zone-woodland": [
+          "woodland-utility-poles",
+          "woodland-power-crossarms"
+        ]
+      }
     },
     {
       "id": "surface-metal001-roughness",
@@ -1220,7 +1658,19 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal001"
+      "source": "https://ambientcg.com/view?id=Metal001",
+      "targetsByZone": {
+        "zone-start": [
+          "lamp-post"
+        ],
+        "zone-railway": [
+          "railway-rails"
+        ],
+        "zone-woodland": [
+          "woodland-utility-poles",
+          "woodland-power-crossarms"
+        ]
+      }
     },
     {
       "id": "surface-metal010-color",
@@ -1251,7 +1701,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal010"
+      "source": "https://ambientcg.com/view?id=Metal010",
+      "targetsByZone": {
+        "zone-start": [
+          "energetik-main-sign-panel"
+        ],
+        "zone-railway": [
+          "railway-platform-sign",
+          "railway-signals"
+        ]
+      }
     },
     {
       "id": "surface-metal010-normal",
@@ -1282,7 +1741,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal010"
+      "source": "https://ambientcg.com/view?id=Metal010",
+      "targetsByZone": {
+        "zone-start": [
+          "energetik-main-sign-panel"
+        ],
+        "zone-railway": [
+          "railway-platform-sign",
+          "railway-signals"
+        ]
+      }
     },
     {
       "id": "surface-metal010-roughness",
@@ -1313,7 +1781,16 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Metal010"
+      "source": "https://ambientcg.com/view?id=Metal010",
+      "targetsByZone": {
+        "zone-start": [
+          "energetik-main-sign-panel"
+        ],
+        "zone-railway": [
+          "railway-platform-sign",
+          "railway-signals"
+        ]
+      }
     },
     {
       "id": "surface-moss002-color",
@@ -1339,7 +1816,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Moss002"
+      "source": "https://ambientcg.com/view?id=Moss002",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-central-facade"
+        ]
+      }
     },
     {
       "id": "surface-moss002-normal",
@@ -1365,7 +1847,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Moss002"
+      "source": "https://ambientcg.com/view?id=Moss002",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-central-facade"
+        ]
+      }
     },
     {
       "id": "surface-moss002-roughness",
@@ -1391,7 +1878,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Moss002"
+      "source": "https://ambientcg.com/view?id=Moss002",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-central-facade"
+        ]
+      }
     },
     {
       "id": "surface-paintedmetal001-color",
@@ -1422,7 +1914,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=PaintedMetal001"
+      "source": "https://ambientcg.com/view?id=PaintedMetal001",
+      "targetsByZone": {
+        "zone-industrial": [
+          "industrial-workshop-loading-doors",
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails"
+        ]
+      }
     },
     {
       "id": "surface-paintedmetal001-normal",
@@ -1453,7 +1953,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=PaintedMetal001"
+      "source": "https://ambientcg.com/view?id=PaintedMetal001",
+      "targetsByZone": {
+        "zone-industrial": [
+          "industrial-workshop-loading-doors",
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails"
+        ]
+      }
     },
     {
       "id": "surface-paintedmetal001-roughness",
@@ -1484,7 +1992,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=PaintedMetal001"
+      "source": "https://ambientcg.com/view?id=PaintedMetal001",
+      "targetsByZone": {
+        "zone-industrial": [
+          "industrial-workshop-loading-doors",
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails"
+        ]
+      }
     },
     {
       "id": "surface-plaster001-color",
@@ -1527,7 +2043,28 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster001"
+      "source": "https://ambientcg.com/view?id=Plaster001",
+      "targetsByZone": {
+        "zone-start": [
+          "dirty-concrete",
+          "faded-cream"
+        ],
+        "zone-woodland": [
+          "woodland-utility-hut-shell",
+          "woodland-pump-house-shell"
+        ],
+        "zone-railway": [
+          "railway-platform-shelter-shell"
+        ],
+        "zone-estate": [
+          "outer-estate-slab-0-shell",
+          "outer-estate-slab-1-shell",
+          "outer-estate-slab-2-shell",
+          "outer-estate-slab-3-shell",
+          "outer-estate-slab-4-shell",
+          "outer-estate-slab-5-shell"
+        ]
+      }
     },
     {
       "id": "surface-plaster001-normal",
@@ -1570,7 +2107,28 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster001"
+      "source": "https://ambientcg.com/view?id=Plaster001",
+      "targetsByZone": {
+        "zone-start": [
+          "dirty-concrete",
+          "faded-cream"
+        ],
+        "zone-woodland": [
+          "woodland-utility-hut-shell",
+          "woodland-pump-house-shell"
+        ],
+        "zone-railway": [
+          "railway-platform-shelter-shell"
+        ],
+        "zone-estate": [
+          "outer-estate-slab-0-shell",
+          "outer-estate-slab-1-shell",
+          "outer-estate-slab-2-shell",
+          "outer-estate-slab-3-shell",
+          "outer-estate-slab-4-shell",
+          "outer-estate-slab-5-shell"
+        ]
+      }
     },
     {
       "id": "surface-plaster001-roughness",
@@ -1613,7 +2171,28 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster001"
+      "source": "https://ambientcg.com/view?id=Plaster001",
+      "targetsByZone": {
+        "zone-start": [
+          "dirty-concrete",
+          "faded-cream"
+        ],
+        "zone-woodland": [
+          "woodland-utility-hut-shell",
+          "woodland-pump-house-shell"
+        ],
+        "zone-railway": [
+          "railway-platform-shelter-shell"
+        ],
+        "zone-estate": [
+          "outer-estate-slab-0-shell",
+          "outer-estate-slab-1-shell",
+          "outer-estate-slab-2-shell",
+          "outer-estate-slab-3-shell",
+          "outer-estate-slab-4-shell",
+          "outer-estate-slab-5-shell"
+        ]
+      }
     },
     {
       "id": "surface-plaster007-color",
@@ -1639,7 +2218,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster007"
+      "source": "https://ambientcg.com/view?id=Plaster007",
+      "targetsByZone": {
+        "zone-start": [
+          "pripyat-hospital-126-body"
+        ]
+      }
     },
     {
       "id": "surface-plaster007-normal",
@@ -1665,7 +2249,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster007"
+      "source": "https://ambientcg.com/view?id=Plaster007",
+      "targetsByZone": {
+        "zone-start": [
+          "pripyat-hospital-126-body"
+        ]
+      }
     },
     {
       "id": "surface-plaster007-roughness",
@@ -1691,7 +2280,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Plaster007"
+      "source": "https://ambientcg.com/view?id=Plaster007",
+      "targetsByZone": {
+        "zone-start": [
+          "pripyat-hospital-126-body"
+        ]
+      }
     },
     {
       "id": "surface-roofingtiles001-color",
@@ -1717,7 +2311,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=RoofingTiles001"
+      "source": "https://ambientcg.com/view?id=RoofingTiles001",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-roof-penthouse"
+        ]
+      }
     },
     {
       "id": "surface-roofingtiles001-normal",
@@ -1743,7 +2342,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=RoofingTiles001"
+      "source": "https://ambientcg.com/view?id=RoofingTiles001",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-roof-penthouse"
+        ]
+      }
     },
     {
       "id": "surface-roofingtiles001-roughness",
@@ -1769,7 +2373,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=RoofingTiles001"
+      "source": "https://ambientcg.com/view?id=RoofingTiles001",
+      "targetsByZone": {
+        "zone-start": [
+          "hotel-roof-penthouse"
+        ]
+      }
     },
     {
       "id": "surface-rust001-color",
@@ -1814,7 +2423,33 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Rust001"
+      "source": "https://ambientcg.com/view?id=Rust001",
+      "targetsByZone": {
+        "zone-start": [
+          "cabinet-body",
+          "oxidized-steel"
+        ],
+        "zone-industrial": [
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails",
+          "industrial-storage-tank-caps",
+          "industrial-workshop-roof-vents"
+        ],
+        "zone-railway": [
+          "railway-platform-sign-posts"
+        ],
+        "zone-estate": [
+          "outer-estate-swing-posts",
+          "outer-estate-swing-top-bar",
+          "outer-estate-swing-seats"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-container-lock-bars",
+          "yaniv-cargo-crossing-signal-posts",
+          "gatehouse-weathered-steel"
+        ]
+      }
     },
     {
       "id": "surface-rust001-normal",
@@ -1859,7 +2494,33 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Rust001"
+      "source": "https://ambientcg.com/view?id=Rust001",
+      "targetsByZone": {
+        "zone-start": [
+          "cabinet-body",
+          "oxidized-steel"
+        ],
+        "zone-industrial": [
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails",
+          "industrial-storage-tank-caps",
+          "industrial-workshop-roof-vents"
+        ],
+        "zone-railway": [
+          "railway-platform-sign-posts"
+        ],
+        "zone-estate": [
+          "outer-estate-swing-posts",
+          "outer-estate-swing-top-bar",
+          "outer-estate-swing-seats"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-container-lock-bars",
+          "yaniv-cargo-crossing-signal-posts",
+          "gatehouse-weathered-steel"
+        ]
+      }
     },
     {
       "id": "surface-rust001-roughness",
@@ -1904,7 +2565,33 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Rust001"
+      "source": "https://ambientcg.com/view?id=Rust001",
+      "targetsByZone": {
+        "zone-start": [
+          "cabinet-body",
+          "oxidized-steel"
+        ],
+        "zone-industrial": [
+          "industrial-yard-fence-posts",
+          "industrial-yard-fence-long-rails",
+          "industrial-yard-fence-cross-rails",
+          "industrial-storage-tank-caps",
+          "industrial-workshop-roof-vents"
+        ],
+        "zone-railway": [
+          "railway-platform-sign-posts"
+        ],
+        "zone-estate": [
+          "outer-estate-swing-posts",
+          "outer-estate-swing-top-bar",
+          "outer-estate-swing-seats"
+        ],
+        "zone-cargo-port": [
+          "yaniv-cargo-container-lock-bars",
+          "yaniv-cargo-crossing-signal-posts",
+          "gatehouse-weathered-steel"
+        ]
+      }
     },
     {
       "id": "surface-tiles001-color",
@@ -1918,7 +2605,8 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start"
+        "zone-start",
+        "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
       "targets": [],
@@ -1930,7 +2618,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Tiles001"
+      "source": "https://ambientcg.com/view?id=Tiles001",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks"
+        ]
+      }
     },
     {
       "id": "surface-tiles001-normal",
@@ -1944,7 +2637,8 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start"
+        "zone-start",
+        "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
       "targets": [],
@@ -1956,7 +2650,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Tiles001"
+      "source": "https://ambientcg.com/view?id=Tiles001",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks"
+        ]
+      }
     },
     {
       "id": "surface-tiles001-roughness",
@@ -1970,7 +2669,8 @@
       "bundled": true,
       "zone": "zone-start",
       "zones": [
-        "zone-start"
+        "zone-start",
+        "zone-drainage"
       ],
       "target": "drainage-concrete-banks",
       "targets": [],
@@ -1982,7 +2682,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Tiles001"
+      "source": "https://ambientcg.com/view?id=Tiles001",
+      "targetsByZone": {
+        "zone-drainage": [
+          "drainage-concrete-banks"
+        ]
+      }
     },
     {
       "id": "surface-wood001-color",
@@ -2014,7 +2719,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood001"
+      "source": "https://ambientcg.com/view?id=Wood001",
+      "targetsByZone": {
+        "zone-start": [
+          "bench-seat"
+        ]
+      }
     },
     {
       "id": "surface-wood001-normal",
@@ -2046,7 +2756,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood001"
+      "source": "https://ambientcg.com/view?id=Wood001",
+      "targetsByZone": {
+        "zone-start": [
+          "bench-seat"
+        ]
+      }
     },
     {
       "id": "surface-wood001-roughness",
@@ -2078,7 +2793,12 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood001"
+      "source": "https://ambientcg.com/view?id=Wood001",
+      "targetsByZone": {
+        "zone-start": [
+          "bench-seat"
+        ]
+      }
     },
     {
       "id": "surface-wood078-color",
@@ -2092,7 +2812,8 @@
       "bundled": true,
       "zone": "zone-estate",
       "zones": [
-        "zone-estate"
+        "zone-estate",
+        "zone-railway"
       ],
       "target": "outer-estate-bus-shelter-bench",
       "targets": [
@@ -2107,7 +2828,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood078"
+      "source": "https://ambientcg.com/view?id=Wood078",
+      "targetsByZone": {
+        "zone-railway": [
+          "railway-platform-benches"
+        ],
+        "zone-estate": [
+          "outer-estate-bus-shelter-bench"
+        ]
+      }
     },
     {
       "id": "surface-wood078-normal",
@@ -2121,7 +2850,8 @@
       "bundled": true,
       "zone": "zone-estate",
       "zones": [
-        "zone-estate"
+        "zone-estate",
+        "zone-railway"
       ],
       "target": "outer-estate-bus-shelter-bench",
       "targets": [
@@ -2136,7 +2866,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood078"
+      "source": "https://ambientcg.com/view?id=Wood078",
+      "targetsByZone": {
+        "zone-railway": [
+          "railway-platform-benches"
+        ],
+        "zone-estate": [
+          "outer-estate-bus-shelter-bench"
+        ]
+      }
     },
     {
       "id": "surface-wood078-roughness",
@@ -2150,7 +2888,8 @@
       "bundled": true,
       "zone": "zone-estate",
       "zones": [
-        "zone-estate"
+        "zone-estate",
+        "zone-railway"
       ],
       "target": "outer-estate-bus-shelter-bench",
       "targets": [
@@ -2165,7 +2904,15 @@
       ],
       "license": "CC0",
       "author": "ambientCG",
-      "source": "https://ambientcg.com/view?id=Wood078"
+      "source": "https://ambientcg.com/view?id=Wood078",
+      "targetsByZone": {
+        "zone-railway": [
+          "railway-platform-benches"
+        ],
+        "zone-estate": [
+          "outer-estate-bus-shelter-bench"
+        ]
+      }
     }
   ],
   "localAssets": {

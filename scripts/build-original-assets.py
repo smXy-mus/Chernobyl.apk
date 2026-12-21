@@ -217,7 +217,6 @@ ASSETS = {
     "soviet-road-sign": {
         "zone": "zone-start", "target": "pripyat-road-signage",
         "description": "Weathered rectangular roadside sign plate on a simple metal post; blank surface for later in-game lettering.",
-        "collider": {"type": "aabb", "min": [-0.64, 0.0, -0.17], "max": [0.64, 3.10, 0.17]},
         "parts": [
             part("sign-post", "oxidized-steel", [0, 1.55, 0], [.10, 3.1, .10]),
             part("sign-panel", "faded-green-paint", [0, 2.55, 0], [1.25, .72, .10]),
@@ -326,7 +325,6 @@ ASSETS = {
     "utility-pole": {
         "zone": "zone-woodland", "target": "woodland-utility-poles",
         "description": "Weathered utility pole with crossarm and ceramic insulator blocks; static scenery prop.",
-        "collider": {"type": "aabb", "min": [-1.05, 0.0, -0.26], "max": [1.05, 6.0, 0.26]},
         "parts": [
             part("pole", "weathered-wood", [0, 3.0, 0], [.22, 6.0, .22]),
             part("crossarm", "weathered-wood", [0, 5.55, 0], [2.1, .16, .22]),
@@ -824,6 +822,7 @@ ASSETS = {
     "industrial-damaged-cabinet": {
         "zone": "zone-industrial", "target": "industrial-yard-electrical-cabinets",
         "description": "Abandoned industrial electrical cabinet with ajar-looking panel geometry.",
+        "collider": {"type": "aabb", "min": [-0.63, 0.0, -0.44], "max": [0.63, 1.90, 0.44]},
         "parts": [
             part("cabinet-body", "faded-green-paint", [0,.95,0], [1.1,1.9,.72]),
             part("front-panel", "oxidized-steel", [0,.95,.38], [.88,1.58,.06]),
@@ -835,6 +834,7 @@ ASSETS = {
     "industrial-concrete-pipe": {
         "zone": "zone-industrial", "target": "industrial-yard-pipes",
         "description": "Large weathered concrete pipe section stored in an industrial yard.",
+        "collider": {"type": "aabb", "min": [-1.225, 0.05, -0.55], "max": [1.225, 1.19, 0.65]},
         "parts": [
             part("pipe-shell", "concrete", [0,.62,0], [2.4,1.1,1.1]),
             part("inner-dark", "dark-rubber", [0,.62,.56], [1.75,.76,.04]),

@@ -32,6 +32,7 @@ export class EnvironmentalInteractions {
     this._buildDoor();
     this._buildCabinet();
     this._buildAlleySwitch();
+    this.interactionCandidates=[this.glass,this.signPivot,this.doorPivot,this.cabinetPivot,this.switchPivot];
   }
   _buildGlass(){
     const frameMat=new THREE.MeshStandardMaterial({color:0x555b56,metalness:.45,roughness:.72});
@@ -101,12 +102,12 @@ export class EnvironmentalInteractions {
   _findTarget(player){
     if(this.disposed||!player)return null;
     let target=null,dist=2.7;
-    const candidates=[this.glass,this.signPivot,this.doorPivot,this.cabinetPivot,this.switchPivot];
+    const candidates=this.interactionCandidates;
     for(let i=0;i<candidates.length;i++){
       const obj=candidates[i];if((obj===this.glass&&this.glassBroken)||(obj===this.signPivot&&this.signToppled)||(obj===this.doorPivot&&this.doorOpen)||(obj===this.cabinetPivot&&this.cabinetOpen))continue;
       obj.getWorldPosition(_worldPos);_offset.copy(_worldPos).sub(player.position);_offset.y=0;
       const d=_offset.length();
-      if(d>=dist||d<=.001||player.forward.dot(_offset.clone().normalize())<=.25)continue;
+      if(d>=dist||d<=.001||player.forward.dot(_offset.normalize())<=.25)continue;
       if(!this._hasLineOfSight(player,obj))continue;
       target=obj;dist=d;
     }
@@ -126,7 +127,7 @@ export class EnvironmentalInteractions {
       target===this.signPivot?this.signCollider:
       target===this.doorPivot?this.doorCollider:
       target===this.cabinetPivot?this.cabinetDoorCollider:this.switchCollider;
-    const colliders=this.world?.colliders||[];
+    const colliders=this.world?.getCollisionCandidates?this.world.getCollisionCandidates(player.position.x,player.position.z):(this.world?.colliders||[]);
     for(let i=0;i<colliders.length;i++){
       const collider=colliders[i];
       if(collider===targetCollider||(target===this.cabinetPivot&&collider===this.cabinetBodyCollider))continue;

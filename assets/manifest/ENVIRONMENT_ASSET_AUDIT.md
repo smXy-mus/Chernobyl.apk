@@ -108,3 +108,8 @@ The check is implemented in `scripts/check-industrial-model-placements.py` and r
 The existing Poly Haven CC0 monobloc chair and plastic crate models now provide eight placements across four detached-house garden plots. The new `scripts/check-village-model-placements.py` audit verifies zone membership, each assigned garden footprint, fence clearance, house separation, the north/south main lane, the cross-lane and chair/crate spacing.
 
 The check is wired into both Asset Validation and Android APK Build. It changes transforms only and reuses the two existing GLBs; no additional model binary is claimed. CI and rendered in-engine review remain outstanding.
+## Central district street-furniture correction — 2026-12-22
+
+The existing Poly Haven modular seating was previously placed at `(18, -24)`, inside the Palace of Culture Energetik's opaque shell footprint. The metal trash can at `(14, -18)` was also immediately beside the same facade. Both source and runtime transforms are now relocated to an open green area at `(15, -95)` and `(20, -95)`.
+
+The new `scripts/check-central-furniture-placements.py` audit validates clearance from the known civic building footprints, stadium, playground, parked van, lamp posts and existing courtyard benches, plus spacing between the two props. It runs in Asset Validation and Android APK Build. CI and rendered review remain outstanding.

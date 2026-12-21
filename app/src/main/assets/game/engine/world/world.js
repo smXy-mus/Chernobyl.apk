@@ -1143,21 +1143,21 @@ export class World {
     return landing;
   }
   updateLOD(cameraPosition,farDistance=68){
-    const midEnter=15,midExit=12,farEnter=40,farExit=37,maxDistance=Math.max(43,farDistance||68),returnDistance=maxDistance-3;
-    for(let i=0;i<this.lodObjects.length;i++){const obj=this.lodObjects[i],d=obj.position.distanceTo(cameraPosition),old=obj.userData.level;let next=old;
-      if(old!==LOD_HIDDEN&&d>maxDistance)next=LOD_HIDDEN;
-      else if(old===LOD_HIDDEN&&d<returnDistance)next=LOD_FAR;
-      else if(old===LOD_HIGH){if(d>midEnter)next=LOD_MID;}
-      else if(old===LOD_MID){if(d<midExit)next=LOD_HIGH;else if(d>farEnter)next=LOD_FAR;}
-      else if(old===LOD_FAR&&d<farExit)next=LOD_MID;
+    const midEnterSq=225,midExitSq=144,farEnterSq=1600,farExitSq=1369,maxDistance=Math.max(43,farDistance||68),maxDistanceSq=maxDistance*maxDistance,returnDistanceSq=(maxDistance-3)*(maxDistance-3);
+    for(let i=0;i<this.lodObjects.length;i++){const obj=this.lodObjects[i],distanceSq=obj.position.distanceToSquared(cameraPosition),old=obj.userData.level;let next=old;
+      if(old!==LOD_HIDDEN&&distanceSq>maxDistanceSq)next=LOD_HIDDEN;
+      else if(old===LOD_HIDDEN&&distanceSq<returnDistanceSq)next=LOD_FAR;
+      else if(old===LOD_HIGH){if(distanceSq>midEnterSq)next=LOD_MID;}
+      else if(old===LOD_MID){if(distanceSq<midExitSq)next=LOD_HIGH;else if(distanceSq>farEnterSq)next=LOD_FAR;}
+      else if(old===LOD_FAR&&distanceSq<farExitSq)next=LOD_MID;
       obj.userData.level=next;const levels=obj.userData.levels;for(let j=0;j<levels.length;j++)levels[j].visible=j===next;
     }
-    for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],d=group.center.distanceTo(cameraPosition);let next=group.current;
-      if(next!==LOD_HIDDEN&&d>maxDistance)next=LOD_HIDDEN;
-      else if(next===LOD_HIDDEN&&d<returnDistance)next=LOD_FAR;
-      else if(next===LOD_HIGH&&d>midEnter)next=LOD_MID;
-      else if(next===LOD_MID){if(d<midExit)next=LOD_HIGH;else if(d>farEnter)next=LOD_FAR;}
-      else if(next===LOD_FAR&&d<farExit)next=LOD_MID;
+    for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],distanceSq=group.center.distanceToSquared(cameraPosition);let next=group.current;
+      if(next!==LOD_HIDDEN&&distanceSq>maxDistanceSq)next=LOD_HIDDEN;
+      else if(next===LOD_HIDDEN&&distanceSq<returnDistanceSq)next=LOD_FAR;
+      else if(next===LOD_HIGH&&distanceSq>midEnterSq)next=LOD_MID;
+      else if(next===LOD_MID){if(distanceSq<midExitSq)next=LOD_HIGH;else if(distanceSq>farEnterSq)next=LOD_FAR;}
+      else if(next===LOD_FAR&&distanceSq<farExitSq)next=LOD_MID;
       group.current=next;for(let j=0;j<3;j++)group.levels[j].visible=j===next;
     }
   }
@@ -1166,28 +1166,30 @@ export class World {
   }
   updateZoneStreaming(position){
     const definitions=this.manifest.zones||[],desired=new Set();
+    let nearestMissing=null,nearestMissingDistance=Infinity,nearestLoaded=null,nearestLoadedDistance=Infinity;
     for(let i=0;i<definitions.length;i++){
       const def=definitions[i];if(!Array.isArray(def.center)||def.center.length<3)continue;
-      const dx=position.x-def.center[0],dz=position.z-def.center[2],radius=Math.max(40,Number(def.radius)||185);
-      if(dx*dx+dz*dz<=radius*radius){
-        desired.add(def.id);
-        const current=this.zones.get(def.id);
-        if((!current||!current.loaded)&&!this.zoneLoading.has(def.id)&&this.zoneLoading.size===0){
-          this.zoneLoading.add(def.id);
-          this.loadZone(def.id).catch(error=>console.warn("[World] streaming zone failed:",def.id,error)).finally(()=>this.zoneLoading.delete(def.id));
-        }
+      const dx=position.x-def.center[0],dz=position.z-def.center[2],distance=dx*dx+dz*dz,radius=Math.max(40,Number(def.radius)||185);
+      if(distance>radius*radius)continue;
+      desired.add(def.id);
+      const current=this.zones.get(def.id);
+      if(current&&current.loaded){
+        if(distance<nearestLoadedDistance){nearestLoadedDistance=distance;nearestLoaded=def.id;}
+      }else if(!this.zoneLoading.has(def.id)&&distance<nearestMissingDistance){
+        nearestMissingDistance=distance;nearestMissing=def.id;
       }
     }
-    let nearestZone=null,nearestDistance=Infinity;
-    for(let i=0;i<definitions.length;i++){
-      const def=definitions[i];if(!desired.has(def.id)||!this.zones.get(def.id)?.loaded)continue;
-      const dx=position.x-def.center[0],dz=position.z-def.center[2],distance=dx*dx+dz*dz;
-      if(distance<nearestDistance){nearestDistance=distance;nearestZone=def.id;}
+    if(nearestLoaded)this.activeZone=nearestLoaded;
+    // Load the closest missing district first; keep a single in-flight zone to
+    // avoid simultaneous GLTF/KTX2 peaks on low-memory Android devices.
+    if(nearestMissing&&this.zoneLoading.size===0){
+      this.zoneLoading.add(nearestMissing);
+      this.loadZone(nearestMissing).catch(error=>console.warn("[World] streaming zone failed:",nearestMissing,error)).finally(()=>this.zoneLoading.delete(nearestMissing));
     }
-    if(nearestZone)this.activeZone=nearestZone;
     for(const [id,zone] of this.zones){
       if(!zone.loaded||this.zoneLoading.has(id))continue;
-      const def=definitions.find(item=>item.id===id);
+      let def=null;
+      for(let i=0;i<definitions.length;i++)if(definitions[i].id===id){def=definitions[i];break;}
       if(!def||!Array.isArray(def.center))continue;
       const dx=position.x-def.center[0],dz=position.z-def.center[2],radius=Math.max(40,Number(def.radius)||185)+35;
       if(dx*dx+dz*dz>radius*radius&&!desired.has(id))this.releaseZone(id);

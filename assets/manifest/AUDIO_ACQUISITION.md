@@ -65,3 +65,19 @@ Snapshot from `assets/manifest/ASSET_CATALOG.md` on the PR #27 parent branch (20
 | Rain / thunder | No | Not confirmed in this audit | Yes | Verify loop seam and transient placement before use |
 
 This audit is deliberately conservative: “bundled” means present in the generated runtime catalog, not merely named in a candidate table or implemented as a procedural fallback.
+
+
+## Additional public-domain field recordings — movement and weather (2026-12-21)
+
+The following Commons file pages expose author-granted public-domain status and technical metadata. They remain candidates pending local audition and loop/foley suitability checks.
+
+| Proposed filename | Use | Source / author | License | Source format and size | Acquisition status |
+|---|---|---|---|---|---|
+| `footsteps-wet-forest-path.ogg` | Outdoor wet-stone / dirt-path walking Foley; possible secondary surface layer | [Forest track.ogg](https://commons.wikimedia.org/wiki/File:Forest_track.ogg) — tball74 | Public domain dedication by author | OGG Vorbis, 22.18 s, 848,744 bytes, 306 kbps, original source mono/stereo to verify from binary | Commons page confirms public-domain dedication and metadata; original: https://upload.wikimedia.org/wikipedia/commons/6/6b/Forest_track.ogg |
+| `rain-thunder-ambience-mixed.ogg` | Rain and thunder ambience reference only; includes incidental human/traffic sounds, so likely unsuitable as a clean game loop | [Rain thunder and other noises.ogg](https://commons.wikimedia.org/wiki/File:Rain_thunder_and_other_noises.ogg) — ezwa | Public domain dedication by author | OGG Vorbis, 3:00, 2.37 MB, 111 kbps; original recording mono 44 kHz | Commons page confirms public-domain dedication; original: https://upload.wikimedia.org/wikipedia/commons/5/5e/Rain_thunder_and_other_noises.ogg |
+
+### Rejection / acceptance notes
+
+- `Forest track.ogg` is a stronger surface-foley candidate than a mixed ambience take, but it describes walking on a wet stony forest track, not indoor concrete. Keep the semantic label accurate and audition transient consistency before use.
+- `Rain thunder and other noises.ogg` explicitly includes sneezing and a passing ambulance in the source description. Treat it as a reference only; reject it for a seamless environmental loop unless audition proves those events can be safely excluded without damaging the recording.
+- Direct-file URLs above are copied from the Commons file records; do not add either candidate to the runtime manifest until the downloaded binary's checksum and metadata are independently verified.

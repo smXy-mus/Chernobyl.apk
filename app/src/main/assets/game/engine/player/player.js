@@ -20,7 +20,9 @@ export class Player {
   lookAt(target){this.smoothTarget=target.clone();this.smoothTime=0;}
   update(dt,input,world){
     this.previousPosition.copy(this.position);this.previousYaw=this.yaw;this.previousPitch=this.pitch;this.previousCameraOffsetY=this.cameraOffsetY;
-    this.crouched=!!input.crouch;this.aiming=!!input.aim;this.height=this.crouched?this.crouchHeight:this.baseHeight;
+    const wantsCrouch=!!input.crouch;
+    const blockedStandingUp=this.crouched&&!wantsCrouch&&world.collides(this.position,this.radius,this.baseHeight);
+    this.crouched=wantsCrouch||blockedStandingUp;this.aiming=!!input.aim;this.height=this.crouched?this.crouchHeight:this.baseHeight;
     if(input.flashlightPressed)this.flashlightOn=!this.flashlightOn;if(input.weaponPressed)this.weaponVisible=!this.weaponVisible;this.flashlight.intensity=this.flashlightOn?2.1:0;
     this.weapon.visible=this.weaponVisible&&!input.hideWeapon;
     if(input.jumpPressed&&this.grounded&&!this.crouched){this.velocity.y=this.jumpVelocity;this.grounded=false;this.jumpShake=.16;}

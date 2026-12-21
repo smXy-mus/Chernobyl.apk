@@ -74,6 +74,7 @@ assert.equal(QUALITY_PRESETS.low.shadows,false,"Low must not render dynamic shad
 assert.equal(QUALITY_PRESETS.low.postEffects,false,"Low must not run a full-screen post pass");
 assert.equal(QUALITY_PRESETS.medium.postEffects,false,"Medium must not run a full-screen post pass");
 assert.equal(QUALITY_PRESETS.high.shadowMap,2048,"High shadow map must be 2048");
+assert.equal(QUALITY_PRESETS.high.antialias,false,"High mobile preset must keep MSAA disabled");
 assert.equal(QUALITY_PRESETS.low.maxWidth,1280,"Low render width must target 720p");
 assert.equal(QUALITY_PRESETS.low.maxHeight,720,"Low render height must target 720p");
 assert.equal(QUALITY_PRESETS.low.textureMaxDimension,1280,"Low texture cap must target 720p assets");
@@ -96,6 +97,15 @@ assert.ok(highSize.width*highSize.height<=QUALITY_PRESETS.high.maxPixels,"High e
 const scene = new THREE.Scene();
 const shadowRenderer={shadowMap:{needsUpdate:false}};
 const world = new World({scene,renderer:shadowRenderer,assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
+assert.ok(world.staticBatchStats&&world.staticBatchStats.batches>0,"static procedural meshes were not batched");
+assert.ok(world.staticBatchStats.sourceMeshes>=world.staticBatchStats.batches*2,"static batching did not combine multiple source meshes");
+assert.ok(world.staticInstanceStats&&world.staticInstanceStats.batches>0,"static InstancedMesh geometry was not batched");
+assert.ok(world.staticInstanceStats.expandedInstances>0,"static instance transforms were not preserved in merged geometry");
+assert.ok(world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement")?.geometry?.attributes?.position?.count>0,"reactor confinement source geometry was lost during batching");
+
+assert.ok(world.interactables.length>0&&world.interactables.every(object=>object.parent&&object.geometry),"static batching detached or replaced quest interactables");
+assert.ok(world.scene.getObjectByName("hotel-polissya")?.isGroup,"static batching removed a named landmark root");
+
 
 // Collision-grid completeness: every collider whose XZ bounds overlap the
 // player's query footprint must be returned, including negative cell edges.
@@ -471,6 +481,35 @@ movementProbe.loadState({position:[0,0,0]});
 movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:false,aim:true},movementWorld);
 const aimMoveDistance=Math.abs(movementProbe.position.z);
 assert.ok(aimMoveDistance<normalMoveDistance&&aimMoveDistance>crouchMoveDistance,"aim movement speed should sit between walking and crouching");
+const crouchClearanceProbe=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});
+let lowCeilingPresent=true;
+const clearanceWorld={collides:(_position,_radius,height)=>lowCeilingPresent&&height>1.2,getGroundHeight:()=>0,getLandingHeight:()=>null};
+crouchClearanceProbe.update(1/60,{moveX:0,moveY:0,crouch:true,sprint:false,aim:false},clearanceWorld);
+assert.equal(crouchClearanceProbe.crouched,true,"crouch input did not lower the player capsule");
+assert.equal(crouchClearanceProbe.height,1.12,"crouched player height is incorrect");
+crouchClearanceProbe.update(1/60,{moveX:0,moveY:0,crouch:false,sprint:false,aim:false},clearanceWorld);
+assert.equal(crouchClearanceProbe.crouched,true,"player stood up through a low ceiling");
+assert.equal(crouchClearanceProbe.height,1.12,"blocked stand-up changed the player collision height");
+lowCeilingPresent=false;
+crouchClearanceProbe.update(1/60,{moveX:0,moveY:0,crouch:false,sprint:false,aim:false},clearanceWorld);
+assert.equal(crouchClearanceProbe.crouched,false,"player did not stand after ceiling clearance became available");
+assert.equal(crouchClearanceProbe.height,1.7,"standing player height was not restored");
+crouchClearanceProbe.dispose();
+const jumpProbe=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});
+jumpProbe.update(1/60,{moveX:0,moveY:0,jumpPressed:true,crouch:false,sprint:false,aim:false},movementWorld);
+assert.equal(jumpProbe.grounded,false,"jump input did not leave the grounded state");
+assert.ok(jumpProbe.velocity.y>0,"jump did not apply upward velocity");
+for(let i=0;i<120;i++)jumpProbe.update(1/60,{moveX:0,moveY:0,crouch:false,sprint:false,aim:false},movementWorld);
+assert.equal(jumpProbe.grounded,true,"player did not land after a complete jump arc");
+assert.ok(Math.abs(jumpProbe.position.y)<1e-6,"player did not settle on the ground after landing");
+jumpProbe.dispose();
+const wallProbe=new Player({scene,camera:new THREE.PerspectiveCamera(80,1,.1,100),settings:{cameraHeight:1.7}});
+const wallWorld={collides:position=>position.x>.02,getGroundHeight:()=>0,getLandingHeight:()=>null};
+wallProbe.update(1/60,{moveX:1,moveY:0,crouch:false,sprint:false,aim:false},wallWorld);
+assert.equal(wallProbe.position.x,0,"horizontal collision allowed the player to move through a wall");
+wallProbe.dispose();
+
+
 movementProbe.loadState({position:[0,0,0],stamina:100});
 movementProbe.update(1/60,{moveX:0,moveY:-1,crouch:false,sprint:true,aim:true},movementWorld);
 assert.equal(movementProbe.sprinting,false,"aiming must suppress sprint state");

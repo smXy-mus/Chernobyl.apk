@@ -28,38 +28,41 @@ The Java Activity owns the Android lifecycle and a hardware-accelerated WebView.
 
 A small JavaScript bridge exposes only platform identity, API level, debug-build state and an explicit exit request. It is retained for WebView compatibility and protected by R8 keep rules. The Activity forwards pause/resume and Android Back events to the game, restores WebView navigation state when Android recreates the Activity, reapplies immersive fullscreen when window focus returns, and shows a native recovery screen if the main document fails or the WebView renderer process exits. Remote WebView inspection and JavaScript console logging are enabled only in debug builds. These mechanisms do not replace the game's own local save system or on-device testing.
 
-## 3. Game modules (planned boundaries)
+## 3. Game modules (implemented boundaries)
 
 - **Boot** — feature detection, local library loading, error screen.
-- **Renderer** — WebGL2 context, fixed internal resolution, scene rendering.
-- **World** — low-poly level chunks, visibility ranges, collision proxies.
-- **Player** — first-person camera, movement, collision and interaction ray.
-- **Input** — touch joystick/look zones; input is independent from gameplay.
-- **Interaction** — inspect/use objects through a short-range raycast.
-- **Story** — deterministic quest flags, triggers, dialogue and subtitle queue.
+- **Renderer** — WebGL2 context, preset-capped render target, ACES tone mapping, generated sky environment and optional High-only vignette/grain pass.
+- **World** — streamed zone chunks, single-flight asset loading, collision grid, LOD groups with hysteresis, instanced vegetation and cached shadow-camera updates.
+- **Player** — first-person camera, fixed-step movement, axis-separated collision, gravity/landing, sprint stamina, crouch clearance, aim movement, flashlight and camera interpolation.
+- **Input** — multitouch joystick/look zones, ten action buttons, keyboard/mouse and focus-loss reset; input remains independent from gameplay.
+- **Interaction** — cached short-range targets, line-of-sight checks against the collision broadphase and environmental state interactions.
+- **Story** — deterministic quest stages, discovery flags, subtitle/objective UI and local persistence.
 - **Inventory** — small item set and inspectable documents.
-- **Audio** — positional ambience and short effects; no spoken dialogue.
-- **Save** — versioned local save data with migration.
-- **Quality** — internal render resolution, fog distance, shadow policy and effect toggles.
+- **Audio** — local OGG ambience/effects, positional playback and independent master/music/effects gain controls; no spoken dialogue.
+- **Save** — three manual slots plus autosave, 30-second autosave cadence, quick-save and validated versioned local state.
+- **Quality** — Low/Medium 1280×720 output target and High 1920×1080 output target, with preset-specific shadows, LOD distance, texture cap and post effects.
 
 These boundaries are implemented across the game modules under `app/src/main/assets/game/engine/`; the Android Activity remains a thin host and does not contain game logic.
 
 ## 4. Rendering budget for Helio G88 / Mali-G52 MP2
 
-The target is 20–30 FPS in ordinary scenes and 15–25 FPS in demanding scenes, not a guaranteed frame rate.
+The target is 20–30 FPS in ordinary scenes and 15–25 FPS in demanding scenes; these are targets, not measured guarantees. Runtime memory remains 350–450 MiB maximum, including WebView overhead.
 
-- Start at 640×360 internal resolution; allow 480×270 for low mode.
-- Medium 720×405 and High 960×540 are optional and should be enabled only after on-device profiling.
-- No MSAA; no expensive screen-space effects in the baseline.
-- Avoid full-screen transparent layers and stacked particle effects.
-- Use fog to hide distant geometry and reduce visible scene complexity.
-- Merge static geometry by material/area; keep draw calls low.
-- Use baked lighting or vertex colors for static environments. Avoid real-time shadow maps on the baseline device.
-- Prefer small material count, texture atlases, compressed textures where supported, and low-poly collision meshes.
-- Limit dynamic lights to a small number; use ambient light plus baked/emissive cues.
-- Cap rendering to roughly 30 FPS initially; lower quality if sustained frame time exceeds budget.
+Approved render output dimensions:
+- Low: 1280×720 (720p).
+- Medium: 1280×720 (720p).
+- High: 1920×1080 (1080p).
 
-Fragment shading and draw calls are treated as the primary performance risks. Asset disk size is not the first optimization target. Runtime memory goal is 350–450 MB maximum, including WebView overhead; it must be measured on the device.
+The renderer preserves the viewport aspect ratio and caps the framebuffer to the selected preset's maximum dimensions and pixel budget. On displays whose aspect ratio differs from 16:9, the resulting framebuffer may be proportionally smaller in one dimension; the image is stretched to the device viewport by the canvas. Device pixel ratio is bounded and never allowed to multiply the full target beyond its pixel budget.
+
+- Low disables dynamic shadows and post-processing; uses the shortest far-LOD distance and reduced particle/texture budgets.
+- Medium enables a single dynamic shadow map but keeps full-screen post effects disabled.
+- High enables the 2048 shadow map and one combined vignette/grade/grain pass. MSAA remains disabled in the mobile baseline to avoid multiplying fill-rate and memory costs.
+- Static geometry is merged by material/area; vegetation and repeated props use instancing; distant objects use LOD and fog.
+- Only nearby zones are decoded and retained. The complete bundled asset payload may be up to 1 GiB, but decoded runtime resources must remain bounded.
+- If sustained performance is below target, profile and reduce scene complexity or internal render scale only through a separately tested adaptive policy; do not silently change the approved 720p/1080p preset contract.
+
+Fragment shading, draw calls, shadow rendering and WebView memory are the primary performance risks. Physical-device measurements are mandatory before declaring the target device validated.
 
 ## 5. Asset pipeline and package ceiling
 

@@ -274,6 +274,16 @@ require(float(hut_parts["hut-window-reveal-top-0"]["translation"][2]) <
 # the streaming zone and the distinctive geometry so a future generator edit
 # cannot silently replace these pieces with empty placeholders.
 village_asset_specs = {
+    "village-yard-shed-kit": {
+        "position": (-306.0, 0.0, 202.0),
+        "parts": {"shed-floor", "shed-rear-wall", "shed-door-hinge-0",
+                  "shed-door-hinge-2", "shed-latch-plate", "shed-door-handle",
+                  "shed-window-sill", "shed-window-mullion-v",
+                  "shed-roof-left", "shed-roof-right", "shed-ridge-cap",
+                  "shed-roof-seam-0", "shed-roof-seam-10", "rain-gutter",
+                  "rain-downpipe-elbow", "rain-barrel-hoop-0",
+                  "rain-barrel-hoop-1", "rain-barrel-tap-body"},
+    },
     "village-yard-picket-fence-run": {
         "position": (-282.0, 0.0, 226.0),
         "parts": {"fence-post-0", "fence-post-8", "fence-top-rail-0",
@@ -290,7 +300,7 @@ village_asset_specs = {
                   "left-hatch-door", "right-hatch-door", "front-step"},
     },
     "village-garden-tool-rack": {
-        "position": (-306.0, 0.0, 204.4),
+        "position": (-306.0, 0.0, 204.9),
         "parts": {"rack-top-rail", "tool-handle-0", "shovel-blade",
                   "rake-head", "fork-head"},
     },
@@ -434,7 +444,7 @@ def disjoint(a, b, label):
             label)
 
 stove_fp = footprint("village-outdoor-masonry-stove", 1.03, 0.68)
-shed_fp = (-308.5, -302.8, 199.8, 204.2)
+shed_fp = footprint("village-yard-shed-kit", 3.20, 2.26)
 disjoint(stove_fp, shed_fp, "outdoor stove overlaps the existing garden shed")
 rack_fp = footprint("village-garden-tool-rack", 1.12, .18)
 disjoint(rack_fp, shed_fp, "garden tool rack intersects the shed footprint")

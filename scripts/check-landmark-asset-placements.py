@@ -728,6 +728,12 @@ for asset_id, plot, boundary_x, half_z in (
 require_position("plastic_monobloc_chair_01", (-255.0, 0.0, 238.0), .01)
 require_position("plastic_crate_01", (-244.0, 0.0, 242.0), .01)
 
+require_position("industrial-damaged-cabinet", (256.0, 0.0, -254.0), .01)
+cabinet_collider = ASSETS["industrial-damaged-cabinet"]["collider"]
+cabinet_position = position("industrial-damaged-cabinet")
+require(cabinet_position[0] + float(cabinet_collider["min"][0]) > 254.0,
+        "industrial damaged cabinet collider still intrudes into the 8 m yard road")
+
 # Validate every generator-declared AABB collider, not only the village subset.
 # This keeps all generated collision roots and their baked geometry in sync.
 for asset_id, spec in ASSETS.items():

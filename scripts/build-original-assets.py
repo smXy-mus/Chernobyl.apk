@@ -668,7 +668,7 @@ ASSETS = {
     "village-fence-gate": {
         "zone": "zone-village", "target": "village-yard-fencing",
         "description": "Weathered rural timber gate with uneven boards, diagonal brace, iron strap hinges and a simple latch.",
-        "collider": {"type": "aabb", "min": [-1.34, 0.0, -0.12], "max": [1.34, 1.90, 0.12]},
+        "collider": {"type": "aabb", "min": [-1.34, 0.0, -0.20], "max": [1.34, 1.90, 0.20]},
         "parts": [
             part("post-left", "weathered-wood", [-1.25, .95, 0], [.16, 1.9, .18]),
             part("post-right", "weathered-wood", [1.25, .95, 0], [.16, 1.9, .18]),

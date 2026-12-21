@@ -4,9 +4,9 @@
 <script>
 (function () {
   var mode = new URLSearchParams(location.search).get("mode") || "memory";
-  if (mode === "memory" || mode === "quota" || mode === "cache" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy" || mode === "reinit-zone-reset")
+  if (mode === "memory" || mode === "quota" || mode === "cache" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy" || mode === "reinit-zone-reset" || mode === "zone-release-inflight")
     Object.defineProperty(window, "indexedDB", { configurable: true, value: undefined });
-  if (mode === "memory" || mode === "idb" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy" || mode === "reinit-zone-reset")
+  if (mode === "memory" || mode === "idb" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy" || mode === "reinit-zone-reset" || mode === "zone-release-inflight")
     Object.defineProperty(window, "caches", { configurable: true, value: undefined });
   if (mode === "init-busy") {
     Object.defineProperty(navigator, "storage", { configurable: true, value: {
@@ -48,7 +48,7 @@
 (async function () {
   var out = document.getElementById("result");
   var mode = new URLSearchParams(location.search).get("mode") || "memory";
-  var calls = 0, bytes = new TextEncoder().encode("asset-test-v1");
+  var calls = 0, bytes = new TextEncoder().encode("asset-test-v1"), finishFetch = null;
   function hash(buffer) {
     return crypto.subtle.digest("SHA-256", buffer).then(function (digest) {
       return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
@@ -66,6 +66,10 @@
       id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
       size: bytes.length, checksum: checksum, required: true, enabled: true,
       zone: "zone-start", zones: ["zone-start", "zone-woodland", "zone-industrial"]
+    }] } : mode === "zone-release-inflight" ? { version: 1, assets: [{
+      id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
+      size: bytes.length, checksum: checksum, required: false, enabled: true,
+      zone: "zone-start", zones: ["zone-start", "zone-woodland"]
     }] } : mode === "reinit-zone-reset" ? { version: 1, assets: [{
       id: "scenario-file", url: "/scenario/file.bin", type: "model", format: "bin",
       size: bytes.length, checksum: checksum, required: true, enabled: true, zone: "zone-woodland"
@@ -81,6 +85,9 @@
     }] };
     window.fetch = function (url, options) {
       calls++;
+      if (mode === "zone-release-inflight") return new Promise(function (resolve) {
+        finishFetch = function () { resolve(new Response(bytes, { status: 200, headers: { "Content-Type": "application/octet-stream" } })); };
+      });
       if (mode === "timeout") return new Promise(function (_, reject) {
         options.signal.addEventListener("abort", function () { reject(new DOMException("Aborted", "AbortError")); });
       });
@@ -137,6 +144,33 @@
       check(releasedMiss, "shared asset remained in RAM after its final active zone released it.");
       check(calls === 1, "shared-zone cache test made an unexpected network request.");
       out.textContent = "PASS: shared RAM asset survives the first zone release and is evicted after the final zone exits.";
+      return;
+    }
+    if (mode === "zone-release-inflight") {
+      var firstZoneLoad = AssetManager.get("scenario-file", "zone-start");
+      await new Promise(function (resolve, reject) {
+        var deadline = Date.now() + 5000;
+        function waitForFetch() {
+          if (typeof finishFetch === "function") resolve();
+          else if (Date.now() >= deadline) reject(new Error("shared-zone fetch did not start."));
+          else setTimeout(waitForFetch, 10);
+        }
+        waitForFetch();
+      });
+      var secondZoneLoad = AssetManager.get("scenario-file", "zone-woodland");
+      AssetManager.releaseZone("zone-start");
+      finishFetch();
+      await Promise.all([firstZoneLoad, secondZoneLoad]);
+      AssetManager.setSimulateOffline(true);
+      var sharedAfterEarlyRelease = await AssetManager.get("scenario-file");
+      check(new TextDecoder().decode(sharedAfterEarlyRelease) === "asset-test-v1",
+        "releasing the first zone during an in-flight fetch evicted data still needed by the second zone.");
+      AssetManager.releaseZone("zone-woodland");
+      var finalReleaseMiss = false;
+      try { await AssetManager.get("scenario-file"); } catch (e) { finalReleaseMiss = e.code === "OFFLINE_MISS"; }
+      check(finalReleaseMiss, "in-flight shared data survived after the last zone released it.");
+      check(calls === 1, "joining an in-flight shared request issued duplicate network calls.");
+      out.textContent = "PASS: an in-flight shared asset survives the first zone release and is evicted after the final release.";
       return;
     }
     if (mode === "reinit-zone-reset") {

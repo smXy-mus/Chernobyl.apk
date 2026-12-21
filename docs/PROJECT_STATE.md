@@ -40,7 +40,7 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 ## Visual asset direction
 
 - `docs/ASSET_VISUAL_STYLE.md` records the user's muted, overcast S.T.A.L.K.E.R.-style environmental target and four ambientCG CC0 page-level candidates for wet asphalt, muddy ground, tree bark and mossy bark, plus a Poly Haven Shrub 03 page-level vegetation candidate (17K triangles, 15.67 MB, LODs listed). None is downloaded, hashed, converted or counted as shipped; the existing tree-canopy source gap remains open.
-- The woodland placement pass expands six existing Poly Haven models into 34 instances; Asset Validation run `50906886235` passed after the downloader was fixed to preserve reviewed instance metadata. A newer industrial-yard pass adds four instances of the existing `old_tyre.glb`, and the village pass adds four chairs plus four crates across four fenced gardens. Dedicated industrial and village placement audits check the road/building/tank/fence and house/garden/lane clearances. All three placement audits are wired into Asset Validation and Android APK Build; these latest changes are pending CI.
+- The woodland placement pass expands six existing Poly Haven models into 34 instances; Asset Validation run `50906886235` passed after the downloader was fixed to preserve reviewed instance metadata. The industrial-yard pass adds four `old_tyre.glb` instances; the village pass adds four chairs and four crates across four fenced gardens; the central-district pass moves two existing furniture props clear of the Palace of Culture footprint. The five import/placement audits all passed Asset Validation run `50909731930` and Android APK Build run `50909732002`.
 
 ## Sourced model placement map
 

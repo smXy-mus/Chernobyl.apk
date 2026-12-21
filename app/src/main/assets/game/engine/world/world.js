@@ -1044,8 +1044,10 @@ export class World {
     const leafMats=leafPalette.map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
     const levels=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
     const center=new THREE.Vector3();
-    for(let i=0;i<positions.length;i++)center.add(new THREE.Vector3(positions[i][0],0,positions[i][2]));
+    for(let i=0;i<positions.length;i++){center.x+=positions[i][0];center.z+=positions[i][2];}
     center.multiplyScalar(1/Math.max(1,positions.length));
+    let radiusSq=0;for(let i=0;i<positions.length;i++){const dx=positions[i][0]-center.x,dz=positions[i][2]-center.z;radiusSq=Math.max(radiusSq,dx*dx+dz*dz);}
+    const radius=Math.sqrt(radiusSq);
     const dummy=new THREE.Object3D();
     for(let lod=0;lod<3;lod++){
       const level=levels[lod];level.name=name+"-lod-"+lod;
@@ -1072,12 +1074,12 @@ export class World {
       for(let layer=0;layer<clusters.length;layer++){const mesh=clusters[layer];mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.castShadow=false;mesh.receiveShadow=false;level.add(mesh);this.instanced.push(mesh);}
       level.visible=lod===0;this.scene.add(level);
     }
-    this.lodGroups.push({name,center,levels,current:0});
+    this.lodGroups.push({name,center,radius,levels,current:0});
     return levels;
   }
   _addInstancedLOD(name,highGeometry,midGeometry,farGeometry,material,positions){
     const levels=[highGeometry,midGeometry,farGeometry].map((geometry,index)=>{const mesh=new THREE.InstancedMesh(geometry,material,positions.length),dummy=new THREE.Object3D();for(let i=0;i<positions.length;i++){dummy.position.set(positions[i][0],positions[i][1],positions[i][2]);dummy.rotation.y=(i*1.73)%Math.PI;dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);}mesh.instanceMatrix.needsUpdate=true;mesh.name=name+"-lod-"+index;mesh.castShadow=false;mesh.receiveShadow=false;mesh.visible=index===0;this.scene.add(mesh);this.instanced.push(mesh);return mesh;});
-    const center=new THREE.Vector3();for(let i=0;i<positions.length;i++)center.add(new THREE.Vector3(positions[i][0],positions[i][1],positions[i][2]));center.multiplyScalar(1/Math.max(1,positions.length));this.lodGroups.push({name,center,levels,current:0});return levels;
+    const center=new THREE.Vector3();for(let i=0;i<positions.length;i++){center.x+=positions[i][0];center.z+=positions[i][2];}center.multiplyScalar(1/Math.max(1,positions.length));let radiusSq=0;for(let i=0;i<positions.length;i++){const dx=positions[i][0]-center.x,dz=positions[i][2]-center.z;radiusSq=Math.max(radiusSq,dx*dx+dz*dz);}const radius=Math.sqrt(radiusSq);this.lodGroups.push({name,center,radius,levels,current:0});return levels;
   }
   _addBillboards(){
     const geo=new THREE.PlaneGeometry(1.4,1.2),mat=new THREE.MeshBasicMaterial({color:0x526047,transparent:true,side:THREE.DoubleSide,depthWrite:false});
@@ -1152,12 +1154,12 @@ export class World {
       else if(old===LOD_FAR&&distanceSq<farExitSq)next=LOD_MID;
       obj.userData.level=next;const levels=obj.userData.levels;for(let j=0;j<levels.length;j++)levels[j].visible=j===next;
     }
-    for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],distanceSq=group.center.distanceToSquared(cameraPosition);let next=group.current;
-      if(next!==LOD_HIDDEN&&distanceSq>maxDistanceSq)next=LOD_HIDDEN;
-      else if(next===LOD_HIDDEN&&distanceSq<returnDistanceSq)next=LOD_FAR;
-      else if(next===LOD_HIGH&&distanceSq>midEnterSq)next=LOD_MID;
-      else if(next===LOD_MID){if(distanceSq<midExitSq)next=LOD_HIGH;else if(distanceSq>farEnterSq)next=LOD_FAR;}
-      else if(next===LOD_FAR&&distanceSq<farExitSq)next=LOD_MID;
+    for(let i=0;i<this.lodGroups.length;i++){const group=this.lodGroups[i],distanceSq=group.center.distanceToSquared(cameraPosition),radius=group.radius||0,groupMidEnterSq=(15+radius)*(15+radius),groupMidExitSq=(12+radius)*(12+radius),groupFarEnterSq=(40+radius)*(40+radius),groupFarExitSq=(37+radius)*(37+radius),groupMaxDistanceSq=(maxDistance+radius)*(maxDistance+radius),groupReturnDistanceSq=(returnDistance+radius)*(returnDistance+radius);let next=group.current;
+      if(next!==LOD_HIDDEN&&distanceSq>groupMaxDistanceSq)next=LOD_HIDDEN;
+      else if(next===LOD_HIDDEN&&distanceSq<groupReturnDistanceSq)next=LOD_FAR;
+      else if(next===LOD_HIGH&&distanceSq>groupMidEnterSq)next=LOD_MID;
+      else if(next===LOD_MID){if(distanceSq<groupMidExitSq)next=LOD_HIGH;else if(distanceSq>groupFarEnterSq)next=LOD_FAR;}
+      else if(next===LOD_FAR&&distanceSq<groupFarExitSq)next=LOD_MID;
       group.current=next;for(let j=0;j<3;j++)group.levels[j].visible=j===next;
     }
   }

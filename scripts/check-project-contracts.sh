@@ -91,6 +91,8 @@ grep -q 'loadKTX2(selectedId' app/src/main/assets/game/engine/world/world.js
 grep -q 'getObjectByName(targets\[targetIndex\])' app/src/main/assets/game/engine/world/world.js
 grep -q 'material.clone()' app/src/main/assets/game/engine/world/world.js
 grep -q 'materialOverrides' app/src/main/assets/game/engine/world/world.js
+! grep -q 'function surfaceTexture(' app/src/main/assets/game/engine/world/world.js
+grep -q 'function makeMaterial(color,roughness=1){return new THREE.MeshStandardMaterial({color,roughness,metalness:0.02});}' app/src/main/assets/game/engine/world/world.js
 grep -q 'chernobyl-reactor-4-new-safe-confinement' app/src/main/assets/game/engine/world/world.js
 grep -q 'PerspectiveCamera(this.settings.fov,1,.08,1500)' app/src/main/assets/game/engine/index.js
 grep -q 'getPackagedBytes: packagedBytes' app/src/main/assets/game/asset-manager.js

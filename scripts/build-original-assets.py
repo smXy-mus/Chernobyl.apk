@@ -2033,7 +2033,11 @@ def main():
         metadata.update({"required": False, "zone": spec["zone"], "target": spec["target"],
                          "license": "CC0-1.0", "author": "CHERNOBYL_FP project",
                          "source": "Original project-authored low-poly environment asset"})
-        metadata.update(PLACEMENTS.get(asset_id, {}))
+        # The generator placement table is authoritative. Remove stale transforms
+        # before applying it so a deleted rotation/scale cannot survive in runtime JSON.
+        for transform_key in ("position", "rotation", "scale"):
+            metadata.pop(transform_key, None)
+        metadata.update(PLACEMENTS[asset_id])
         if metadata != local.get(relative, {}):
             changed = True
         local[relative] = metadata
@@ -2050,6 +2054,9 @@ def main():
                 continue
             relative = model_path.relative_to(ROOT / "app/src/main/assets").as_posix()
             metadata = dict(local.get(relative, {}))
+            # Keep first-wave prop transforms just as authoritative as environment kits.
+            for transform_key in ("position", "rotation", "scale"):
+                metadata.pop(transform_key, None)
             metadata.update(transform)
             if metadata != local.get(relative, {}):
                 changed = True

@@ -334,7 +334,7 @@ disjoint(rack_fp, shed_fp, "garden tool rack intersects the shed footprint")
 first_plot = (-313.0, -295.0, 193.5, 210.5)
 second_plot = (-277.0, -259.0, 193.5, 210.5)
 for asset_id, expected_plot, half_x, half_z in (
-    ("village-outdoor-masonry-stove", first_plot, .93, .68),
+    ("village-outdoor-masonry-stove", first_plot, 1.03, .68),
     ("village-garden-tool-rack", first_plot, 1.10, .18),
     ("village-cellar-entry-hatch", second_plot, 1.33, 1.50),
 ):

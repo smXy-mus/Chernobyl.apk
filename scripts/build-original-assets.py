@@ -681,7 +681,8 @@ ASSETS = {
     },
     "village-yard-shed-kit": {
         "zone": "zone-village", "target": "village-house-0",
-        "description": "Small abandoned rural garden tool shed with weathered plank walls, a split pitched roof, narrow door, dull-glass window and rain barrel; static exterior scenery.",
+        "description": "Weathered rural plank shed with a split sheet-metal roof, detailed door and window hardware, gutter, downpipe and banded rain barrel; static exterior scenery.",
+        "collider": {"type": "aabb", "min": [-2.42, 0.0, -2.20], "max": [3.20, 3.27, 2.26]},
         "parts": [
             part("shed-floor", "dirty-concrete", [0, .12, 0], [4.8, .24, 3.8]),
             part("shed-rear-wall", "weathered-wood", [0, 1.35, -1.78], [4.5, 2.5, .16]),
@@ -692,14 +693,35 @@ ASSETS = {
             part("shed-front-lintel", "weathered-wood", [0, 2.42, 1.78], [1.55, .36, .16]),
             part("shed-door", "faded-green-paint", [0, 1.18, 1.9], [1.18, 2.12, .10]),
             *[part(f"shed-door-plank-{i}", "weathered-wood", [-.46+i*.30, 1.18, 1.97], [.055, 2.0, .035]) for i in range(4)],
+            *[part(f"shed-door-hinge-{i}", "oxidized-steel", [-.51, y, 2.015], [.48, .075, .045])
+              for i,y in enumerate((.40, 1.18, 1.94))],
+            part("shed-door-hinge-leaf", "oxidized-steel", [-.55, 1.18, 2.045], [.09, .40, .035]),
+            part("shed-latch-plate", "oxidized-steel", [.46, 1.16, 2.015], [.13, .30, .045]),
+            part("shed-door-handle", "oxidized-steel", [.48, 1.15, 2.075], [.08, .12, .08]),
+            part("shed-door-threshold", "dirty-concrete", [0, .07, 2.02], [1.52, .14, .42]),
             part("shed-window-frame", "weathered-wood", [1.36, 1.72, 1.9], [.82, .72, .12]),
             part("shed-window-glass", "glass-dull", [1.36, 1.72, 1.97], [.64, .54, .06]),
-            part("shed-roof-left", "dirty-concrete", [-1.12, 2.72, 0], [2.65, .18, 4.25], rotation_z=.34),
-            part("shed-roof-right", "dirty-concrete", [1.12, 2.72, 0], [2.65, .18, 4.25], rotation_z=-.34),
-            part("shed-ridge-cap", "oxidized-steel", [0, 2.85, 0], [.16, .12, 4.35]),
+            part("shed-window-sill", "weathered-wood", [1.36, 1.31, 2.01], [1.02, .12, .30]),
+            part("shed-window-mullion-v", "weathered-wood", [1.36, 1.72, 2.015], [.055, .58, .04]),
+            part("shed-window-mullion-h", "weathered-wood", [1.36, 1.72, 2.015], [.70, .055, .04]),
+            part("shed-roof-left", "oxidized-steel", [-1.12, 2.72, 0], [2.65, .18, 4.25], rotation_z=.34),
+            part("shed-roof-right", "oxidized-steel", [1.12, 2.72, 0], [2.65, .18, 4.25], rotation_z=-.34),
+            part("shed-ridge-cap", "oxidized-steel", [0, 3.17, 0], [.16, .12, 4.35]),
+            *[part(f"shed-eave-fascia-{side}", "weathered-wood", [x, 2.30, 0], [.14, .18, 4.28])
+              for side,x in (("left",-2.30),("right",2.30))],
+            *[part(f"shed-roof-seam-{i}", "oxidized-steel", [-1.9+i*.38, 2.72+(1.12-abs(-1.9+i*.38))*.354+.12, 0], [.035, .035, 4.18])
+              for i in range(11)],
+            part("rain-gutter", "oxidized-steel", [2.24, 2.36, 0], [.14, .12, 4.28]),
+            *[part(f"rain-gutter-bracket-{i}", "oxidized-steel", [2.24, 2.23, -1.6+i*1.05], [.18, .08, .10])
+              for i in range(4)],
+            part("rain-downpipe", "oxidized-steel", [2.16, 1.35, -1.2], [.09, 2.55, .09]),
+            part("rain-downpipe-elbow", "oxidized-steel", [2.16, .12, -.92], [.10, .10, .52]),
             part("rain-barrel-body", "oxidized-steel", [2.72, .58, -1.0], [.82, 1.16, .82]),
             part("rain-barrel-lid", "dirty-concrete", [2.72, 1.18, -1.0], [.88, .10, .88]),
-            part("rain-downpipe", "oxidized-steel", [2.16, 1.35, -1.2], [.09, 2.55, .09]),
+            *[part(f"rain-barrel-hoop-{i}", "oxidized-steel", [2.72, y, -1.0], [.88, .07, .88])
+              for i,y in enumerate((.34, .82))],
+            part("rain-barrel-tap-body", "oxidized-steel", [2.72, .34, -.52], [.12, .12, .38]),
+            part("rain-barrel-tap-handle", "oxidized-steel", [2.72, .44, -.48], [.30, .045, .045]),
         ],
     },
     "village-woodpile": {
@@ -1696,7 +1718,7 @@ PLACEMENTS = {
 "village-yard-picket-fence-run": {"position": [-282.0, 0.0, 226.0]},
 "village-outdoor-masonry-stove": {"position": [-311.0, 0.0, 197.0]},
 "village-cellar-entry-hatch": {"position": [-268.0, 0.0, 202.0]},
-"village-garden-tool-rack": {"position": [-306.0, 0.0, 204.4]},
+"village-garden-tool-rack": {"position": [-306.0, 0.0, 204.9]},
 "village-roadside-route-board": {"position": [-240.0, 0.0, 177.0], "rotation": [0.0, math.pi, 0.0]},
 }
 

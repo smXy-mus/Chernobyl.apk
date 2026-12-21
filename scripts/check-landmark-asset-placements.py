@@ -260,7 +260,7 @@ require(float(shed_parts["shed-roof-left"]["rotationZ"]) > 0,
         "Village shed left roof slope is inverted")
 require(float(shed_parts["shed-roof-right"]["rotationZ"]) < 0,
         "Village shed right roof slope is inverted")
-require(near(float(shed_parts["shed-ridge-cap"]["translation"][1]), 2.85, 0.01),
+require(near(float(shed_parts["shed-ridge-cap"]["translation"][1]), 3.17, 0.01),
         "Village shed ridge cap no longer meets the roof peak")
 
 # Woodland window trims sit behind the glazing so they cannot occlude it.
@@ -274,6 +274,16 @@ require(float(hut_parts["hut-window-reveal-top-0"]["translation"][2]) <
 # the streaming zone and the distinctive geometry so a future generator edit
 # cannot silently replace these pieces with empty placeholders.
 village_asset_specs = {
+    "village-yard-shed-kit": {
+        "position": (-306.0, 0.0, 202.0),
+        "parts": {"shed-floor", "shed-rear-wall", "shed-door-hinge-0",
+                  "shed-door-hinge-2", "shed-latch-plate", "shed-door-handle",
+                  "shed-window-sill", "shed-window-mullion-v",
+                  "shed-roof-left", "shed-roof-right", "shed-ridge-cap",
+                  "shed-roof-seam-0", "shed-roof-seam-10", "rain-gutter",
+                  "rain-downpipe-elbow", "rain-barrel-hoop-0",
+                  "rain-barrel-hoop-1", "rain-barrel-tap-body"},
+    },
     "village-yard-picket-fence-run": {
         "position": (-282.0, 0.0, 226.0),
         "parts": {"fence-post-0", "fence-post-8", "fence-top-rail-0",
@@ -290,7 +300,7 @@ village_asset_specs = {
                   "left-hatch-door", "right-hatch-door", "front-step"},
     },
     "village-garden-tool-rack": {
-        "position": (-306.0, 0.0, 204.4),
+        "position": (-306.0, 0.0, 204.9),
         "parts": {"rack-top-rail", "tool-handle-0", "shovel-blade",
                   "rake-head", "fork-head"},
     },
@@ -377,7 +387,9 @@ for asset_id, expected in village_asset_specs.items():
         lower_margin = geometry_min - float(collider["min"][axis])
         upper_margin = float(collider["max"][axis]) - geometry_max
         require(lower_margin >= -0.015 and upper_margin >= -0.015,
-                f"{asset_id}: collider does not enclose generated geometry on axis {axis}")
+                f"{asset_id}: collider does not enclose generated geometry on axis {axis} "
+                f"(geometry {geometry_min:.4f}..{geometry_max:.4f}, "
+                f"collider {float(collider['min'][axis]):.4f}..{float(collider['max'][axis]):.4f})")
         require(lower_margin <= 0.50 and upper_margin <= 0.50,
                 f"{asset_id}: collider is excessively loose on axis {axis}")
 
@@ -421,6 +433,31 @@ require(sum(name.startswith("washboard-rib-") for name in tub_parts) == 6 and
 require(near(float(tub_parts["washboard-board"]["rotationZ"]), -.22, 1e-4),
         "washboard must retain its leaning angle")
 
+shed_parts = {part["name"]: part for part in ASSETS["village-yard-shed-kit"]["parts"]}
+require(sum(name.startswith("shed-door-hinge-") and name.rsplit("-", 1)[-1].isdigit()
+                    for name in shed_parts) == 3 and
+        "shed-latch-plate" in shed_parts and "shed-door-handle" in shed_parts and
+        "shed-door-threshold" in shed_parts,
+        "rural shed door is missing its hinge, latch, handle or threshold detail")
+require({"shed-window-sill", "shed-window-mullion-v", "shed-window-mullion-h"}
+        <= set(shed_parts),
+        "rural shed window is missing its sill or cross muntins")
+require(shed_parts["shed-roof-left"]["material"] == "oxidized-steel" and
+        shed_parts["shed-roof-right"]["material"] == "oxidized-steel" and
+        near(float(shed_parts["shed-ridge-cap"]["translation"][1]), 3.17, .01),
+        "rural shed roof must have weathered sheet metal and a raised ridge cap")
+for seam in (shed_parts[f"shed-roof-seam-{i}"] for i in range(11)):
+    x = float(seam["translation"][0])
+    expected_y = 2.72 + (1.12-abs(x))*.354 + .12
+    require(near(float(seam["translation"][1]), expected_y, .002),
+            "rural shed roof seam does not follow the roof pitch")
+require("rain-gutter" in shed_parts and "rain-downpipe-elbow" in shed_parts and
+        {"rain-barrel-hoop-0", "rain-barrel-hoop-1", "rain-barrel-tap-body",
+         "rain-barrel-tap-handle"} <= set(shed_parts),
+        "rural shed rainwater system is missing gutter, barrel hoops or tap")
+require(near(float(PLACEMENTS["village-garden-tool-rack"]["position"][2]), 204.9, .001),
+        "garden tool rack must keep clearance from the shed roof/eaves")
+
 # Check the rural cluster against the actual village layout: the first garden plot
 # is centred at (-304, 202), the second at (-268, 202), and the cross-lane is z=170.
 # These footprint checks prevent props from landing on fences, the shed, house walls,
@@ -434,7 +471,7 @@ def disjoint(a, b, label):
             label)
 
 stove_fp = footprint("village-outdoor-masonry-stove", 1.03, 0.68)
-shed_fp = (-308.5, -302.8, 199.8, 204.2)
+shed_fp = footprint("village-yard-shed-kit", 3.20, 2.26)
 disjoint(stove_fp, shed_fp, "outdoor stove overlaps the existing garden shed")
 rack_fp = footprint("village-garden-tool-rack", 1.12, .18)
 disjoint(rack_fp, shed_fp, "garden tool rack intersects the shed footprint")

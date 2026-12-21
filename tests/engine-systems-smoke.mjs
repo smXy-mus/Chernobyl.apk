@@ -169,6 +169,40 @@ assert.equal(streamedWheelZone.loaded,true,"central zone did not finish loading 
 assert.deepEqual(streamedWheelGroup.position.toArray(),[21,0,-48],"Ferris wheel GLTF did not receive its manifest position");
 assert.equal(streamedWheelGroup.userData.runtimeAssetUrl,"models/environment/pripyat-ferris-wheel-landmark-kit.gltf","Ferris wheel did not enter the offline model runtime");
 world.releaseZone("zone-start");
+const streamedShedId="village-yard-shed-kit";
+const streamedShedGroup=new THREE.Group();
+const streamedShedColliderRoot=new THREE.Group();
+streamedShedColliderRoot.userData.collider={
+  type:"aabb",min:[-2.42,0,-2.20],max:[3.20,3.27,2.26]
+};
+streamedShedGroup.add(streamedShedColliderRoot);
+world.runtime={
+  async loadGLB(id){
+    if(id===streamedWheelId)return {scene:streamedWheelGroup};
+    assert.equal(id,streamedShedId,"village shed GLTF id was not requested");
+    return {scene:streamedShedGroup};
+  },
+  releaseZone(){}
+};
+world.manifest={
+  zones:[{id:"zone-village",assets:[streamedShedId]}],
+  assets:[{id:streamedShedId,type:"model",url:"models/environment/village-yard-shed-kit.gltf",position:[-306,0,202]}]
+};
+const collidersBeforeShed=world.colliders.length;
+const streamedShedZone=await world.loadZone("zone-village");
+assert.equal(streamedShedZone.loaded,true,"village shed zone did not finish loading");
+assert.deepEqual(streamedShedGroup.position.toArray(),[-306,0,202],"village shed GLTF did not receive its manifest position");
+assert.equal(world.colliders.length,collidersBeforeShed+1,"GLTF AABB collider was not registered from node userData");
+const streamedShedCollider=world.colliders[world.colliders.length-1];
+assert.ok(Math.abs(streamedShedCollider.min[0]+308.42)<1e-5 &&
+          Math.abs(streamedShedCollider.max[0]+302.8)<1e-5 &&
+          Math.abs(streamedShedCollider.min[2]-199.8)<1e-5 &&
+          Math.abs(streamedShedCollider.max[2]-204.26)<1e-5,
+          "village shed collider was not transformed by the manifest world position");
+const streamedShedColliderId=streamedShedCollider.id;
+world.releaseZone("zone-village");
+assert.equal(world.colliders.some(collider=>collider.id===streamedShedColliderId),false,
+             "village shed GLTF collider leaked after zone release");
 assert.ok(world.powerPlant&&world.powerPlant.name==="chernobyl-npp-distant-silhouette","distant Chernobyl plant landmark missing");
 assert.ok(world.powerPlant.position.x>600&&world.powerPlant.position.z>700,"plant skyline must sit south-east beyond the city footprint");
 const reactorShell=world.powerPlant.getObjectByName("chernobyl-reactor-4-new-safe-confinement");

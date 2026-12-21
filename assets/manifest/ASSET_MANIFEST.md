@@ -55,7 +55,7 @@ These models are compact blockout-quality modular props intended to replace repe
 
 ## Packaged textures — 22 verified ambientCG packs / 66 KTX2 maps
 
-The Android build downloaded and validated thirteen selected 1K-JPG source archives, extracted color, normal and roughness maps, converted them with Basis Universal to KTX2, verified the resulting files and committed them into the APK asset tree. All thirteen packs are CC0 assets from ambientCG. Runtime sizes and SHA-256 checksums in the generated asset catalog are exact packaged KTX2 values, not estimates. The original source ZIPs are CI staging inputs and are removed after conversion; they are not shipped in the APK.
+The Android build has downloaded and validated 22 selected 1K-JPG source archives, extracted color, normal and roughness maps, converted them with Basis Universal to 66 KTX2 files, verified the resulting files and committed them into the APK asset tree. All 22 packs are CC0 assets from ambientCG. Runtime sizes and SHA-256 checksums in the generated asset catalog are exact packaged KTX2 values, not estimates. The table below preserves the initial 13 scene-target examples; the complete 66-file inventory is in the generated `ASSET_CATALOG.md`. The original source ZIPs are CI staging inputs and are removed after conversion; they are not shipped in the APK.
 
 | Pack | Runtime KTX2 file | Exact size | SHA-256 | Scene target |
 |---|---|---:|---|---|

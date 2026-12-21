@@ -113,7 +113,7 @@ def publish_verified_output(staged_output, output):
         raise RuntimeError("staged GLB is missing or unexpectedly small")
     output.parent.mkdir(parents=True, exist_ok=True)
     # Stage beside the destination so os.replace stays on one filesystem.
-    temporary_output = output.with_name(output.name + ".staging")
+    temporary_output = output.with_name("." + output.name + ".staging")
     try:
         shutil.copyfile(staged_output, temporary_output)
         if temporary_output.stat().st_size != staged_output.stat().st_size:

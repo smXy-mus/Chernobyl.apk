@@ -187,11 +187,13 @@ export class World {
     const road=(name,w,d,x,z)=>{const m=addBox(this.scene,name,[w,.045,d],[x,-.015,z],roadMat,false);m.rotation.x=0;};
     road("lenin-avenue",12,184,0,-49);
     road("central-cross-street",126,10,0,-35);
-    road("residential-east-road",8,96,39,-77);
+    road("residential-east-road",8,94,55,-78);
     road("residential-west-road",8,92,-42,-78);
     addBox(this.scene,"square-paving",[76,.08,56],[0,-.015,-31],makeMaterial(0x555950),false);
     const sidewalk=(name,w,d,x,z)=>addBox(this.scene,name,[w,.16,d],[x,.045,z],sidewalkMat,false);
     sidewalk("west-sidewalk",2,184,-7.2,-49);sidewalk("east-sidewalk",2,184,7.2,-49);
+    sidewalk("residential-east-sidewalk-west",2,94,50,-78);
+    sidewalk("residential-east-sidewalk-east",2,94,60,-78);
     sidewalk("square-north-walk",76,2,0,-24);sidewalk("square-south-walk",76,2,0,-39);
     sidewalk("crosswalk-west",2,10,-15,-35);sidewalk("crosswalk-east",2,10,15,-35);
     // Faded lane markings are one instanced draw call.

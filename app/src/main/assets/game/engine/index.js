@@ -21,6 +21,7 @@ function readSettings(){
   const number=(value,fallback,min,max)=>{const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;};
   return {
     quality:["low","medium","high"].includes(stored.quality)?stored.quality:"low",
+    pixelRatio:number(stored.pixelRatio,1,0.5,2),
     fov:number(stored.fov,80,75,85),cameraHeight:number(stored.cameraHeight,1.7,1.65,1.75),
     sensitivity:number(stored.sensitivity,1,.3,2.5),invertY:stored.invertY===true,
     reduceMotion:stored.reduceMotion===true,showPerformance:stored.showPerformance===true,
@@ -33,7 +34,7 @@ export class GameEngine {
   constructor({canvas,joystick,stick,ui,manifest=window.ASSET_MANIFEST,debugEnabled=true}){
     this.canvas=canvas;this.joystick=joystick;this.stick=stick;this.ui=ui||{};this.manifest=manifest;this.debugEnabled=debugEnabled===true;this.settings=readSettings();this.quality=getQuality(this.settings.quality);
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x697267);this.camera=new THREE.PerspectiveCamera(this.settings.fov,1,.08,1500);
-    this.renderContext=createRenderer(canvas,this.settings.quality);this.renderer=this.renderContext.renderer;this.performanceMonitor=new PerformanceMonitor({renderer:this.renderer,renderContext:this.renderContext,element:this.ui.performance,enabled:this.settings.showPerformance});this.scene.background=this.renderContext.sky.background;this.scene.environment=this.renderContext.sky.environment;
+    this.renderContext=createRenderer(canvas,this.settings.quality,this.settings.pixelRatio);this.renderer=this.renderContext.renderer;this.performanceMonitor=new PerformanceMonitor({renderer:this.renderer,renderContext:this.renderContext,element:this.ui.performance,enabled:this.settings.showPerformance});this.scene.background=this.renderContext.sky.background;this.scene.environment=this.renderContext.sky.environment;
     this.world=new World({scene:this.scene,renderer:this.renderer,manifest:this.manifest,quality:this.quality});
     this.world.sun.castShadow=this.quality.shadows;this.renderer.shadowMap.enabled=this.quality.shadows;this.world.sun.shadow.mapSize.set(this.quality.shadowMap,this.quality.shadowMap);
     this.player=new Player({scene:this.scene,camera:this.camera,settings:this.settings,quality:this.quality});

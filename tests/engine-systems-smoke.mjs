@@ -514,6 +514,34 @@ assert.equal(selectedStreamingZone,"stream-near-second","streaming must load the
 world.loadZone=originalLoadZone;
 await Promise.resolve();await Promise.resolve();
 world.zoneLoading.clear();
+// Failed offline/required-asset loads must back off instead of retrying every
+// streaming tick; a successful retry clears the cooldown state.
+world.manifest={assets:[],zones:[{id:"stream-retry-probe",assets:[],center:[0,0,0],radius:30}]};
+world.zoneLoading.clear();world.zoneRetryAttempts.clear();world.zoneRetryAfter.clear();
+let failedStreamCalls=0;
+world.elapsed=100;
+world.loadZone=()=>{failedStreamCalls++;return Promise.reject(new Error("synthetic offline failure"));};
+world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.equal(failedStreamCalls,1,"initial missing district load was not started");
+await Promise.resolve();await Promise.resolve();await Promise.resolve();
+assert.equal(world.zoneLoading.size,0,"failed stream left its single-flight marker stuck");
+assert.equal(world.zoneRetryAttempts.get("stream-retry-probe"),1,"failed stream did not record its first retry attempt");
+assert.equal(world.zoneRetryAfter.get("stream-retry-probe"),101.5,"first stream retry delay must be 1.5 seconds");
+world.elapsed=101.49;world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.equal(failedStreamCalls,1,"failed district retried before its cooldown expired");
+world.elapsed=101.5;world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.equal(failedStreamCalls,2,"failed district did not retry after its cooldown expired");
+await Promise.resolve();await Promise.resolve();await Promise.resolve();
+assert.equal(world.zoneRetryAttempts.get("stream-retry-probe"),2,"repeated stream failure did not increase its backoff attempt");
+assert.equal(world.zoneRetryAfter.get("stream-retry-probe"),104.5,"second stream retry delay must grow exponentially");
+world.elapsed=104.5;
+world.loadZone=()=>Promise.resolve({id:"stream-retry-probe",loaded:true});
+world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+await Promise.resolve();await Promise.resolve();await Promise.resolve();
+assert.equal(world.zoneRetryAttempts.has("stream-retry-probe"),false,"successful district load retained retry attempts");
+assert.equal(world.zoneRetryAfter.has("stream-retry-probe"),false,"successful district load retained its retry cooldown");
+world.zoneLoading.clear();world.zoneRetryAttempts.clear();world.zoneRetryAfter.clear();
+world.elapsed=0;world.loadZone=originalLoadZone;
 // A slow district load must remain single-flight even when several update ticks request streaming.
 world.manifest={assets:[],zones:[
   {id:"stream-flight-a",assets:[],center:[0,0,0],radius:30},

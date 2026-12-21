@@ -8,6 +8,11 @@
     Object.defineProperty(window, "indexedDB", { configurable: true, value: undefined });
   if (mode === "memory" || mode === "idb" || mode === "memory-retry" || mode === "shared-zones" || mode === "init-busy")
     Object.defineProperty(window, "caches", { configurable: true, value: undefined });
+  if (mode === "init-busy") {
+    Object.defineProperty(navigator, "storage", { configurable: true, value: {
+      estimate: function () { return new Promise(function (resolve) { window.finishStorageEstimate = resolve; }); }
+    }});
+  }
   if (mode === "quota") {
     Object.defineProperty(window, "caches", { configurable: true, value: {
       open: function () { return Promise.resolve({
@@ -43,7 +48,7 @@
 (async function () {
   var out = document.getElementById("result");
   var mode = new URLSearchParams(location.search).get("mode") || "memory";
-  var calls = 0, bytes = new TextEncoder().encode("asset-test-v1"), finishFetch = null;
+  var calls = 0, bytes = new TextEncoder().encode("asset-test-v1");
   function hash(buffer) {
     return crypto.subtle.digest("SHA-256", buffer).then(function (digest) {
       return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
@@ -73,7 +78,6 @@
     }] };
     window.fetch = function (url, options) {
       calls++;
-      if (mode === "init-busy") return new Promise(function (resolve) { finishFetch = function () { resolve(new Response(bytes, { status: 200, headers: { "Content-Type": "application/octet-stream" } })); }; });
       if (mode === "timeout") return new Promise(function (_, reject) {
         options.signal.addEventListener("abort", function () { reject(new DOMException("Aborted", "AbortError")); });
       });
@@ -86,17 +90,17 @@
       var firstInit = AssetManager.init();
       await new Promise(function (resolve, reject) {
         var deadline = Date.now() + 5000;
-        function waitForDownload() {
-          if (typeof finishFetch === "function") resolve();
-          else if (Date.now() >= deadline) reject(new Error("initialization did not begin its required asset download."));
-          else setTimeout(waitForDownload, 10);
+        function waitForStorageCheck() {
+          if (typeof window.finishStorageEstimate === "function") resolve();
+          else if (Date.now() >= deadline) reject(new Error("initialization did not reach the storage check."));
+          else setTimeout(waitForStorageCheck, 10);
         }
-        waitForDownload();
+        waitForStorageCheck();
       });
       var busyRejected = false;
       try { await AssetManager.init(); } catch (e) { busyRejected = e.code === "BUSY"; }
       check(busyRejected, "concurrent init must reject with BUSY instead of resetting live state.");
-      finishFetch();
+      window.finishStorageEstimate({ quota: 1024 * 1024, usage: 0 });
       await firstInit;
       var loaded = await AssetManager.get("scenario-file");
       check(new TextDecoder().decode(loaded) === "asset-test-v1", "the first initialization lost its verified asset.");

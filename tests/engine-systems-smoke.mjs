@@ -75,6 +75,17 @@ assert.equal(highSize.height,1080,"High must render at 1080p height");
 assert.ok(highSize.width*highSize.height<=QUALITY_PRESETS.high.maxPixels,"High exceeded its 1080p pixel budget");
 const scene = new THREE.Scene();
 const world = new World({scene,renderer:{},assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
+for (const [landmarkId, expectedPosition] of [
+  ["hotel-polissya", [55,0,-24]],
+  ["energetik", [26,0,-30]],
+  ["prometheus", [75,0,-43]],
+  ["hospital-126", [74,0,-61]],
+]) {
+  const landmark = world.landmarks.find(item => item.id === landmarkId);
+  assert.ok(landmark, landmarkId+" landmark marker is missing");
+  assert.deepEqual(landmark.position, expectedPosition,
+                   landmarkId+" marker must match its actual building anchor");
+}
 const westGardenGateFence = world.colliders
   .filter(collider => collider.id.startsWith("village-garden-fence-side-0-left-"))
   .sort((a,b)=>a.min[2]-b.min[2]);

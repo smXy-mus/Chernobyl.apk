@@ -72,7 +72,7 @@ def finite_vector(value, length: int, label: str) -> None:
     require(isinstance(value, list) and len(value) == length, label + " must be a vector of length " + str(length))
     require(all(isinstance(v, (int, float)) and math.isfinite(v) for v in value), label + " contains a non-finite coordinate")
 
-require(int(DATA.get("version", 0)) >= 53, "runtime manifest version must be at least 53")
+require(int(DATA.get("version", 0)) >= 56, "runtime manifest version must be at least 53")
 for path, expected_count in EXPECTED.items():
     metadata = LOCAL.get(path)
     require(isinstance(metadata, dict), path + " is missing local asset metadata")
@@ -176,6 +176,12 @@ require({"oxidized-steel"} <= texture_targets("surface-rust001-color"),
         "rust color map must cover the oxidized-steel facade material")
 require({"concrete"} <= texture_targets("surface-concrete038-color"),
         "concrete color map must cover the tower concrete material")
+ground_texture = ASSETS_BY_ID.get("surface-concrete043b-color", {})
+require("global" in ground_texture.get("zones", []),
+        "Pripyat ground texture must be present in the global zone")
+require(ground_texture.get("targetsByZone", {}).get("global") == ["pripyat-ground"] and
+        "zone-start" not in ground_texture.get("targetsByZone", {}),
+        "Pripyat ground texture must not be tied to a streamed district")
 
 def gltf_node_names(relative_path: str) -> set[str]:
     path = ROOT / "app/src/main/assets" / relative_path

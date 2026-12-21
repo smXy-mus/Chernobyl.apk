@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Latest fully validated code revision:** `5d2b202599e4a6596ecdc81a0d45161df91bc7a1` (2026-12-21); **Poly Haven 21/21 source-lock revision awaiting CI:** `54d80923dcf6fa388e850b4e3c6287362b764c9c`.
+**Latest fully validated code revision:** `c56d0429180061dbcea93ece3b7c62c8e472e1bb` (2026-12-21); Asset Validation run `50882964317` passed, including the 21/21 Poly Haven import audit and browser asset tests. Android build run `50882964121` completed successfully: Debug and Release APKs built and uploaded; Windows setup validation passed. The subsequent workflow-only change `65fc107f7c3e6550f8c83a4edd4c981ecfae02c9` adds a separate generated asset-audit artifact and is awaiting its own CI run.
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`

@@ -500,7 +500,11 @@ saves.save("auto","Pripyat");assert.ok(saves.list().find(x=>x.slot==="auto").exi
 assert.ok(saves.delete("slot1"),"confirmed slot deletion failed");
 saves.quickSave("Pause checkpoint");assert.equal(saves.load("auto").location,"Pause checkpoint","quick-save checkpoint round-trip failed");
 assert.equal(saves.formatSlot({slot:"slot1",exists:true,data:{updatedAt:"2026-01-01T00:00:00.000Z",location:"Pripyat",gameTime:125,completion:12}}).includes("2:05"),true,"save slot game-time formatting failed");
-const zone=await world.loadZone("smoke-zone");assert.ok(zone.loaded,"zone lazy load failed");world.releaseZone("smoke-zone");
+world.zoneRetryAttempts.set("smoke-zone",2);world.zoneRetryAfter.set("smoke-zone",999);
+const zone=await world.loadZone("smoke-zone");assert.ok(zone.loaded,"zone lazy load failed");
+assert.equal(world.zoneRetryAttempts.has("smoke-zone"),false,"successful direct zone load retained prior retry attempts");
+assert.equal(world.zoneRetryAfter.has("smoke-zone"),false,"successful direct zone load retained its retry cooldown");
+world.releaseZone("smoke-zone");
 world.manifest={assets:[],zones:[
   {id:"stream-far-first",assets:[],center:[30,0,0],radius:50},
   {id:"stream-near-second",assets:[],center:[5,0,0],radius:50}

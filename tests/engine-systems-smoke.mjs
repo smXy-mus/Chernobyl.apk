@@ -86,6 +86,24 @@ for (const [landmarkId, expectedPosition] of [
   assert.deepEqual(landmark.position, expectedPosition,
                    landmarkId+" marker must match its actual building anchor");
 }
+const eastResidentialRoad = scene.getObjectByName("residential-east-road");
+assert.ok(eastResidentialRoad,"east residential road mesh is missing");
+assert.equal(eastResidentialRoad.position.x,55,
+             "east residential road must run east of the microdistrict and music school");
+assert.equal(eastResidentialRoad.geometry.parameters.width,8);
+assert.equal(eastResidentialRoad.geometry.parameters.depth,94);
+const roadWestEdge = eastResidentialRoad.position.x - eastResidentialRoad.geometry.parameters.width/2;
+for (const buildingId of ["microdistrict-2-nine-storey-east","pripyat-music-school"]) {
+  const buildingCollider = world.colliders.find(collider => collider.id===buildingId);
+  assert.ok(buildingCollider,buildingId+" collision footprint is missing");
+  assert.ok(buildingCollider.max[0] < roadWestEdge,
+            buildingId+" must not overlap the east residential road");
+}
+const eastRoadSidewalk = scene.getObjectByName("residential-east-sidewalk-west");
+assert.ok(eastRoadSidewalk,"east residential road needs a west-side pedestrian path");
+assert.ok(Math.abs(eastRoadSidewalk.position.x-50.125)<1e-4 &&
+          Math.abs(eastRoadSidewalk.geometry.parameters.width-1.75)<1e-4,
+          "west sidewalk must exactly fit the gap between building and carriageway");
 const reactorLandmark = world.landmarks.find(item => item.id === "chernobyl-npp-unit-4");
 assert.ok(reactorLandmark, "Unit 4 skyline landmark marker is missing");
 assert.deepEqual(reactorLandmark.position, [670,0,740],

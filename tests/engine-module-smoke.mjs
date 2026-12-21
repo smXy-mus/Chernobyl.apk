@@ -153,6 +153,10 @@ assert.ok(Math.abs(performanceProbe.getStats().fps-60)<0.01,"performance monitor
 assert.ok(Math.abs(performanceProbe.getStats().frameMs-(1000/60))<0.01,"performance monitor frame time is incorrect after a zero-based start");
 assert.equal(performanceProbe.getStats().drawCalls,12,"performance monitor did not capture renderer draw calls");
 assert.match(perfElement.textContent,/1280×720/,"performance monitor did not display the active render dimensions");
+performanceProbe.frame(10500);
+assert.equal(performanceProbe.getStats().fps,60,"background suspension must not poison the next FPS sample with a near-zero result");
+for(let i=1;i<=30;i++)performanceProbe.frame(10500+i*(500/30));
+assert.ok(Math.abs(performanceProbe.getStats().fps-60)<0.01,"performance monitor must recover to a correct FPS sample after background suspension");
 const activeHtml = await readFile(new URL("../app/src/main/assets/index.html", import.meta.url), "utf8");
 const actionButtons = [...activeHtml.matchAll(/<button[^>]*data-action="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
 assert.equal(actionButtons.length, 10, "all ten touch actions must remain available");

@@ -25,7 +25,7 @@ export class Player {
     this.weapon.visible=this.weaponVisible&&!input.hideWeapon;
     if(input.jumpPressed&&this.grounded&&!this.crouched){this.velocity.y=this.jumpVelocity;this.grounded=false;this.jumpShake=.16;}
     const moveX=input.moveX||0,moveY=input.moveY||0;
-    FORWARD.set(-Math.sin(this.yaw),0,-Math.cos(this.yaw));SIDE.set(Math.cos(this.yaw),0,-Math.sin(this.yaw));
+    const movementYaw=this.yaw,sinYaw=Math.sin(movementYaw),cosYaw=Math.cos(movementYaw);FORWARD.set(-sinYaw,0,-cosYaw);SIDE.set(cosYaw,0,-sinYaw);
     MOVE.set(0,0,0).addScaledVector(SIDE,moveX).addScaledVector(FORWARD,-moveY);
     if(MOVE.lengthSq()>1)MOVE.normalize();
     const wantsSprint=!!input.sprint&&MOVE.lengthSq()>.01&&this.grounded&&!this.crouched&&!this.aiming&&this.stamina>0;
@@ -47,7 +47,6 @@ export class Player {
     const ground=world.getGroundHeight?world.getGroundHeight(this.position.x,this.position.z):0;
     if(this.position.y<=ground){this.position.y=ground;this.velocity.y=0;this.grounded=true;}
     if(this.position.y>ground&&this.position.y<ground+.24&&world.collides(this.position,this.radius,this.height)){this.position.y=ground;this.velocity.y=0;this.grounded=true;}
-    this.forward.set(-Math.sin(this.yaw)*Math.cos(this.pitch),Math.sin(this.pitch),-Math.cos(this.yaw)*Math.cos(this.pitch));
     if(this.smoothTarget){this.smoothTime+=dt;const t=Math.min(1,this.smoothTime/this.smoothDuration),dx=this.smoothTarget.x-this.position.x,dz=this.smoothTarget.z-this.position.z,dy=this.smoothTarget.y-(this.position.y+this.height),desiredYaw=Math.atan2(-dx,-dz),desiredPitch=Math.atan2(dy,Math.max(.001,Math.hypot(dx,dz)));let delta=desiredYaw-this.yaw;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;const ease=1-Math.pow(1-t,3);this.yaw+=delta*ease;this.pitch+=(desiredPitch-this.pitch)*ease;if(t>=1)this.smoothTarget=null;}
     const moving=MOVE.lengthSq()>.01&&this.grounded&&!this.crouched;if(moving)this.swayTime+=dt*(this.sprinting?13:9);
     const bob=this.allowMotion&&moving?Math.sin(this.swayTime)*.025:0;
@@ -58,7 +57,7 @@ export class Player {
     this.camera.rotation.set(this.pitch,this.yaw,0);
     this.weapon.position.set(this.aiming?.08:.28,this.aiming?-.19:-.27,this.aiming?-.43:-.55);
     this.weapon.rotation.z=this.allowMotion&&moving?Math.sin(this.swayTime*.5)*.025:0;
-    this.forward.set(-Math.sin(this.yaw),0,-Math.cos(this.yaw));
+    const finalSinYaw=this.yaw===movementYaw?sinYaw:Math.sin(this.yaw),finalCosYaw=this.yaw===movementYaw?cosYaw:Math.cos(this.yaw);this.forward.set(-finalSinYaw,0,-finalCosYaw);
   }
   interpolate(alpha){const t=Math.max(0,Math.min(1,alpha));this.renderPosition.lerpVectors(this.previousPosition,this.position,t);let dyaw=this.yaw-this.previousYaw;while(dyaw>Math.PI)dyaw-=Math.PI*2;while(dyaw< -Math.PI)dyaw+=Math.PI*2;const yaw=this.previousYaw+dyaw*t,pitch=this.previousPitch+(this.pitch-this.previousPitch)*t;const cameraOffset=this.previousCameraOffsetY+(this.cameraOffsetY-this.previousCameraOffsetY)*t;this.camera.position.set(this.renderPosition.x,this.renderPosition.y+cameraOffset,this.renderPosition.z);this.camera.rotation.set(pitch,yaw,0);}
   getState(){return {position:[this.position.x,this.position.y,this.position.z],yaw:this.yaw,pitch:this.pitch,height:this.baseHeight,stamina:this.stamina,flashlightOn:this.flashlightOn};}

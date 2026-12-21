@@ -484,7 +484,9 @@
         "zone-start"
       ],
       "target": "hotel-central-facade",
-      "targets": [],
+      "targets": [
+        "concrete"
+      ],
       "slot": "map",
       "colorSpace": "srgb",
       "repeat": [
@@ -510,7 +512,9 @@
         "zone-start"
       ],
       "target": "hotel-central-facade",
-      "targets": [],
+      "targets": [
+        "concrete"
+      ],
       "slot": "normalMap",
       "colorSpace": "linear",
       "repeat": [
@@ -536,7 +540,9 @@
         "zone-start"
       ],
       "target": "hotel-central-facade",
-      "targets": [],
+      "targets": [
+        "concrete"
+      ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
       "repeat": [
@@ -1509,7 +1515,9 @@
         "outer-estate-slab-2-shell",
         "outer-estate-slab-3-shell",
         "outer-estate-slab-4-shell",
-        "outer-estate-slab-5-shell"
+        "outer-estate-slab-5-shell",
+        "dirty-concrete",
+        "faded-cream"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -1550,7 +1558,9 @@
         "outer-estate-slab-2-shell",
         "outer-estate-slab-3-shell",
         "outer-estate-slab-4-shell",
-        "outer-estate-slab-5-shell"
+        "outer-estate-slab-5-shell",
+        "dirty-concrete",
+        "faded-cream"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -1591,7 +1601,9 @@
         "outer-estate-slab-2-shell",
         "outer-estate-slab-3-shell",
         "outer-estate-slab-4-shell",
-        "outer-estate-slab-5-shell"
+        "outer-estate-slab-5-shell",
+        "dirty-concrete",
+        "faded-cream"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",
@@ -1791,7 +1803,8 @@
         "outer-estate-swing-seats",
         "yaniv-cargo-container-lock-bars",
         "yaniv-cargo-crossing-signal-posts",
-        "gatehouse-weathered-steel"
+        "gatehouse-weathered-steel",
+        "oxidized-steel"
       ],
       "slot": "map",
       "colorSpace": "srgb",
@@ -1835,7 +1848,8 @@
         "outer-estate-swing-seats",
         "yaniv-cargo-container-lock-bars",
         "yaniv-cargo-crossing-signal-posts",
-        "gatehouse-weathered-steel"
+        "gatehouse-weathered-steel",
+        "oxidized-steel"
       ],
       "slot": "normalMap",
       "colorSpace": "linear",
@@ -1879,7 +1893,8 @@
         "outer-estate-swing-seats",
         "yaniv-cargo-container-lock-bars",
         "yaniv-cargo-crossing-signal-posts",
-        "gatehouse-weathered-steel"
+        "gatehouse-weathered-steel",
+        "oxidized-steel"
       ],
       "slot": "roughnessMap",
       "colorSpace": "linear",

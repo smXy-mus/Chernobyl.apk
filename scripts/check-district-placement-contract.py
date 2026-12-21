@@ -156,7 +156,19 @@ require(z_counts == {-52: 4, -55: 4, -98: 4, -100: 4},
 ASSETS_BY_ID = {asset["id"]: asset for asset in DATA.get("assets", [])}
 def texture_targets(asset_id: str) -> set[str]:
     asset = ASSETS_BY_ID.get(asset_id, {})
-    return set(asset.get("targets", [])) | ({asset["target"]} if asset.get("target") else set())
+    scoped = asset.get("targetsByZone", {})
+    scoped_targets = {target for values in scoped.values() for target in values}
+    return scoped_targets | set(asset.get("targets", [])) | ({asset["target"]} if asset.get("target") else set())
+
+for asset in DATA.get("assets", []):
+    if asset.get("type") != "texture":
+        continue
+    owners = {}
+    for zone_id, targets in asset.get("targetsByZone", {}).items():
+        for target in targets:
+            require(target not in owners or owners[target] == zone_id,
+                    f"{asset['id']} assigns {target} to multiple streamed zones")
+            owners[target] = zone_id
 
 require({"dirty-concrete", "faded-cream"} <= texture_targets("surface-plaster001-color"),
         "plaster color map must cover the concrete and faded-cream facade materials")

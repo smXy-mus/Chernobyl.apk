@@ -709,7 +709,7 @@ ASSETS = {
             part("shed-ridge-cap", "oxidized-steel", [0, 3.17, 0], [.16, .12, 4.35]),
             *[part(f"shed-eave-fascia-{side}", "weathered-wood", [x, 2.30, 0], [.14, .18, 4.28])
               for side,x in (("left",-2.30),("right",2.30))],
-            *[part(f"shed-roof-seam-{i}", "oxidized-steel", [-1.9+i*.38, 2.72+(1.12-abs(-1.9+i*.38))*.354+.025, 0], [.035, .035, 4.18])
+            *[part(f"shed-roof-seam-{i}", "oxidized-steel", [-1.9+i*.38, 2.72+(1.12-abs(-1.9+i*.38))*.354+.12, 0], [.035, .035, 4.18])
               for i in range(11)],
             part("rain-gutter", "oxidized-steel", [2.24, 2.36, 0], [.14, .12, 4.28]),
             *[part(f"rain-gutter-bracket-{i}", "oxidized-steel", [2.24, 2.23, -1.6+i*1.05], [.18, .08, .10])

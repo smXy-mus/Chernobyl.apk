@@ -64,6 +64,13 @@ assert.ok(pendingBResult&&pendingBResult.scene,"remaining zone did not receive t
 assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,1,"in-flight GLB was discarded despite a second active zone");
 globalThis.window.AssetRuntime.releaseZone("pending-zone-b");
 assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,0,"in-flight shared GLB was not released with its final zone");
+let resolveAbandonedModel;
+globalThis.window.AssetManager={get:()=>new Promise(resolve=>{resolveAbandonedModel=resolve;})};
+const abandonedModel=globalThis.window.AssetRuntime.loadGLB("abandoned-model",{zone:"abandoned-zone"});
+globalThis.window.AssetRuntime.releaseZone("abandoned-zone");
+resolveAbandonedModel(sharedModelBytes.slice(0));
+await assert.rejects(abandonedModel,/Все зоны покинули ресурс во время декодирования модели/,"model with no remaining zone owners should be discarded");
+assert.equal(globalThis.window.AssetRuntime.getStats().modelCount,0,"orphaned in-flight GLB was retained without an owner");
 globalThis.window.AssetManager={};
 console.log("Shared GLB ownership across streaming zones: PASS");
 const engine = await import("../app/src/main/assets/game/engine/index.js");

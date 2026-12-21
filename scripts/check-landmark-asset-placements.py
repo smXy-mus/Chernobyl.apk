@@ -299,6 +299,30 @@ village_asset_specs = {
         "parts": {"left-sign-post", "right-sign-post", "sign-backboard",
                   "sign-face", "rain-cap"},
     },
+    "village-well": {
+        "position": (-270.0, 0.0, 250.0),
+        "parts": {"well-base", "well-ring", "winch-crank-arm",
+                  "well-bucket-body", "well-coping-stone-0", "canopy-roof"},
+    },
+    "village-yard-gate": {
+        "position": (-238.0, 0.0, 228.0),
+        "parts": {"post-left", "gate-left-frame", "gate-hinge-strap-0-0",
+                  "gate-centre-latch", "gate-drop-bolt"},
+    },
+    "village-fence-gate": {
+        "position": (-244.0, 0.0, 236.0),
+        "parts": {"post-left", "board-0", "cross-brace",
+                  "hinge-upper-strap", "gate-latch-pin"},
+    },
+    "village-woodpile": {
+        "position": (-272.0, 0.0, 254.0),
+        "parts": {"log-0", "log-8", "top-weather-board",
+                  "log-end-grain-0", "support-left"},
+    },
+    "village-wash-tub": {
+        "position": (-235.0, 0.0, 250.0),
+        "parts": {"basin", "rim", "handle-left", "washboard-board", "soap-block"},
+    },
 }
 for asset_id, expected in village_asset_specs.items():
     require(asset_id in ASSETS, f"village prop {asset_id} is missing")
@@ -371,5 +395,31 @@ require(near(float(board_rotation[1]), math.pi, 1e-4),
 fence_fp = footprint("village-yard-picket-fence-run", 8.0, .08)
 require(fence_fp[2] > 210.5 and fence_fp[3] < 241.5,
         "picket fence run intrudes into a fenced garden or house row")
+
+# Existing village props had previously been placed across the centre of the
+# 6 m main lane. Keep every prop outside that road and inside its intended garden.
+main_lane = (-253.0, -247.0, 162.5, 307.5)
+village_footprints = {
+    "village-well": footprint("village-well", 1.32, .90),
+    "village-yard-gate": footprint("village-yard-gate", 1.85, .20),
+    "village-fence-gate": footprint("village-fence-gate", 1.34, .12),
+    "village-woodpile": footprint("village-woodpile", 1.00, .20),
+    "village-wash-tub": footprint("village-wash-tub", 1.02, .43),
+}
+for asset_id, fp in village_footprints.items():
+    disjoint(fp, main_lane, f"{asset_id}: footprint intrudes into the village main lane")
+for asset_id, plot in (
+    ("village-well", (-277.0, -259.0, 241.5, 258.5)),
+    ("village-woodpile", (-277.0, -259.0, 241.5, 258.5)),
+    ("village-wash-tub", (-241.0, -223.0, 241.5, 258.5)),
+):
+    fp = village_footprints[asset_id]
+    require(fp[0] >= plot[0] and fp[1] <= plot[1] and
+            fp[2] >= plot[2] and fp[3] <= plot[3],
+            f"{asset_id}: detailed footprint crosses its intended garden fence")
+disjoint(village_footprints["village-well"], village_footprints["village-woodpile"],
+         "village well and firewood stack overlap")
+disjoint(village_footprints["village-yard-gate"], village_footprints["village-fence-gate"],
+         "two separate village gates overlap")
 
 print("Landmark and rural village asset anchors, geometry, materials and streaming zones: PASS")

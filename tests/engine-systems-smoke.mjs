@@ -31,6 +31,9 @@ const { SaveManager } = await import("../app/src/main/assets/game/engine/save/sa
 const { EnvironmentalInteractions } = await import("../app/src/main/assets/game/engine/environmental-interactions.js");
 const { WebGLContextLifecycle } = await import("../app/src/main/assets/game/engine/core/webgl-lifecycle.js");
 const { QUALITY_PRESETS, getRenderSize } = await import("../app/src/main/assets/game/engine/core/quality.js");
+const rendererSource = await readFile(new URL("../app/src/main/assets/game/engine/core/renderer.js", import.meta.url), "utf8");
+assert.match(rendererSource, /renderer\.autoClear=true/, "renderer must retain automatic framebuffer clearing");
+assert.doesNotMatch(rendererSource, /renderer\.clear\(\)/, "renderer must not issue redundant explicit clears before auto-clearing render calls");
 const engineSource = await readFile(new URL("../app/src/main/assets/game/engine/index.js", import.meta.url), "utf8");
 assert.match(engineSource, /shadowMap\.autoUpdate\s*=\s*false/, "mobile engine must avoid refreshing shadow maps on every rendered frame");
 assert.match(engineSource, /shadowCameraInitialized=false/, "WebGL context restoration must invalidate the cached shadow-camera position");

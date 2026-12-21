@@ -431,6 +431,30 @@ require(sum(name.startswith("washboard-rib-") for name in tub_parts) == 6 and
 require(near(float(tub_parts["washboard-board"]["rotationZ"]), -.22, 1e-4),
         "washboard must retain its leaning angle")
 
+shed_parts = {part["name"]: part for part in ASSETS["village-yard-shed-kit"]["parts"]}
+require(len([name for name in shed_parts if name.startswith("shed-door-hinge-")]) == 3 and
+        "shed-latch-plate" in shed_parts and "shed-door-handle" in shed_parts and
+        "shed-door-threshold" in shed_parts,
+        "rural shed door is missing its hinge, latch, handle or threshold detail")
+require({"shed-window-sill", "shed-window-mullion-v", "shed-window-mullion-h"}
+        <= set(shed_parts),
+        "rural shed window is missing its sill or cross muntins")
+require(shed_parts["shed-roof-left"]["material"] == "oxidized-steel" and
+        shed_parts["shed-roof-right"]["material"] == "oxidized-steel" and
+        near(float(shed_parts["shed-ridge-cap"]["translation"][1]), 3.17, .01),
+        "rural shed roof must have weathered sheet metal and a raised ridge cap")
+for seam in (shed_parts[f"shed-roof-seam-{i}"] for i in range(11)):
+    x = float(seam["translation"][0])
+    expected_y = 2.72 + (1.12-abs(x))*.354 + .025
+    require(near(float(seam["translation"][1]), expected_y, .002),
+            "rural shed roof seam does not follow the roof pitch")
+require("rain-gutter" in shed_parts and "rain-downpipe-elbow" in shed_parts and
+        {"rain-barrel-hoop-0", "rain-barrel-hoop-1", "rain-barrel-tap-body",
+         "rain-barrel-tap-handle"} <= set(shed_parts),
+        "rural shed rainwater system is missing gutter, barrel hoops or tap")
+require(near(float(PLACEMENTS["village-garden-tool-rack"]["position"][2]), 204.9, .001),
+        "garden tool rack must keep clearance from the shed roof/eaves")
+
 # Check the rural cluster against the actual village layout: the first garden plot
 # is centred at (-304, 202), the second at (-268, 202), and the cross-lane is z=170.
 # These footprint checks prevent props from landing on fences, the shed, house walls,

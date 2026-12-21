@@ -108,6 +108,17 @@ require(min(west_x) - 3.724 >= -79 and max(west_x) + 3.724 <= -49,
 require(min(east_x) - 3.724 >= 80 and max(east_x) + 3.724 <= 110,
         "east residential slab facade modules exceed the 30 m shell")
 
+# Drainage maintenance props belong on the concrete banks, never in the water channel (z=318..352).
+for path in (
+    "models/environment/drainage-grate.gltf",
+    "models/environment/drainage-ladder.gltf",
+    "models/environment/drainage-concrete-steps.gltf",
+    "models/environment/drainage-bank-ladder.gltf",
+):
+    for placement in LOCAL[path]["placements"]:
+        z = placement["position"][2]
+        require(z in (316, 354), path + " must be positioned on a concrete bank")
+
 # School props must be inside the school shell at z=-410, not on the boulevard.
 for path in (
     "models/environment/school-desk.gltf",

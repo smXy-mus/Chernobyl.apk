@@ -499,17 +499,18 @@ const placementTemplate=new THREE.Group();
 placementTemplate.userData.collider={type:"aabb",min:[-.5,0,-.5],max:[.5,2,.5]};
 const placementSource=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x777777}));
 placementSource.name="batch-source";placementSource.position.set(0,1,0);placementTemplate.add(placementSource);
-const placementRuntime={loadGLB:async()=>({scene:placementTemplate}),releaseZone:()=>{}};
+const placementTestTexture=new THREE.Texture();
+const placementRuntime={loadGLB:async()=>({scene:placementTemplate}),loadKTX2:async()=>placementTestTexture,releaseZone:()=>{}};
 const placementWorld=new World({
   scene:placementScene,renderer:{},assetRuntime:placementRuntime,
   manifest:{assets:[{
-    id:"repeated-facade-kit",url:"models/repeated-facade-kit.gltf",type:"model",batchInstances:true,
+    id:"repeated-facade-kit",url:"models/repeated-facade-kit.gltf",type:"model",target:"repeated-facade-kit",batchInstances:true,
     placements:[
       {position:[10,0,0]},
       {position:[20,0,0],rotation:[0,Math.PI/2,0]},
       {position:[30,0,0],scale:[2,2,2]}
     ]
-  }],zones:[{id:"facade-placement-zone",assets:["repeated-facade-kit"]}]},
+  } ,{id:"facade-test-texture",url:"textures/facade-test.ktx2",type:"texture",target:"repeated-facade-kit",slot:"map",colorSpace:"srgb"}],zones:[{id:"facade-placement-zone",assets:["repeated-facade-kit","facade-test-texture"]}]},
   quality:{id:"low",farLod:42,particles:.45,textureScale:.5}
 });
 const placementCollidersBefore=placementWorld.colliders.length;
@@ -522,6 +523,8 @@ assert.ok(facadeInstances.boundingSphere&&facadeInstances.boundingSphere.radius>
           "batched facade bounds must include every distant instance for correct frustum culling");
 assert.equal(facadeInstances.userData.runtimeAssetUrl,"models/repeated-facade-kit.gltf",
              "batched facade must retain its source asset URL for diagnostics");
+assert.ok(facadeInstances.userData.assetTargets.includes("repeated-facade-kit"),"batched facade must expose a stable texture target alias");
+assert.equal(facadeInstances.material.map,placementTestTexture,"texture overrides must resolve to batched GLTF instance targets");
 assert.equal(placementZone.colliders.length,3,"batched GLTF collision proxies must be transformed for every placement");
 assert.equal(new Set(placementZone.colliders.map(collider=>collider.id)).size,3,"each batched collider must receive a unique ID");
 assert.deepEqual(placementZone.colliders[0].min,[9.5,0,-.5],"first batched collider must follow its instance transform");
@@ -535,6 +538,7 @@ const thirdInstanceScale=new THREE.Vector3();
 thirdInstanceMatrix.decompose(new THREE.Vector3(),new THREE.Quaternion(),thirdInstanceScale);
 assert.deepEqual(thirdInstanceScale.toArray(),[2,2,2],"per-placement scale must be applied before batching");
 placementWorld.releaseZone("facade-placement-zone");
+assert.equal(facadeInstances.material,placementSource.material,"zone release must restore the original batched GLTF material");
 assert.equal(placementWorld.colliders.length,placementCollidersBefore,"zone release must remove all batched collision proxies without clearing static world colliders");
 assert.equal(placementScene.getObjectByName(facadeInstances.name),undefined,"zone release must remove batched facade instances");
 const runtimePlacementManifest=JSON.parse(await readFile(new URL("../assets/manifest/runtime-assets.json",import.meta.url),"utf8"));

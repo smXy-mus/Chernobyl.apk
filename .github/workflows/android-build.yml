@@ -157,8 +157,9 @@ jobs:
           fi
           python3 scripts/build-asset-manifest.py
           python3 scripts/build-asset-catalog.py
-          python3 -m py_compile scripts/check-asset-catalog.py
+           python3 -m py_compile scripts/check-asset-catalog.py scripts/check-third-party-source-urls.py
           python3 scripts/check-asset-catalog.py
+           python3 scripts/check-third-party-source-urls.py
           python3 scripts/check-runtime-manifest.py
           python3 scripts/check-texture-targets.py
 

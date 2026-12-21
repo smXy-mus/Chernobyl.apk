@@ -2,9 +2,8 @@
   "use strict";
   var ktxLoaderPromise = null, gltfLoaderPromise = null;
   var decodedTextures = new Map(), decodedModels = new Map();
-  var textureLoads = new Map(), textureLoadZones = new Map(), modelLoads = new Map(), zoneEpochs = new Map();
+  var textureLoads = new Map(), textureLoadZones = new Map(), modelLoads = new Map(), modelLoadZones = new Map();
   var MAX_DECODED_BYTES = 160 * 1024 * 1024, decodedBytes = 0;
-  function epoch(zone) { return zoneEpochs.get(zone || "global") || 0; }
 
   function getKTX2Loader(renderer) {
     if (!renderer) return Promise.reject(new Error("WebGLRenderer нужен для определения поддерживаемого сжатия."));
@@ -174,8 +173,15 @@
 
   function loadGLB(id, options) {
     options = options || {};
-    if (decodedModels.has(id)) return Promise.resolve(decodedModels.get(id).gltf);
-    if (modelLoads.has(id)) return modelLoads.get(id);
+    var zone = options.zone || "global";
+    if (decodedModels.has(id)) {
+      decodedModels.get(id).zones.add(zone);
+      return Promise.resolve(decodedModels.get(id).gltf);
+    }
+    if (modelLoads.has(id)) {
+      modelLoadZones.get(id).add(zone);
+      return modelLoads.get(id);
+    }
     if (!gltfLoaderPromise) {
       gltfLoaderPromise = Promise.all([
         import("../lib/three/addons/loaders/GLTFLoader.js"),
@@ -196,7 +202,7 @@
         return { loader: loader, draco: draco };
       }).catch(function (e) { gltfLoaderPromise = null; throw e; });
     }
-    var zone = options.zone || "global", startedAt = epoch(zone);
+    modelLoadZones.set(id, new Set([zone]));
     var task = Promise.all([gltfLoaderPromise, global.AssetManager.get(id)]).then(function (parts) {
       var gltfBytes = parts[1];
       var ktxPromise = requiresKTX2(gltfBytes) && options.renderer
@@ -209,18 +215,20 @@
         });
       });
     }).then(function (gltf) {
-      if (epoch(zone) !== startedAt) {
+      var users = modelLoadZones.get(id) || new Set();
+      if (!users.size) {
         disposeObject3D(gltf.scene);
-        throw new Error("Зона выгружена во время декодирования модели: " + zone);
+        throw new Error("Все зоны покинули ресурс во время декодирования модели: " + id);
       }
       var bytes = estimateModelBytes(gltf);
       try { reserveDecoded(bytes, "модели"); }
       catch (limitError) { disposeObject3D(gltf.scene); throw limitError; }
-      decodedModels.set(id, { gltf: gltf, zone: zone, bytes: bytes });
+      decodedModels.set(id, { gltf: gltf, zones: new Set(users), bytes: bytes });
       return gltf;
     }).catch(function (e) { throw decodeFailure("3D-модели", e); });
     modelLoads.set(id, task);
-    task.then(function () { modelLoads.delete(id); }, function () { modelLoads.delete(id); });
+    task.then(function () { modelLoads.delete(id); modelLoadZones.delete(id); },
+      function () { modelLoads.delete(id); modelLoadZones.delete(id); });
     return task;
   }
 
@@ -254,15 +262,15 @@
   }
 
   function releaseZone(zoneId) {
-    zoneEpochs.set(zoneId || "global", epoch(zoneId) + 1);
+    var zone = zoneId || "global";
+    modelLoadZones.forEach(function (users) { users.delete(zone); });
     decodedModels.forEach(function (entry, id) {
-      if (entry.zone === zoneId) {
+      if (entry.zones.delete(zone) && !entry.zones.size) {
         disposeObject3D(entry.gltf.scene);
         decodedBytes = Math.max(0, decodedBytes - (entry.bytes || 0));
         decodedModels.delete(id);
       }
     });
-    var zone = zoneId || "global";
     textureLoadZones.forEach(function (users) { users.delete(zone); });
     decodedTextures.forEach(function (entry, id) {
       entry.zones.delete(zone);

@@ -16,6 +16,19 @@ assert.deepEqual(bundledShed.scenes[0].nodes, [bundledShedCollisionIndex],
 assert.deepEqual(bundledShed.nodes[bundledShedCollisionIndex].extras.collider, {
   type: "aabb", min: [-2.42, 0, -2.2], max: [3.2, 3.27, 2.26]
 }, "checked-in village shed GLTF collider bounds drifted");
+for (const [assetId, expectedCollider] of [
+  ["village-yard-gate", {type:"aabb",min:[-1.85,0,-.20],max:[1.85,2.30,.20]}],
+  ["village-fence-gate", {type:"aabb",min:[-1.34,0,-.20],max:[1.34,1.90,.20]}],
+]) {
+  const model = JSON.parse(await readFile(
+    new URL("../app/src/main/assets/models/environment/"+assetId+".gltf", import.meta.url),
+    "utf8"
+  ));
+  const rootIndex = model.nodes.findIndex(node => node.name === assetId+"-collision-root");
+  assert.ok(rootIndex >= 0, assetId+" GLTF must contain a collision root");
+  assert.deepEqual(model.nodes[rootIndex].extras.collider, expectedCollider,
+                   assetId+" collider bounds drifted");
+}
 class MemoryStorage {
   constructor(){this.data=new Map();}
   getItem(k){return this.data.has(k)?this.data.get(k):null;}
@@ -75,6 +88,24 @@ assert.equal(highSize.height,1080,"High must render at 1080p height");
 assert.ok(highSize.width*highSize.height<=QUALITY_PRESETS.high.maxPixels,"High exceeded its 1080p pixel budget");
 const scene = new THREE.Scene();
 const world = new World({scene,renderer:{},assetRuntime:null,manifest:{assets:[],zones:[]},quality:{id:"low",farLod:42,particles:.45,textureScale:.5}});
+const westGardenGateFence = world.colliders
+  .filter(collider => collider.id.startsWith("village-garden-fence-side-0-left-"))
+  .sort((a,b)=>a.min[2]-b.min[2]);
+assert.equal(westGardenGateFence.length,2,"west garden fence must split into two rails around the metal gate");
+assert.deepEqual(westGardenGateFence.map(collider=>[collider.min[2],collider.max[2]]),
+                 [[193.5,200.15],[203.85,210.5]],
+                 "west garden gate opening must match its 3.7 m gate collider");
+assert.equal(world.colliders.some(collider=>collider.id==="village-garden-fence-left-0"),false,
+             "west garden must not retain a solid fence collider through the gate opening");
+const eastGardenGateFence = world.colliders
+  .filter(collider => collider.id.startsWith("village-garden-fence-side-1-right-"))
+  .sort((a,b)=>a.min[2]-b.min[2]);
+assert.equal(eastGardenGateFence.length,2,"east garden fence must split into two rails around the timber gate");
+assert.deepEqual(eastGardenGateFence.map(collider=>[collider.min[2],collider.max[2]]),
+                 [[193.5,200.66],[203.34,210.5]],
+                 "east garden gate opening must match its 2.68 m gate collider");
+assert.equal(world.colliders.some(collider=>collider.id==="village-garden-fence-right-1"),false,
+             "east garden must not retain a solid fence collider through the gate opening");
 const lodProbe=new THREE.Group();
 lodProbe.position.set(0,0,0);
 lodProbe.userData.level=0;

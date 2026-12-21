@@ -14,6 +14,7 @@ import { Input } from "../app/src/main/assets/game/engine/input/input.js";
 import * as THREE from "../app/src/main/assets/lib/three.module.js";
 globalThis.window = { AssetManager: {} };
 await import("../app/src/main/assets/game/asset-runtime.js");
+const runtimeWindow=globalThis.window;
 const requiresKTX2 = globalThis.window.AssetRuntime.requiresKTX2;
 assert.equal(requiresKTX2(new TextEncoder().encode(JSON.stringify({asset:{version:"2.0"}})).buffer),false,
   "ordinary glTF JSON must not require the KTX2 transcoder");
@@ -228,9 +229,9 @@ touchInput.dispose();
 assert.equal(touchInput.sample().sprint,false,"disposing input must release held controls before listeners are removed");
 console.log("Touch input pointer lifecycle and focus-loss reset: PASS");
 
-const audioRuntime=globalThis.window.AssetRuntime;
+const audioRuntime=runtimeWindow.AssetRuntime;
 let audioDecodeCalls=0,audioAssetReads=0,failFirstDecode=true;
-globalThis.window.AssetManager={async get(){audioAssetReads++;return new Uint8Array([1,2,3,4]).buffer;}};
+runtimeWindow.AssetManager={async get(){audioAssetReads++;return new Uint8Array([1,2,3,4]).buffer;}};
 const audioCacheContext={
   async decodeAudioData(bytes){
     audioDecodeCalls++;

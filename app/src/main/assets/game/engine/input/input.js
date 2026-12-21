@@ -42,7 +42,7 @@ export class Input {
       this.keys.add(e.code);
     });
     this._on(window,"keyup",e=>this.keys.delete(e.code));
-    this._on(window,"blur",()=>{this.keys.clear();this.pointerMap.clear();this.touchMoveX=this.touchMoveY=0;this.crouch=this.sprint=this.aim=this.fire=false;if(this.stick)this.stick.style.transform="translate(0,0)";});
+    this._on(window,"blur",()=>{this.keys.clear();this.pointerMap.clear();this.lookPointer=null;this.touchMoveX=this.touchMoveY=0;this.jumpPressed=this.interactPressed=this.flashlightPressed=this.weaponPressed=false;this.reloadPressed=this.swapPressed=false;this.crouch=this.sprint=this.aim=this.fire=false;this.locked=false;if(this.stick)this.stick.style.transform="translate(0,0)";});
   }
   _bindLook(){
     this._on(this.canvas,"contextmenu",e=>e.preventDefault());

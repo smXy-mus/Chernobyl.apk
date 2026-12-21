@@ -55,3 +55,29 @@ Poly Haven's general licensing statement: https://polyhaven.com/about-contact
 ## Integrity note
 
 This file is an audit and acquisition plan, not a claim that the candidate tree models have been downloaded, optimized, or added. The runtime manifest and bundled payload remain unchanged by this documentation commit.
+
+
+## Additional CC0 surface candidates for the missing material families
+
+Compared with the 22 bundled surface sets, the following ambientCG materials are not present by ID in the current catalog. Each page states CC0 licensing and publishes a 1K JPG source archive size.
+
+| Proposed runtime set | Source page | License | 1K source archive | Coverage gap | Decision |
+|---|---|---|---:|---|---|
+| `Ground106` | https://ambientcg.com/view?id=Ground106 | CC0 | 9 MB | Damp muddy forest/riverbank soil with scattered leaves | High-priority candidate for woodland and drainage banks |
+| `Ground037` | https://ambientcg.com/view?id=Ground037 | CC0 | 10 MB | Damp, overgrown forest ground with grass and moss | High-priority candidate for woodland ground variation |
+| `Ground028` | https://ambientcg.com/view?id=Ground028 | CC0 | 10 MB | Autumn leaves over forest ground | Candidate for leaf litter and park verges |
+| `ScatteredLeaves008` | https://ambientcg.com/view?id=ScatteredLeaves008 | CC0 | 9 MB | Distinct fallen-leaf layer | Candidate for park paths and tree bases |
+| `Wood065` | https://ambientcg.com/view?id=Wood065 | CC0 | 10 MB | Wet, mossy, rough wood | Candidate for weathered benches, planks and damp structures |
+| `Concrete005` | https://ambientcg.com/view?id=Concrete005 | CC0 | 9 MB | Moss-covered concrete | Candidate for shaded exterior walls and drainage structures |
+
+### Material selection notes
+
+- These are source candidates, not downloaded or bundled assets. The 1K archive size is not the final KTX2 payload size.
+- Avoid adding all similar ground sets. First compare the current Ground012/Ground111, Grass001 and Moss002 materials in the actual woodland scene; select only visibly distinct candidates.
+- For the Android runtime, begin with 1K source maps, retain color/normal/roughness only when needed, convert to KTX2/Basis, and record exact final bytes and SHA-256.
+- A wet appearance should come from physically plausible roughness and restrained material response; do not add expensive screen-space effects to simulate wet ground.
+- Candidate selection must not introduce extra draw calls through per-prop material duplication. Reuse cached materials and instance repeated vegetation/props.
+
+## Material audit result
+
+The present 22-set library is broad enough for core architecture and hard surfaces, but the file-name inventory confirms a gap in dedicated leaf-litter and damp forest-ground variations. The candidates above are intended to close that visual gap with a small number of measured additions, not to inflate the manifest.

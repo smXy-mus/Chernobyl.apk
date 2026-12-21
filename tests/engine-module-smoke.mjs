@@ -4,7 +4,7 @@ import { FixedLoop } from "../app/src/main/assets/game/engine/core/loop.js";
 import { PerformanceMonitor } from "../app/src/main/assets/game/engine/core/performance.js";
 const assetRuntimeSource=await readFile(new URL("../app/src/main/assets/game/asset-runtime.js",import.meta.url),"utf8");
 const ktxLoadSource=assetRuntimeSource.slice(assetRuntimeSource.indexOf("function loadKTX2("),assetRuntimeSource.indexOf("function requiresKTX2("));
-assert.ok((ktxLoadSource.match(/epoch\\(zone\\) !== startedAt/g)||[]).length>=2,"every in-flight KTX2 requester must reject after its owning zone is released");
+assert.ok((ktxLoadSource.match(/epoch\(zone\) !== startedAt/g)||[]).length>=2,"every in-flight KTX2 requester must reject after its owning zone is released");
 import { QUALITY_PRESETS, getRenderSize } from "../app/src/main/assets/game/engine/core/quality.js";
 import { AudioMixer } from "../app/src/main/assets/game/engine/audio/audio-mixer.js";
 import { Input } from "../app/src/main/assets/game/engine/input/input.js";

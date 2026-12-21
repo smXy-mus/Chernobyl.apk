@@ -487,6 +487,22 @@ assert.equal(selectedStreamingZone,"stream-near-second","streaming must load the
 world.loadZone=originalLoadZone;
 await Promise.resolve();await Promise.resolve();
 world.zoneLoading.clear();
+// A slow district load must remain single-flight even when several update ticks request streaming.
+world.manifest={assets:[],zones:[
+  {id:"stream-flight-a",assets:[],center:[0,0,0],radius:30},
+  {id:"stream-flight-b",assets:[],center:[4,0,0],radius:30}
+]};
+let finishStreamLoad;
+let streamLoadCalls=0;
+world.loadZone=id=>{streamLoadCalls++;return new Promise(resolve=>{finishStreamLoad=()=>resolve({id,loaded:true});});};
+world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+world.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.equal(streamLoadCalls,1,"overlapping update ticks started more than one streamed-zone load");
+assert.equal(world.zoneLoading.size,1,"single-flight streaming did not retain its in-flight zone marker");
+finishStreamLoad();
+await Promise.resolve();await Promise.resolve();
+world.zoneLoading.clear();
+world.loadZone=originalLoadZone;
 world.manifest={assets:[],zones:[
   {id:"stream-zone-a",assets:[],center:[0,0,0],radius:20},
   {id:"stream-zone-b",assets:[],center:[100,0,0],radius:20}

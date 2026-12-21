@@ -572,5 +572,30 @@ finishPendingModel({scene:new THREE.Group()});
 await pendingLoad;
 assert.equal(pendingScene.children.filter(object=>object.name.startsWith("bundled-model:models/delayed.glb")).length,0,"a released zone must not attach late-decoded model roots");
 assert.equal(pendingWorld.zones.has("pending-zone"),false,"late zone completion must not resurrect a released zone");
+
+// A stale completion for a released zone ID must not remove or overwrite a newer load.
+const replacementScene=new THREE.Scene();
+const replacementResolvers=[];
+const replacementRuntime={loadGLB:()=>new Promise(resolve=>replacementResolvers.push(resolve)),releaseZone:()=>{}};
+const replacementWorld=Object.create(World.prototype);
+Object.assign(replacementWorld,{scene:replacementScene,renderer:{},runtime:replacementRuntime,manifest:{
+  assets:[{id:"replacement-zone-model",type:"model",url:"models/replacement.glb"}],
+  zones:[{id:"reused-zone",assets:["replacement-zone-model"]}]
+},quality:{id:"low",textureMaxDimension:1280},zones:new Map(),colliders:[],textureCache:new Map(),activeZone:null,defaultEnvironment:null});
+const staleLoad=replacementWorld.loadZone("reused-zone");
+replacementWorld.releaseZone("reused-zone");
+const currentLoad=replacementWorld.loadZone("reused-zone");
+replacementResolvers[0]({scene:new THREE.Group()});
+await staleLoad;
+assert.equal(replacementWorld.zones.get("reused-zone").loaded,false,
+  "stale completion must not mark the replacement zone as loaded");
+assert.equal(replacementScene.children.filter(object=>object.name.startsWith("bundled-model:models/replacement.glb")).length,0,
+  "stale completion must not attach roots to the replacement zone");
+replacementResolvers[1]({scene:new THREE.Group()});
+const replacementZone=await currentLoad;
+assert.equal(replacementZone.loaded,true,"the replacement zone must finish loading normally");
+assert.equal(replacementScene.children.filter(object=>object.name.startsWith("bundled-model:models/replacement.glb")).length,1,
+  "the current zone should own exactly one model root");
+replacementWorld.releaseZone("reused-zone");
 player.dispose();world.dispose();
 console.log("World collision/ramps/instancing, player movement/jump/crouch, saves, zone lifecycle, shared GLB roots, KTX2 material overrides, optional-asset fallback and stale-load cancellation: PASS");

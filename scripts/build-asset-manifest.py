@@ -120,7 +120,7 @@ def main() -> None:
                 "license": metadata.get("license", "CC0-1.0"),
                 "author": metadata.get("author", "CHERNOBYL_FP project"),
                 "source": metadata.get("source", "Original project-authored asset"),
-                **{key: metadata[key] for key in ("target", "slot", "variants", "position", "rotation", "scale", "sourceRevision") if key in metadata},
+                **{key: metadata[key] for key in ("target", "slot", "variants", "position", "rotation", "scale", "sourceRevision", "sourceFileMD5", "sourceVariantPath", "sourceFileURL") if key in metadata},
             })
             seen.add(asset_id)
 

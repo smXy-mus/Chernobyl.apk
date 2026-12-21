@@ -580,6 +580,14 @@ assert.equal(otherZoneInstance.material,placementSource.material,
 assert.equal(otherZone.materialOverrides.length,0,"unmapped zone targets must not create material overrides");
 placementWorld.releaseZone("other-placement-zone");
 assert.ok(unmappedTextureDisposed,"unmapped zone texture must still be released by the runtime");
+placementWorld.manifest.zones.push({id:"global",assets:[]});
+let globalZoneRequested=false;
+placementWorld.loadZone=async zoneId=>{
+  if(zoneId==="global")globalZoneRequested=true;
+  return {id:zoneId,loaded:true};
+};
+placementWorld.updateZoneStreaming(new THREE.Vector3(0,0,0));
+assert.ok(globalZoneRequested,"the world streamer must load global assets even though the global zone has no spatial center");
 assert.equal(placementWorld.colliders.length,fallbackCollidersBefore,
              "fallback GLTF zone release must remove its collision proxy");
 

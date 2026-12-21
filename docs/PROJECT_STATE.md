@@ -46,7 +46,7 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 
 ## Recent runtime lifecycle correction
 
-- RAM-cached binary assets with multi-zone manifest ownership are now retained until the final referencing zone unloads; a browser scenario covers partial and final release. GLB resources are now reference-counted by zone, including zones joining an in-flight decode. Releasing one zone no longer disposes shared geometry/materials still used by another zone; the resource is released after its final zone exits.
+- RAM-cached binary assets with multi-zone manifest ownership are now retained until the final referencing zone unloads; concurrent `AssetManager.init()` calls are rejected while initialization/download work is active, preventing stale manifest/cache races. Browser scenarios cover both behaviors. GLB resources are now reference-counted by zone, including zones joining an in-flight decode. Releasing one zone no longer disposes shared geometry/materials still used by another zone; the resource is released after its final zone exits.
 - Every zone now receives its own cloned Object3D roots from the decoded GLB template; geometry/materials remain shared. Late model/texture/HDRI completions are ignored after zone unload, preventing orphaned scene roots and stale-load cleanup of a newer zone.
 - `tests/asset-runtime-lifecycle-smoke.mjs` exercises sequential cache reuse, concurrent zone requests, early zone cancellation, and final release. `tests/engine-systems-smoke.mjs` covers cross-zone root isolation, shared geometry/materials, and unload-during-decode cancellation.
 

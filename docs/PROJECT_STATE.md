@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Latest fully validated code revision:** `5301a1fa8af5c6b68537327332b4ead3f567b10a` (2026-12-22). Asset Validation run `50975683034` and Android APK Build run `50975683047` both completed successfully. Asset Validation passed the new Poly Haven Shrub 03 metadata probe and its offline regression tests, all source/placement/catalog checks and browser integration scenarios. Android CI passed Windows setup validation, engine/quest/browser tests, all 21 pinned Poly Haven model downloads/import checks, ambientCG texture conversion, generated offline-manifest checks and Debug + Release APK builds with artifacts uploaded. This is a CI result, not a physical-device acceptance test.
+**Latest fully validated code revision:** `8125d4a39bc3d4eff42e837ab98079fe137e6d04` (2026-12-22). Asset Validation run `51004461508` and Android APK Build run `51004461415` both completed successfully. Asset Validation passed the three-model Poly Haven candidate probe, source/dependency integrity checks, glTF URI/material checks, all placement/catalog checks and browser integration tests. Android CI passed engine/quest/browser tests, all 21 pinned Poly Haven model downloads/import checks, ambientCG texture conversion, offline-manifest generation and Debug + Release APK builds. The later alpha-review workflow changes are validated by Asset Validation run `51006079342`; the corresponding Android build is still in progress. This is a CI result, not a physical-device acceptance test.
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`
@@ -39,12 +39,22 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 
 ## Visual asset direction
 
-- `docs/ASSET_VISUAL_STYLE.md` records the muted, overcast environmental target, four ambientCG CC0 page-level candidates, and a Poly Haven Shrub 03 metadata probe. Asset Validation run `50975683034` confirmed the exact 1K glTF URL, immutable revision, source MD5, 16,955 triangles, normalized dimensions and 1,628,793-byte package estimate. It remains metadata-only: the binary has not been inspected or imported, and the living tree-canopy gap remains open.
+- `docs/ASSET_VISUAL_STYLE.md` records the muted, overcast environmental target, four ambientCG CC0 page-level candidates, and three Poly Haven vegetation candidates. Asset Validation run `51006079342` verified their 1K glTF packages, separate alpha-map checksums and RGBA review conversions. The generated `vegetation-alpha-review` artifact is 6,145,321 bytes. These are review-only packages: none is in the importer allowlist, runtime manifest or APK; the glTF exports still lack LOD nodes and require visual review. The living tree-canopy gap remains open.
 - The woodland placement pass expands six existing Poly Haven models into 34 instances; Asset Validation run `50906886235` passed after the downloader was fixed to preserve reviewed instance metadata. The industrial-yard pass adds four `old_tyre.glb` instances; the village pass adds four chairs and four crates across four fenced gardens; the central-district pass moves two existing furniture props clear of the Palace of Culture footprint. The five import/placement audits all passed Asset Validation run `50909731930` and Android APK Build run `50909732002`.
+
+
+## Vegetation alpha review packages
+
+- Asset Validation run [`51006079342`](https://github.com/smXy-mus/Chernobyl.apk/actions/runs/51006079342) passed the official 1K alpha-map discovery, source/dependency MD5 checks, glTF package inspection, RGBA composition tests, dimension mismatch guard, browser tests and review artifact upload.
+- Three review packages were generated: Shrub 03, Shrub 04 and Fern 02. Each separate 1K alpha map matched the 1024×1024 diffuse texture and had a verified MD5. The derived RGBA diffuse textures and source provenance are documented in `docs/ASSET_VISUAL_STYLE.md`.
+- Artifact: `vegetation-alpha-review`, 6,145,321 bytes, SHA-256 `4a9c9f875a071d86a6786d2a89c8b7f0a6098023af06ad33cef8413bf2193e3d`, artifact ID `17525470170`, available from the linked workflow run until 2026-12-29.
+- These remain review-only. No runtime import, placement or visual acceptance has occurred. The source glTF exports have no LOD nodes; LOD work and rendered scene review remain open.
+- The progress scorecard remains `57.4%`; no requirement status was promoted based solely on metadata or review-package generation.
+
 
 ## Sourced model placement map
 
-- `docs/ASSET_PLACEMENT_MAP.md` records exact world transforms for the 52 roots in the committed 15-model manifest and the six additional CI-generated models (58 roots across all 21 pinned Poly Haven models). It records seven automated placement/import audits, including the new school furniture, corridor lighting and CI-generated ladder gate. The school audit passed in Asset Validation run `50975683034` and Android APK Build run `50975683047`; rendered scene review and the tree-canopy gap remain open.
+- `docs/ASSET_PLACEMENT_MAP.md` records exact world transforms for the 52 roots in the committed 15-model manifest and the six additional CI-generated models (58 roots across all 21 pinned Poly Haven models). It records seven automated placement/import audits, including the new school furniture, corridor lighting and CI-generated ladder gate. The school audit passed in Asset Validation run `51004461508` and Android APK Build run `51004461415`; rendered scene review and the tree-canopy gap remain open.
 
 ## Audio asset research
 

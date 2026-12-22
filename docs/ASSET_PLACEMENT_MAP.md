@@ -51,7 +51,7 @@ The generated CI manifest therefore contains **21 source models and 58 runtime r
 | `scripts/check-village-model-placements.py` | 8 garden props | Garden plot, house, fence, main lane, cross-lane and chair/crate spacing |
 | `scripts/check-central-furniture-placements.py` | 2 central-district props | Civic building footprints, microdistrict facades, stadium, playground, van, lamps, benches, roads and mutual spacing |\n| `scripts/check-school-model-placements.py` | 5 school props | Classroom/corridor footprint, exact reviewed transforms, zone radius, positive scales and ceiling-height lighting |
 
-All seven checks run in both Asset Validation and Android APK Build before packaging. The earlier six-check revision `d4822a84ce4e0b5f54a975a9be7b07e85ee6059e` passed Asset Validation run `50909731930` and Android APK Build run `50909732002`. The seventh school-placement audit is newly wired and awaits CI verification.
+All seven checks run in both Asset Validation and Android APK Build before packaging. Asset Validation run `50972519056` and Android APK Build run `50972519148` passed with the industrial workshop and school placement audits. A rendered scene review is still required.
 
 ## Visual-review limitations
 

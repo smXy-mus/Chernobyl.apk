@@ -49,6 +49,9 @@ try:
 
     MODULE.MODULE.request_json = fake_request
     result = MODULE.inspect_candidate()
+    shortlist = MODULE.inspect_candidates(("shrub_03", "shrub_04", "fern_02"))
+    assert [item["id"] for item in shortlist] == ["shrub_03", "shrub_04", "fern_02"]
+    assert all(item["admission"] == "CANDIDATE_ONLY_NOT_IMPORTED" for item in shortlist)
     assert result["sourceRevision"] == "a" * 40
     assert result["triangleCount"] == 17000
     assert result["variantPath"] == "gltf/1k/shrub_03/shrub_03_1k.gltf"
@@ -105,4 +108,4 @@ try:
 finally:
     MODULE.MODULE.request_json = original_request_json
 
-print("Poly Haven candidate probe: revision, dimensions, dependency integrity, 1K variant and mobile budget tests PASS")
+print("Poly Haven candidate probe: shortlist, revision, dimensions, dependency integrity, 1K variant and mobile budget tests PASS")

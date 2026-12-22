@@ -19,6 +19,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install pinned Khronos KTX CLI
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/KTX-Software-4.4.2-Linux-x86_64.tar.bz2"
+          curl -fsSL "https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.tar.bz2" -o "$archive"
+          echo "a8781bad05f9624edbf910b7f258cd0a4ba7d3e63b49ecc0a0ab440bf6a0a245  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/ktx-4.4.2"
+          tar -xjf "$archive" -C "$RUNNER_TEMP/ktx-4.4.2"
+          ktx_bin="$(find "$RUNNER_TEMP/ktx-4.4.2" \( -type f -o -type l \) -name ktx -print -quit)"
+          test -n "$ktx_bin"
+          chmod +x "$ktx_bin"
+          echo "$(dirname "$ktx_bin")" >> "$GITHUB_PATH"
+          lib_dirs="$(find "$RUNNER_TEMP/ktx-4.4.2" -type f -name 'lib*.so*' -printf '%h\n' | sort -u | paste -sd: -)"
+          if [ -n "$lib_dirs" ]; then echo "LD_LIBRARY_PATH=$lib_dirs:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"; fi
+          "$ktx_bin" help >/dev/null
+          echo "Khronos KTX CLI 4.4.2: PASS"
       - name: Install pinned glTF Transform CLI
         run: npm install --global @gltf-transform/cli@4.5.1
       - name: Validate manifest sources and generator

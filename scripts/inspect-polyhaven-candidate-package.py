@@ -139,7 +139,43 @@ def inspect_package(asset_id="shrub_03"):
                 raise RuntimeError(f"{asset_id}: texture {index} references an invalid image")
             texture_reports.append({"index": index, "sourceImage": source_index})
 
+        mesh_reports = []
+        material_mesh_attributes = {}
+        for mesh_index, mesh in enumerate(gltf.get("meshes", [])):
+            primitive_reports = []
+            for primitive_index, primitive in enumerate(mesh.get("primitives", [])):
+                attributes = primitive.get("attributes", {})
+                material_index = primitive.get("material")
+                if material_index is not None:
+                    material_mesh_attributes.setdefault(int(material_index), []).append(attributes)
+                color_alpha = None
+                color_accessor_index = attributes.get("COLOR_0")
+                if color_accessor_index is not None:
+                    accessor_index = int(color_accessor_index)
+                    if accessor_index < 0 or accessor_index >= len(gltf.get("accessors", [])):
+                        raise RuntimeError(f"{asset_id}: mesh {mesh_index} has invalid COLOR_0 accessor")
+                    accessor = gltf["accessors"][accessor_index]
+                    if accessor.get("type") == "VEC4":
+                        accessor_min = accessor.get("min")
+                        accessor_max = accessor.get("max")
+                        if isinstance(accessor_min, list) and len(accessor_min) == 4:
+                            color_alpha = {
+                                "min": accessor_min[3],
+                                "max": accessor_max[3] if isinstance(accessor_max, list) and len(accessor_max) == 4 else None,
+                            }
+                primitive_reports.append({
+                    "primitive": primitive_index,
+                    "material": material_index,
+                    "attributes": sorted(attributes.keys()),
+                    "vertexColorAlpha": color_alpha,
+                })
+            mesh_reports.append({
+                "name": mesh.get("name", f"mesh-{mesh_index}"),
+                "primitives": primitive_reports,
+            })
+
         material_reports = []
+        alpha_coverage_warnings = []
         for index, material in enumerate(gltf.get("materials", [])):
             pbr = material.get("pbrMetallicRoughness", {})
             texture_slots = {
@@ -155,11 +191,50 @@ def inspect_package(asset_id="shrub_03"):
                 texture_index = int(texture_info.get("index", -1))
                 if texture_index < 0 or texture_index >= len(texture_reports):
                     raise RuntimeError(f"{asset_id}: material {index} has invalid {slot} texture index")
+
+            factor = pbr.get("baseColorFactor", [1, 1, 1, 1])
+            factor_alpha = float(factor[3]) if isinstance(factor, list) and len(factor) == 4 else 1.0
+            base_color_mime = None
+            base_color_info = texture_slots["baseColor"]
+            if base_color_info is not None:
+                base_texture = texture_reports[int(base_color_info["index"])]
+                source_image = base_texture.get("sourceImage")
+                if source_image is not None and 0 <= int(source_image) < len(image_reports):
+                    base_color_mime = image_reports[int(source_image)].get("mimeType")
+
+            vertex_alpha = []
+            for attributes in material_mesh_attributes.get(index, []):
+                accessor_index = attributes.get("COLOR_0")
+                if accessor_index is None:
+                    continue
+                accessor = gltf.get("accessors", [])[int(accessor_index)]
+                bounds = accessor.get("min")
+                if accessor.get("type") == "VEC4" and isinstance(bounds, list) and len(bounds) == 4:
+                    vertex_alpha.append(float(bounds[3]))
+
+            if factor_alpha < 0.999:
+                alpha_source = "baseColorFactor"
+            elif any(value < 0.999 for value in vertex_alpha):
+                alpha_source = "vertexColorAlpha"
+            elif base_color_mime in ("image/png", "image/webp", "image/avif"):
+                alpha_source = "baseColorTexture_may_have_alpha"
+            else:
+                alpha_source = "not_detected"
+
+            alpha_mode = material.get("alphaMode", "OPAQUE")
+            if alpha_mode not in ("OPAQUE", "MASK", "BLEND"):
+                raise RuntimeError(f"{asset_id}: material {index} has invalid alphaMode {alpha_mode}")
+            warning = alpha_mode in ("MASK", "BLEND") and alpha_source == "not_detected"
+            if warning:
+                alpha_coverage_warnings.append(material.get("name", f"material-{index}"))
             material_reports.append({
                 "name": material.get("name", f"material-{index}"),
-                "alphaMode": material.get("alphaMode", "OPAQUE"),
+                "alphaMode": alpha_mode,
                 "alphaCutoff": material.get("alphaCutoff"),
                 "doubleSided": bool(material.get("doubleSided", False)),
+                "baseColorTextureMimeType": base_color_mime,
+                "alphaCoverageSource": alpha_source,
+                "alphaCoverageWarning": warning,
                 "textureSlots": [slot for slot, value in texture_slots.items() if value is not None],
             })
 
@@ -187,6 +262,8 @@ def inspect_package(asset_id="shrub_03"):
         "textureCount": len(texture_reports),
         "materialCount": len(material_reports),
         "materials": material_reports,
+        "alphaCoverageWarnings": alpha_coverage_warnings,
+        "meshReports": mesh_reports,
         "meshCount": mesh_count,
         "primitiveCount": primitive_count,
         "nodeCount": len(gltf.get("nodes", [])),

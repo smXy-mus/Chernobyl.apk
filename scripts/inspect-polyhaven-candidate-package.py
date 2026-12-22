@@ -23,6 +23,62 @@ PROBE = importlib.util.module_from_spec(PROBE_SPEC)
 PROBE_SPEC.loader.exec_module(PROBE)
 
 
+def _image_header(payload):
+    """Read basic PNG/JPEG dimensions without adding an image-library dependency."""
+    if payload.startswith(b"\\x89PNG\\r\\n\\x1a\\n") and len(payload) >= 26 and payload[12:16] == b"IHDR":
+        width = int.from_bytes(payload[16:20], "big")
+        height = int.from_bytes(payload[20:24], "big")
+        bit_depth = payload[24]
+        color_type = payload[25]
+        channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(color_type)
+        if width > 0 and height > 0 and channels is not None:
+            return {
+                "format": "png",
+                "width": width,
+                "height": height,
+                "bitDepth": bit_depth,
+                "colorType": color_type,
+                "channels": channels,
+                "hasAlphaChannel": color_type in (4, 6),
+            }
+    if payload.startswith(b"\\xff\\xd8"):
+        index = 2
+        sof_markers = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
+        while index + 4 <= len(payload):
+            if payload[index] != 0xFF:
+                index += 1
+                continue
+            while index < len(payload) and payload[index] == 0xFF:
+                index += 1
+            if index >= len(payload):
+                break
+            marker = payload[index]
+            index += 1
+            if marker in (0xD8, 0xD9, 0x01) or 0xD0 <= marker <= 0xD7:
+                continue
+            if index + 2 > len(payload):
+                break
+            segment_length = int.from_bytes(payload[index:index + 2], "big")
+            if segment_length < 2 or index + segment_length > len(payload):
+                break
+            if marker in sof_markers and segment_length >= 8:
+                bit_depth = payload[index + 2]
+                height = int.from_bytes(payload[index + 3:index + 5], "big")
+                width = int.from_bytes(payload[index + 5:index + 7], "big")
+                channels = payload[index + 7]
+                if width > 0 and height > 0:
+                    return {
+                        "format": "jpeg",
+                        "width": width,
+                        "height": height,
+                        "bitDepth": bit_depth,
+                        "channels": channels,
+                        "hasAlphaChannel": False,
+                    }
+            index += segment_length
+    return None
+
+
 def _safe_relative_uri(uri, label):
     parsed = urllib.parse.urlsplit(str(uri))
     if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
@@ -79,6 +135,7 @@ def inspect_package(asset_id="shrub_03"):
                 "size": len(payload),
                 "md5": actual_md5,
                 "url": url,
+                "imageInfo": _image_header(payload),
             }
             dependency_bytes += len(payload)
 
@@ -99,6 +156,7 @@ def inspect_package(asset_id="shrub_03"):
                     "url": alpha_url,
                     "size": len(alpha_payload),
                     "md5": alpha_md5,
+                    "imageInfo": _image_header(alpha_payload),
                     "verified": True,
                 }
 
@@ -215,12 +273,14 @@ def inspect_package(asset_id="shrub_03"):
             factor = pbr.get("baseColorFactor", [1, 1, 1, 1])
             factor_alpha = float(factor[3]) if isinstance(factor, list) and len(factor) == 4 else 1.0
             base_color_mime = None
+            base_color_image_info = None
             base_color_info = texture_slots["baseColor"]
             if base_color_info is not None:
                 base_texture = texture_reports[int(base_color_info["index"])]
                 source_image = base_texture.get("sourceImage")
                 if source_image is not None and 0 <= int(source_image) < len(image_reports):
                     base_color_mime = image_reports[int(source_image)].get("mimeType")
+                    base_color_image_info = image_reports[int(source_image)].get("imageInfo")
 
             vertex_alpha = []
             for attributes in material_mesh_attributes.get(index, []):
@@ -244,6 +304,12 @@ def inspect_package(asset_id="shrub_03"):
             alpha_mode = material.get("alphaMode", "OPAQUE")
             if alpha_mode not in ("OPAQUE", "MASK", "BLEND"):
                 raise RuntimeError(f"{asset_id}: material {index} has invalid alphaMode {alpha_mode}")
+            alpha_dimensions_match = None
+            if alpha_map_report and alpha_map_report.get("imageInfo") and base_color_image_info:
+                alpha_dimensions_match = (
+                    alpha_map_report["imageInfo"].get("width") == base_color_image_info.get("width")
+                    and alpha_map_report["imageInfo"].get("height") == base_color_image_info.get("height")
+                )
             warning = alpha_mode in ("MASK", "BLEND") and alpha_source == "not_detected"
             if warning:
                 alpha_coverage_warnings.append(material.get("name", f"material-{index}"))
@@ -255,6 +321,7 @@ def inspect_package(asset_id="shrub_03"):
                 "baseColorTextureMimeType": base_color_mime,
                 "alphaCoverageSource": alpha_source,
                 "alphaCoverageWarning": warning,
+                "alphaMapDimensionsMatchBaseColor": alpha_dimensions_match,
                 "textureSlots": [slot for slot, value in texture_slots.items() if value is not None],
             })
 

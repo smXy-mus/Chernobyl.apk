@@ -26,6 +26,14 @@ All four pages identify CC0 PBR materials. These are **research candidates only*
 Source pages list rounded archive sizes; these are not measured file sizes. The source pages state ambientCG materials are CC0. Keep the source page, archive URL, creator/license metadata, measured bytes and SHA-256 in the final source registry after download.
 
 
+### Broadleaf canopy tree candidate
+
+| Role | Source page | Published geometry | License / author | State |
+|---|---|---|---|---|
+| Main broadleaf canopy candidate | [Tree Small 02](https://polyhaven.com/a/tree_small_02) | 5 million triangles; approximately 4.6 m tall; dense airy leaf canopy and detailed trunk/branches | CC0-1.0; Rico Cilliers | Added to the review-only acquisition pipeline; exact 1K package bytes, source revision, dependencies and alpha-map integrity will be measured by CI. Not imported into runtime. |
+
+This is deliberately a high-detail source candidate. Its triangle count is not a rejection reason; it will be visually checked and then optimized into suitable LODs and a consolidated texture package before any runtime admission. The review pipeline allows up to 128 MiB for a candidate source package; this is a preparation limit, not a proposed in-game download size.
+
 ### Additional Poly Haven vegetation candidate
 
 | Role | Source page | Published download | Geometry / features | State |

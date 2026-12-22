@@ -25,7 +25,7 @@ PROBE_SPEC.loader.exec_module(PROBE)
 
 def _image_header(payload):
     """Read basic PNG/JPEG dimensions without adding an image-library dependency."""
-    if payload.startswith(b"\\x89PNG\\r\\n\\x1a\\n") and len(payload) >= 26 and payload[12:16] == b"IHDR":
+    if payload.startswith(b"\x89PNG\r\n\x1a\n") and len(payload) >= 26 and payload[12:16] == b"IHDR":
         width = int.from_bytes(payload[16:20], "big")
         height = int.from_bytes(payload[20:24], "big")
         bit_depth = payload[24]
@@ -41,7 +41,7 @@ def _image_header(payload):
                 "channels": channels,
                 "hasAlphaChannel": color_type in (4, 6),
             }
-    if payload.startswith(b"\\xff\\xd8"):
+    if payload.startswith(b"\xff\xd8"):
         index = 2
         sof_markers = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
         while index + 4 <= len(payload):

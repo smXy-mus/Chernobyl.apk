@@ -38,7 +38,7 @@ The Android asset-generation pipeline imports six additional models from the pin
 | Village | `plastic_crate_02.glb` | 1 | [-248,0,245] |
 | Estate / school | `wooden_ladder.glb` | 1 | [7,0,-372] |
 
-The generated CI manifest therefore contains **21 source models and 58 runtime roots** at the current placement revision. The six additional base placements receive generic finite-transform and streaming-zone validation; they are not yet covered by the dedicated district footprint audits.
+The generated CI manifest therefore contains **21 source models and 58 runtime roots** at the current placement revision. The four industrial workshop props now receive a dedicated transform/apron/road-clearance/spacing audit; the additional crate and ladder placements still receive generic finite-transform and streaming-zone validation.
 
 ## Automated placement audits
 
@@ -47,10 +47,11 @@ The generated CI manifest therefore contains **21 source models and 58 runtime r
 | `scripts/check-polyhaven-imports.py` | All 21 imported models | Provenance, pinned revision, GLB header, finite transforms, positive scale, instance transforms and streaming-zone radius |
 | `scripts/check-woodland-model-placements.py` | 34 woodland roots | Clearing bounds, streaming radius, service track, utility hut, pump house, power-line corridor and duplicate coordinates |
 | `scripts/check-industrial-model-placements.py` | 4 tire roots | Yard bounds, service road, workshop footprints, storage tanks and fence buffers |
+| `scripts/check-industrial-workshop-placements.py` | 4 CI-generated workshop props | Exact reviewed apron transforms, zone radius, service-road buffer and mutual spacing |
 | `scripts/check-village-model-placements.py` | 8 garden props | Garden plot, house, fence, main lane, cross-lane and chair/crate spacing |
 | `scripts/check-central-furniture-placements.py` | 2 central-district props | Civic building footprints, microdistrict facades, stadium, playground, van, lamps, benches, roads and mutual spacing |
 
-All five checks run in both Asset Validation and Android APK Build before packaging. The latest code revision `d4822a84ce4e0b5f54a975a9be7b07e85ee6059e` passed Asset Validation run `50909731930` and Android APK Build run `50909732002`.
+All six checks run in both Asset Validation and Android APK Build before packaging. The latest code revision `d4822a84ce4e0b5f54a975a9be7b07e85ee6059e` passed Asset Validation run `50909731930` and Android APK Build run `50909732002`.
 
 ## Visual-review limitations
 

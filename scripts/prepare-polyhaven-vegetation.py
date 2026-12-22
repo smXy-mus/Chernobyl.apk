@@ -4,10 +4,10 @@
 This creates a derived, corrected texture package in a temporary/output folder.
 It does not alter the runtime manifest or importer allowlist.
 """
+import argparse
 import hashlib
 import importlib.util
 import json
-import shutil
 import sys
 import tempfile
 from io import BytesIO
@@ -155,8 +155,26 @@ def prepare_candidate(asset_id, output_dir):
     return metadata
 
 
-def prepare_all():
+def prepare_all(output_root=None):
     reports = []
+    if output_root is not None:
+        root = Path(output_root)
+        root.mkdir(parents=True, exist_ok=True)
+        for asset_id in PROBE.CANDIDATE_IDS:
+            reports.append(prepare_candidate(asset_id, root / asset_id))
+        readme = [
+            "# Poly Haven vegetation alpha review packages",
+            "",
+            "These are derived review packages only. They are not imported into the game or runtime manifest.",
+            "The official 1K alpha map is combined with the diffuse texture as RGBA PNG.",
+            "The source glTF exports contain no LOD nodes; LOD generation and visual acceptance remain open.",
+            "",
+        ]
+        for report in reports:
+            readme.append(f"- {report['id']}: {report['preparedImages'][0]['width']}x{report['preparedImages'][0]['height']} RGBA, {report['preparedImages'][0]['derivedBytes']} bytes; CC0; source revision {report['sourceRevision']}.")
+        (root / "README.md").write_text("\\n".join(readme), encoding="utf-8")
+        return reports
+
     with tempfile.TemporaryDirectory(prefix="chernobyl-vegetation-alpha-review-") as temp_dir:
         root = Path(temp_dir)
         for asset_id in PROBE.CANDIDATE_IDS:
@@ -165,5 +183,8 @@ def prepare_all():
 
 
 if __name__ == "__main__":
-    for report in prepare_all():
+    parser = argparse.ArgumentParser(description="Prepare corrected alpha-texture review packages.")
+    parser.add_argument("--output", type=Path, help="Persist review packages in this directory.")
+    args = parser.parse_args()
+    for report in prepare_all(args.output):
         print(json.dumps(report, ensure_ascii=False, sort_keys=True))

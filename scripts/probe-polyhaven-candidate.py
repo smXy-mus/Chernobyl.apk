@@ -87,7 +87,7 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
         source_bytes = _positive_size(record.get("size"), asset_id)
         dependency_files = []
         for dependency_name, dependency in (record.get("include") or {}).items():
-            dependency_path = str(dependency_name).replace("\\\\", "/")
+            dependency_path = str(dependency_name).replace("\\", "/")
             path_parts = dependency_path.split("/")
             if dependency_path.startswith("/") or any(part in ("", ".", "..") for part in path_parts):
                 raise RuntimeError(f"{asset_id}: unsafe dependency path: {dependency_name}")

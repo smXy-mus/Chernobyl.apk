@@ -12,29 +12,28 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 def make_jpeg(width, height):
-    components = b"\\x01\\x11\\x00\\x02\\x11\\x00\\x03\\x11\\x00"
+    components = bytes([1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0])
     return (
-        b"\\xff\\xd8\\xff\\xc0"
+        bytes([0xFF, 0xD8, 0xFF, 0xC0])
         + (17).to_bytes(2, "big")
         + bytes([8])
         + height.to_bytes(2, "big")
         + width.to_bytes(2, "big")
         + bytes([3])
         + components
-        + b"\\xff\\xd9"
+        + bytes([0xFF, 0xD9])
     )
 
 
 def make_png(width, height, color_type=0):
     return (
-        b"\\x89PNG\\r\\n\\x1a\\n"
+        bytes([0x89]) + b"PNG" + bytes([13, 10, 26, 10])
         + (13).to_bytes(4, "big")
         + b"IHDR"
         + width.to_bytes(4, "big")
         + height.to_bytes(4, "big")
         + bytes([8, color_type, 0, 0, 0])
     )
-
 
 buffer = b"abc"
 albedo = make_jpeg(1024, 1024)

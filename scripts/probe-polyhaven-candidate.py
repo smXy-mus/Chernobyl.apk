@@ -22,6 +22,7 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 CANDIDATE_ID = "shrub_03"
+CANDIDATE_IDS = ("shrub_03", "shrub_04", "fern_02")
 MAX_TRIANGLES = 120_000
 MAX_PACKAGE_BYTES = 64 * 1024 * 1024
 
@@ -150,5 +151,11 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
     }
 
 
+def inspect_candidates(asset_ids=CANDIDATE_IDS):
+    """Probe a curated shortlist; candidates remain metadata-only until admitted."""
+    return [inspect_candidate(asset_id) for asset_id in asset_ids]
+
+
 if __name__ == "__main__":
-    print(json.dumps(inspect_candidate(), ensure_ascii=False, sort_keys=True))
+    for candidate in inspect_candidates():
+        print(json.dumps(candidate, ensure_ascii=False, sort_keys=True))

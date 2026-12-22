@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Latest fully validated code revision:** `d4822a84ce4e0b5f54a975a9be7b07e85ee6059e` (2026-12-21). Asset Validation run `50909731930` and Android APK Build run `50909732002` both completed successfully. Android CI passed Windows setup validation, engine/quest/browser tests, all 21 pinned Poly Haven model downloads/import checks, ambientCG texture conversion, 13-column catalog validation, the strict third-party source URL/revision audit (22 ambientCG source IDs and 21 Poly Haven models), runtime-manifest checks, and Debug + Release APK builds with artifacts uploaded. This confirms the Android workflow wiring for the source URL checker. It is a CI result, not a physical-device acceptance test.
+**Latest fully validated code revision:** `5301a1fa8af5c6b68537327332b4ead3f567b10a` (2026-12-22). Asset Validation run `50975683034` and Android APK Build run `50975683047` both completed successfully. Asset Validation passed the new Poly Haven Shrub 03 metadata probe and its offline regression tests, all source/placement/catalog checks and browser integration scenarios. Android CI passed Windows setup validation, engine/quest/browser tests, all 21 pinned Poly Haven model downloads/import checks, ambientCG texture conversion, generated offline-manifest checks and Debug + Release APK builds with artifacts uploaded. This is a CI result, not a physical-device acceptance test.
 **Branch:** `main`
 **Audit date:** 2026-12-21
 **Repository:** `smXy-mus/Chernobyl.apk`
@@ -39,12 +39,12 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 
 ## Visual asset direction
 
-- `docs/ASSET_VISUAL_STYLE.md` records the user's muted, overcast S.T.A.L.K.E.R.-style environmental target and four ambientCG CC0 page-level candidates for wet asphalt, muddy ground, tree bark and mossy bark, plus a Poly Haven Shrub 03 page-level vegetation candidate (17K triangles, 15.67 MB, LODs listed). None is downloaded, hashed, converted or counted as shipped; the existing tree-canopy source gap remains open.
+- `docs/ASSET_VISUAL_STYLE.md` records the muted, overcast environmental target, four ambientCG CC0 page-level candidates, and a Poly Haven Shrub 03 metadata probe. Asset Validation run `50975683034` confirmed the exact 1K glTF URL, immutable revision, source MD5, 16,955 triangles, normalized dimensions and 1,628,793-byte package estimate. It remains metadata-only: the binary has not been inspected or imported, and the living tree-canopy gap remains open.
 - The woodland placement pass expands six existing Poly Haven models into 34 instances; Asset Validation run `50906886235` passed after the downloader was fixed to preserve reviewed instance metadata. The industrial-yard pass adds four `old_tyre.glb` instances; the village pass adds four chairs and four crates across four fenced gardens; the central-district pass moves two existing furniture props clear of the Palace of Culture footprint. The five import/placement audits all passed Asset Validation run `50909731930` and Android APK Build run `50909732002`.
 
 ## Sourced model placement map
 
-- `docs/ASSET_PLACEMENT_MAP.md` records exact world transforms for the 52 roots in the committed 15-model manifest and the six additional CI-generated models (58 roots across all 21 pinned Poly Haven models). It records seven automated placement/import audits, including the new school furniture, corridor lighting and CI-generated ladder gate. The school audit is wired into both workflows but remains unverified until the current CI run passes; rendered scene review and the tree-canopy gap remain open.
+- `docs/ASSET_PLACEMENT_MAP.md` records exact world transforms for the 52 roots in the committed 15-model manifest and the six additional CI-generated models (58 roots across all 21 pinned Poly Haven models). It records seven automated placement/import audits, including the new school furniture, corridor lighting and CI-generated ladder gate. The school audit passed in Asset Validation run `50975683034` and Android APK Build run `50975683047`; rendered scene review and the tree-canopy gap remain open.
 
 ## Audio asset research
 
@@ -109,3 +109,12 @@ See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/
 5. Run CI after each coherent patch, then test the built APK on the target Android device and record measured results.
 
 Do not develop Part 5/6 story or integration scope unless separately authorized.
+
+
+## Poly Haven Shrub 03 discovery gate (2026-12-22)
+
+- Live metadata probe and offline tests passed in Asset Validation run `50975683034` on `5301a1fa8af5c6b68537327332b4ead3f567b10a`.
+- The selected 1K glTF package is 1,628,793 bytes, 16,955 triangles, with dimensions normalized to metres. Exact source revision and MD5 are recorded in `docs/ASSET_VISUAL_STYLE.md`.
+- The candidate remains excluded from `PINNED_FILES_HASH`, `ASSETS`, the runtime manifest and the packaged catalog. It is not yet a downloaded, validated or visually reviewed runtime asset.
+- The follow-up hardening of the probe's source-path, unit-normalization and dependency-integrity reporting was committed after that successful run. It is pending its own CI verification; do not mark it verified before the new run passes.
+- The corresponding Android build run `50975683047` passed Debug/Release packaging, but that build does not include Shrub 03.

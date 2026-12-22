@@ -114,3 +114,10 @@ The Poly Haven tree category contains 13 source records. The candidate probe now
 The screened source IDs are: `tree_small_02`, `jacaranda`, `fir_tree_01`, `island_tree_02`, `island_tree_01`, `fir_sapling_medium`, `pine_tree_01`, `quiver_tree_02`, `pine_sapling_medium`, `island_tree_03`, `pine_sapling_small`, `fir_sapling`, and `quiver_tree_01`.
 
 This makes rejection reproducible and prevents repeatedly rediscovering clearly over-budget tree scenes. It does not close the broadleaf canopy gap: the next viable source must still resemble the local birch/poplar woodland, fit the mobile triangle/package budget, and retain a usable alpha/LOD path.
+
+
+## Review-only vegetation LOD generation (2026-12-22)
+
+A reproducible LOD review stage consumes the alpha-corrected, checksum-verified source packages for Shrub 03, Shrub 04 and Fern 02. It uses the pinned `@gltf-transform/cli@4.5.1` simplifier to produce two derived GLB candidates per source (target vertex ratios 0.65 and 0.35, 2% error tolerance). Each output is parsed as GLB and checked for valid header/chunk boundaries, triangle geometry, and preservation of masked foliage materials with alpha cutoffs. The report records source/output SHA-256, triangle counts, actual reduction ratios, file sizes and a per-level accept/reject result.
+
+This is strictly a review artifact, not a runtime import. Simplification can damage thin leaf cards, alpha edges, branch silhouettes or UV/material appearance; those must be inspected visually. A level that does not reduce triangle count is explicitly rejected. No runtime manifest, importer allowlist or APK asset inventory is changed by this stage.

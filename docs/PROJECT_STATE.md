@@ -128,3 +128,10 @@ Do not develop Part 5/6 story or integration scope unless separately authorized.
 - The candidate remains excluded from `PINNED_FILES_HASH`, `ASSETS`, the runtime manifest and the packaged catalog. It is not yet a downloaded, validated or visually reviewed runtime asset.
 - The follow-up hardening of the probe's source-path, unit-normalization and dependency-integrity reporting was committed after that successful run. It is pending its own CI verification; do not mark it verified before the new run passes.
 - The corresponding Android build run `50975683047` passed Debug/Release packaging, but that build does not include Shrub 03.
+
+
+## Vegetation LOD review pipeline (2026-12-22)
+
+- Added a CI-only LOD review generator for the three checksum-verified Poly Haven alpha-fixed vegetation packages. It creates two simplification candidates per source and records source/output hashes, triangle counts, actual reduction ratios, byte sizes, and masked-material preservation.
+- The LOD generator is review-only. It does not modify the runtime manifest, the 21-model Poly Haven importer allowlist, or APK contents. Alpha-edge/silhouette visual inspection and Android memory/performance checks remain mandatory before any promotion.
+- Asset Validation run for this pipeline is pending at the time of this state update; do not mark the generated LODs verified until the run completes successfully and reports the actual per-model reduction results.

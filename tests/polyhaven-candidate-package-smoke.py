@@ -14,6 +14,7 @@ SPEC.loader.exec_module(MODULE)
 buffer = b"abc"
 albedo = b"jpeg-albedo"
 normal = b"jpeg-normal"
+alpha_mask = b"png-alpha-mask"
 source = json.dumps({
     "asset": {"version": "2.0"},
     "buffers": [{"uri": "shrub_03.bin", "byteLength": 3}],
@@ -43,6 +44,12 @@ candidate = {
     "sourceURL": "https://assets.invalid/shrub_03.gltf",
     "sourceBytes": len(source),
     "sourceMD5": hashlib.md5(source).hexdigest(),
+    "alphaMap": {
+        "variantPath": "png/1k/shrub_03/shrub_03_alpha_1k.png",
+        "url": "https://assets.invalid/alpha.png",
+        "size": len(alpha_mask),
+        "md5": hashlib.md5(alpha_mask).hexdigest(),
+    },
     "dependencyFiles": [
         {"path": "shrub_03.bin", "url": "https://assets.invalid/shrub_03.bin", "size": len(buffer), "md5": hashlib.md5(buffer).hexdigest()},
         {"path": "textures/albedo.jpg", "url": "https://assets.invalid/albedo.jpg", "size": len(albedo), "md5": hashlib.md5(albedo).hexdigest()},
@@ -54,6 +61,7 @@ payloads = {
     candidate["dependencyFiles"][0]["url"]: buffer,
     candidate["dependencyFiles"][1]["url"]: albedo,
     candidate["dependencyFiles"][2]["url"]: normal,
+    candidate["alphaMap"]["url"]: alpha_mask,
 }
 
 original_inspect = MODULE.PROBE.inspect_candidate
@@ -72,6 +80,8 @@ try:
     result = MODULE.inspect_package()
     assert result["sourceMD5Verified"] is True
     assert result["dependencyFilesVerified"] == 3
+    assert result["auxiliaryAlphaMap"]["verified"] is True
+    assert result["auxiliaryAlphaMap"]["size"] == len(alpha_mask)
     assert result["packageBytesVerified"] == len(source) + len(buffer) + len(albedo) + len(normal)
     assert result["materialCount"] == 1
     assert result["materials"][0]["alphaMode"] == "MASK"

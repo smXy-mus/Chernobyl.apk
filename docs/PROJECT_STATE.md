@@ -142,3 +142,11 @@ Do not develop Part 5/6 story or integration scope unless separately authorized.
 - User clarified that triangle count must not disqualify visually suitable source assets. The former 120,000-triangle threshold is now a non-blocking optimization warning only.
 - Poly Haven candidate probing accepts any positive triangle count and records `optimizationRequired` above the former threshold. Tree catalog screening no longer rejects high-poly models.
 - Acquisition still requires verified source revision, provenance, valid downloadable package/dependencies and license. Runtime promotion still requires visual review and Android profiling; optimization is a later engineering stage, not a discovery gate.
+
+
+## High-poly asset selection policy (2026-12-22)
+
+- User clarified that triangle count is not a source-selection rejection criterion. High-poly vegetation and environmental models remain eligible when their visual quality, license, source revision, package integrity and placement fit are suitable.
+- The Poly Haven downloader no longer skips selected models above 120,000 triangles. It records source `triangleCount` and `optimizationRequired` metadata; the import audit validates those fields. The 120,000 value is an optimization warning only.
+- This is a pipeline policy/code change, not new shipped content. High-poly tree candidates have not yet been added to the 21-model runtime inventory. LOD generation, texture consolidation, packaging and Android profiling remain required before runtime promotion.
+- Commits: `ed73d0c` (importer), `36200c6` (import audit), `ac137a0` (regression test), followed by the documentation updates in this revision.

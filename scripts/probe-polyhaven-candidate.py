@@ -147,7 +147,7 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
         alpha_candidates.append((
             (alpha_resolution, alpha_format, _positive_size(alpha_record.get("size"), asset_id)),
             {
-                "variantPath": "/".join(alpha_path),
+                "variantPath": _variant_path(alpha_url),
                 "url": alpha_url,
                 "size": int(alpha_record["size"]),
                 "md5": alpha_md5,

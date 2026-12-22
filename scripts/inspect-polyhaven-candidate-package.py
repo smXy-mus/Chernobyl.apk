@@ -54,6 +54,7 @@ def inspect_package(asset_id="shrub_03"):
 
     dependency_map = {}
     dependency_bytes = 0
+    alpha_map_report = None
     with tempfile.TemporaryDirectory(prefix=f"polyhaven-{asset_id}-inspect-") as temp_dir:
         package_root = Path(temp_dir)
         for dependency in candidate.get("dependencyFiles", []):
@@ -82,6 +83,25 @@ def inspect_package(asset_id="shrub_03"):
             dependency_bytes += len(payload)
 
         try:
+            alpha_map = candidate.get("alphaMap")
+            if alpha_map:
+                alpha_url = str(alpha_map.get("url", ""))
+                if not alpha_url.startswith("https://"):
+                    raise RuntimeError(f"{asset_id}: auxiliary alpha-map URL must use HTTPS")
+                alpha_payload = PROBE.MODULE.request_bytes(alpha_url)
+                if len(alpha_payload) != int(alpha_map["size"]):
+                    raise RuntimeError(f"{asset_id}: auxiliary alpha-map size mismatch")
+                alpha_md5 = hashlib.md5(alpha_payload).hexdigest()
+                if alpha_md5 != alpha_map.get("md5"):
+                    raise RuntimeError(f"{asset_id}: auxiliary alpha-map MD5 mismatch")
+                alpha_map_report = {
+                    "variantPath": alpha_map.get("variantPath"),
+                    "url": alpha_url,
+                    "size": len(alpha_payload),
+                    "md5": alpha_md5,
+                    "verified": True,
+                }
+
             gltf = json.loads(source_payload.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise RuntimeError(f"{asset_id}: selected .gltf is not valid UTF-8 JSON: {error}")
@@ -255,6 +275,7 @@ def inspect_package(asset_id="shrub_03"):
         "dependencyFilesVerified": len(dependency_map),
         "dependencyBytesVerified": dependency_bytes,
         "packageBytesVerified": len(source_payload) + dependency_bytes,
+        "auxiliaryAlphaMap": alpha_map_report,
         "bufferCount": len(buffer_reports),
         "buffers": buffer_reports,
         "imageCount": len(image_reports),

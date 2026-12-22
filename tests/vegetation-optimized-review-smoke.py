@@ -67,6 +67,20 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-optimized-lod-") as temp:
     else:
         raise AssertionError("uncompressed texture output was accepted")
 
+    def missing_meshopt(command, **kwargs):
+        doc = model_doc(True)
+        doc["bufferViews"][0]["extensions"] = {}
+        doc["extensionsUsed"] = ["KHR_texture_basisu"]
+        write_glb(command[3], doc)
+        return type("Result", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    try:
+        MODULE.optimize_lod("tree_small_02", "lod1", source, root / "bad-meshopt.glb", runner=missing_meshopt)
+    except RuntimeError as error:
+        assert "no declared Meshopt" in str(error)
+    else:
+        raise AssertionError("output without declared Meshopt compression was accepted")
+
     bad = root / "bad-alpha.glb"
     doc = model_doc(True)
     doc["materials"][0]["alphaMode"] = "OPAQUE"

@@ -49,7 +49,8 @@ The generated CI manifest therefore contains **21 source models and 58 runtime r
 | `scripts/check-industrial-model-placements.py` | 4 tire roots | Yard bounds, service road, workshop footprints, storage tanks and fence buffers |
 | `scripts/check-industrial-workshop-placements.py` | 4 CI-generated workshop props | Exact reviewed apron transforms, zone radius, service-road buffer and mutual spacing |
 | `scripts/check-village-model-placements.py` | 8 garden props | Garden plot, house, fence, main lane, cross-lane and chair/crate spacing |
-| `scripts/check-central-furniture-placements.py` | 2 central-district props | Civic building footprints, microdistrict facades, stadium, playground, van, lamps, benches, roads and mutual spacing |\n| `scripts/check-school-model-placements.py` | 5 school props | Classroom/corridor footprint, exact reviewed transforms, zone radius, positive scales and ceiling-height lighting |
+| `scripts/check-central-furniture-placements.py` | 2 central-district props | Civic building footprints, microdistrict facades, stadium, playground, van, lamps, benches, roads and mutual spacing |
+| `scripts/check-school-model-placements.py` | 5 school props | Classroom/corridor footprint, exact reviewed transforms, zone radius, positive scales and ceiling-height lighting |
 
 All seven checks run in both Asset Validation and Android APK Build before packaging. Asset Validation run `50972519056` and Android APK Build run `50972519148` passed with the industrial workshop and school placement audits. A rendered scene review is still required.
 

@@ -56,7 +56,7 @@ source = json.dumps({
         "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}},
         "normalTexture": {"index": 1},
     }],
-    "accessors": [{"type": "VEC3"}, {"type": "VEC4", "min": [0, 0, 0, 0.2], "max": [1, 1, 1, 1]}],
+    "accessors": [{"type": "VEC3", "count": 1}, {"type": "VEC4", "count": 1, "min": [0, 0, 0, 0.2], "max": [1, 1, 1, 1]}],
     "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "COLOR_0": 1}, "material": 0}]}],
     "nodes": [{"name": "shrub_03_LOD0", "mesh": 0}],
     "scenes": [{"nodes": [0]}],

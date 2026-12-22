@@ -75,7 +75,26 @@ def prepare_candidate(asset_id, output_dir):
 
     updated_images = []
     used_diffuse_paths = set()
-    for material_index, material in enumerate(gltf.get("materials", [])):
+    materials = gltf.get("materials", [])
+    base_color_materials = [
+        (index, material) for index, material in enumerate(materials)
+        if material.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+    ]
+    foliage_hints = ("leaf", "leaves", "foliage", "canopy")
+    alpha_target_indices = {
+        index for index, material in base_color_materials
+        if any(hint in str(material.get("name", "")).lower() for hint in foliage_hints)
+    }
+    if not alpha_target_indices:
+        if len(base_color_materials) == 1:
+            alpha_target_indices = {base_color_materials[0][0]}
+        else:
+            raise RuntimeError(
+                f"{asset_id}: alpha-map target is ambiguous; no leaf/foliage material name found"
+            )
+    for material_index, material in enumerate(materials):
+        if material_index not in alpha_target_indices:
+            continue
         pbr = material.get("pbrMetallicRoughness", {})
         base_color = pbr.get("baseColorTexture")
         if not base_color:
@@ -146,6 +165,8 @@ def prepare_candidate(asset_id, output_dir):
         "alphaMapDimensions": list(alpha_image.size),
         "alphaMapExtrema": list(alpha_extrema),
         "preparedImages": updated_images,
+        "alphaAppliedMaterials": [materials[index].get("name", f"material-{index}") for index in sorted(alpha_target_indices)],
+        "alphaSkippedMaterials": [materials[index].get("name", f"material-{index}") for index, _ in base_color_materials if index not in alpha_target_indices],
         "lodIncluded": False,
         "admission": "REVIEW_PACKAGE_ONLY_NOT_IMPORTED",
     }

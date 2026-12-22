@@ -79,18 +79,30 @@ The three placement audits are:
 All three are wired into Asset Validation and Android APK Build. The latest transforms have passed basic local coordinate/count/clearance predicate checks, but the corresponding CI runs are still pending. A rendered scene inspection is also required before these are called visually verified. No new GLB binaries were added in this pass.
 
 
-## Poly Haven Shrub 03 — metadata probe result (2026-12-22)
+## Poly Haven vegetation candidates — verified source and alpha review (2026-12-22)
 
-The live, read-only API probe ran in Asset Validation run `50975683034` on revision `5301a1fa8af5c6b68537327332b4ead3f567b10a`. It selected the lowest-resolution glTF variant and reported:
+Asset Validation run [`51006079342`](https://github.com/smXy-mus/Chernobyl.apk/actions/runs/51006079342) passed the live shortlist probe, downloaded and MD5-verified each selected glTF package and its dependencies, checked glTF URI/material references, found the official 1K alpha maps, combined each alpha map with the diffuse texture as an RGBA PNG, updated a review-only glTF, and uploaded the `vegetation-alpha-review` artifact (6,145,321 bytes; SHA-256 `4a9c9f875a071d86a6786d2a89c8b7f0a6098023af06ad33cef8413bf2193e3d`). The artifact is available from the workflow run page and expires 2026-12-29.
 
-- Source page: https://polyhaven.com/a/shrub_03
-- Exact source URL: https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03_1k.gltf
-- Immutable Poly Haven `files_hash`: `54def63266ae691c3656edadb07e137996c6dde7`
-- Source-file MD5: `2c1ef10ff17e23f81d29c851d1409c9a`
-- 16,955 triangles; API dimensions normalized from millimetres to metres: [1.366932, 0.151203, 0.402784]
-- 7,296-byte glTF JSON plus 1,621,497 bytes of dependencies; total package 1,628,793 bytes.
-- License CC0-1.0; author Rico Cilliers; LODs are listed on the source page.
+| Candidate | 1K glTF package | Geometry | Source revision / glTF MD5 | Separate 1K alpha map | Prepared RGBA diffuse |
+|---|---:|---|---|---|---|
+| [Shrub 03](https://polyhaven.com/a/shrub_03) | 1,628,793 bytes | 16,955 tris; [1.366932, 0.151203, 0.402784] m; Rico Cilliers | `54def63266ae691c3656edadb07e137996c6dde7` / `2c1ef10ff17e23f81d29c851d1409c9a` | 79,069 bytes; [source PNG](https://dl.polyhaven.org/file/ph-assets/Models/png/1k/shrub_03/shrub_03_alpha_1k.png); MD5 `57a2d0fd7ea02ebeb8de321652f9f58a` | 1,207,728 bytes; `textures/shrub_03_diff_alpha_1k.png`; MD5 `9a92c379fe4b9a6996c02f6f807facfe` |
+| [Shrub 04](https://polyhaven.com/a/shrub_04) | 1,907,514 bytes | 47,813 tris; [0.746786, 0.186920, 0.280670] m; Rico Cilliers | `e2ec49df49d4a6ee25e245f493249e07a42a9b7d` / `eba22f7e018dd3d9ed951150c2092f17` | 42,906 bytes; [source PNG](https://dl.polyhaven.org/file/ph-assets/Models/png/1k/shrub_04/shrub_04_alpha_1k.png); MD5 `c899653f9884941bdb2ada187809f4c8` | 956,047 bytes; `textures/shrub_04_diff_alpha_1k.png`; MD5 `2db0c20562ff1461ae293fcb34e705e9` |
+| [Fern 02](https://polyhaven.com/a/fern_02) | 1,146,361 bytes | 6,232 tris; [1.972530, 1.724028, 0.427695] m; Rico Cilliers and Rob Tuytel | `36e2a53d7f23f422640ad368c1f27745de2fef82` / `cf276874d37bfb73c299504a6b355b77` | 114,589 bytes; [source PNG](https://dl.polyhaven.org/file/ph-assets/Models/png/1k/fern_02/fern_02_alpha_1k.png); MD5 `1421e5e36946c23a7ddcc907de89025c` | 847,517 bytes; `textures/fern_02_diff_alpha_1k.png`; MD5 `19b48eb7287c3968217f9d7e07142a45` |
 
-The result is explicitly `CANDIDATE_ONLY_NOT_IMPORTED`. The probe did not download the binary, inspect the GLTF scene/material/alpha setup, render it, or add it to the 21-model importer allowlist. The website's 15.67 MB figure is the published full-resolution download, not the measured 1K package. Do not describe this as a shipped or visually accepted asset.
+All three are CC0. Their official 1K alpha maps and diffuse textures were both 1024×1024; alpha values varied from 0 to 255. CI verified the source glTF MD5, all dependency MD5s, buffer/image URI resolution, and that no packaged dependency was unreferenced. The derived review packages update the base-color image to PNG RGBA and retain `alphaMode: MASK`.
 
-The first live probe exposed report-quality problems: the nested API key was being mistaken for a complete source path, dimensions were printed without unit normalization, and the API omits a dependency URL when it can be resolved relative to the selected glTF. The follow-up probe now derives the path from the exact HTTPS source URL, retains raw millimetres, reports metres for world-space use, resolves relative dependency URLs safely, rejects traversal/insecure paths and validates sizes/optional MD5s. The CI shortlist has also expanded to Shrub 04 and Fern 02. Offline tests cover these contracts; the follow-up code and newly added live candidates are pending the latest CI run.
+**Important remaining limitations:**
+- The original glTF exports have `alphaMode: MASK` but their diffuse images are JPEGs, with no alpha channel or `COLOR_0` vertex alpha. The separate official alpha maps were not linked in the original exports. The review preparation fixes this for inspection; it does not yet establish final visual quality.
+- The selected glTF exports contain no LOD nodes and do not use `MSFT_lod`, even though the source pages list LODs. The review packages explicitly record `lodIncluded: false`.
+- No candidate has been added to the 21-model pinned importer allowlist, runtime manifest, generated catalog or APK. They remain `REVIEW_PACKAGE_ONLY_NOT_IMPORTED`.
+- Next acceptance gates are LOD generation/selection, visual inspection in the actual woodland scene, Android memory/performance review, and a separate placement audit. Do not count these review packages as shipped assets.
+
+The conversion and checks live in:
+- `scripts/probe-polyhaven-candidate.py`
+- `scripts/inspect-polyhaven-candidate-package.py`
+- `scripts/prepare-polyhaven-vegetation.py`
+- `tests/polyhaven-candidate-probe-smoke.py`
+- `tests/polyhaven-candidate-package-smoke.py`
+- `tests/polyhaven-vegetation-alpha-smoke.py`
+
+The work is limited to sourcing and preparing environmental vegetation. The existing tree-canopy diversity gap remains open.

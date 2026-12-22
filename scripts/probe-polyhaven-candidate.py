@@ -24,7 +24,7 @@ SPEC.loader.exec_module(MODULE)
 CANDIDATE_ID = "shrub_03"
 CANDIDATE_IDS = ("shrub_03", "shrub_04", "fern_02")
 TREE_SCREEN_IDS = (
-    "tree_small_02", "jacaranda", "fir_tree_01", "island_tree_02",
+    "tree_small_02", "jacaranda_tree", "fir_tree_01", "island_tree_02",
     "island_tree_01", "fir_sapling_medium", "pine_tree_01",
     "quiver_tree_02", "pine_sapling_medium", "island_tree_03",
     "pine_sapling_small", "fir_sapling", "quiver_tree_01",

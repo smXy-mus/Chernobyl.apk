@@ -120,7 +120,7 @@ try:
         raise AssertionError("candidate with a path-traversal dependency was accepted")
     tree_counts = {
         "tree_small_02": 5000000,
-        "jacaranda": 312000,
+        "jacaranda_tree": 312000,
         "fir_tree_01": 8000000,
         "pine_sapling_small": 398000,
     }
@@ -140,8 +140,8 @@ try:
     assert all(item["admission"] == "NOT_DOWNLOADED_NOT_IMPORTED" for item in screened)
     assert screened[0]["dimensionsMeters"] == [4.6, 2.1, 1.9]
 
-    tree_counts["jacaranda"] = 100000
-    screened = MODULE.screen_tree_catalog(("jacaranda",))
+    tree_counts["jacaranda_tree"] = 100000
+    screened = MODULE.screen_tree_catalog(("jacaranda_tree",))
     assert screened[0]["screening"] == "CANDIDATE_METADATA_ONLY"
 
     def fake_bad_revision(url):

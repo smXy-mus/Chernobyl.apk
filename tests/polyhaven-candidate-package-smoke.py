@@ -11,10 +11,35 @@ SPEC = importlib.util.spec_from_file_location("polyhaven_candidate_package", SCR
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
+def make_jpeg(width, height):
+    components = b"\\x01\\x11\\x00\\x02\\x11\\x00\\x03\\x11\\x00"
+    return (
+        b"\\xff\\xd8\\xff\\xc0"
+        + (17).to_bytes(2, "big")
+        + bytes([8])
+        + height.to_bytes(2, "big")
+        + width.to_bytes(2, "big")
+        + bytes([3])
+        + components
+        + b"\\xff\\xd9"
+    )
+
+
+def make_png(width, height, color_type=0):
+    return (
+        b"\\x89PNG\\r\\n\\x1a\\n"
+        + (13).to_bytes(4, "big")
+        + b"IHDR"
+        + width.to_bytes(4, "big")
+        + height.to_bytes(4, "big")
+        + bytes([8, color_type, 0, 0, 0])
+    )
+
+
 buffer = b"abc"
-albedo = b"jpeg-albedo"
-normal = b"jpeg-normal"
-alpha_mask = b"png-alpha-mask"
+albedo = make_jpeg(1024, 1024)
+normal = make_jpeg(1024, 1024)
+alpha_mask = make_png(1024, 1024)
 source = json.dumps({
     "asset": {"version": "2.0"},
     "buffers": [{"uri": "shrub_03.bin", "byteLength": 3}],
@@ -82,6 +107,10 @@ try:
     assert result["dependencyFilesVerified"] == 3
     assert result["auxiliaryAlphaMap"]["verified"] is True
     assert result["auxiliaryAlphaMap"]["size"] == len(alpha_mask)
+    assert result["auxiliaryAlphaMap"]["imageInfo"]["width"] == 1024
+    assert result["auxiliaryAlphaMap"]["imageInfo"]["height"] == 1024
+    assert result["materials"][0]["alphaMapDimensionsMatchBaseColor"] is True
+    assert result["images"][0]["imageInfo"]["format"] == "jpeg"
     assert result["packageBytesVerified"] == len(source) + len(buffer) + len(albedo) + len(normal)
     assert result["materialCount"] == 1
     assert result["materials"][0]["alphaMode"] == "MASK"

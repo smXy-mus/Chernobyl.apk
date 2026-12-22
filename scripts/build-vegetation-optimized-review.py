@@ -79,7 +79,13 @@ def optimize_lod(asset_id, level, source, output, tool="gltf-transform", runner=
         "--texture-compress", "ktx2",
         "--texture-size", "1024",
     ]
-    runner(command, check=True, capture_output=True, text=True, timeout=600)
+    try:
+        runner(command, check=True, capture_output=True, text=True, timeout=600)
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or error.stdout or str(error)).strip()
+        raise RuntimeError(
+            f"{asset_id}/{level}: glTF Transform optimization failed: {detail[-6000:]}"
+        ) from error
     if not output.is_file():
         raise RuntimeError(f"{asset_id}/{level}: optimizer produced no output")
     optimized_bytes = output.read_bytes()

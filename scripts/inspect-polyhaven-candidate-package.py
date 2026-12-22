@@ -28,11 +28,13 @@ def _safe_relative_uri(uri, label):
     if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
         raise RuntimeError(f"{label}: external or decorated URI is not allowed in an offline asset package")
     decoded = urllib.parse.unquote(parsed.path).replace("\\", "/")
+    raw_parts = decoded.split("/")
+    if decoded.startswith("/") or any(part in ("", ".", "..") for part in raw_parts):
+        raise RuntimeError(f"{label}: unsafe relative URI: {uri}")
     normalized = posixpath.normpath(decoded)
-    if not normalized or normalized in (".", "..") or normalized.startswith("/") or normalized.startswith("../"):
+    if not normalized or normalized in (".", "..") or normalized.startswith("../"):
         raise RuntimeError(f"{label}: unsafe relative URI: {uri}")
-    if any(part in ("", ".", "..") for part in normalized.split("/")):
-        raise RuntimeError(f"{label}: unsafe relative URI: {uri}")
+    return normalized
     return normalized
 
 

@@ -102,8 +102,13 @@ def optimize_lod(asset_id, level, source, output, tool="gltf-transform", runner=
     )
     if not ktx2_count:
         raise RuntimeError(f"{asset_id}/{level}: optimizer output contains no KTX2/Basis textures")
-    if not meshopt_count:
-        raise RuntimeError(f"{asset_id}/{level}: optimizer output contains no Meshopt-compressed bufferViews")
+    if ktx2_count != len(images):
+        raise RuntimeError(f"{asset_id}/{level}: not every image was converted to KTX2")
+    extensions_used = set(document.get("extensionsUsed", []))
+    if "KHR_texture_basisu" not in extensions_used:
+        raise RuntimeError(f"{asset_id}/{level}: KHR_texture_basisu is not declared in extensionsUsed")
+    if not meshopt_count or "EXT_meshopt_compression" not in extensions_used:
+        raise RuntimeError(f"{asset_id}/{level}: optimizer output contains no declared Meshopt-compressed bufferViews")
     return {
         "id": asset_id,
         "level": level,

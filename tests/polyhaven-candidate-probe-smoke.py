@@ -75,9 +75,9 @@ try:
     assert result["dependencyFiles"][0]["url"] == "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03.bin"
     assert result["admission"] == "CANDIDATE_ONLY_NOT_IMPORTED"
 
-    info["polycount"] = 120001
+    info["polycount"] = 5_000_000
     high_poly_candidate = MODULE.inspect_candidate()
-    assert high_poly_candidate["triangleCount"] == 120001
+    assert high_poly_candidate["triangleCount"] == 5_000_000
     assert high_poly_candidate["optimizationRequired"] is True
 
     info["polycount"] = 17000

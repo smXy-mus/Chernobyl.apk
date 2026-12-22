@@ -91,7 +91,132 @@ def _safe_relative_uri(uri, label):
     if not normalized or normalized in (".", "..") or normalized.startswith("../"):
         raise RuntimeError(f"{label}: unsafe relative URI: {uri}")
     return normalized
-    return normalized
+
+
+
+def _validate_gltf_references(gltf, dependency_map, asset_id):
+    """Validate glTF cross-references and the scene graph before admission."""
+    keys = ("buffers", "bufferViews", "accessors", "images", "textures",
+            "materials", "meshes", "nodes", "scenes", "samplers")
+    for key in keys:
+        if key in gltf and not isinstance(gltf[key], list):
+            raise RuntimeError(f"{asset_id}: glTF {key} must be an array")
+    buffers, views = gltf.get("buffers", []), gltf.get("bufferViews", [])
+    accessors, images = gltf.get("accessors", []), gltf.get("images", [])
+    textures, materials = gltf.get("textures", []), gltf.get("materials", [])
+    meshes, nodes = gltf.get("meshes", []), gltf.get("nodes", [])
+    scenes, samplers = gltf.get("scenes", []), gltf.get("samplers", [])
+    sizes = []
+    for i, buf in enumerate(buffers):
+        uri = buf.get("uri")
+        if uri and str(uri).startswith("data:"):
+            sizes.append(int(buf.get("byteLength", 0)))
+            continue
+        if not uri:
+            raise RuntimeError(f"{asset_id}: buffer {i} has no URI")
+        rel = _safe_relative_uri(uri, f"{asset_id} buffer {i}")
+        if rel not in dependency_map:
+            raise RuntimeError(f"{asset_id}: buffer URI is missing from package: {rel}")
+        actual, declared = int(dependency_map[rel]["size"]), int(buf.get("byteLength", 0))
+        if declared <= 0 or declared > actual:
+            raise RuntimeError(f"{asset_id}: buffer {rel} byteLength exceeds downloaded file")
+        sizes.append(actual)
+    for i, view in enumerate(views):
+        bi = int(view.get("buffer", -1))
+        if not 0 <= bi < len(sizes):
+            raise RuntimeError(f"{asset_id}: bufferView {i} references invalid buffer")
+        off, length = int(view.get("byteOffset", 0)), int(view.get("byteLength", 0))
+        if off < 0 or length <= 0 or off + length > sizes[bi]:
+            raise RuntimeError(f"{asset_id}: bufferView {i} exceeds its source buffer")
+        stride = view.get("byteStride")
+        if stride is not None and (int(stride) < 4 or int(stride) > 252 or int(stride) % 4):
+            raise RuntimeError(f"{asset_id}: bufferView {i} has invalid byteStride")
+    for i, accessor in enumerate(accessors):
+        vi = accessor.get("bufferView")
+        if vi is not None and not 0 <= int(vi) < len(views):
+            raise RuntimeError(f"{asset_id}: accessor {i} references invalid bufferView")
+        if int(accessor.get("count", 0)) <= 0:
+            raise RuntimeError(f"{asset_id}: accessor {i} has non-positive count")
+        if accessor.get("type") not in ("SCALAR", "VEC2", "VEC3", "VEC4", "MAT2", "MAT3", "MAT4"):
+            raise RuntimeError(f"{asset_id}: accessor {i} has invalid type")
+        sparse = accessor.get("sparse")
+        if sparse:
+            count = int(sparse.get("count", 0))
+            if count <= 0 or count > int(accessor["count"]):
+                raise RuntimeError(f"{asset_id}: accessor {i} has invalid sparse count")
+            for part in ("indices", "values"):
+                svi = int(sparse.get(part, {}).get("bufferView", -1))
+                if not 0 <= svi < len(views):
+                    raise RuntimeError(f"{asset_id}: accessor {i} sparse {part} references invalid bufferView")
+    for i, image in enumerate(images):
+        vi = image.get("bufferView")
+        if vi is not None and not 0 <= int(vi) < len(views):
+            raise RuntimeError(f"{asset_id}: image {i} references invalid bufferView")
+    for i, texture in enumerate(textures):
+        si, sampler = texture.get("source"), texture.get("sampler")
+        if si is not None and not 0 <= int(si) < len(images):
+            raise RuntimeError(f"{asset_id}: texture {i} references invalid image")
+        if sampler is not None and not 0 <= int(sampler) < len(samplers):
+            raise RuntimeError(f"{asset_id}: texture {i} references invalid sampler")
+    for mi, material in enumerate(materials):
+        pbr = material.get("pbrMetallicRoughness", {})
+        slots = [pbr.get("baseColorTexture"), pbr.get("metallicRoughnessTexture")]
+        slots.extend(material.get(k) for k in ("normalTexture", "occlusionTexture", "emissiveTexture"))
+        for slot in slots:
+            if slot is not None and not 0 <= int(slot.get("index", -1)) < len(textures):
+                raise RuntimeError(f"{asset_id}: material {mi} references invalid texture")
+    for mi, mesh in enumerate(meshes):
+        for primitive in mesh.get("primitives", []):
+            for semantic, ai in primitive.get("attributes", {}).items():
+                if not 0 <= int(ai) < len(accessors):
+                    raise RuntimeError(f"{asset_id}: mesh {mi} attribute {semantic} references invalid accessor")
+            ai = primitive.get("indices")
+            if ai is not None and not 0 <= int(ai) < len(accessors):
+                raise RuntimeError(f"{asset_id}: mesh {mi} has invalid indices accessor")
+            mat = primitive.get("material")
+            if mat is not None and not 0 <= int(mat) < len(materials):
+                raise RuntimeError(f"{asset_id}: mesh {mi} references invalid material")
+            if not 0 <= int(primitive.get("mode", 4)) <= 6:
+                raise RuntimeError(f"{asset_id}: mesh {mi} has invalid primitive mode")
+    parents, lod_count = [0] * len(nodes), 0
+    for ni, node in enumerate(nodes):
+        mesh = node.get("mesh")
+        if mesh is not None and not 0 <= int(mesh) < len(meshes):
+            raise RuntimeError(f"{asset_id}: node {ni} references invalid mesh")
+        for child in node.get("children", []):
+            child = int(child)
+            if child < 0 or child >= len(nodes) or child == ni:
+                raise RuntimeError(f"{asset_id}: node {ni} has invalid child")
+            parents[child] += 1
+            if parents[child] > 1:
+                raise RuntimeError(f"{asset_id}: node {child} has multiple parents")
+        lod_ids = node.get("extensions", {}).get("MSFT_lod", {}).get("ids", [])
+        lod_count += len(lod_ids)
+        for lod in lod_ids:
+            if int(lod) < 0 or int(lod) >= len(nodes) or int(lod) == ni:
+                raise RuntimeError(f"{asset_id}: node {ni} has invalid MSFT_lod reference")
+    visiting, visited = set(), set()
+    def visit(ni):
+        if ni in visiting:
+            raise RuntimeError(f"{asset_id}: glTF node graph contains a cycle")
+        if ni in visited:
+            return
+        visiting.add(ni)
+        for child in nodes[ni].get("children", []):
+            visit(int(child))
+        visiting.remove(ni)
+        visited.add(ni)
+    for ni in range(len(nodes)):
+        visit(ni)
+    for si, scene in enumerate(scenes):
+        for root in scene.get("nodes", []):
+            if int(root) < 0 or int(root) >= len(nodes):
+                raise RuntimeError(f"{asset_id}: scene {si} references invalid root node")
+    default_scene = gltf.get("scene")
+    if default_scene is not None and not 0 <= int(default_scene) < len(scenes):
+        raise RuntimeError(f"{asset_id}: default scene index is invalid")
+    return {"validatedBufferViewCount": len(views), "validatedAccessorCount": len(accessors),
+            "validatedSceneGraphNodes": len(nodes), "msftLodReferenceCount": lod_count}
 
 
 def inspect_package(asset_id="shrub_03"):
@@ -165,6 +290,7 @@ def inspect_package(asset_id="shrub_03"):
             raise RuntimeError(f"{asset_id}: selected .gltf is not valid UTF-8 JSON: {error}")
         if gltf.get("asset", {}).get("version") != "2.0":
             raise RuntimeError(f"{asset_id}: selected source is not glTF 2.0")
+        structure_report = _validate_gltf_references(gltf, dependency_map, asset_id)
 
         referenced = set()
         buffer_reports = []
@@ -359,6 +485,10 @@ def inspect_package(asset_id="shrub_03"):
         "sceneCount": len(gltf.get("scenes", [])),
         "lodNodeNames": lod_nodes,
         "hasMSFTLodExtension": lod_extension,
+        "msftLodReferenceCount": structure_report["msftLodReferenceCount"],
+        "validatedBufferViewCount": structure_report["validatedBufferViewCount"],
+        "validatedAccessorCount": structure_report["validatedAccessorCount"],
+        "validatedSceneGraphNodes": structure_report["validatedSceneGraphNodes"],
         "unreferencedDependencies": missing_unreferenced,
         "admission": "CANDIDATE_ONLY_NOT_IMPORTED",
     }

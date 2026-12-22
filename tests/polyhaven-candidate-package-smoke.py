@@ -120,6 +120,44 @@ try:
     assert result["alphaCoverageWarnings"] == []
     assert result["lodNodeNames"] == ["shrub_03_LOD0"]
     assert result["unreferencedDependencies"] == []
+    assert result["validatedAccessorCount"] == 2
+    assert result["validatedSceneGraphNodes"] == 1
+
+    bad = json.loads(source.decode("utf-8"))
+    bad["meshes"][0]["primitives"][0]["attributes"]["POSITION"] = 99
+    try:
+        MODULE._validate_gltf_references(bad, {"shrub_03.bin": {"size": 3}}, "shrub_03")
+    except RuntimeError as error:
+        assert "invalid accessor" in str(error)
+    else:
+        raise AssertionError("invalid mesh accessor was accepted")
+
+    bad = json.loads(source.decode("utf-8"))
+    bad["nodes"][0]["children"] = [9]
+    try:
+        MODULE._validate_gltf_references(bad, {"shrub_03.bin": {"size": 3}}, "shrub_03")
+    except RuntimeError as error:
+        assert "invalid child" in str(error)
+    else:
+        raise AssertionError("invalid node child was accepted")
+
+    bad = json.loads(source.decode("utf-8"))
+    bad["nodes"][0]["extensions"] = {"MSFT_lod": {"ids": [9]}}
+    try:
+        MODULE._validate_gltf_references(bad, {"shrub_03.bin": {"size": 3}}, "shrub_03")
+    except RuntimeError as error:
+        assert "MSFT_lod" in str(error)
+    else:
+        raise AssertionError("invalid LOD reference was accepted")
+
+    bad = json.loads(source.decode("utf-8"))
+    bad["bufferViews"] = [{"buffer": 0, "byteOffset": 2, "byteLength": 2}]
+    try:
+        MODULE._validate_gltf_references(bad, {"shrub_03.bin": {"size": 3}}, "shrub_03")
+    except RuntimeError as error:
+        assert "exceeds its source buffer" in str(error)
+    else:
+        raise AssertionError("out-of-range bufferView was accepted")
 
     candidate["dependencyFiles"][0]["md5"] = "0" * 32
     try:

@@ -87,9 +87,13 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
         source_bytes = _positive_size(record.get("size"), asset_id)
         dependency_files = []
         for dependency_name, dependency in (record.get("include") or {}).items():
-            dependency_url = str(dependency.get("url", ""))
+            dependency_path = str(dependency_name).replace("\\\\", "/")
+            path_parts = dependency_path.split("/")
+            if dependency_path.startswith("/") or any(part in ("", ".", "..") for part in path_parts):
+                raise RuntimeError(f"{asset_id}: unsafe dependency path: {dependency_name}")
+            dependency_url = str(dependency.get("url") or urllib.parse.urljoin(source_url, dependency_path))
             if not dependency_url.startswith("https://"):
-                raise RuntimeError(f"{asset_id}: dependency {dependency_name} has no HTTPS URL")
+                raise RuntimeError(f"{asset_id}: dependency {dependency_name} has no safe HTTPS URL")
             dependency_size = _positive_size(dependency.get("size"), dependency_name)
             dependency_md5 = str(dependency.get("md5") or "").lower()
             if dependency_md5 and not re.fullmatch(r"[a-f0-9]{32}", dependency_md5):

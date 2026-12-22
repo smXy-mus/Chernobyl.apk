@@ -85,6 +85,7 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-test-") as temp:
         {"id": "shrub_02", "zone": "zone-woodland", "target": "woodland-shrubs", "position": [-235, 0, -240]},
         .022468, "Rico Cilliers", "a" * 40, "b" * 32,
         "source/model.glb", "https://cdn.polyhaven.com/model.glb",
+        triangle_count=5_000_000,
     )
     if merged.get("instances") != reviewed_instances or merged.get("rotation") != [0, .4, 0]:
         raise AssertionError("Poly Haven re-import discarded reviewed runtime placements")
@@ -92,6 +93,10 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-test-") as temp:
         raise AssertionError("Poly Haven metadata refresh discarded unrelated review metadata")
     if merged.get("sourceRevision") != "a" * 40 or merged.get("sourceFileMD5") != "b" * 32:
         raise AssertionError("Poly Haven provenance fields were not refreshed")
+    if merged.get("triangleCount") != 5_000_000 or merged.get("optimizationRequired") is not True:
+        raise AssertionError("high-poly source must be retained and explicitly marked for later optimization")
+    if "exceeds the mobile scenery budget" in source:
+        raise AssertionError("the importer must not reject assets solely by triangle count")
 
     # Reject ZIP path traversal before extracting any archive content.
     import zipfile

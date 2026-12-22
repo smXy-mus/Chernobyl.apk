@@ -31,7 +31,8 @@ source = json.dumps({
         "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}},
         "normalTexture": {"index": 1},
     }],
-    "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "material": 0}]}],
+    "accessors": [{"type": "VEC3"}, {"type": "VEC4", "min": [0, 0, 0, 0.2], "max": [1, 1, 1, 1]}],
+    "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "COLOR_0": 1}, "material": 0}]}],
     "nodes": [{"name": "shrub_03_LOD0", "mesh": 0}],
     "scenes": [{"nodes": [0]}],
 }).encode("utf-8")
@@ -75,6 +76,10 @@ try:
     assert result["materialCount"] == 1
     assert result["materials"][0]["alphaMode"] == "MASK"
     assert result["materials"][0]["doubleSided"] is True
+    assert result["materials"][0]["alphaCoverageSource"] == "vertexColorAlpha"
+    assert result["materials"][0]["alphaCoverageWarning"] is False
+    assert result["meshReports"][0]["primitives"][0]["vertexColorAlpha"]["min"] == 0.2
+    assert result["alphaCoverageWarnings"] == []
     assert result["lodNodeNames"] == ["shrub_03_LOD0"]
     assert result["unreferencedDependencies"] == []
 

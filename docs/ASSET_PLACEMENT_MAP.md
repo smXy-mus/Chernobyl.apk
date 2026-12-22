@@ -49,9 +49,9 @@ The generated CI manifest therefore contains **21 source models and 58 runtime r
 | `scripts/check-industrial-model-placements.py` | 4 tire roots | Yard bounds, service road, workshop footprints, storage tanks and fence buffers |
 | `scripts/check-industrial-workshop-placements.py` | 4 CI-generated workshop props | Exact reviewed apron transforms, zone radius, service-road buffer and mutual spacing |
 | `scripts/check-village-model-placements.py` | 8 garden props | Garden plot, house, fence, main lane, cross-lane and chair/crate spacing |
-| `scripts/check-central-furniture-placements.py` | 2 central-district props | Civic building footprints, microdistrict facades, stadium, playground, van, lamps, benches, roads and mutual spacing |
+| `scripts/check-central-furniture-placements.py` | 2 central-district props | Civic building footprints, microdistrict facades, stadium, playground, van, lamps, benches, roads and mutual spacing |\n| `scripts/check-school-model-placements.py` | 5 school props | Classroom/corridor footprint, exact reviewed transforms, zone radius, positive scales and ceiling-height lighting |
 
-All six checks run in both Asset Validation and Android APK Build before packaging. The latest code revision `d4822a84ce4e0b5f54a975a9be7b07e85ee6059e` passed Asset Validation run `50909731930` and Android APK Build run `50909732002`.
+All seven checks run in both Asset Validation and Android APK Build before packaging. The earlier six-check revision `d4822a84ce4e0b5f54a975a9be7b07e85ee6059e` passed Asset Validation run `50909731930` and Android APK Build run `50909732002`. The seventh school-placement audit is newly wired and awaits CI verification.
 
 ## Visual-review limitations
 

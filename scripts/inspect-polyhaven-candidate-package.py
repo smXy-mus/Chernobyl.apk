@@ -27,7 +27,7 @@ def _safe_relative_uri(uri, label):
     parsed = urllib.parse.urlsplit(str(uri))
     if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
         raise RuntimeError(f"{label}: external or decorated URI is not allowed in an offline asset package")
-    decoded = urllib.parse.unquote(parsed.path).replace("\\\\", "/")
+    decoded = urllib.parse.unquote(parsed.path).replace("\\", "/")
     normalized = posixpath.normpath(decoded)
     if not normalized or normalized in (".", "..") or normalized.startswith("/") or normalized.startswith("../"):
         raise RuntimeError(f"{label}: unsafe relative URI: {uri}")

@@ -39,13 +39,20 @@ gltf_bytes = json.dumps({
     "images": [
         {"uri": "textures/diffuse.jpg", "mimeType": "image/jpeg"},
         {"uri": "textures/normal.jpg", "mimeType": "image/jpeg"},
+        {"uri": "textures/branch.jpg", "mimeType": "image/jpeg"},
     ],
-    "textures": [{"source": 0}, {"source": 1}],
-    "materials": [{
-        "name": "foliage",
-        "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}},
-        "normalTexture": {"index": 1},
-    }],
+    "textures": [{"source": 0}, {"source": 1}, {"source": 2}],
+    "materials": [
+        {
+            "name": "leaves",
+            "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}},
+            "normalTexture": {"index": 1},
+        },
+        {
+            "name": "branch bark",
+            "pbrMetallicRoughness": {"baseColorTexture": {"index": 2}},
+        },
+    ],
 }).encode("utf-8")
 
 candidate = {
@@ -66,6 +73,7 @@ candidate = {
         {"path": "model.bin", "url": "https://assets.invalid/model.bin", "size": len(buffer), "md5": hashlib.md5(buffer).hexdigest()},
         {"path": "textures/diffuse.jpg", "url": "https://assets.invalid/diffuse.jpg", "size": len(diffuse), "md5": hashlib.md5(diffuse).hexdigest()},
         {"path": "textures/normal.jpg", "url": "https://assets.invalid/normal.jpg", "size": len(normal), "md5": hashlib.md5(normal).hexdigest()},
+        {"path": "textures/branch.jpg", "url": "https://assets.invalid/branch.jpg", "size": len(normal), "md5": hashlib.md5(normal).hexdigest()},
     ],
 }
 payloads = {
@@ -74,6 +82,7 @@ payloads = {
     candidate["dependencyFiles"][0]["url"]: buffer,
     candidate["dependencyFiles"][1]["url"]: diffuse,
     candidate["dependencyFiles"][2]["url"]: normal,
+    candidate["dependencyFiles"][3]["url"]: normal,
 }
 original_inspect = MODULE.PROBE.inspect_candidate
 original_request = MODULE.PROBE.MODULE.request_bytes
@@ -90,7 +99,11 @@ try:
         assert prepared.getpixel((3, 0))[3] == 0
         fixed = json.loads((output_dir / "shrub_03_alpha_fixed.gltf").read_text(encoding="utf-8"))
         assert fixed["images"][0]["mimeType"] == "image/png"
+        assert fixed["images"][2]["mimeType"] == "image/jpeg"
         assert fixed["materials"][0]["alphaMode"] == "MASK"
+        assert "alphaMode" not in fixed["materials"][1]
+        assert report["alphaAppliedMaterials"] == ["leaves"]
+        assert report["alphaSkippedMaterials"] == ["branch bark"]
         assert report["admission"] == "REVIEW_PACKAGE_ONLY_NOT_IMPORTED"
         assert (output_dir / "provenance.json").exists()
 

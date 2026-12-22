@@ -49,6 +49,13 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-lod-smoke-") as temp:
     assert [item["triangles"] for item in report["levels"]] == [195, 105]
     assert report["lodChainStatus"] == "REVIEW_CANDIDATE"
     assert all(item["status"] == "REDUCED_REVIEW_CANDIDATE" for item in report["levels"])
+    assert MODULE.lod_levels_for("shrub_03") == (("lod1", 0.65), ("lod2", 0.35))
+    assert MODULE.lod_levels_for("tree_small_02") == (("lod1", 0.20), ("lod2", 0.05))
+    tree_report = MODULE.generate_candidate_lods(
+        "tree_small_02", source, root / "tree-out", tool="gltf-transform", runner=fake_runner
+    )
+    assert [item["targetVertexRatio"] for item in tree_report["levels"]] == [0.20, 0.05]
+    assert [item["triangles"] for item in tree_report["levels"]] == [60, 15]
     assert (root / "out" / "shrub_03_lod1.glb").is_file()
     assert (root / "out" / "lod-review.json").is_file()
 

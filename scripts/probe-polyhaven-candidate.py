@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Inspect an approved Poly Haven model candidate without importing it.
 
-This is a discovery gate: it records the exact API revision and lowest-resolution
-self-contained glTF/GLB variant, but never modifies the runtime asset manifest.
+This is a discovery gate: it records the exact API revision and selected
+self-contained glTF/GLB package, but never modifies the runtime asset manifest.
 """
 import json
+import math
 import re
+import urllib.parse
 
 from pathlib import Path
 import sys
@@ -24,6 +26,24 @@ MAX_TRIANGLES = 120_000
 MAX_PACKAGE_BYTES = 64 * 1024 * 1024
 
 
+def _positive_size(value, label):
+    try:
+        size = int(value)
+    except (TypeError, ValueError):
+        raise RuntimeError(f"{label}: missing valid byte size")
+    if size <= 0:
+        raise RuntimeError(f"{label}: byte size must be positive")
+    return size
+
+
+def _variant_path(url):
+    path = urllib.parse.urlparse(url).path
+    marker = "/Models/"
+    if marker not in path:
+        raise RuntimeError("selected model URL does not identify its Poly Haven Models path")
+    return path.split(marker, 1)[1]
+
+
 def inspect_candidate(asset_id=CANDIDATE_ID):
     info = MODULE.request_json(f"https://api.polyhaven.com/info/{asset_id}")
     if int(info.get("type", -1)) != 2:
@@ -39,25 +59,54 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
             f"{asset_id}: triangle count {triangles} is outside the 1..{MAX_TRIANGLES} screening budget"
         )
 
+    raw_dimensions = info.get("dimensions")
+    if not isinstance(raw_dimensions, list) or len(raw_dimensions) != 3:
+        raise RuntimeError(f"{asset_id}: official API dimensions must contain three axes")
+    try:
+        dimensions_mm = [float(value) for value in raw_dimensions]
+    except (TypeError, ValueError):
+        raise RuntimeError(f"{asset_id}: official API dimensions are not numeric")
+    if not all(math.isfinite(value) and value > 0 for value in dimensions_mm):
+        raise RuntimeError(f"{asset_id}: official API dimensions must be finite and positive")
+    # Poly Haven's API reports model dimensions in millimetres; convert to metres
+    # for the game's world-space placement and keep the raw values for provenance.
+    dimensions_m = [round(value / 1000.0, 6) for value in dimensions_mm]
+
     tree = MODULE.request_json(f"https://api.polyhaven.com/files/{asset_id}")
     candidates = []
     for path, record in MODULE.collect_files(tree):
         source_url = str(record.get("url", ""))
         if not source_url.startswith("https://"):
             continue
-        extension = source_url.split("?", 1)[0].lower()
+        extension = urllib.parse.urlparse(source_url).path.lower()
         if not (extension.endswith(".glb") or extension.endswith(".gltf")):
             continue
         path_text = "/".join(path).lower()
         resolution_rank = 0 if "1k" in path_text else 1 if "2k" in path_text else 2 if "4k" in path_text else 3
         format_rank = 0 if extension.endswith(".glb") else 1
-        dependencies = record.get("include") or {}
-        dependency_bytes = sum(int(item.get("size", 0)) for item in dependencies.values())
-        package_bytes = int(record.get("size", 0)) + dependency_bytes
+        source_bytes = _positive_size(record.get("size"), asset_id)
+        dependency_files = []
+        for dependency_name, dependency in (record.get("include") or {}).items():
+            dependency_url = str(dependency.get("url", ""))
+            if not dependency_url.startswith("https://"):
+                raise RuntimeError(f"{asset_id}: dependency {dependency_name} has no HTTPS URL")
+            dependency_size = _positive_size(dependency.get("size"), dependency_name)
+            dependency_md5 = str(dependency.get("md5") or "").lower()
+            if dependency_md5 and not re.fullmatch(r"[a-f0-9]{32}", dependency_md5):
+                raise RuntimeError(f"{asset_id}: dependency {dependency_name} has malformed MD5")
+            dependency_files.append({
+                "path": str(dependency_name),
+                "url": dependency_url,
+                "size": dependency_size,
+                "md5": dependency_md5 or None,
+            })
+        dependency_bytes = sum(item["size"] for item in dependency_files)
+        package_bytes = source_bytes + dependency_bytes
         candidates.append((
             (resolution_rank, format_rank, package_bytes),
             path,
             record,
+            dependency_files,
             dependency_bytes,
             package_bytes,
         ))
@@ -65,12 +114,13 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
     if not candidates:
         raise RuntimeError(f"{asset_id}: official API exposes no downloadable GLB/glTF variant")
 
-    _, path, record, dependency_bytes, package_bytes = min(candidates, key=lambda item: item[0])
+    _, path, record, dependency_files, dependency_bytes, package_bytes = min(candidates, key=lambda item: item[0])
     if package_bytes <= 0 or package_bytes > MAX_PACKAGE_BYTES:
         raise RuntimeError(
             f"{asset_id}: selected package size {package_bytes} exceeds the {MAX_PACKAGE_BYTES}-byte screening budget"
         )
 
+    source_url = str(record["url"])
     md5 = str(record.get("md5") or "").lower()
     if not re.fullmatch(r"[a-f0-9]{32}", md5):
         raise RuntimeError(f"{asset_id}: selected source variant has no valid MD5")
@@ -83,11 +133,13 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
         "author": ", ".join(sorted(authors.keys())) if authors else "Poly Haven contributors",
         "sourceRevision": revision,
         "triangleCount": triangles,
-        "dimensions": info.get("dimensions") or [],
-        "variantPath": "/".join(path),
-        "sourceURL": record["url"],
+        "dimensionsMillimeters": [round(value, 3) for value in dimensions_mm],
+        "dimensionsMeters": dimensions_m,
+        "variantPath": _variant_path(source_url),
+        "sourceURL": source_url,
         "sourceMD5": md5,
-        "sourceBytes": int(record["size"]),
+        "sourceBytes": _positive_size(record.get("size"), asset_id),
+        "dependencyFiles": dependency_files,
         "dependencyBytes": dependency_bytes,
         "packageBytes": package_bytes,
         "admission": "CANDIDATE_ONLY_NOT_IMPORTED",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download compact, self-contained CC0 Poly Haven GLB scenery models.
+"""Download curated, self-contained CC0 Poly Haven GLB scenery models.
 
 The public API requires a project-specific User-Agent. Every downloaded archive
 is checked against the API's MD5 and every packaged GLB is SHA-256 catalogued by
@@ -25,7 +25,7 @@ USER_AGENT = "CHERNOBYL_FP/1.0 (https://github.com/smXy-mus/Chernobyl.apk; offli
 MAX_DOWNLOAD = 64 * 1024 * 1024
 
 # Verified Poly Haven model slugs (case-sensitive where the catalogue uses capitals).
-# Only compact environment, vegetation and ordinary furnishing models are included.
+# Environment, vegetation and ordinary furnishing models are included. Source geometry quality is reviewed first; runtime optimization is a later stage.
 
 
 # Poly Haven files_hash pins the complete source asset revision. If an upstream
@@ -140,7 +140,7 @@ def publish_verified_output(staged_output, output):
     staged_output.unlink()
 
 
-def merge_model_metadata(existing, spec, scale, author, source_revision, source_md5, variant_path, source_url):
+def merge_model_metadata(existing, spec, scale, author, source_revision, source_md5, variant_path, source_url, triangle_count=0):
     """Refresh verified source fields without discarding reviewed runtime transforms."""
     metadata = dict(existing) if isinstance(existing, dict) else {}
     metadata.update({
@@ -156,6 +156,8 @@ def merge_model_metadata(existing, spec, scale, author, source_revision, source_
         "sourceFileMD5": source_md5,
         "sourceVariantPath": variant_path,
         "sourceFileURL": source_url,
+        "triangleCount": int(triangle_count),
+        "optimizationRequired": int(triangle_count) > 120_000,
     })
     return metadata
 
@@ -200,9 +202,10 @@ def main():
                     skipped.append(f"{asset_id}: API record is not a model")
                     continue
                 polycount = int(info.get("polycount") or 0)
-                if polycount > 120000:
-                    skipped.append(f"{asset_id}: {polycount} triangles exceeds the mobile scenery budget")
+                if polycount <= 0:
+                    skipped.append(f"{asset_id}: source has no valid positive triangle count")
                     continue
+                print(f"MODEL_GEOMETRY {asset_id} {polycount} triangles; optimizeLater={polycount > 120000}")
                 tree = request_json(f"https://api.polyhaven.com/files/{asset_id}")
                 selected = choose_variant(tree)
                 if not selected:
@@ -274,7 +277,7 @@ def main():
                 publish_verified_output(staged_output, output)
                 local[relative] = merge_model_metadata(
                     local.get(relative), spec, scale, author, actual_files_hash,
-                    actual_md5, "/".join(selected[0]), record["url"]
+                    actual_md5, "/".join(selected[0]), record["url"], triangle_count=polycount
                 )
                 added += 1
                 added_ids.add(asset_id)

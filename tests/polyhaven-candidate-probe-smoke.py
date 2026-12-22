@@ -15,24 +15,30 @@ info = {
     "type": 2,
     "files_hash": "a" * 40,
     "polycount": 17000,
-    "dimensions": [140.0, 95.0, 120.0],
+    "dimensions": [1400.0, 95.0, 1200.0],
     "authors": {"Rico Cilliers": "All"},
 }
 files = {
     "gltf": {
         "1k": {
-            "shrub_03_1k.gltf": {
-                "url": "https://dl.polyhaven.org/shrub_03_1k.gltf",
+            "gltf": {
+                "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03_1k.gltf",
                 "size": 1000,
                 "md5": "b" * 32,
-                "include": {"shrub_03.bin": {"size": 500}},
+                "include": {
+                    "shrub_03.bin": {
+                        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03.bin",
+                        "size": 500,
+                        "md5": "c" * 32,
+                    }
+                },
             }
         },
         "2k": {
-            "shrub_03_2k.gltf": {
-                "url": "https://dl.polyhaven.org/shrub_03_2k.gltf",
+            "gltf": {
+                "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/shrub_03/shrub_03_2k.gltf",
                 "size": 2000,
-                "md5": "c" * 32,
+                "md5": "d" * 32,
             }
         },
     }
@@ -46,8 +52,11 @@ try:
     result = MODULE.inspect_candidate()
     assert result["sourceRevision"] == "a" * 40
     assert result["triangleCount"] == 17000
-    assert result["variantPath"] == "gltf/1k/shrub_03_1k.gltf"
+    assert result["variantPath"] == "gltf/1k/shrub_03/shrub_03_1k.gltf"
+    assert result["dimensionsMillimeters"] == [1400.0, 95.0, 1200.0]
+    assert result["dimensionsMeters"] == [1.4, 0.095, 1.2]
     assert result["packageBytes"] == 1500
+    assert result["dependencyFiles"][0]["path"] == "shrub_03.bin"
     assert result["admission"] == "CANDIDATE_ONLY_NOT_IMPORTED"
 
     info["polycount"] = 120001
@@ -66,7 +75,25 @@ try:
         assert "files_hash" in str(error)
     else:
         raise AssertionError("candidate without immutable revision was accepted")
+
+    info["files_hash"] = "a" * 40
+    info["dimensions"] = [1400.0, float("nan"), 1200.0]
+    try:
+        MODULE.inspect_candidate()
+    except RuntimeError as error:
+        assert "dimensions" in str(error)
+    else:
+        raise AssertionError("candidate with invalid dimensions was accepted")
+
+    info["dimensions"] = [1400.0, 95.0, 1200.0]
+    files["gltf"]["1k"]["gltf"]["include"]["shrub_03.bin"]["url"] = "http://insecure.invalid/shrub_03.bin"
+    try:
+        MODULE.inspect_candidate()
+    except RuntimeError as error:
+        assert "HTTPS URL" in str(error)
+    else:
+        raise AssertionError("candidate with an insecure dependency URL was accepted")
 finally:
     MODULE.MODULE.request_json = original_request_json
 
-print("Poly Haven candidate probe: revision, 1K variant and mobile budget tests PASS")
+print("Poly Haven candidate probe: revision, dimensions, dependency integrity, 1K variant and mobile budget tests PASS")

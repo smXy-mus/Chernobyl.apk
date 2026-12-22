@@ -102,3 +102,10 @@ jobs:
           path: /tmp/vegetation-alpha-review/
           if-no-files-found: error
           retention-days: 7
+      - name: Upload vegetation LOD review packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: vegetation-lod-review
+          path: /tmp/vegetation-lod-review/
+          if-no-files-found: error
+          retention-days: 7

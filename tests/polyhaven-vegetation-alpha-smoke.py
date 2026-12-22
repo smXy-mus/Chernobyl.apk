@@ -95,7 +95,11 @@ try:
         assert (output_dir / "provenance.json").exists()
 
     # A mismatched alpha map must never be stretched or silently resampled.
-    wrong_alpha = image_bytes("L", (2, 2), 255, "PNG")
+    wrong_image = Image.new("L", (2, 2), 0)
+    wrong_image.putpixel((0, 0), 255)
+    wrong_output = BytesIO()
+    wrong_image.save(wrong_output, format="PNG")
+    wrong_alpha = wrong_output.getvalue()
     payloads[candidate["alphaMap"]["url"]] = wrong_alpha
     candidate["alphaMap"]["size"] = len(wrong_alpha)
     candidate["alphaMap"]["md5"] = hashlib.md5(wrong_alpha).hexdigest()

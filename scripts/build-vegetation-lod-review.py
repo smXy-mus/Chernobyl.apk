@@ -8,8 +8,17 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-CANDIDATES = ("shrub_03", "shrub_04", "fern_02")
+CANDIDATES = ("shrub_03", "shrub_04", "fern_02", "tree_small_02")
 LOD_LEVELS = (("lod1", 0.65), ("lod2", 0.35))
+# The broadleaf tree starts at multi-million triangle density. Give its LOD
+# chain stronger reductions while preserving the original as the near tier.
+LOD_LEVELS_BY_ASSET = {
+    "tree_small_02": (("lod1", 0.20), ("lod2", 0.05)),
+}
+
+
+def lod_levels_for(asset_id):
+    return LOD_LEVELS_BY_ASSET.get(asset_id, LOD_LEVELS)
 
 
 def read_glb(path):
@@ -96,13 +105,15 @@ def generate_candidate_lods(asset_id, input_path, output_dir, tool="gltf-transfo
         "admission": "REVIEW_ONLY_NOT_IMPORTED",
     }
     previous_triangles = source_triangles
-    for level, ratio in LOD_LEVELS:
+    selected_levels = lod_levels_for(asset_id)
+    report["lodTargets"] = [{"level": level, "targetVertexRatio": ratio} for level, ratio in selected_levels]
+    for level, ratio in selected_levels:
         destination = output_dir / f"{asset_id}_{level}.glb"
         command = [
             tool, "simplify", str(input_path), str(destination),
             "--ratio", str(ratio), "--error", "0.02",
         ]
-        runner(command, check=True, capture_output=True, text=True)
+        runner(command, check=True, capture_output=True, text=True, timeout=600)
         if not destination.is_file():
             raise RuntimeError(f"{asset_id} {level}: simplifier produced no output")
         document = read_glb(destination)

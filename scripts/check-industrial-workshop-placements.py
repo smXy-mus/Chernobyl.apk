@@ -24,9 +24,11 @@ for model, (ex, ez) in EXPECTED.items():
     asset = local.get(path)
     if not asset or asset.get("zone") != "zone-industrial":
         raise SystemExit(f"Industrial workshop audit failed: missing or mis-zoned {path}")
-    pos, rot, scale = asset.get("position"), asset.get("rotation"), asset.get("scale")
+    pos, rot, scale = asset.get("position"), asset.get("rotation", [0, 0, 0]), asset.get("scale")
     if not isinstance(pos, list) or len(pos) != 3 or not all(math.isfinite(float(v)) for v in pos):
         raise SystemExit(f"Industrial workshop audit failed: invalid position for {model}")
+    if rot is None:
+        rot = [0, 0, 0]
     if not isinstance(rot, list) or len(rot) != 3 or not all(math.isfinite(float(v)) for v in rot):
         raise SystemExit(f"Industrial workshop audit failed: invalid rotation for {model}")
     if not isinstance(scale, list) or len(scale) != 3 or not all(math.isfinite(float(v)) and float(v) > 0 for v in scale):

@@ -156,3 +156,11 @@ The original modular seating transform at `(18, -24)` fell inside the Palace of 
 Relocate the existing modular seating and metal trash can to the open central-district green at `(15, -95)` and `(20, -95)`. The new `scripts/check-central-furniture-placements.py` audit checks the known building footprints, stadium, playground, parked van, lamp posts, existing benches and spacing between the two props.
 
 **Status:** VERIFIED — Asset Validation run `50909731930` and Android APK Build run `50909732002` passed the central-furniture placement audit, including the microdistrict facade and street-clearance checks. A rendered scene review remains outstanding.
+
+## DEC-12 — CI-only industrial workshop prop placement gate
+
+**Context:** Four of the 21 pinned Poly Haven models are generated only during CI and placed together on the industrial workshop apron: `industrial_storage_cart`, `portable_generator`, `tool_cart` and `metal_office_desk`. Their transforms were previously covered only by generic import/zone validation, unlike the tire cluster.
+
+**Decision:** Add `scripts/check-industrial-workshop-placements.py` to both Asset Validation and Android APK Build. It pins the reviewed coordinates, requires finite position/rotation and positive scale, checks the industrial streaming radius and east-side apron, keeps the service-road buffer clear, and enforces at least 5 m separation between props.
+
+**Status:** IN PROGRESS — the audit and CI wiring are committed; validation runs for revision `94bc9bc70d4cd6110de46e4a0253f67819182001` are pending.

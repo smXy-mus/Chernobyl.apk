@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Download and inspect a pinned Poly Haven glTF candidate without importing it.
+
+The gate verifies every external package byte and every glTF URI reference,
+then reports scene/material/alpha/LOD metadata. It never writes runtime assets.
+"""
+import hashlib
+import importlib.util
+import json
+import posixpath
+import re
+import sys
+import tempfile
+import urllib.parse
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+PROBE_SPEC = importlib.util.spec_from_file_location(
+    "polyhaven_candidate_probe", ROOT / "scripts" / "probe-polyhaven-candidate.py"
+)
+PROBE = importlib.util.module_from_spec(PROBE_SPEC)
+PROBE_SPEC.loader.exec_module(PROBE)
+
+
+def _safe_relative_uri(uri, label):
+    parsed = urllib.parse.urlsplit(str(uri))
+    if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
+        raise RuntimeError(f"{label}: external or decorated URI is not allowed in an offline asset package")
+    decoded = urllib.parse.unquote(parsed.path).replace("\\\\", "/")
+    normalized = posixpath.normpath(decoded)
+    if not normalized or normalized in (".", "..") or normalized.startswith("/") or normalized.startswith("../"):
+        raise RuntimeError(f"{label}: unsafe relative URI: {uri}")
+    if any(part in ("", ".", "..") for part in normalized.split("/")):
+        raise RuntimeError(f"{label}: unsafe relative URI: {uri}")
+    return normalized
+
+
+def inspect_package(asset_id="shrub_03"):
+    candidate = PROBE.inspect_candidate(asset_id)
+    if not re.fullmatch(r"[a-f0-9]{40}", str(candidate.get("sourceRevision", ""))):
+        raise RuntimeError(f"{asset_id}: candidate revision is not pinned")
+    source_url = candidate["sourceURL"]
+    if not source_url.startswith("https://"):
+        raise RuntimeError(f"{asset_id}: source URL must use HTTPS")
+
+    source_payload = PROBE.MODULE.request_bytes(source_url)
+    if len(source_payload) != int(candidate["sourceBytes"]):
+        raise RuntimeError(f"{asset_id}: glTF source byte size mismatch")
+    if hashlib.md5(source_payload).hexdigest() != candidate["sourceMD5"]:
+        raise RuntimeError(f"{asset_id}: glTF source MD5 mismatch")
+
+    dependency_map = {}
+    dependency_bytes = 0
+    with tempfile.TemporaryDirectory(prefix=f"polyhaven-{asset_id}-inspect-") as temp_dir:
+        package_root = Path(temp_dir)
+        for dependency in candidate.get("dependencyFiles", []):
+            relative = _safe_relative_uri(dependency["path"], f"{asset_id} dependency")
+            if relative in dependency_map:
+                raise RuntimeError(f"{asset_id}: duplicate dependency path {relative}")
+            url = str(dependency.get("url", ""))
+            if not url.startswith("https://"):
+                raise RuntimeError(f"{asset_id}: dependency {relative} must use HTTPS")
+            payload = PROBE.MODULE.request_bytes(url)
+            expected_size = int(dependency["size"])
+            if len(payload) != expected_size:
+                raise RuntimeError(f"{asset_id}: dependency size mismatch: {relative}")
+            expected_md5 = dependency.get("md5")
+            actual_md5 = hashlib.md5(payload).hexdigest()
+            if expected_md5 and actual_md5 != expected_md5:
+                raise RuntimeError(f"{asset_id}: dependency MD5 mismatch: {relative}")
+            target = package_root.joinpath(*relative.split("/"))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(payload)
+            dependency_map[relative] = {
+                "size": len(payload),
+                "md5": actual_md5,
+                "url": url,
+            }
+            dependency_bytes += len(payload)
+
+        try:
+            gltf = json.loads(source_payload.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise RuntimeError(f"{asset_id}: selected .gltf is not valid UTF-8 JSON: {error}")
+        if gltf.get("asset", {}).get("version") != "2.0":
+            raise RuntimeError(f"{asset_id}: selected source is not glTF 2.0")
+
+        referenced = set()
+        buffer_reports = []
+        for index, buffer in enumerate(gltf.get("buffers", [])):
+            uri = buffer.get("uri")
+            if not uri:
+                raise RuntimeError(f"{asset_id}: external .gltf buffer {index} has no URI")
+            if str(uri).startswith("data:"):
+                continue
+            relative = _safe_relative_uri(uri, f"{asset_id} buffer {index}")
+            if relative not in dependency_map:
+                raise RuntimeError(f"{asset_id}: buffer URI is missing from the package: {relative}")
+            actual_size = dependency_map[relative]["size"]
+            declared_size = int(buffer.get("byteLength", 0))
+            if declared_size <= 0 or declared_size > actual_size:
+                raise RuntimeError(f"{asset_id}: buffer {relative} byteLength exceeds its downloaded file")
+            referenced.add(relative)
+            buffer_reports.append({"uri": relative, "declaredBytes": declared_size, "downloadedBytes": actual_size})
+
+        image_reports = []
+        images = gltf.get("images", [])
+        for index, image in enumerate(images):
+            uri = image.get("uri")
+            if uri:
+                if str(uri).startswith("data:"):
+                    image_reports.append({"index": index, "embedded": True, "mimeType": image.get("mimeType")})
+                    continue
+                relative = _safe_relative_uri(uri, f"{asset_id} image {index}")
+                if relative not in dependency_map:
+                    raise RuntimeError(f"{asset_id}: image URI is missing from the package: {relative}")
+                referenced.add(relative)
+                image_reports.append({
+                    "index": index,
+                    "uri": relative,
+                    "mimeType": image.get("mimeType"),
+                    "bytes": dependency_map[relative]["size"],
+                })
+            elif "bufferView" in image:
+                view_index = int(image["bufferView"])
+                if view_index < 0 or view_index >= len(gltf.get("bufferViews", [])):
+                    raise RuntimeError(f"{asset_id}: image {index} has an invalid bufferView")
+                image_reports.append({"index": index, "embedded": True, "mimeType": image.get("mimeType")})
+            else:
+                raise RuntimeError(f"{asset_id}: image {index} has neither URI nor bufferView")
+
+        texture_reports = []
+        for index, texture in enumerate(gltf.get("textures", [])):
+            source_index = texture.get("source")
+            if source_index is not None and (int(source_index) < 0 or int(source_index) >= len(images)):
+                raise RuntimeError(f"{asset_id}: texture {index} references an invalid image")
+            texture_reports.append({"index": index, "sourceImage": source_index})
+
+        material_reports = []
+        for index, material in enumerate(gltf.get("materials", [])):
+            pbr = material.get("pbrMetallicRoughness", {})
+            texture_slots = {
+                "baseColor": pbr.get("baseColorTexture"),
+                "metallicRoughness": pbr.get("metallicRoughnessTexture"),
+                "normal": material.get("normalTexture"),
+                "occlusion": material.get("occlusionTexture"),
+                "emissive": material.get("emissiveTexture"),
+            }
+            for slot, texture_info in texture_slots.items():
+                if texture_info is None:
+                    continue
+                texture_index = int(texture_info.get("index", -1))
+                if texture_index < 0 or texture_index >= len(texture_reports):
+                    raise RuntimeError(f"{asset_id}: material {index} has invalid {slot} texture index")
+            material_reports.append({
+                "name": material.get("name", f"material-{index}"),
+                "alphaMode": material.get("alphaMode", "OPAQUE"),
+                "alphaCutoff": material.get("alphaCutoff"),
+                "doubleSided": bool(material.get("doubleSided", False)),
+                "textureSlots": [slot for slot, value in texture_slots.items() if value is not None],
+            })
+
+        mesh_count = len(gltf.get("meshes", []))
+        primitive_count = sum(len(mesh.get("primitives", [])) for mesh in gltf.get("meshes", []))
+        lod_nodes = [
+            node.get("name", f"node-{index}")
+            for index, node in enumerate(gltf.get("nodes", []))
+            if "_LOD" in str(node.get("name", "")).upper()
+        ]
+        lod_extension = "MSFT_lod" in gltf.get("extensionsUsed", [])
+        missing_unreferenced = sorted(set(dependency_map) - referenced)
+
+    return {
+        "id": asset_id,
+        "sourceRevision": candidate["sourceRevision"],
+        "sourceMD5Verified": True,
+        "dependencyFilesVerified": len(dependency_map),
+        "dependencyBytesVerified": dependency_bytes,
+        "packageBytesVerified": len(source_payload) + dependency_bytes,
+        "bufferCount": len(buffer_reports),
+        "buffers": buffer_reports,
+        "imageCount": len(image_reports),
+        "images": image_reports,
+        "textureCount": len(texture_reports),
+        "materialCount": len(material_reports),
+        "materials": material_reports,
+        "meshCount": mesh_count,
+        "primitiveCount": primitive_count,
+        "nodeCount": len(gltf.get("nodes", [])),
+        "sceneCount": len(gltf.get("scenes", [])),
+        "lodNodeNames": lod_nodes,
+        "hasMSFTLodExtension": lod_extension,
+        "unreferencedDependencies": missing_unreferenced,
+        "admission": "CANDIDATE_ONLY_NOT_IMPORTED",
+    }
+
+
+if __name__ == "__main__":
+    for asset_id in PROBE.CANDIDATE_IDS:
+        print(json.dumps(inspect_package(asset_id), ensure_ascii=False, sort_keys=True))

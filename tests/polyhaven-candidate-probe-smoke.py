@@ -118,7 +118,45 @@ try:
         assert "unsafe dependency path" in str(error)
     else:
         raise AssertionError("candidate with a path-traversal dependency was accepted")
+    tree_counts = {
+        "tree_small_02": 5000000,
+        "jacaranda": 312000,
+        "fir_tree_01": 8000000,
+        "pine_sapling_small": 398000,
+    }
+    def fake_tree_info(url):
+        asset_id = url.rsplit("/", 1)[-1]
+        return {
+            "type": 2,
+            "files_hash": "f" * 40,
+            "polycount": tree_counts[asset_id],
+            "dimensions": [4600.0, 2100.0, 1900.0],
+            "authors": {"Rico Cilliers": "Modeling"},
+        }
+    MODULE.MODULE.request_json = fake_tree_info
+    screened = MODULE.screen_tree_catalog(tuple(tree_counts))
+    assert [item["id"] for item in screened] == list(tree_counts)
+    assert all(item["screening"] == "REJECTED_TRIANGLE_BUDGET" for item in screened)
+    assert all(item["admission"] == "NOT_DOWNLOADED_NOT_IMPORTED" for item in screened)
+    assert screened[0]["dimensionsMeters"] == [4.6, 2.1, 1.9]
+
+    tree_counts["jacaranda"] = 100000
+    screened = MODULE.screen_tree_catalog(("jacaranda",))
+    assert screened[0]["screening"] == "CANDIDATE_METADATA_ONLY"
+
+    def fake_bad_revision(url):
+        return {
+            "type": 2, "files_hash": "invalid", "polycount": 1000,
+            "dimensions": [1000, 1000, 1000], "authors": {},
+        }
+    MODULE.MODULE.request_json = fake_bad_revision
+    try:
+        MODULE.screen_tree_catalog(("tree_small_02",))
+    except RuntimeError as error:
+        assert "files_hash" in str(error)
+    else:
+        raise AssertionError("tree without immutable source revision was accepted")
 finally:
     MODULE.MODULE.request_json = original_request_json
 
-print("Poly Haven candidate probe: shortlist, alpha-map discovery, revision, dimensions, dependency integrity, 1K variant and mobile budget tests PASS")
+print("Poly Haven candidate probe: shortlist, alpha-map discovery, revision, dimensions, dependency integrity, tree catalog screening, 1K variant and mobile budget tests PASS")

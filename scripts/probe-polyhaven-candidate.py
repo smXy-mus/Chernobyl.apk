@@ -23,6 +23,12 @@ SPEC.loader.exec_module(MODULE)
 
 CANDIDATE_ID = "shrub_03"
 CANDIDATE_IDS = ("shrub_03", "shrub_04", "fern_02")
+TREE_SCREEN_IDS = (
+    "tree_small_02", "jacaranda", "fir_tree_01", "island_tree_02",
+    "island_tree_01", "fir_sapling_medium", "pine_tree_01",
+    "quiver_tree_02", "pine_sapling_medium", "island_tree_03",
+    "pine_sapling_small", "fir_sapling", "quiver_tree_01",
+)
 MAX_TRIANGLES = 120_000
 MAX_PACKAGE_BYTES = 64 * 1024 * 1024
 
@@ -182,6 +188,45 @@ def inspect_candidates(asset_ids=CANDIDATE_IDS):
     return [inspect_candidate(asset_id) for asset_id in asset_ids]
 
 
+def screen_tree_catalog(asset_ids=TREE_SCREEN_IDS):
+    """Screen the approved-source tree catalog before downloading any large model."""
+    screened = []
+    for asset_id in asset_ids:
+        info = MODULE.request_json(f"https://api.polyhaven.com/info/{asset_id}")
+        if int(info.get("type", -1)) != 2:
+            raise RuntimeError(f"{asset_id}: official API record is not a model")
+        revision = str(info.get("files_hash") or "").lower()
+        if not re.fullmatch(r"[a-f0-9]{40}", revision):
+            raise RuntimeError(f"{asset_id}: missing valid immutable files_hash revision")
+        triangles = int(info.get("polycount") or 0)
+        if triangles <= 0:
+            raise RuntimeError(f"{asset_id}: missing positive triangle count")
+        raw_dimensions = info.get("dimensions")
+        if not isinstance(raw_dimensions, list) or len(raw_dimensions) != 3:
+            raise RuntimeError(f"{asset_id}: official API dimensions must contain three axes")
+        dimensions_mm = [float(value) for value in raw_dimensions]
+        if not all(math.isfinite(value) and value > 0 for value in dimensions_mm):
+            raise RuntimeError(f"{asset_id}: official API dimensions must be finite and positive")
+        authors = info.get("authors") or {}
+        screened.append({
+            "id": asset_id,
+            "sourcePage": f"https://polyhaven.com/a/{asset_id}",
+            "sourceRevision": revision,
+            "author": ", ".join(sorted(authors.keys())) if authors else "Poly Haven contributors",
+            "triangleCount": triangles,
+            "dimensionsMillimeters": [round(value, 3) for value in dimensions_mm],
+            "dimensionsMeters": [round(value / 1000.0, 6) for value in dimensions_mm],
+            "screeningBudget": MAX_TRIANGLES,
+            "screening": "CANDIDATE_METADATA_ONLY" if triangles <= MAX_TRIANGLES else "REJECTED_TRIANGLE_BUDGET",
+            "admission": "NOT_DOWNLOADED_NOT_IMPORTED",
+        })
+    return screened
+
+
 if __name__ == "__main__":
     for candidate in inspect_candidates():
         print(json.dumps(candidate, ensure_ascii=False, sort_keys=True))
+    print(json.dumps({
+        "treeCatalogScreen": screen_tree_catalog(),
+        "note": "Tree models are metadata-screened only; no tree model is downloaded or imported by this pass.",
+    }, ensure_ascii=False, sort_keys=True))

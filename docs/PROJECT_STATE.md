@@ -1,6 +1,6 @@
 # CHERNOBYL_FP — project state
 
-**Latest fully validated code revision:** `8125d4a39bc3d4eff42e837ab98079fe137e6d04` (2026-12-22). Asset Validation run `51004461508` and Android APK Build run `51004461415` both completed successfully. Asset Validation passed the three-model Poly Haven candidate probe, source/dependency integrity checks, glTF URI/material checks, all placement/catalog checks and browser integration tests. Android CI passed engine/quest/browser tests, all 21 pinned Poly Haven model downloads/import checks, ambientCG texture conversion, offline-manifest generation and Debug + Release APK builds. The later alpha-review workflow changes are validated by Asset Validation run `51006079342`; the corresponding Android build is still in progress. This is a CI result, not a physical-device acceptance test.
+**Latest Asset Validation revision:** `42d7c934f2422281e9a97a894055167c249f788c` (2026-12-22). Asset Validation run `51104952605` completed successfully, including the high-poly source policy, Tree Small 02 package/alpha verification, generated LOD review, manifest/import audits, browser tests and artifact uploads. The matching Android APK Build run `51104952594` is pending. This is a CI result, not a physical-device acceptance test.
 **Branch:** `main`
 **Audit date:** 2026-12-22
 **Repository:** `smXy-mus/Chernobyl.apk`
@@ -150,3 +150,14 @@ Do not develop Part 5/6 story or integration scope unless separately authorized.
 - The Poly Haven downloader no longer skips selected models above 120,000 triangles. It records source `triangleCount` and `optimizationRequired` metadata; the import audit validates those fields. The 120,000 value is an optimization warning only.
 - This is a pipeline policy/code change, not new shipped content. High-poly tree candidates have not yet been added to the 21-model runtime inventory. LOD generation, texture consolidation, packaging and Android profiling remain required before runtime promotion.
 - Commits: `ed73d0c` (importer), `36200c6` (import audit), `ac137a0` (regression test), followed by the documentation updates in this revision.
+
+
+## Tree Small 02 source and LOD review (2026-12-22)
+
+- Asset Validation run [`51104952605`](https://github.com/smXy-mus/Chernobyl.apk/actions/runs/51104952605) passed.
+- Tree Small 02 (Poly Haven CC0, Rico Cilliers) is review-only. Exact selected 1K package: 100,974,143 bytes; immutable source revision `037f0625ac1eb363f3b1e2ff75813f248496c67b`; source glTF MD5 `63f42b19687332f7b3a5c8b531734d8e`.
+- Poly Haven API reports 4,652,585 triangles; the selected glTF export contains 2,062,487 triangles. The discrepancy is recorded explicitly.
+- The official 1K leaves alpha map was checksum-verified and applied only to the `tree_small_02_leaves` material. Branch and trunk materials were left opaque.
+- Generated review LODs: 411,278 triangles (LOD1, target vertex ratio 0.20) and 102,527 triangles (LOD2, target vertex ratio 0.05). Both retained the masked foliage material and passed structural validation.
+- Artifacts: `vegetation-alpha-review` 57,260,293 bytes (ID `17568035408`); `vegetation-lod-review` 40,778,050 bytes (ID `17566796712`); both expire 2026-12-29.
+- No tree binary or LOD variant has been added to the runtime manifest or APK. Visual silhouette/alpha-edge inspection, texture consolidation, runtime LOD switching and Android performance testing remain open.

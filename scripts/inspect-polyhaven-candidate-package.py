@@ -201,6 +201,7 @@ def inspect_package(asset_id="shrub_03"):
                     "uri": relative,
                     "mimeType": image.get("mimeType"),
                     "bytes": dependency_map[relative]["size"],
+                    "imageInfo": dependency_map[relative]["imageInfo"],
                 })
             elif "bufferView" in image:
                 view_index = int(image["bufferView"])

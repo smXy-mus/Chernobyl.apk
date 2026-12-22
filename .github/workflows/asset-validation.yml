@@ -21,7 +21,7 @@ jobs:
           node-version: "22"
       - name: Validate manifest sources and generator
         run: |
-          python -m py_compile scripts/build-asset-manifest.py scripts/build-original-assets.py scripts/build-asset-catalog.py scripts/download-polyhaven-models.py scripts/check-polyhaven-imports.py scripts/check-landmark-asset-placements.py scripts/check-woodland-model-placements.py scripts/check-industrial-model-placements.py scripts/check-industrial-workshop-placements.py scripts/check-village-model-placements.py scripts/check-central-furniture-placements.py scripts/check-school-model-placements.py scripts/check-vegetation-reactor-visibility.py scripts/check-cargo-port-district.py scripts/check-asset-catalog.py scripts/check-third-party-source-urls.py
+          python -m py_compile scripts/build-asset-manifest.py scripts/build-original-assets.py scripts/build-asset-catalog.py scripts/download-polyhaven-models.py scripts/check-polyhaven-imports.py scripts/check-landmark-asset-placements.py scripts/check-woodland-model-placements.py scripts/check-industrial-model-placements.py scripts/check-industrial-workshop-placements.py scripts/check-village-model-placements.py scripts/check-central-furniture-placements.py scripts/check-school-model-placements.py tests/industrial-workshop-placement-smoke.py scripts/check-vegetation-reactor-visibility.py scripts/check-cargo-port-district.py scripts/check-asset-catalog.py scripts/check-third-party-source-urls.py
           python scripts/check-vegetation-reactor-visibility.py
           python scripts/check-cargo-port-district.py
           python -m json.tool assets/manifest/asset-sources.json >/dev/null
@@ -33,6 +33,7 @@ jobs:
           python scripts/check-woodland-model-placements.py
           python scripts/check-industrial-model-placements.py
           python scripts/check-industrial-workshop-placements.py
+          python3 tests/industrial-workshop-placement-smoke.py
           python scripts/check-village-model-placements.py
           python scripts/check-central-furniture-placements.py
           python scripts/check-school-model-placements.py

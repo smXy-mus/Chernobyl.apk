@@ -109,11 +109,11 @@ The work is limited to sourcing and preparing environmental vegetation. The exis
 
 ## Full tree-catalog screening gate (2026-12-22)
 
-The Poly Haven tree category contains 13 source records. The candidate probe now screens the complete category metadata before any large archive is downloaded: immutable source revision, model type, triangle count, and physical dimensions are required. The mobile screening budget is 120,000 triangles per source model. Records above that threshold are reported as `REJECTED_TRIANGLE_BUDGET`; they are not downloaded, added to the runtime allowlist, or counted as usable canopy assets. Records within budget remain metadata-only until their exact glTF variant, alpha workflow, LODs, package size, and visual fit are inspected.
+The Poly Haven tree category contains 13 source records. The candidate probe now screens the complete category metadata before any large archive is downloaded: immutable source revision, model type, triangle count, and physical dimensions are required. The former 120,000-triangle value is now an optimization warning only. Models above it remain candidates for download and visual review; their metadata is marked `optimizationRequired: true`. No model is rejected solely for polygon count.
 
-The screened source IDs are: `tree_small_02`, `jacaranda`, `fir_tree_01`, `island_tree_02`, `island_tree_01`, `fir_sapling_medium`, `pine_tree_01`, `quiver_tree_02`, `pine_sapling_medium`, `island_tree_03`, `pine_sapling_small`, `fir_sapling`, and `quiver_tree_01`.
+The screened source IDs are: `tree_small_02`, `jacaranda_tree`, `fir_tree_01`, `island_tree_02`, `island_tree_01`, `fir_sapling_medium`, `pine_tree_01`, `quiver_tree_02`, `pine_sapling_medium`, `island_tree_03`, `pine_sapling_small`, `fir_sapling`, and `quiver_tree_01`.
 
-This makes rejection reproducible and prevents repeatedly rediscovering clearly over-budget tree scenes. It does not close the broadleaf canopy gap: the next viable source must still resemble the local birch/poplar woodland, fit the mobile triangle/package budget, and retain a usable alpha/LOD path.
+**Policy update (2026-12-22): triangle count is metadata, not an asset rejection criterion.** High-poly models remain eligible for acquisition and visual review; the probe records `optimizationRequired: true` above the former 120,000-triangle planning threshold. The threshold is only a signal to schedule LOD generation, geometry reduction, texture/material consolidation, instancing and Android profiling later. Source quality and scene fit take priority. Package download integrity and provenance checks remain in force.
 
 
 ## Review-only vegetation LOD generation (2026-12-22)

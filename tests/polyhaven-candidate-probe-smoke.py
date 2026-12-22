@@ -76,12 +76,9 @@ try:
     assert result["admission"] == "CANDIDATE_ONLY_NOT_IMPORTED"
 
     info["polycount"] = 120001
-    try:
-        MODULE.inspect_candidate()
-    except RuntimeError as error:
-        assert "triangle count" in str(error)
-    else:
-        raise AssertionError("over-budget model candidate was accepted")
+    high_poly_candidate = MODULE.inspect_candidate()
+    assert high_poly_candidate["triangleCount"] == 120001
+    assert high_poly_candidate["optimizationRequired"] is True
 
     info["polycount"] = 17000
     info["files_hash"] = "bad-revision"
@@ -136,13 +133,15 @@ try:
     MODULE.MODULE.request_json = fake_tree_info
     screened = MODULE.screen_tree_catalog(tuple(tree_counts))
     assert [item["id"] for item in screened] == list(tree_counts)
-    assert all(item["screening"] == "REJECTED_TRIANGLE_BUDGET" for item in screened)
+    assert all(item["screening"] == "CANDIDATE_METADATA_ONLY" for item in screened)
+    assert all(item["optimizationRequired"] for item in screened)
     assert all(item["admission"] == "NOT_DOWNLOADED_NOT_IMPORTED" for item in screened)
     assert screened[0]["dimensionsMeters"] == [4.6, 2.1, 1.9]
 
     tree_counts["jacaranda_tree"] = 100000
     screened = MODULE.screen_tree_catalog(("jacaranda_tree",))
     assert screened[0]["screening"] == "CANDIDATE_METADATA_ONLY"
+    assert screened[0]["optimizationRequired"] is False
 
     def fake_bad_revision(url):
         return {
@@ -159,4 +158,4 @@ try:
 finally:
     MODULE.MODULE.request_json = original_request_json
 
-print("Poly Haven candidate probe: shortlist, alpha-map discovery, revision, dimensions, dependency integrity, tree catalog screening, 1K variant and mobile budget tests PASS")
+print("Poly Haven candidate probe: shortlist, alpha-map discovery, revision, dimensions, dependency integrity, tree catalog screening, 1K variant and optimization-flag tests PASS")

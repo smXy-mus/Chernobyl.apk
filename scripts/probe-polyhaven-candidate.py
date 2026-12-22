@@ -29,7 +29,6 @@ TREE_SCREEN_IDS = (
     "quiver_tree_02", "pine_sapling_medium", "island_tree_03",
     "pine_sapling_small", "fir_sapling", "quiver_tree_01",
 )
-MAX_TRIANGLES = 120_000
 MAX_PACKAGE_BYTES = 64 * 1024 * 1024
 
 
@@ -61,10 +60,8 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
         raise RuntimeError(f"{asset_id}: missing valid immutable files_hash revision")
 
     triangles = int(info.get("polycount") or 0)
-    if triangles <= 0 or triangles > MAX_TRIANGLES:
-        raise RuntimeError(
-            f"{asset_id}: triangle count {triangles} is outside the 1..{MAX_TRIANGLES} screening budget"
-        )
+    if triangles <= 0:
+        raise RuntimeError(f"{asset_id}: missing positive triangle count")
 
     raw_dimensions = info.get("dimensions")
     if not isinstance(raw_dimensions, list) or len(raw_dimensions) != 3:
@@ -169,6 +166,7 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
         "author": ", ".join(sorted(authors.keys())) if authors else "Poly Haven contributors",
         "sourceRevision": revision,
         "triangleCount": triangles,
+        "optimizationRequired": triangles > 120_000,
         "dimensionsMillimeters": [round(value, 3) for value in dimensions_mm],
         "dimensionsMeters": dimensions_m,
         "variantPath": _variant_path(source_url),
@@ -189,7 +187,7 @@ def inspect_candidates(asset_ids=CANDIDATE_IDS):
 
 
 def screen_tree_catalog(asset_ids=TREE_SCREEN_IDS):
-    """Screen the approved-source tree catalog before downloading any large model."""
+    """Screen source metadata; polygon count is recorded, never used to reject a model."""
     screened = []
     for asset_id in asset_ids:
         info = MODULE.request_json(f"https://api.polyhaven.com/info/{asset_id}")
@@ -216,8 +214,8 @@ def screen_tree_catalog(asset_ids=TREE_SCREEN_IDS):
             "triangleCount": triangles,
             "dimensionsMillimeters": [round(value, 3) for value in dimensions_mm],
             "dimensionsMeters": [round(value / 1000.0, 6) for value in dimensions_mm],
-            "screeningBudget": MAX_TRIANGLES,
-            "screening": "CANDIDATE_METADATA_ONLY" if triangles <= MAX_TRIANGLES else "REJECTED_TRIANGLE_BUDGET",
+            "screening": "CANDIDATE_METADATA_ONLY",
+            "optimizationRequired": triangles > 120_000,
             "admission": "NOT_DOWNLOADED_NOT_IMPORTED",
         })
     return screened

@@ -135,3 +135,10 @@ Do not develop Part 5/6 story or integration scope unless separately authorized.
 - Added a CI-only LOD review generator for the three checksum-verified Poly Haven alpha-fixed vegetation packages. It creates two simplification candidates per source and records source/output hashes, triangle counts, actual reduction ratios, byte sizes, and masked-material preservation.
 - The LOD generator is review-only. It does not modify the runtime manifest, the 21-model Poly Haven importer allowlist, or APK contents. Alpha-edge/silhouette visual inspection and Android memory/performance checks remain mandatory before any promotion.
 - Asset Validation run `51048533458` completed successfully. Measured source-to-LOD triangle counts: Shrub 03 `8,287 → 5,385 → 2,894`; Shrub 04 `27,327 → 17,759 → 9,522`; Fern 02 `6,232 → 4,047 → 2,178`. All six outputs retained masked materials and reduced triangles at each step. The outputs are review candidates only: visual alpha-edge/silhouette inspection and Android performance checks remain open. A separate artifact upload now preserves the LOD packages for review.
+
+
+## Asset-selection policy update (2026-12-22)
+
+- User clarified that triangle count must not disqualify visually suitable source assets. The former 120,000-triangle threshold is now a non-blocking optimization warning only.
+- Poly Haven candidate probing accepts any positive triangle count and records `optimizationRequired` above the former threshold. Tree catalog screening no longer rejects high-poly models.
+- Acquisition still requires verified source revision, provenance, valid downloadable package/dependencies and license. Runtime promotion still requires visual review and Android profiling; optimization is a later engineering stage, not a discovery gate.

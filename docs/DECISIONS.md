@@ -177,4 +177,4 @@ Relocate the existing modular seating and metal trash can to the open central-di
 **Decision**
 Select source assets by visual fit, provenance, license, model integrity and useful detail first. Record the original triangle count and set `optimizationRequired` when the source exceeds the former 120,000-triangle planning marker. Never skip or reject a model solely because of triangle count. Geometry reduction, LOD generation, shared geometry/materials, texture consolidation/compression and Android profiling happen after source selection and before final runtime acceptance. Existing download/package-integrity limits remain separate from polygon count.
 
-**Status:** IMPLEMENTED in the Poly Haven importer and import audit; regression coverage explicitly retains a 5,000,000-triangle source and marks it for later optimization. CI verification is pending.
+**Status:** VERIFIED for importer policy and review pipeline — Asset Validation run `51104952605` passed high-poly source probing, import metadata checks, alpha preparation and Tree Small 02 LOD generation. This does not constitute visual acceptance or Android performance acceptance.

@@ -22,7 +22,7 @@ For each part:
 
 Overall:
 
-`overall = (Part 1 + Part 2 + Part 3 + Part 4) / 4 × 100%`
+`overall = (Part 1 + Part 2 + Part 3 + Part 4) / 4`
 
 ## Baseline calculation
 
@@ -33,19 +33,19 @@ This baseline is calculated from the statuses currently recorded in the traceabi
 | Part 1 — Android shell/build | 6 | 2 | 4 | 0 | 0 | 0 | 80.0% | 25% |
 | Part 2 — sourced assets/presentation | 9 | 0 | 2 | 4 | 1 | 2 | 28.9% | 25% |
 | Part 3 — loader/cache/offline | 9 | 0 | 7 | 2 | 0 | 0 | 61.1% | 25% |
-| Part 4 — engine/world/player/input/save/tests | 22 | 4 | 10 | 7 | 0 | 1 | 55.0% | 25% |
-| **Overall** | **46** | **6** | **23** | **13** | **1** | **3** | **56.3%** | **100%** |
+| Part 4 — engine/world/player/input/save/tests | 22 | 4 | 10 | 7 | 0 | 1 | 59.5% | 25% |
+| **Overall** | **46** | **6** | **23** | **13** | **1** | **3** | **57.4%** | **100%** |
 
 Calculation:
 - Part 1: (2×1 + 4×0.70) / 6 = 80.0%
 - Part 2: (2×0.70 + 4×0.30) / 9 = 28.9%
 - Part 3: (7×0.70 + 2×0.30) / 9 = 61.1%
-- Part 4: (4×1 + 10×0.70 + 7×0.30) / 22 = 55.0%
-- Overall: (80.0 + 28.9 + 61.1 + 55.0) / 4 = **56.3%**
+- Part 4: (4×1 + 10×0.70 + 7×0.30) / 22 = 59.5%
+- Overall: (80.0 + 28.9 + 61.1 + 59.5) / 4 = **57.4%**
 
 ## Interpretation and limits
 
-- The score does **not** mean 56.3% of the game content is finished. It means the matrix's current requirement statuses yield 56.3% under the stated rubric.
+- The score does **not** mean 57.4% of the game content is finished. It means the matrix's current requirement statuses yield 57.4% under the stated rubric.
 - Part 2 is the largest bottleneck: primary environment content remains partly procedural, the main living tree canopy is not yet replaced by admitted pack models, and the licensed recorded SFX/music set is incomplete.
 - CI success proves only the checks actually run in CI. It does not prove rendered scene quality or physical Android FPS, RAM, thermals, touch behavior, persistence or compatibility.
 - A commit, new placement, asset candidate, or test added does not automatically increase the score. Only a justified change to a requirement's status can do that.

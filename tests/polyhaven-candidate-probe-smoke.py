@@ -27,7 +27,6 @@ files = {
                 "md5": "b" * 32,
                 "include": {
                     "shrub_03.bin": {
-                        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03.bin",
                         "size": 500,
                         "md5": "c" * 32,
                     }
@@ -57,6 +56,7 @@ try:
     assert result["dimensionsMeters"] == [1.4, 0.095, 1.2]
     assert result["packageBytes"] == 1500
     assert result["dependencyFiles"][0]["path"] == "shrub_03.bin"
+    assert result["dependencyFiles"][0]["url"] == "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03.bin"
     assert result["admission"] == "CANDIDATE_ONLY_NOT_IMPORTED"
 
     info["polycount"] = 120001
@@ -93,6 +93,15 @@ try:
         assert "HTTPS URL" in str(error)
     else:
         raise AssertionError("candidate with an insecure dependency URL was accepted")
+
+    files["gltf"]["1k"]["gltf"]["include"]["shrub_03.bin"].pop("url")
+    files["gltf"]["1k"]["gltf"]["include"]["../escape.bin"] = {"size": 20, "md5": "e" * 32}
+    try:
+        MODULE.inspect_candidate()
+    except RuntimeError as error:
+        assert "unsafe dependency path" in str(error)
+    else:
+        raise AssertionError("candidate with a path-traversal dependency was accepted")
 finally:
     MODULE.MODULE.request_json = original_request_json
 

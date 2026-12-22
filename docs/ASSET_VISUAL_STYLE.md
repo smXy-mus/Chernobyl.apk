@@ -30,9 +30,9 @@ Source pages list rounded archive sizes; these are not measured file sizes. The 
 
 | Role | Source page | Published geometry | License / author | State |
 |---|---|---|---|---|
-| Main broadleaf canopy candidate | [Tree Small 02](https://polyhaven.com/a/tree_small_02) | 5 million triangles; approximately 4.6 m tall; dense airy leaf canopy and detailed trunk/branches | CC0-1.0; Rico Cilliers | Added to the review-only acquisition pipeline; exact 1K package bytes, source revision, dependencies and alpha-map integrity will be measured by CI. Not imported into runtime. |
+| Main broadleaf canopy candidate | [Tree Small 02](https://polyhaven.com/a/tree_small_02) | Poly Haven API: 4,652,585 tris; selected 1K glTF: 2,062,487 tris; dimensions [2.921435, 4.292874, 4.649934] m; verified package 100,974,143 bytes | CC0-1.0; Rico Cilliers | Source revision `037f0625ac1eb363f3b1e2ff75813f248496c67b`; source glTF MD5 `63f42b19687332f7b3a5c8b531734d8e`; official 1K alpha map verified. Two generated LOD candidates are in the review artifact; not imported into runtime. | 
 
-This is deliberately a high-detail source candidate. Its triangle count is not a rejection reason; it will be visually checked and then optimized into suitable LODs and a consolidated texture package before any runtime admission. The review pipeline allows up to 128 MiB for a candidate source package; this is a preparation limit, not a proposed in-game download size.
+This is deliberately a high-detail source candidate. Triangle count is not a rejection reason. The actual GLTF export contains 2,062,487 triangles, while the Poly Haven API reports 4,652,585 for the source asset record; both values are retained rather than conflated. The review pipeline allows up to 128 MiB for a candidate source package; this is a preparation limit, not a proposed in-game download size.
 
 ### Additional Poly Haven vegetation candidate
 
@@ -134,3 +134,27 @@ This is strictly a review artifact, not a runtime import. Simplification can dam
 ## Source selection policy clarification (2026-12-22)
 
 The user explicitly clarified that triangle count must not disqualify an otherwise suitable source model. The Poly Haven importer now records `triangleCount` and `optimizationRequired` in generated provenance metadata and the import audit checks both fields. High-poly assets remain eligible for acquisition; they must be optimized later through LODs, simplification, geometry/material reuse, texture consolidation/compression and Android profiling before final runtime acceptance. The independent package-size/download-integrity limit remains in place and is not a polygon-count filter.
+
+
+## Tree Small 02 — source and LOD review (2026-12-22)
+
+Asset Validation run [`51104952605`](https://github.com/smXy-mus/Chernobyl.apk/actions/runs/51104952605) passed the live source probe, complete 1K package download, source/dependency MD5 checks, glTF URI/material/accessor validation, alpha-map verification, alpha preparation and review LOD generation.
+
+- Exact source revision: `037f0625ac1eb363f3b1e2ff75813f248496c67b`.
+- Selected 1K glTF package: 100,974,143 bytes; source JSON 9,075 bytes; dependencies 100,965,068 bytes, including a 95,102,324-byte geometry buffer.
+- Actual selected glTF geometry: 2,062,487 triangles, one mesh, three primitives and three materials (branches, leaves, trunk). Poly Haven API metadata reports 4,652,585 triangles for the broader source record.
+- Official 1K leaves alpha map: 264,711 bytes, MD5 `63199ba87a9e8928424bd8c3b8017bd0`; 1024×1024, alpha range 0–255.
+- Derived leaves RGBA diffuse: 783,563 bytes, MD5 `54e7aa0b131387db278963ee524498e9`. Only `tree_small_02_leaves` receives the alpha map; branches and trunk remain opaque.
+
+| Variant | Triangles | Reduction from previous |
+|---|---:|---:|
+| Source GLTF | 2,062,487 | — |
+| LOD 1 (target vertex ratio 0.20) | 411,278 | 80.06% |
+| LOD 2 (target vertex ratio 0.05) | 102,527 | 75.07% |
+
+Both LOD outputs retained the masked foliage material and passed structural checks. Their status is `REDUCED_REVIEW_CANDIDATE`, not visual acceptance. Thin leaf silhouettes, alpha edges, branch appearance and Android memory/FPS still need review.
+
+Artifacts from run `51104952605`:
+- `vegetation-alpha-review`: 57,260,293 bytes; artifact ID `17568035408`.
+- `vegetation-lod-review`: 40,778,050 bytes; artifact ID `17566796712`.
+- Both expire 2026-12-29. No tree or LOD binary is in the runtime manifest or APK.

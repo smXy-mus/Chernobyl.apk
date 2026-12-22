@@ -9,7 +9,7 @@
 - **Vegetation:** varied deciduous silhouettes, slender pale trunks where appropriate, irregular branch/canopy profiles, dead branches, scrub and sparse dry grass. Avoid repeated identical rounded crowns.
 - **Architecture:** aged plaster, exposed concrete, stained masonry, oxidized steel, faded paint, dusty/broken glazing and weathered timber.
 - **Atmosphere:** overcast diffuse light, restrained fog, distant atmospheric falloff, localized practical lights and readable near-field contrast.
-- **Mobile budget:** source GLB, exact file revision, byte size, triangle count, material/texture count and LOD availability must be recorded before admission. Reuse decoded geometry/materials for instances. Do not accept a high-poly source unchanged merely because it looks realistic.
+- **Mobile preparation:** source GLB, exact file revision, byte size, original triangle count, material/texture count and source LOD availability must be recorded. Triangle count is not a source-selection rejection gate; acquire visually suitable models first, then generate LODs, simplify geometry, share decoded geometry/materials, consolidate textures and profile on Android before runtime acceptance.
 - **Close-range quality:** preserve detailed near-player geometry and texture response across quality presets; reduce far detail through the existing LOD/visibility system, not by making all nearby objects crude.
 
 ## New ambientCG texture candidates
@@ -34,11 +34,11 @@ Source pages list rounded archive sizes; these are not measured file sizes. The 
 | Compact broadleaf scrub | [Shrub 04](https://polyhaven.com/a/shrub_04) | 17.23 MB published full-resolution download | 48K triangles; 0.7 m wide; CC0; LODs listed | New metadata-probe candidate; exact 1K variant/package and materials not yet measured |
 | Fern / low understory clump | [Fern 02](https://polyhaven.com/a/fern_02) | 17.07 MB published full-resolution download | 6K triangles; 2.0 m wide; CC0; LODs listed | New metadata-probe candidate; exact 1K variant/package and materials not yet measured |
 
-This is a more plausible mobile screening lead than the previously rejected multi-million-triangle tree scenes, but 17K triangles per source instance is not automatically cheap when repeated. The importer must confirm the actual selected GLB variant and its byte size, and the world should instance shared geometry rather than duplicate decoded meshes. The candidate is not yet part of the 21-model pinned inventory.
+This is a more compact screening lead than the multi-million-triangle tree scenes, but triangle count is recorded as optimization metadata rather than a hard source-selection gate. The importer must confirm the actual selected GLB variant and its byte size, and the world should instance shared geometry rather than duplicate decoded meshes. The candidate is not yet part of the 21-model pinned inventory.
 
 ## Rejected / not admitted model leads
 
-- Current Poly Haven leafy tree scenes screened in DEC-06 are not admitted unchanged because their published triangle counts and archive sizes exceed the intended mobile budget.
+- Current Poly Haven leafy tree scenes are not runtime-ready unchanged because of their geometry and package sizes, but remain valid source candidates. Do not reject them on triangle count alone: acquire and visually review first, then optimize geometry, LODs, textures and packaging before runtime promotion.
 - Lightweight low-poly tree listings found outside the source allowlist in Part 2/addendum are not admitted, even where a listing claims CC0. Do not bypass the project's approved source policy to fill the tree count.
 - A source-page claim or search snippet is not a substitute for downloading, inspecting the actual GLB, checking the license, measuring triangles/materials/textures and viewing the silhouette in the game.
 
@@ -121,3 +121,8 @@ The screened source IDs are: `tree_small_02`, `jacaranda_tree`, `fir_tree_01`, `
 A reproducible LOD review stage consumes the alpha-corrected, checksum-verified source packages for Shrub 03, Shrub 04 and Fern 02. It uses the pinned `@gltf-transform/cli@4.5.1` simplifier to produce two derived GLB candidates per source (target vertex ratios 0.65 and 0.35, 2% error tolerance). Asset Validation run `51048533458` passed and generated these measured source-to-LOD triangle counts from the selected GLTF geometry: Shrub 03 `8,287 → 5,385 → 2,894`; Shrub 04 `27,327 → 17,759 → 9,522`; Fern 02 `6,232 → 4,047 → 2,178`. All six derived outputs retained one masked foliage material with its alpha cutoff and achieved a strictly decreasing triangle count. SHA-256 hashes, byte sizes and per-level ratios are recorded in the CI logs and the `vegetation-lod-review` artifact.
 
 This is strictly a review artifact, not a runtime import. Simplification can damage thin leaf cards, alpha edges, branch silhouettes or UV/material appearance; those must be inspected visually. The separate GLBs currently repeat embedded textures, so their combined package size is not yet suitable for runtime use without a shared-texture packaging pass. A level that does not reduce triangle count is explicitly rejected. No runtime manifest, importer allowlist or APK asset inventory is changed by this stage.
+
+
+## Source selection policy clarification (2026-12-22)
+
+The user explicitly clarified that triangle count must not disqualify an otherwise suitable source model. The Poly Haven importer now records `triangleCount` and `optimizationRequired` in generated provenance metadata and the import audit checks both fields. High-poly assets remain eligible for acquisition; they must be optimized later through LODs, simplification, geometry/material reuse, texture consolidation/compression and Android profiling before final runtime acceptance. The independent package-size/download-integrity limit remains in place and is not a polygon-count filter.

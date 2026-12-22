@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Offline tests for Meshopt/KTX2 vegetation LOD packaging."""
+import importlib.util
+import json
+import struct
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "vegetation_optimized_review", ROOT / "scripts" / "build-vegetation-optimized-review.py"
+)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+def write_glb(path, document):
+    encoded = json.dumps(document, separators=(",", ":")).encode("utf-8")
+    encoded += b" " * ((4 - len(encoded) % 4) % 4)
+    chunk = struct.pack("<II", len(encoded), 0x4E4F534A) + encoded
+    Path(path).write_bytes(b"glTF" + struct.pack("<II", 2, 12 + len(chunk)) + chunk)
+
+
+def model_doc(compressed=False):
+    doc = {
+        "asset": {"version": "2.0"},
+        "accessors": [{"count": 300, "type": "SCALAR"}],
+        "meshes": [{"primitives": [{"attributes": {}, "indices": 0, "material": 0}]}],
+        "materials": [{"name": "leaves", "alphaMode": "MASK", "alphaCutoff": 0.5}],
+        "images": [{"mimeType": "image/ktx2", "bufferView": 0}] if compressed else [{"mimeType": "image/png", "bufferView": 0}],
+        "textures": [{"extensions": {"KHR_texture_basisu": {"source": 0}}}] if compressed else [{"source": 0}],
+        "bufferViews": [{"buffer": 0, "byteLength": 4, "extensions": {"EXT_meshopt_compression": {"buffer": 0, "byteLength": 4}}}] if compressed else [{"buffer": 0, "byteLength": 4}],
+    }
+    if compressed:
+        doc["extensionsUsed"] = ["KHR_texture_basisu", "EXT_meshopt_compression"]
+    return doc
+
+
+with tempfile.TemporaryDirectory(prefix="chernobyl-optimized-lod-") as temp:
+    root = Path(temp)
+    source = root / "tree_small_02_lod1.glb"
+    output = root / "tree_small_02_lod1_meshopt_ktx2.glb"
+    write_glb(source, model_doc(False))
+
+    def fake_runner(command, **kwargs):
+        assert command[1] == "optimize"
+        assert "--compress" in command and command[command.index("--compress") + 1] == "meshopt"
+        assert "--texture-compress" in command and command[command.index("--texture-compress") + 1] == "ktx2"
+        write_glb(command[3], model_doc(True))
+        return type("Result", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    report = MODULE.optimize_lod("tree_small_02", "lod1", source, output, runner=fake_runner)
+    assert report["sourceTriangles"] == 100
+    assert report["outputTriangles"] == 100
+    assert report["ktx2TextureCount"] == 1
+    assert report["meshoptBufferViewCount"] == 1
+    assert report["admission"] == "OPTIMIZED_REVIEW_ONLY_NOT_IMPORTED"
+
+    def missing_ktx(command, **kwargs):
+        write_glb(command[3], model_doc(False))
+        return type("Result", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    try:
+        MODULE.optimize_lod("tree_small_02", "lod1", source, root / "bad.glb", runner=missing_ktx)
+    except RuntimeError as error:
+        assert "no KTX2" in str(error)
+    else:
+        raise AssertionError("uncompressed texture output was accepted")
+
+    bad = root / "bad-alpha.glb"
+    doc = model_doc(True)
+    doc["materials"][0]["alphaMode"] = "OPAQUE"
+    write_glb(bad, doc)
+    original = MODULE.read_glb
+    try:
+        MODULE.read_glb = lambda path: doc if Path(path) == bad else original(path)
+        try:
+            MODULE.validate_foliage_materials(MODULE.read_glb(bad), "bad-alpha")
+        except RuntimeError as error:
+            assert "masked foliage" in str(error)
+        else:
+            raise AssertionError("optimizer output without alpha mask was accepted")
+    finally:
+        MODULE.read_glb = original
+
+print("Vegetation optimized LOD smoke: Meshopt/KTX2 markers, alpha-mask preservation and invalid-output rejection PASS")

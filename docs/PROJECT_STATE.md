@@ -2,7 +2,7 @@
 
 **Latest fully validated code revision:** `8125d4a39bc3d4eff42e837ab98079fe137e6d04` (2026-12-22). Asset Validation run `51004461508` and Android APK Build run `51004461415` both completed successfully. Asset Validation passed the three-model Poly Haven candidate probe, source/dependency integrity checks, glTF URI/material checks, all placement/catalog checks and browser integration tests. Android CI passed engine/quest/browser tests, all 21 pinned Poly Haven model downloads/import checks, ambientCG texture conversion, offline-manifest generation and Debug + Release APK builds. The later alpha-review workflow changes are validated by Asset Validation run `51006079342`; the corresponding Android build is still in progress. This is a CI result, not a physical-device acceptance test.
 **Branch:** `main`
-**Audit date:** 2026-12-21
+**Audit date:** 2026-12-22
 **Repository:** `smXy-mus/Chernobyl.apk`
 
 ## Specification archive

@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Build review-only Meshopt + KTX2 compressed variants of vegetation LODs."""
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+CANDIDATES = ("shrub_03", "shrub_04", "fern_02", "tree_small_02")
+LEVELS = ("lod1", "lod2")
+
+
+def read_glb(path):
+    payload = Path(path).read_bytes()
+    if len(payload) < 20 or payload[:4] != b"glTF":
+        raise RuntimeError(f"{path}: invalid GLB header")
+    version = int.from_bytes(payload[4:8], "little")
+    declared = int.from_bytes(payload[8:12], "little")
+    if version != 2 or declared != len(payload):
+        raise RuntimeError(f"{path}: invalid GLB version or declared length")
+    offset, document = 12, None
+    while offset + 8 <= len(payload):
+        size = int.from_bytes(payload[offset:offset + 4], "little")
+        kind = int.from_bytes(payload[offset + 4:offset + 8], "little")
+        offset += 8
+        if offset + size > len(payload):
+            raise RuntimeError(f"{path}: GLB chunk exceeds file bounds")
+        chunk = payload[offset:offset + size]
+        offset += size
+        if kind == 0x4E4F534A:
+            if document is not None:
+                raise RuntimeError(f"{path}: duplicate JSON chunk")
+            document = json.loads(chunk.decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+    if document is None or offset != len(payload):
+        raise RuntimeError(f"{path}: missing JSON chunk or trailing bytes")
+    return document
+
+
+def triangle_count(document):
+    total = 0
+    for mesh in document.get("meshes", []):
+        for primitive in mesh.get("primitives", []):
+            if int(primitive.get("mode", 4)) != 4:
+                continue
+            accessor = primitive.get("indices")
+            if accessor is None:
+                accessor = primitive.get("attributes", {}).get("POSITION")
+                if accessor is None:
+                    raise RuntimeError("triangle primitive has no POSITION accessor")
+            count = int(document.get("accessors", [])[int(accessor)]["count"])
+            if count % 3:
+                raise RuntimeError("triangle primitive count is not divisible by three")
+            total += count // 3
+    if total <= 0:
+        raise RuntimeError("GLB contains no triangle geometry")
+    return total
+
+
+def validate_foliage_materials(document, label):
+    materials = document.get("materials", [])
+    masked = [m for m in materials if m.get("alphaMode") == "MASK"]
+    if not masked or any("alphaCutoff" not in m for m in masked):
+        raise RuntimeError(f"{label}: masked foliage material or alphaCutoff was lost")
+    return len(masked)
+
+
+def optimize_lod(asset_id, level, source, output, tool="gltf-transform", runner=subprocess.run):
+    source, output = Path(source), Path(output)
+    if not source.is_file():
+        raise RuntimeError(f"{asset_id}/{level}: source LOD is missing: {source}")
+    source_doc = read_glb(source)
+    source_triangles = triangle_count(source_doc)
+    validate_foliage_materials(source_doc, f"{asset_id}/{level} source")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    command = [
+        tool, "optimize", str(source), str(output),
+        "--compress", "meshopt",
+        "--texture-compress", "ktx2",
+        "--texture-size", "1024",
+    ]
+    runner(command, check=True, capture_output=True, text=True, timeout=600)
+    if not output.is_file():
+        raise RuntimeError(f"{asset_id}/{level}: optimizer produced no output")
+    optimized_bytes = output.read_bytes()
+    document = read_glb(output)
+    optimized_triangles = triangle_count(document)
+    masked_materials = validate_foliage_materials(document, f"{asset_id}/{level} optimized")
+    if optimized_triangles > source_triangles:
+        raise RuntimeError(f"{asset_id}/{level}: optimization unexpectedly increased triangle count")
+    textures = document.get("textures", [])
+    images = document.get("images", [])
+    ktx2_count = sum(
+        1 for image in images
+        if image.get("mimeType") == "image/ktx2" or str(image.get("uri", "")).lower().endswith(".ktx2")
+    )
+    if not ktx2_count:
+        ktx2_count = sum(1 for texture in textures if "KHR_texture_basisu" in texture.get("extensions", {}))
+    meshopt_count = sum(
+        1 for view in document.get("bufferViews", [])
+        if "EXT_meshopt_compression" in view.get("extensions", {})
+    )
+    if not ktx2_count:
+        raise RuntimeError(f"{asset_id}/{level}: optimizer output contains no KTX2/Basis textures")
+    if not meshopt_count:
+        raise RuntimeError(f"{asset_id}/{level}: optimizer output contains no Meshopt-compressed bufferViews")
+    return {
+        "id": asset_id,
+        "level": level,
+        "sourceFile": source.name,
+        "sourceBytes": source.stat().st_size,
+        "sourceSHA256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "sourceTriangles": source_triangles,
+        "outputFile": output.name,
+        "outputBytes": len(optimized_bytes),
+        "outputSHA256": hashlib.sha256(optimized_bytes).hexdigest(),
+        "outputTriangles": optimized_triangles,
+        "sizeRatio": round(len(optimized_bytes) / max(1, source.stat().st_size), 6),
+        "maskedMaterials": masked_materials,
+        "ktx2TextureCount": ktx2_count,
+        "meshoptBufferViewCount": meshopt_count,
+        "admission": "OPTIMIZED_REVIEW_ONLY_NOT_IMPORTED",
+    }
+
+
+def build_all(input_root, output_root, tool="gltf-transform", runner=subprocess.run):
+    input_root, output_root = Path(input_root), Path(output_root)
+    reports = []
+    for asset_id in CANDIDATES:
+        for level in LEVELS:
+            source = input_root / asset_id / f"{asset_id}_{level}.glb"
+            output = output_root / asset_id / f"{asset_id}_{level}_meshopt_ktx2.glb"
+            reports.append(optimize_lod(asset_id, level, source, output, tool, runner))
+    output_root.mkdir(parents=True, exist_ok=True)
+    summary = {
+        "toolPackage": "@gltf-transform/cli@4.5.1",
+        "compression": {"geometry": "EXT_meshopt_compression", "textures": "KHR_texture_basisu / KTX2", "textureMaxDimension": 1024},
+        "variants": reports,
+        "note": "Compressed variants are review-only. Visual alpha/silhouette checks and Android device profiling are still required.",
+    }
+    (output_root / "optimized-review-summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8"
+    )
+    return summary
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Compress review-only vegetation LODs with Meshopt and KTX2.")
+    parser.add_argument("--input-root", type=Path, required=True)
+    parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument("--tool", default=shutil.which("gltf-transform") or "gltf-transform")
+    args = parser.parse_args()
+    result = build_all(args.input_root, args.output_root, tool=args.tool)
+    for variant in result["variants"]:
+        print(json.dumps(variant, ensure_ascii=False, sort_keys=True))

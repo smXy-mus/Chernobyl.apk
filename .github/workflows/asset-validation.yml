@@ -33,7 +33,7 @@ jobs:
           python scripts/check-woodland-model-placements.py
           python scripts/check-industrial-model-placements.py
           python scripts/check-industrial-workshop-placements.py
-          python3 tests/industrial-workshop-placement-smoke.py
+          python3 tests/industrial-workshop-placement-smoke.py  # omitted rotation defaults and malformed rotation rejection
           python scripts/check-village-model-placements.py
           python scripts/check-central-furniture-placements.py
           python scripts/check-school-model-placements.py

@@ -40,7 +40,18 @@ files = {
                 "md5": "d" * 32,
             }
         },
-    }
+    },
+    "alpha": {
+        "png": {
+            "1k": {
+                "png": {
+                    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/shrub_03/shrub_03_alpha_1k.png",
+                    "size": 250,
+                    "md5": "e" * 32,
+                }
+            }
+        }
+    },
 }
 
 try:
@@ -58,6 +69,8 @@ try:
     assert result["dimensionsMillimeters"] == [1400.0, 95.0, 1200.0]
     assert result["dimensionsMeters"] == [1.4, 0.095, 1.2]
     assert result["packageBytes"] == 1500
+    assert result["alphaMap"]["variantPath"] == "png/1k/shrub_03/shrub_03_alpha_1k.png"
+    assert result["alphaMap"]["size"] == 250
     assert result["dependencyFiles"][0]["path"] == "shrub_03.bin"
     assert result["dependencyFiles"][0]["url"] == "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03.bin"
     assert result["admission"] == "CANDIDATE_ONLY_NOT_IMPORTED"
@@ -108,4 +121,4 @@ try:
 finally:
     MODULE.MODULE.request_json = original_request_json
 
-print("Poly Haven candidate probe: shortlist, revision, dimensions, dependency integrity, 1K variant and mobile budget tests PASS")
+print("Poly Haven candidate probe: shortlist, alpha-map discovery, revision, dimensions, dependency integrity, 1K variant and mobile budget tests PASS")

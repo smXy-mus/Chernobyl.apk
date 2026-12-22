@@ -43,6 +43,11 @@ for spec in MODULE.ASSETS:
     expected_revision = MODULE.PINNED_FILES_HASH.get(spec["id"])
     if expected_revision and source_revision != expected_revision:
         errors.append(f"{relative}: source revision does not match its enforced Poly Haven files_hash pin")
+    triangle_count = metadata.get("triangleCount")
+    if not isinstance(triangle_count, int) or triangle_count <= 0:
+        errors.append(f"{relative}: missing positive source triangle count")
+    elif metadata.get("optimizationRequired") is not (triangle_count > 120_000):
+        errors.append(f"{relative}: optimizationRequired flag does not match source triangle count")
     if metadata.get("license") != "CC0-1.0":
         errors.append(f"{relative}: license must be CC0-1.0")
     if not metadata.get("author") or not metadata.get("source", "").startswith("Poly Haven CC0 model: https://polyhaven.com/a/"):

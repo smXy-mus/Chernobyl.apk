@@ -57,6 +57,14 @@ payloads = {
 
 original_inspect = MODULE.PROBE.inspect_candidate
 original_request = MODULE.PROBE.MODULE.request_bytes
+assert MODULE._safe_relative_uri(r"textures\\leaf.jpg", "separator test") == "textures/leaf.jpg"
+for unsafe in ("../escape.bin", "textures/../escape.bin", "%2e%2e/escape.bin"):
+    try:
+        MODULE._safe_relative_uri(unsafe, "traversal test")
+    except RuntimeError as error:
+        assert "unsafe relative URI" in str(error)
+    else:
+        raise AssertionError(f"unsafe URI was accepted: {unsafe}")
 try:
     MODULE.PROBE.inspect_candidate = lambda asset_id: candidate
     MODULE.PROBE.MODULE.request_bytes = lambda url: payloads[url]

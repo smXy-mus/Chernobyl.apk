@@ -130,6 +130,31 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
     if not re.fullmatch(r"[a-f0-9]{32}", md5):
         raise RuntimeError(f"{asset_id}: selected source variant has no valid MD5")
 
+    alpha_candidates = []
+    for alpha_path, alpha_record in MODULE.collect_files(tree):
+        alpha_path_text = "/".join(alpha_path).lower()
+        alpha_url = str(alpha_record.get("url", ""))
+        alpha_extension = urllib.parse.urlparse(alpha_url).path.lower()
+        if "alpha" not in alpha_path_text or not alpha_url.startswith("https://"):
+            continue
+        if not (alpha_extension.endswith(".png") or alpha_extension.endswith(".jpg") or alpha_extension.endswith(".jpeg")):
+            continue
+        alpha_md5 = str(alpha_record.get("md5") or "").lower()
+        if not re.fullmatch(r"[a-f0-9]{32}", alpha_md5):
+            continue
+        alpha_resolution = 0 if "1k" in alpha_path_text else 1 if "2k" in alpha_path_text else 2 if "4k" in alpha_path_text else 3
+        alpha_format = 0 if alpha_extension.endswith(".png") else 1
+        alpha_candidates.append((
+            (alpha_resolution, alpha_format, _positive_size(alpha_record.get("size"), asset_id)),
+            {
+                "variantPath": "/".join(alpha_path),
+                "url": alpha_url,
+                "size": int(alpha_record["size"]),
+                "md5": alpha_md5,
+            },
+        ))
+    alpha_map = min(alpha_candidates, key=lambda item: item[0])[1] if alpha_candidates else None
+
     authors = info.get("authors") or {}
     return {
         "id": asset_id,
@@ -144,6 +169,7 @@ def inspect_candidate(asset_id=CANDIDATE_ID):
         "sourceURL": source_url,
         "sourceMD5": md5,
         "sourceBytes": _positive_size(record.get("size"), asset_id),
+        "alphaMap": alpha_map,
         "dependencyFiles": dependency_files,
         "dependencyBytes": dependency_bytes,
         "packageBytes": package_bytes,

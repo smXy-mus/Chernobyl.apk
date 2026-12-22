@@ -30,7 +30,7 @@ Source pages list rounded archive sizes; these are not measured file sizes. The 
 
 | Role | Source page | Published download | Geometry / features | State |
 |---|---|---:|---|---|
-| Mid/near-range broadleaf shrub | [Shrub 03](https://polyhaven.com/a/shrub_03) | 15.67 MB | 17K triangles, 1.4 m wide, CC0, LODs listed, glTF available | Candidate; obtain and pin exact glTF variant/revision, inspect alpha/materials and test visual fit before import |
+| Mid/near-range broadleaf shrub | [Shrub 03](https://polyhaven.com/a/shrub_03) | 1K glTF package: 1,628,793 bytes (7,296-byte JSON + 1,621,497 bytes of dependencies) | 16,955 triangles; API dimensions [1.366932, 0.151203, 0.402784] m; CC0; author Rico Cilliers; LODs listed | Metadata-only candidate; revision `54def63266ae691c3656edadb07e137996c6dde7`, source MD5 `2c1ef10ff17e23f81d29c851d1409c9a`, exact 1K URL recorded by CI; binary/material/alpha inspection and visual fit still required |
 
 This is a more plausible mobile screening lead than the previously rejected multi-million-triangle tree scenes, but 17K triangles per source instance is not automatically cheap when repeated. The importer must confirm the actual selected GLB variant and its byte size, and the world should instance shared geometry rather than duplicate decoded meshes. The candidate is not yet part of the 21-model pinned inventory.
 
@@ -75,3 +75,20 @@ The three placement audits are:
 - `scripts/check-village-model-placements.py`
 
 All three are wired into Asset Validation and Android APK Build. The latest transforms have passed basic local coordinate/count/clearance predicate checks, but the corresponding CI runs are still pending. A rendered scene inspection is also required before these are called visually verified. No new GLB binaries were added in this pass.
+
+
+## Poly Haven Shrub 03 — metadata probe result (2026-12-22)
+
+The live, read-only API probe ran in Asset Validation run `50975683034` on revision `5301a1fa8af5c6b68537327332b4ead3f567b10a`. It selected the lowest-resolution glTF variant and reported:
+
+- Source page: https://polyhaven.com/a/shrub_03
+- Exact source URL: https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03_1k.gltf
+- Immutable Poly Haven `files_hash`: `54def63266ae691c3656edadb07e137996c6dde7`
+- Source-file MD5: `2c1ef10ff17e23f81d29c851d1409c9a`
+- 16,955 triangles; API dimensions normalized from millimetres to metres: [1.366932, 0.151203, 0.402784]
+- 7,296-byte glTF JSON plus 1,621,497 bytes of dependencies; total package 1,628,793 bytes.
+- License CC0-1.0; author Rico Cilliers; LODs are listed on the source page.
+
+The result is explicitly `CANDIDATE_ONLY_NOT_IMPORTED`. The probe did not download the binary, inspect the GLTF scene/material/alpha setup, render it, or add it to the 21-model importer allowlist. The website's 15.67 MB figure is the published full-resolution download, not the measured 1K package. Do not describe this as a shipped or visually accepted asset.
+
+The first live probe exposed two report-quality problems: the nested API key was being mistaken for a complete source path, and dimensions were printed without unit normalization. The follow-up probe now derives the path from the exact HTTPS source URL, retains raw millimetres, reports metres for world-space use, and validates dependency URLs/sizes/optional MD5s. Offline tests cover these contracts. This follow-up code change is not considered verified until the CI run on its own commit passes.

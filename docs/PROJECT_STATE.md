@@ -44,7 +44,7 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 
 ## Sourced model placement map
 
-- `docs/ASSET_PLACEMENT_MAP.md` records exact world transforms for the 52 roots in the committed 15-model manifest and the six additional CI-generated models (58 roots across all 21 pinned Poly Haven models). It also records the five automated placement/import audits and the remaining visual-review/tree-canopy limitations.
+- `docs/ASSET_PLACEMENT_MAP.md` records exact world transforms for the 52 roots in the committed 15-model manifest and the six additional CI-generated models (58 roots across all 21 pinned Poly Haven models). It records seven automated placement/import audits, including the new school furniture, corridor lighting and CI-generated ladder gate. The school audit is wired into both workflows but remains unverified until the current CI run passes; rendered scene review and the tree-canopy gap remain open.
 
 ## Audio asset research
 
@@ -82,7 +82,7 @@ The repository contains 296 tracked files at the audited tree snapshot. The game
 
 See `docs/SPEC_TRACEABILITY.md` for requirement-by-requirement status and `docs/DECISIONS.md` for unresolved cross-prompt conflicts.
 
-## CI at audit time
+## Current unverified placement work (2026-12-22)\n\n- Added `scripts/check-industrial-workshop-placements.py` and `scripts/check-school-model-placements.py` to both Linux workflows. The industrial workshop audit pins four CI-generated prop transforms; the school audit pins three classroom furniture models, ceiling lighting and the CI-generated maintenance ladder. Both require valid transforms/scales and zone/footprint containment. The latest completed workflow attempts were cancelled during rapid sequential commits; no pass is claimed for these two new gates. The newest runs must be checked before either decision is marked VERIFIED.\n\n## CI at audit time
 
 - Asset validation: run `50891007221` completed successfully on `dfa44c2febbeaa82def610aee60a6ab9f089b7d5`; 13-column catalog/source URL validation, all manifest/source checks, JavaScript checks and browser integration scenarios passed.
 - Android APK build: run `50891007431` completed Debug and Release APK builds on `dfa44c2febbeaa82def610aee60a6ab9f089b7d5` and uploaded `chernobyl-android-apks` (244,485,084 bytes) plus `chernobyl-asset-audit` (62,423 bytes).

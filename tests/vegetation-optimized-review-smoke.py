@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import struct
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -55,6 +56,22 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-optimized-lod-") as temp:
     assert report["ktx2TextureCount"] == 1
     assert report["meshoptBufferViewCount"] == 1
     assert report["admission"] == "OPTIMIZED_REVIEW_ONLY_NOT_IMPORTED"
+    assert report["status"] == "OPTIMIZED"
+
+    def timed_out_runner(command, **kwargs):
+        Path(command[3]).write_bytes(b"partial output")
+        raise subprocess.TimeoutExpired(command, kwargs["timeout"], stderr=b"KTX encoder still running")
+
+    timed_out_output = root / "timed-out.glb"
+    timed_out = MODULE.optimize_lod(
+        "tree_small_02", "lod1", source, timed_out_output,
+        runner=timed_out_runner, timeout=7
+    )
+    assert timed_out["status"] == "OPTIMIZATION_TIMEOUT_REVIEW_REQUIRED"
+    assert timed_out["admission"] == "NOT_ADMITTED"
+    assert timed_out["timeoutSeconds"] == 7
+    assert "KTX encoder still running" in timed_out["error"]
+    assert not timed_out_output.exists(), "partial optimizer output must be removed"
 
     def missing_ktx(command, **kwargs):
         write_glb(command[3], model_doc(False))

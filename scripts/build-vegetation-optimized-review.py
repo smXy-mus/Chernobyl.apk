@@ -5,6 +5,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 CANDIDATES = ("shrub_03", "shrub_04", "fern_02", "tree_small_02")
@@ -65,7 +66,7 @@ def validate_foliage_materials(document, label):
     return len(masked)
 
 
-def optimize_lod(asset_id, level, source, output, tool="gltf-transform", runner=subprocess.run):
+def optimize_lod(asset_id, level, source, output, tool="gltf-transform", runner=subprocess.run, timeout=600):
     source, output = Path(source), Path(output)
     if not source.is_file():
         raise RuntimeError(f"{asset_id}/{level}: source LOD is missing: {source}")
@@ -79,8 +80,44 @@ def optimize_lod(asset_id, level, source, output, tool="gltf-transform", runner=
         "--texture-compress", "ktx2",
         "--texture-size", "1024",
     ]
+    started = time.monotonic()
     try:
-        runner(command, check=True, capture_output=True, text=True, timeout=600)
+        runner(command, check=True, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        # KTX2 encoding can exceed the runner budget for the large source tree.
+        # Preserve successful variants and report this one explicitly.
+        output.unlink(missing_ok=True)
+        def log_text(value):
+            if value is None:
+                return ""
+            if isinstance(value, bytes):
+                return value.decode("utf-8", errors="replace")
+            return str(value)
+        detail = (log_text(error.stderr) or log_text(error.stdout)).strip()
+        return {
+            "id": asset_id,
+            "level": level,
+            "sourceFile": source.name,
+            "sourceBytes": source.stat().st_size,
+            "sourceSHA256": hashlib.sha256(source.read_bytes()).hexdigest(),
+            "sourceTriangles": source_triangles,
+            "outputFile": output.name,
+            "outputBytes": 0,
+            "outputSHA256": None,
+            "outputTriangles": None,
+            "sizeRatio": None,
+            "maskedMaterials": len([
+                m for m in source_doc.get("materials", [])
+                if m.get("alphaMode") == "MASK"
+            ]),
+            "ktx2TextureCount": 0,
+            "meshoptBufferViewCount": 0,
+            "timeoutSeconds": timeout,
+            "elapsedSeconds": round(time.monotonic() - started, 2),
+            "error": detail[-2000:] if detail else "optimizer exceeded its time limit",
+            "status": "OPTIMIZATION_TIMEOUT_REVIEW_REQUIRED",
+            "admission": "NOT_ADMITTED",
+        }
     except subprocess.CalledProcessError as error:
         detail = (error.stderr or error.stdout or str(error)).strip()
         raise RuntimeError(
@@ -130,6 +167,7 @@ def optimize_lod(asset_id, level, source, output, tool="gltf-transform", runner=
         "maskedMaterials": masked_materials,
         "ktx2TextureCount": ktx2_count,
         "meshoptBufferViewCount": meshopt_count,
+        "status": "OPTIMIZED",
         "admission": "OPTIMIZED_REVIEW_ONLY_NOT_IMPORTED",
     }
 
@@ -147,7 +185,11 @@ def build_all(input_root, output_root, tool="gltf-transform", runner=subprocess.
         "toolPackage": "@gltf-transform/cli@4.5.1",
         "compression": {"geometry": "EXT_meshopt_compression", "textures": "KHR_texture_basisu / KTX2", "textureMaxDimension": 1024},
         "variants": reports,
-        "note": "Compressed variants are review-only. Visual alpha/silhouette checks and Android device profiling are still required.",
+        "incompleteVariants": [
+            {"id": item["id"], "level": item["level"], "status": item["status"]}
+            for item in reports if item.get("status") != "OPTIMIZED"
+        ],
+        "note": "Compressed variants are review-only. Timed-out variants are explicitly not admitted; successful variants remain available for review. Visual alpha/silhouette checks and Android device profiling are still required.",
     }
     (output_root / "optimized-review-summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8"

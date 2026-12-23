@@ -172,14 +172,14 @@ def optimize_lod(asset_id, level, source, output, tool="gltf-transform", runner=
     }
 
 
-def build_all(input_root, output_root, tool="gltf-transform", runner=subprocess.run):
+def build_all(input_root, output_root, tool="gltf-transform", runner=subprocess.run, timeout=600):
     input_root, output_root = Path(input_root), Path(output_root)
     reports = []
     for asset_id in CANDIDATES:
         for level in LEVELS:
             source = input_root / asset_id / f"{asset_id}_{level}.glb"
             output = output_root / asset_id / f"{asset_id}_{level}_meshopt_ktx2.glb"
-            reports.append(optimize_lod(asset_id, level, source, output, tool, runner))
+            reports.append(optimize_lod(asset_id, level, source, output, tool, runner, timeout=timeout))
     output_root.mkdir(parents=True, exist_ok=True)
     summary = {
         "toolPackage": "@gltf-transform/cli@4.5.1",
@@ -202,7 +202,10 @@ if __name__ == "__main__":
     parser.add_argument("--input-root", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--tool", default=shutil.which("gltf-transform") or "gltf-transform")
+    parser.add_argument("--timeout-seconds", type=int, default=600)
     args = parser.parse_args()
-    result = build_all(args.input_root, args.output_root, tool=args.tool)
+    if args.timeout_seconds <= 0:
+        parser.error("--timeout-seconds must be greater than zero")
+    result = build_all(args.input_root, args.output_root, tool=args.tool, timeout=args.timeout_seconds)
     for variant in result["variants"]:
         print(json.dumps(variant, ensure_ascii=False, sort_keys=True))

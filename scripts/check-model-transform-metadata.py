@@ -53,6 +53,8 @@ for path, asset in sorted(models.items()):
         if max(scale) - min(scale) > 1e-6:
             raise SystemExit(f"Model transform audit failed: {label}[{index}] uses non-uniform instance scale")
         ratio = scale[0] / base_scale[0]
+        if not 0.9 <= ratio <= 1.1:
+            raise SystemExit(f"Model transform audit failed: {label}[{index}] scale override {ratio:.3f} is outside the reviewed ±10% variation")
         instance_max = max(scaled_m) * ratio
         if not math.isfinite(instance_max) or instance_max <= 0:
             raise SystemExit(f"Model transform audit failed: {label}[{index}] has invalid effective bounds")

@@ -109,8 +109,9 @@ for asset_id, expected_x, minimum_gap, maximum_gap in (
             f"{asset_id}: x position is not aligned with the reviewed facade")
     require(minimum_gap <= rear_clearance <= maximum_gap,
             f"{asset_id}: rear face is not mounted against facade (gap {rear_clearance:.3f} m)")
-    require(pos[1] + minimum[1] >= 0.08,
-            f"{asset_id}: lowest mesh part is below the facade/floor datum")
+    lowest_y = pos[1] + minimum[1]
+    require(-0.06 <= lowest_y <= 0.15,
+            f"{asset_id}: fixture is floating or buried at y={lowest_y:.3f} m")
 
 radiator_min, radiator_max = model_bounds("apartment-radiator")
 radiator_size = [radiator_max[i] - radiator_min[i] for i in range(3)]

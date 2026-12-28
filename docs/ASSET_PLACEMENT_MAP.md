@@ -3,6 +3,16 @@
 **Source of truth:** `assets/manifest/runtime-assets.json` plus the six CI-only model specifications in `scripts/download-polyhaven-models.py`.
 Coordinates are world-space `[x, y, z]` in metres. For assets with an `instances` array, those transforms replace the single base transform at runtime.
 
+## Opening block revision (2026-12-28)
+
+The first residential pair is now a nine-storey blockout (34 × 10 m footprints, approximately 24.5 m roof height) centred at x=-30 m and x=+30 m. This leaves 4.8 m between each outer sidewalk edge (x=±8.2 m) and the nearest residential facade, with a 26 m gap between the opposing facades. The previous five-storey blocks at x=-22 m and x=+23 m crowded the road and sidewalks.
+
+Hotel Polissya and the city-administration frontage move to x=63 m so the eastern residential slab has a clear footprint margin. Their GLTF facade pieces, hotel sign, canopy, entrance, and discovery marker use the same revised anchor.
+
+The apartment doorway, mailbox bank, and radiator are now mounted to the +Z frontage of the west residential slab (front wall z=-7 m), rather than sitting in open space or inside the solid building shell. The radiator gains two rear wall-mount brackets and remains approximately 1.74 m wide × 0.88 m high, with a shallow depth suitable for wall mounting. Their horizontal clearances are verified so the facade reads as an entrance assembly rather than a pile of props.
+
+These checks validate metre-based transforms and blockout dimensions. They do not claim collision-free meshes or substitute for a rendered in-game screenshot review on the target phone.
+
 ## Committed runtime manifest
 
 The committed manifest currently contains **15 Poly Haven source models and 52 runtime model roots**.
@@ -52,6 +62,7 @@ The generated CI manifest therefore contains **21 source models and 58 runtime r
 | `scripts/check-central-furniture-placements.py` | 2 central-district props | Civic building footprints, microdistrict facades, stadium, playground, van, lamps, benches, roads and mutual spacing |
 | `scripts/check-school-model-placements.py` | 5 school props | Compact shared-desk seating distances, classroom/corridor footprint, zone radius, grounded floor props and ceiling-height lighting |
 | `scripts/check-model-transform-metadata.py` | All 21 sourced models | API source dimensions in cm, scaled world bounds in metres, intended maximum dimension, uniform base/instance scale and finite transforms |
+| `scripts/check-start-area-layout.py` | Opening central block | Nine-storey residential scale, road/sidewalk clearance, hotel frontage anchors, and wall-mounted entrance fixtures with measured model bounds |
 
 All eight checks run in Asset Validation and Android APK Build before packaging. Asset Validation run `50972519056` and Android APK Build run `50972519148` passed with the industrial workshop and school placement audits. A rendered scene review is still required.
 

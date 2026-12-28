@@ -181,8 +181,8 @@ export class World {
     dash.instanceMatrix.needsUpdate=true;dash.name="worn-road-markings";this.scene.add(dash);
 
     // Dense but legible Soviet residential fabric around the civic centre.
-    apartment("microdistrict-1-block-a",-22,-12,34,10,5,facadeB,{balconies:true});
-    apartment("microdistrict-1-block-b",23,-12,34,10,5,facadeA,{balconies:true});
+    apartment("microdistrict-1-block-a",-30,-12,34,10,9,facadeB,{balconies:true});
+    apartment("microdistrict-1-block-b",30,-12,34,10,9,facadeA,{balconies:true});
     apartment("microdistrict-2-nine-storey-west",-27,-58,42,12,9,facadeC,{balconies:true});
     apartment("microdistrict-2-nine-storey-east",28,-61,42,12,9,facadeB,{balconies:true});
     apartment("microdistrict-3-nine-storey-north",-25,-104,38,12,9,facadeA,{balconies:true});
@@ -192,7 +192,7 @@ export class World {
     apartment("residential-slab-east",95,-31,30,10,5,facadeA,{balconies:true});
 
     // Central square landmarks: Hotel Polissya, Energetik Palace and Prometheus cinema.
-    const hotel=apartment("hotel-polissya",55,-24,22,12,6,facadeB,{balconies:false});
+    const hotel=apartment("hotel-polissya",63,-24,22,12,6,facadeB,{balconies:false});
     hotel.userData.landmark="Hotel Polissya";
     addBox(hotel,"hotel-central-facade",[5,8,.22],[0,8.5,6.12],facadeC);
     addBox(hotel,"hotel-roof-penthouse",[6.2,1.45,4.2],[0,14.45,0],facadeC);
@@ -221,7 +221,7 @@ export class World {
     monumentFlame.position.set(0,2.55,7.8);monumentFlame.rotation.x=.3;cinema.add(monumentFlame);
     const musicSchool=lowBuilding("pripyat-music-school",42,-48,14,10,4.2,facadeB,"plain");
     musicSchool.userData.landmark="Pripyat Music School";
-    const cityAdministration=lowBuilding("pripyat-city-administration",55,-7,18,12,5.2,facadeC,"civic");
+    const cityAdministration=lowBuilding("pripyat-city-administration",63,-7,18,12,5.2,facadeC,"civic");
     cityAdministration.userData.landmark="City Administration";
     const shoppingCentre=lowBuilding("pripyat-shopping-centre",-25,-30,18,13,4.8,facadeB,"plain");
     shoppingCentre.userData.landmark="Pripyat Shopping Centre";
@@ -435,7 +435,7 @@ export class World {
     this.scene.fog=new THREE.FogExp2(0x697267,0.0135);
     // Clear metadata for level select, map/debug overlays and future quest scripting.
     this.landmarks=[
-      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[31,0,-24]},
+      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[63,0,-24]},
       {id:"energetik",name:"Дворец культуры «Энергетик»",position:[26,0,-30]},
       {id:"prometheus",name:"Кинотеатр «Прометей»",position:[59,0,-43]},
       {id:"fairground",name:"Парк аттракционов",position:[21,0,-48]},

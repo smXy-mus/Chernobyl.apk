@@ -5,11 +5,11 @@ Coordinates are world-space `[x, y, z]` in metres. For assets with an `instances
 
 ## Committed runtime manifest
 
-The committed manifest currently contains **15 Poly Haven source models and 52 runtime model roots**.
+The committed manifest currently contains **15 Poly Haven source models and 56 runtime model roots**.
 
 | District | Source model | Roots | Exact placements |
 |---|---|---:|---|
-| Woodland | `shrub_02.glb` | 12 | [-306,0,-278]; [-292,0,-220]; [-258,0,-305]; [-222,0,-286]; [-194,0,-250]; [-224,0,-205]; [-304,0,-300]; [-286,0,-184]; [-184,0,-292]; [-184,0,-202]; [-208,0,-306]; [-300,0,-190] |
+| Woodland | `shrub_02.glb` | 16 | [-306,0,-278]; [-292,0,-220]; [-258,0,-305]; [-222,0,-286]; [-194,0,-250]; [-224,0,-205]; [-304,0,-300]; [-286,0,-184]; [-184,0,-292]; [-184,0,-202]; [-208,0,-306]; [-300,0,-190]; [-238,0,-182]; [-206,0,-182]; [-258,0,-194]; [-182,0,-230] |
 | Woodland | `tree_stump_01.glb` | 4 | [-310,0.28,-294]; [-234,0.28,-294]; [-310,0.28,-212]; [-234,0.28,-212] |
 | Woodland | `tree_stump_02.glb` | 4 | [-272,0.28,-294]; [-196,0.28,-294]; [-272,0.28,-212]; [-196,0.28,-212] |
 | Woodland | `dead_tree_trunk.glb` | 5 | [-296,0,-260]; [-206,0,-230]; [-300,0,-198]; [-190,0,-282]; [-258,0,-248] |
@@ -38,14 +38,14 @@ The Android asset-generation pipeline imports six additional models from the pin
 | Village | `plastic_crate_02.glb` | 1 | [-248,0,245] |
 | Estate / school | `wooden_ladder.glb` | 1 | [7,0,-372] |
 
-The generated CI manifest therefore contains **21 source models and 58 runtime roots** at the current placement revision. The four industrial workshop props now receive a dedicated transform/apron/road-clearance/spacing audit; the additional crate and ladder placements still receive generic finite-transform and streaming-zone validation.
+The generated CI manifest therefore contains **21 source models and 62 runtime roots** at the current placement revision. The four industrial workshop props now receive a dedicated transform/apron/road-clearance/spacing audit; the additional crate and ladder placements still receive generic finite-transform and streaming-zone validation.
 
 ## Automated placement audits
 
 | Script | Scope | Verified checks |
 |---|---|---|
 | `scripts/check-polyhaven-imports.py` | All 21 imported models | Provenance, pinned revision, GLB header, finite transforms, positive scale, instance transforms and streaming-zone radius |
-| `scripts/check-woodland-model-placements.py` | 34 woodland roots | Clearing bounds, streaming radius, service track, utility hut, pump house, power-line corridor and duplicate coordinates |
+| `scripts/check-woodland-model-placements.py` | 38 woodland roots | Clearing bounds, streaming radius, service track, utility hut, pump house, power-line corridor and duplicate coordinates |
 | `scripts/check-industrial-model-placements.py` | 4 tire roots | Yard bounds, service road, workshop footprints, storage tanks and fence buffers |
 | `scripts/check-industrial-workshop-placements.py` | 4 CI-generated workshop props | Exact reviewed apron transforms, zone radius, service-road buffer and mutual spacing |
 | `scripts/check-village-model-placements.py` | 8 garden props | Garden plot, house, fence, main lane, cross-lane and chair/crate spacing |
@@ -59,3 +59,11 @@ All seven checks run in both Asset Validation and Android APK Build before packa
 - These are audited transforms, not a substitute for rendered scene review on the target device.
 - The living birch/poplar canopy is still procedural; these 34 woodland roots add understory, stumps and deadwood but do not close the main tree-canopy gap.
 - No new model binaries were added in these placement passes; repeated roots share the decoded GLB geometry/materials.
+
+
+## Woodland outer-clearing placement revision (2026-12-28)
+
+- Expanded the existing CC0 `shrub_02.glb` instance cluster from 12 to 16 placements; no new model binary or source dependency was introduced.
+- Four additions occupy the southern/eastern outer clearing at `[-238,0,-182]`, `[-206,0,-182]`, `[-258,0,-194]` and `[-182,0,-230]`. Their transforms retain the imported model's normalized scale, with varied yaw and minor scale variation.
+- The placement audit now requires these exact reviewed positions and a minimum 12 m separation between shrub bases, in addition to the existing zone, clearing, service-track, utility-hut, pump-house and power-line checks.
+- This is a transform-only placement change. The new points still need rendered scene inspection on device; the audit does not prove canopy silhouette, ground contact or visual composition.

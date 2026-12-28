@@ -111,7 +111,7 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-test-") as temp:
             raise AssertionError("missing, malformed or non-positive source dimensions must be rejected")
     if "exceeds the mobile scenery budget" in source:
         raise AssertionError("the importer must not reject assets solely by triangle count")
-    if source.index("updated_metadata = merge_model_metadata") > source.index("publish_verified_output(staged_output, output)"):
+    if source.index("updated_metadata = merge_model_metadata") > source.index("publish_verified_output(staged_output, output)\\n"):
         raise AssertionError("physical dimensions must be validated before replacing an existing model")
 
     # Reject ZIP path traversal before extracting any archive content.

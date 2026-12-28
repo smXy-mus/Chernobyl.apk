@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import struct
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -55,6 +56,52 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-optimized-lod-") as temp:
     assert report["ktx2TextureCount"] == 1
     assert report["meshoptBufferViewCount"] == 1
     assert report["admission"] == "OPTIMIZED_REVIEW_ONLY_NOT_IMPORTED"
+    assert report["status"] == "OPTIMIZED"
+
+    def timed_out_runner(command, **kwargs):
+        Path(command[3]).write_bytes(b"partial output")
+        raise subprocess.TimeoutExpired(command, kwargs["timeout"], stderr=b"KTX encoder still running")
+
+    timed_out_output = root / "timed-out.glb"
+    timed_out = MODULE.optimize_lod(
+        "tree_small_02", "lod1", source, timed_out_output,
+        runner=timed_out_runner, timeout=7
+    )
+    assert timed_out["status"] == "OPTIMIZATION_TIMEOUT_REVIEW_REQUIRED"
+    assert timed_out["admission"] == "NOT_ADMITTED"
+    assert timed_out["timeoutSeconds"] == 7
+    assert "KTX encoder still running" in timed_out["error"]
+    assert not timed_out_output.exists(), "partial optimizer output must be removed"
+
+    # One slow variant must not prevent the remaining seven review variants
+    # from being generated and included in the summary.
+    input_root = root / "all-inputs"
+    output_root = root / "all-outputs"
+    for asset_id in MODULE.CANDIDATES:
+        for level in MODULE.LEVELS:
+            folder = input_root / asset_id
+            folder.mkdir(parents=True, exist_ok=True)
+            write_glb(folder / f"{asset_id}_{level}.glb", model_doc(False))
+    calls = []
+
+    def one_timeout_then_success(command, **kwargs):
+        calls.append(command[2])
+        if len(calls) == 1:
+            Path(command[3]).write_bytes(b"partial output")
+            raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+        write_glb(command[3], model_doc(True))
+        return type("Result", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    summary = MODULE.build_all(
+        input_root, output_root, runner=one_timeout_then_success, timeout=9
+    )
+    assert len(summary["variants"]) == 8
+    assert len(calls) == 8, "pipeline stopped after a timed-out variant"
+    assert len(summary["incompleteVariants"]) == 1
+    assert summary["incompleteVariants"][0]["status"] == "OPTIMIZATION_TIMEOUT_REVIEW_REQUIRED"
+    assert sum(item["status"] == "OPTIMIZED" for item in summary["variants"]) == 7
+    saved_summary = json.loads((output_root / "optimized-review-summary.json").read_text())
+    assert len(saved_summary["variants"]) == 8
 
     def missing_ktx(command, **kwargs):
         write_glb(command[3], model_doc(False))

@@ -290,12 +290,14 @@ def main():
                 scale = spec["size"] / physical_max
                 authors = info.get("authors") or {}
                 author = ", ".join(sorted(authors.keys())) if authors else "Poly Haven contributors"
-                publish_verified_output(staged_output, output)
-                local[relative] = merge_model_metadata(
+                updated_metadata = merge_model_metadata(
                     local.get(relative), spec, scale, author, actual_files_hash,
                     actual_md5, "/".join(selected[0]), record["url"], triangle_count=polycount,
                     source_dimensions_cm=dimension_values,
                 )
+                # Validate and calculate every metadata field before replacing a prior model.
+                publish_verified_output(staged_output, output)
+                local[relative] = updated_metadata
                 added += 1
                 added_ids.add(asset_id)
                 print(f"ADDED {relative}: {output.stat().st_size} bytes; author={author}; scale={scale:.6f}; source MD5 verified")

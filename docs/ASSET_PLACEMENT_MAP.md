@@ -19,7 +19,7 @@ The committed manifest currently contains **15 Poly Haven source models and 52 r
 | Village | `plastic_monobloc_chair_01.glb` | 4 | [-263,0,253]; [-227,0,253]; [-299,0,205]; [-191,0,301] |
 | Village | `plastic_crate_01.glb` | 4 | [-273,0,246]; [-237,0,246]; [-309,0,198]; [-201,0,294] |
 | Central district | `modular_street_seating.glb` | 1 | [15,0,-95] |
-| Central district | `metal_trash_can.glb` | 1 | [20,0,-95] |
+| Central district | `metal_trash_can.glb` | 1 | [16.5,0,-95] |
 | Estate / school | `SchoolChair_01.glb` | 1 | [-0.85,0,-371.2] |
 | Estate / school | `SchoolDesk_01.glb` | 1 | [0,0,-370] |
 | Estate / school | `WoodenChair_01.glb` | 1 | [0.85,0,-371.2] |
@@ -68,3 +68,5 @@ All seven checks run in both Asset Validation and Android APK Build before packa
 - The generated app manifest now carries those physical-bound fields. CI runs `scripts/check-model-transform-metadata.py` after all 21 source models have been imported; it verifies the source-to-world calculation and each base/instance transform.
 - Corrected the school furniture layout: the two chairs now sit 1.47 m from the shared desk rather than 4 m and 3 m away. The school audit explicitly rejects chair-to-desk distances outside 1.0–1.8 m and chair separation below 1.5 m.
 - This improves measurable physical scale and one obvious placement defect. It does not claim collision-free geometry or replace rendered scene inspection; oriented mesh bounds and contact with floors/furniture remain a separate visual/runtime review.
+
+- The central trash can now sits 1.5 m from the modular street seating. Its audit checks useful adjacency (1.2–2.5 m), replacing the previous incorrect minimum 4 m separation.

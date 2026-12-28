@@ -82,8 +82,8 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-test-") as temp:
     ]
     merged = MODULE.merge_model_metadata(
         {"instances": reviewed_instances, "rotation": [0, .4, 0], "customReview": "keep"},
-        {"id": "shrub_02", "zone": "zone-woodland", "target": "woodland-shrubs", "position": [-235, 0, -240]},
-        .022468, "Rico Cilliers", "a" * 40, "b" * 32,
+        {"id": "shrub_02", "zone": "zone-woodland", "target": "woodland-shrubs", "position": [-235, 0, -240], "size": 0.226},
+        .048603, "Rico Cilliers", "a" * 40, "b" * 32,
         "source/model.glb", "https://cdn.polyhaven.com/model.glb",
         triangle_count=5_000_000,
         source_dimensions_cm=[292.1435, 429.2874, 464.9934],
@@ -98,13 +98,13 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-polyhaven-test-") as temp:
         raise AssertionError("high-poly source must be retained and explicitly marked for later optimization")
     if merged.get("sourceDimensionsCm") != [292.144, 429.287, 464.993]:
         raise AssertionError("source physical dimensions must be preserved in centimeters")
-    if merged.get("scaledDimensionsMeters") != [0.142, 0.208672, 0.226]:
+    if merged.get("scaledDimensionsMeters") != [0.141991, 0.208647, 0.226001]:
         raise AssertionError("scaled physical bounds must be calculated in meters")
     if merged.get("intendedMaxDimensionMeters") != 0.226:
         raise AssertionError("intended maximum model dimension must be recorded")
     for invalid in (None, [1, 2], [1, 0, 3], [1, float("nan"), 3]):
         try:
-            MODULE.merge_model_metadata({}, {"id": "bad-model", "zone": "zone-woodland", "target": "test", "position": [0, 0, 0]}, .1, "test", "a" * 40, "b" * 32, "model.glb", "https://example.invalid/model.glb", source_dimensions_cm=invalid)
+            MODULE.merge_model_metadata({}, {"id": "bad-model", "zone": "zone-woodland", "target": "test", "position": [0, 0, 0], "size": 0.2}, .1, "test", "a" * 40, "b" * 32, "model.glb", "https://example.invalid/model.glb", source_dimensions_cm=invalid)
         except (ValueError, TypeError):
             pass
         else:

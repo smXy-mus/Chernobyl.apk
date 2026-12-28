@@ -78,13 +78,16 @@ export class World {
       const shell=addBox(group,name+"-shell",[w,h,d],[0,h/2,0],mat);
       if(name==="jupiter-factory-distant-block")shell.name="jupiter-factory-distant-block-shell";
       addBox(group,name+"-roof",[w+.35,.28,d+.35],[0,h+.14,0],roofMat);
-      const winGeo=new THREE.BoxGeometry(Math.max(.58,w/Math.max(4,Math.round(w/3.2))*.42),1.02,.075);
+      // Ground-floor windows are placed at human eye/chest height, not near the pavement.
+      // Keep the same vertical rhythm on every storey while giving the glazing a readable opening.
+      const apartmentWindowHeight=1.45;
+      const winGeo=new THREE.BoxGeometry(Math.max(.85,w/Math.max(4,Math.round(w/3.2))*.48),apartmentWindowHeight,.075);
       const windows=new THREE.InstancedMesh(winGeo,windowMat,Math.max(1,Math.floor(w/3.1))*floors*2);
       const dummy=new THREE.Object3D();let wi=0;
       const cols=Math.max(2,Math.floor(w/3.1));
       const glassDark=new THREE.Color(0x18211f),glassDusty=new THREE.Color(0x424a45),glassCold=new THREE.Color(0x2a3332);
       for(let floor=0;floor<floors;floor++)for(let col=0;col<cols;col++){
-        const wx=-w/2+(col+.5)*w/cols,wy=1.15+floor*2.72;
+        const wx=-w/2+(col+.5)*w/cols,wy=1.65+floor*2.72;
         dummy.position.set(wx,wy,d/2+.045);dummy.updateMatrix();windows.setMatrixAt(wi,dummy.matrix);
         const tone=(floor*17+col*13+Math.round(x*3))%19;
         windows.setColorAt(wi++,tone===0?glassDark:(tone<4?glassDusty:glassCold));
@@ -93,9 +96,9 @@ export class World {
       }
       windows.count=wi;windows.instanceMatrix.needsUpdate=true;if(windows.instanceColor)windows.instanceColor.needsUpdate=true;windows.name=name+"-window-bands";group.add(windows);
       // Narrow end-wall windows keep the slab silhouette readable without hundreds of draw calls.
-      const endWindows=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,1.02,.72),windowMat,floors*4);let ei=0;
+      const endWindows=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,1.45,.95),windowMat,floors*4);let ei=0;
       for(let floor=0;floor<floors;floor++)for(let side=0;side<2;side++)for(let row=0;row<2;row++){
-        dummy.position.set((side?1:-1)*(w/2+.045),1.15+floor*2.72,-d/2+.9+row*(d-1.8));dummy.updateMatrix();endWindows.setMatrixAt(ei,dummy.matrix);
+        dummy.position.set((side?1:-1)*(w/2+.045),1.65+floor*2.72,-d/2+.9+row*(d-1.8));dummy.updateMatrix();endWindows.setMatrixAt(ei,dummy.matrix);
         endWindows.setColorAt(ei++,((floor*5+side*3+row)%7===0)?glassDark:glassCold);
       }
       endWindows.count=ei;endWindows.instanceMatrix.needsUpdate=true;if(endWindows.instanceColor)endWindows.instanceColor.needsUpdate=true;group.add(endWindows);
@@ -139,10 +142,11 @@ export class World {
       const body=addBox(group,name+"-body",[w,h,d],[0,h/2,0],mat);
       if(name==="pripyat-hospital-126")body.name="pripyat-hospital-126-body";
       addBox(group,name+"-flat-roof",[w+.45,.32,d+.45],[0,h+.16,0],roofMat);
-      const cols=Math.max(3,Math.floor(w/2.5)),winGeo=new THREE.BoxGeometry(.95,Math.min(2.15,h*.48),.08);
+      const cols=Math.max(3,Math.floor(w/2.5)),windowHeight=Math.min(1.45,h*.34),winGeo=new THREE.BoxGeometry(1.2,windowHeight,.08);
       const wins=new THREE.InstancedMesh(winGeo,darkGlass,cols*2);const dummy=new THREE.Object3D();let n=0;
       for(let c=0;c<cols;c++)for(let floor=0;floor<2;floor++){
-        dummy.position.set(-w/2+(c+.5)*w/cols,Math.min(h-1.1,1.2+floor*2.25),d/2+.055);dummy.updateMatrix();wins.setMatrixAt(n++,dummy.matrix);
+        const windowY=Math.min(h-windowHeight/2-.12,1.65+floor*2.25);
+        dummy.position.set(-w/2+(c+.5)*w/cols,windowY,d/2+.055);dummy.updateMatrix();wins.setMatrixAt(n++,dummy.matrix);
       }
       wins.count=n;wins.instanceMatrix.needsUpdate=true;group.add(wins);
       if(style==="civic"){
@@ -181,8 +185,8 @@ export class World {
     dash.instanceMatrix.needsUpdate=true;dash.name="worn-road-markings";this.scene.add(dash);
 
     // Dense but legible Soviet residential fabric around the civic centre.
-    apartment("microdistrict-1-block-a",-22,-12,34,10,5,facadeB,{balconies:true});
-    apartment("microdistrict-1-block-b",23,-12,34,10,5,facadeA,{balconies:true});
+    apartment("microdistrict-1-block-a",-30,-12,34,10,9,facadeB,{balconies:true});
+    apartment("microdistrict-1-block-b",30,-12,34,10,9,facadeA,{balconies:true});
     apartment("microdistrict-2-nine-storey-west",-27,-58,42,12,9,facadeC,{balconies:true});
     apartment("microdistrict-2-nine-storey-east",28,-61,42,12,9,facadeB,{balconies:true});
     apartment("microdistrict-3-nine-storey-north",-25,-104,38,12,9,facadeA,{balconies:true});
@@ -192,7 +196,7 @@ export class World {
     apartment("residential-slab-east",95,-31,30,10,5,facadeA,{balconies:true});
 
     // Central square landmarks: Hotel Polissya, Energetik Palace and Prometheus cinema.
-    const hotel=apartment("hotel-polissya",55,-24,22,12,6,facadeB,{balconies:false});
+    const hotel=apartment("hotel-polissya",63,-24,22,12,6,facadeB,{balconies:false});
     hotel.userData.landmark="Hotel Polissya";
     addBox(hotel,"hotel-central-facade",[5,8,.22],[0,8.5,6.12],facadeC);
     addBox(hotel,"hotel-roof-penthouse",[6.2,1.45,4.2],[0,14.45,0],facadeC);
@@ -221,7 +225,7 @@ export class World {
     monumentFlame.position.set(0,2.55,7.8);monumentFlame.rotation.x=.3;cinema.add(monumentFlame);
     const musicSchool=lowBuilding("pripyat-music-school",42,-48,14,10,4.2,facadeB,"plain");
     musicSchool.userData.landmark="Pripyat Music School";
-    const cityAdministration=lowBuilding("pripyat-city-administration",55,-7,18,12,5.2,facadeC,"civic");
+    const cityAdministration=lowBuilding("pripyat-city-administration",63,-7,18,12,5.2,facadeC,"civic");
     cityAdministration.userData.landmark="City Administration";
     const shoppingCentre=lowBuilding("pripyat-shopping-centre",-25,-30,18,13,4.8,facadeB,"plain");
     shoppingCentre.userData.landmark="Pripyat Shopping Centre";
@@ -435,7 +439,7 @@ export class World {
     this.scene.fog=new THREE.FogExp2(0x697267,0.0135);
     // Clear metadata for level select, map/debug overlays and future quest scripting.
     this.landmarks=[
-      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[31,0,-24]},
+      {id:"hotel-polissya",name:"Гостиница «Полесье»",position:[63,0,-24]},
       {id:"energetik",name:"Дворец культуры «Энергетик»",position:[26,0,-30]},
       {id:"prometheus",name:"Кинотеатр «Прометей»",position:[59,0,-43]},
       {id:"fairground",name:"Парк аттракционов",position:[21,0,-48]},

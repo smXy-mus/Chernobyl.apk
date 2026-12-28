@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { writeFile } from "node:fs/promises";
 
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
 const base = "http://127.0.0.1:8765";
@@ -57,6 +58,21 @@ try {
     if (!engineResult.startsWith("PASS:") || engineErrors.length) {
       failures++;
       console.error("engine browser errors:", engineErrors);
+    } else {
+      const captures = await enginePage.evaluate(() => window.__captureOpeningArea?.() || null);
+      if (!captures?.playerView || !captures?.overview) {
+        failures++;
+        console.error("Opening-area WebGL review screenshots were not produced");
+      } else {
+        for (const [name,dataUrl] of [
+          ["chernobyl-opening-player.png",captures.playerView],
+          ["chernobyl-opening-overview.png",captures.overview]
+        ]) {
+          const base64 = dataUrl.replace(/^data:image\/png;base64,/,"");
+          await writeFile("/tmp/" + name, Buffer.from(base64,"base64"));
+          console.log("visual-review-artifact: /tmp/" + name);
+        }
+      }
     }
   }
   await enginePage.close();

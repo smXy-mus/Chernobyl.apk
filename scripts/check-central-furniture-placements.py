@@ -14,7 +14,7 @@ if not zone or zone.get("center") != [0, 0, 0]:
 
 EXPECTED = {
     "models/polyhaven/modular_street_seating.glb": [15.0, 0.0, -95.0],
-    "models/polyhaven/metal_trash_can.glb": [20.0, 0.0, -95.0],
+    "models/polyhaven/metal_trash_can.glb": [16.5, 0.0, -95.0],
 }
 placements = {}
 for path, expected in EXPECTED.items():
@@ -95,6 +95,7 @@ for path, (x, z) in placements.items():
 
 seat = placements["models/polyhaven/modular_street_seating.glb"]
 bin_pos = placements["models/polyhaven/metal_trash_can.glb"]
-if math.hypot(seat[0] - bin_pos[0], seat[1] - bin_pos[1]) < 4:
-    raise SystemExit("Central furniture audit failed: seating and trash can overlap")
-print("Central furniture placement audit: PASS — both sourced props clear civic buildings, playground, stadium, parked van, lamps and existing benches.")
+seat_bin_distance = math.hypot(seat[0] - bin_pos[0], seat[1] - bin_pos[1])
+if not 1.2 <= seat_bin_distance <= 2.5:
+    raise SystemExit(f"Central furniture audit failed: trash can is not conveniently adjacent to seating ({seat_bin_distance:.2f} m)")
+print("Central furniture placement audit: PASS — sourced props clear civic buildings, playground, stadium, parked van, lamps and existing benches; trash can is adjacent to seating.")

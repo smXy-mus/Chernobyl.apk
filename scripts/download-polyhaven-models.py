@@ -8,6 +8,7 @@ assets are part of this pipeline.
 """
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -55,9 +56,9 @@ PINNED_FILES_HASH = {
 }
 
 ASSETS = [
-    {"id": "SchoolChair_01", "zone": "zone-estate", "position": [-4, 0, -370], "target": "school-classroom-furniture", "size": 0.85},
+    {"id": "SchoolChair_01", "zone": "zone-estate", "position": [-0.85, 0, -371.2], "target": "school-classroom-furniture", "size": 0.85},
     {"id": "SchoolDesk_01", "zone": "zone-estate", "position": [0, 0, -370], "target": "school-classroom-furniture", "size": 1.2},
-    {"id": "WoodenChair_01", "zone": "zone-estate", "position": [3, 0, -370], "target": "school-classroom-furniture", "size": 0.9},
+    {"id": "WoodenChair_01", "zone": "zone-estate", "position": [0.85, 0, -371.2], "target": "school-classroom-furniture", "size": 0.9},
     {"id": "plastic_monobloc_chair_01", "zone": "zone-village", "position": [-252, 0, 238], "target": "village-yard-furniture", "size": 0.9},
     {"id": "shrub_02", "zone": "zone-woodland", "position": [-235, 0, -240], "target": "woodland-shrubs", "size": 1.2},
     {"id": "tree_stump_01", "zone": "zone-woodland", "position": [-264, 0, -235], "target": "woodland-stumps", "size": 1.6},
@@ -66,7 +67,7 @@ ASSETS = [
     {"id": "dry_branches_medium_01", "zone": "zone-woodland", "position": [-240, 0, -257], "target": "woodland-dry-branches", "size": 1.3},
     {"id": "dead_quiver_branch_01", "zone": "zone-woodland", "position": [-270, 0, -246], "target": "woodland-dead-branch", "size": 0.65},
     {"id": "old_tyre", "zone": "zone-industrial", "position": [270, 0, -252], "target": "industrial-yard-debris", "size": 0.85},
-    {"id": "metal_trash_can", "zone": "zone-start", "position": [20, 0, -95], "target": "pripyat-park-furniture", "size": 0.9},
+    {"id": "metal_trash_can", "zone": "zone-start", "position": [16.5, 0, -95], "target": "pripyat-park-furniture", "size": 0.9},
     {"id": "modular_street_seating", "zone": "zone-start", "position": [15, 0, -95], "target": "pripyat-park-furniture", "size": 1.8},
     {"id": "mounted_fluorescent_lights", "zone": "zone-estate", "position": [0, 2.8, -372], "target": "school-corridor-lighting", "size": 1.2},
     {"id": "plastic_crate_01", "zone": "zone-village", "position": [-246, 0, 242], "target": "village-yard-storage", "size": 0.6},
@@ -140,7 +141,7 @@ def publish_verified_output(staged_output, output):
     staged_output.unlink()
 
 
-def merge_model_metadata(existing, spec, scale, author, source_revision, source_md5, variant_path, source_url, triangle_count=0):
+def merge_model_metadata(existing, spec, scale, author, source_revision, source_md5, variant_path, source_url, triangle_count=0, source_dimensions_cm=None):
     """Refresh verified source fields without discarding reviewed runtime transforms."""
     metadata = dict(existing) if isinstance(existing, dict) else {}
     metadata.update({
@@ -158,6 +159,17 @@ def merge_model_metadata(existing, spec, scale, author, source_revision, source_
         "sourceFileURL": source_url,
         "triangleCount": int(triangle_count),
         "optimizationRequired": int(triangle_count) > 120_000,
+    })
+    if not isinstance(source_dimensions_cm, (list, tuple)) or len(source_dimensions_cm) != 3:
+        raise ValueError("Poly Haven API did not provide three source dimensions for " + spec["id"])
+    dimensions = [float(value) for value in source_dimensions_cm]
+    if not all(math.isfinite(value) and value > 0 for value in dimensions):
+        raise ValueError("Source dimensions must be finite positive centimeters for " + spec["id"])
+    scaled_dimensions = [round(value * float(scale) / 100.0, 6) for value in dimensions]
+    metadata.update({
+        "sourceDimensionsCm": [round(value, 3) for value in dimensions],
+        "scaledDimensionsMeters": scaled_dimensions,
+        "intendedMaxDimensionMeters": round(float(spec["size"]), 4),
     })
     return metadata
 
@@ -269,16 +281,23 @@ def main():
                 if not staged_output.is_file() or staged_output.stat().st_size < 128:
                     raise RuntimeError(f"{asset_id}: staged output GLB is missing or unexpectedly small")
                 dimensions = info.get("dimensions") or []
-                maximum = max((float(v) for v in dimensions if float(v) > 0), default=0.0)
-                physical_max = maximum / 100.0 if maximum > 0 else 0.0
-                scale = spec["size"] / physical_max if physical_max > 0 else 1.0
+                if not isinstance(dimensions, list) or len(dimensions) != 3:
+                    raise RuntimeError(f"{asset_id}: Poly Haven API dimensions are missing or malformed")
+                dimension_values = [float(value) for value in dimensions]
+                if not all(math.isfinite(value) and value > 0 for value in dimension_values):
+                    raise RuntimeError(f"{asset_id}: Poly Haven API dimensions must be finite positive centimeters")
+                physical_max = max(dimension_values) / 100.0
+                scale = spec["size"] / physical_max
                 authors = info.get("authors") or {}
                 author = ", ".join(sorted(authors.keys())) if authors else "Poly Haven contributors"
-                publish_verified_output(staged_output, output)
-                local[relative] = merge_model_metadata(
+                updated_metadata = merge_model_metadata(
                     local.get(relative), spec, scale, author, actual_files_hash,
-                    actual_md5, "/".join(selected[0]), record["url"], triangle_count=polycount
+                    actual_md5, "/".join(selected[0]), record["url"], triangle_count=polycount,
+                    source_dimensions_cm=dimension_values,
                 )
+                # Validate and calculate every metadata field before replacing a prior model.
+                publish_verified_output(staged_output, output)
+                local[relative] = updated_metadata
                 added += 1
                 added_ids.add(asset_id)
                 print(f"ADDED {relative}: {output.stat().st_size} bytes; author={author}; scale={scale:.6f}; source MD5 verified")

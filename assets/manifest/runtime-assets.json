@@ -1,5 +1,5 @@
 {
-  "version": 57,
+  "version": 59,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -2372,9 +2372,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        4,
+        -39.4,
         0,
-        -11
+        -6.83
       ]
     },
     "models/environment/utility-pole.gltf": {
@@ -2424,9 +2424,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -5,
+        -30,
         0,
-        -12
+        -6.9
       ]
     },
     "audio/ambience/wind-gust-loop.ogg": {
@@ -2465,9 +2465,9 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        -15,
+        -33.3,
         0,
-        -12
+        -6.88
       ]
     },
     "models/environment/concrete-planter.gltf": {
@@ -3008,9 +3008,9 @@
       "zone": "zone-estate",
       "target": "school-classroom-furniture",
       "position": [
-        -4,
+        -0.85,
         0,
-        -370
+        -371.2
       ],
       "scale": [
         0.08449,
@@ -3044,9 +3044,9 @@
       "zone": "zone-estate",
       "target": "school-classroom-furniture",
       "position": [
-        3,
+        0.85,
         0,
-        -370
+        -371.2
       ],
       "scale": [
         0.039586,
@@ -3638,7 +3638,7 @@
       "zone": "zone-start",
       "target": "pripyat-park-furniture",
       "position": [
-        20,
+        16.5,
         0,
         -95
       ],
@@ -3783,7 +3783,7 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        55,
+        63,
         0,
         -17.85
       ]
@@ -3861,7 +3861,7 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        55,
+        63,
         12.2,
         -21.82
       ]
@@ -3874,7 +3874,7 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        55,
+        63,
         0,
         -18.9
       ]
@@ -3988,7 +3988,7 @@
       "zone": "zone-start",
       "target": "pripyat-city-administration",
       "position": [
-        55,
+        63,
         0,
         -1
       ],
@@ -4406,7 +4406,7 @@
       "author": "CHERNOBYL_FP project",
       "source": "Original project-authored low-poly environment asset",
       "position": [
-        55,
+        63,
         0,
         -17.85
       ]

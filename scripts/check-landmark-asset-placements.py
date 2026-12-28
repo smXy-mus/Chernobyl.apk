@@ -170,7 +170,7 @@ require_roof_part("residential-nine-storey-corner-balcony-pack", "roof-parapet",
 # The archival Hotel Polissya roof sign reads ГОТЕЛЬ ПОЛІССЯ. Keep the
 # complete Cyrillic wording legible between the four structural uprights.
 hotel_sign_id = "hotel-polissya-rooftop-sign-frame"
-require_position(hotel_sign_id, (55.0, 12.2, -21.82), tolerance=0.01)
+require_position(hotel_sign_id, (63.0, 12.2, -21.82), tolerance=0.01)
 require_zone(hotel_sign_id, "zone-start")
 hotel_sign = ASSETS[hotel_sign_id]
 require(hotel_sign.get("target") == "hotel-roof-sign-panel",

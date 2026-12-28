@@ -15,9 +15,9 @@ if not zone or zone.get("center") != [0, 0, -365]:
 # The furniture cluster and maintenance ladder occupy the reviewed school
 # interior/corridor footprint; the fluorescent fixture is intentionally raised.
 EXPECTED = {
-    "models/polyhaven/SchoolChair_01.glb": (-4, 0, -370),
+    "models/polyhaven/SchoolChair_01.glb": (-0.85, 0, -371.2),
     "models/polyhaven/SchoolDesk_01.glb": (0, 0, -370),
-    "models/polyhaven/WoodenChair_01.glb": (3, 0, -370),
+    "models/polyhaven/WoodenChair_01.glb": (0.85, 0, -371.2),
     "models/polyhaven/mounted_fluorescent_lights.glb": (0, 2.8, -372),
     "models/polyhaven/wooden_ladder.glb": (7, 0, -372),
 }
@@ -50,4 +50,14 @@ for path, expected in EXPECTED.items():
     if model != "mounted_fluorescent_lights" and abs(y) > 0.05:
         raise SystemExit(f"School placement audit failed: floor prop {model} is not grounded")
 
-print("School model placement audit: PASS — three sourced classroom furniture models, ceiling lighting and the CI-generated maintenance ladder have reviewed transforms, valid scales and remain inside zone-estate.")
+# The two chairs belong to the same desk cluster; reject the former 7 m spread.
+chair_a = tuple(map(float, local["models/polyhaven/SchoolChair_01.glb"]["position"]))
+desk = tuple(map(float, local["models/polyhaven/SchoolDesk_01.glb"]["position"]))
+chair_b = tuple(map(float, local["models/polyhaven/WoodenChair_01.glb"]["position"]))
+for label, chair in (("SchoolChair_01", chair_a), ("WoodenChair_01", chair_b)):
+    distance = math.hypot(chair[0] - desk[0], chair[2] - desk[2])
+    if not 1.0 <= distance <= 1.8:
+        raise SystemExit(f"School placement audit failed: {label} is not arranged as desk seating (distance {distance:.2f} m)")
+if math.hypot(chair_a[0] - chair_b[0], chair_a[2] - chair_b[2]) < 1.5:
+    raise SystemExit("School placement audit failed: the two chairs overlap or are implausibly close")
+print("School model placement audit: PASS — compact shared desk cluster, ceiling lighting, grounded floor props and zone bounds checked.")

@@ -63,6 +63,17 @@ require("new THREE.Vector3(0,0,4)" in player_source, "opening spawn moved withou
 require("settings.cameraHeight||1.7" in player_source, "human-height scale anchor changed")
 require('road("lenin-avenue",12,184,0,-49)' in WORLD, "Lenin Avenue width no longer matches approved scale")
 
+# Facade glazing must read at human scale: first-storey centre near 1.65 m,
+# with a 1.45 m opening rather than a short strip close to the player's feet.
+require("const apartmentWindowHeight=1.45" in WORLD,
+        "apartment window height must be 1.45 m")
+require("wy=1.65+floor*2.72" in WORLD,
+        "apartment ground-floor window centre must be 1.65 m")
+require("new THREE.BoxGeometry(1.2,windowHeight,.08)" in WORLD,
+        "low-building windows must be widened to 1.2 m")
+require("1.65+floor*2.25" in WORLD,
+        "low-building first-storey window centre must be 1.65 m")
+
 west = apartment("microdistrict-1-block-a")
 east = apartment("microdistrict-1-block-b")
 for label, block, expected_x in (("west", west, -30.0), ("east", east, 30.0)):

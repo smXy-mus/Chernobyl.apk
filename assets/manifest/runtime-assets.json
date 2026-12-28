@@ -1,5 +1,5 @@
 {
-  "version": 58,
+  "version": 59,
   "assets": [
     {
       "id": "surface-asphalt001-color",
@@ -2374,7 +2374,7 @@
       "position": [
         -39.4,
         0,
-        -6.78
+        -6.83
       ]
     },
     "models/environment/utility-pole.gltf": {

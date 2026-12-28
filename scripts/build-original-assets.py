@@ -322,11 +322,11 @@ ASSETS = {
         "parts": [
             part("upper-header", "oxidized-steel", [0, .90, 0], [1.6, .14, .18]),
             part("lower-header", "oxidized-steel", [0, .18, 0], [1.6, .12, .18]),
-            *[part(f"radiator-fin-{i}", "faded-cream", [-.66 + i*.22, .54, 0], [.15, .76, .30]) for i in range(7)],
+            *[part(f"radiator-fin-{i}", "faded-cream", [-.66 + i*.22, .54, 0], [.15, .76, .24]) for i in range(7)],
             part("pipe-left", "oxidized-steel", [-.82, .45, 0], [.10, .66, .10]),
             part("pipe-right", "oxidized-steel", [.82, .45, 0], [.10, .66, .10]),
-            part("wall-mount-bracket-left", "oxidized-steel", [-.58, .46, -.16], [.14, .16, .12]),
-            part("wall-mount-bracket-right", "oxidized-steel", [.58, .46, -.16], [.14, .16, .12]),
+            part("wall-mount-bracket-left", "oxidized-steel", [-.58, .46, -.12], [.14, .16, .10]),
+            part("wall-mount-bracket-right", "oxidized-steel", [.58, .46, -.12], [.14, .16, .10]),
         ],
     },
     "utility-pole": {
@@ -1659,7 +1659,7 @@ PLACEMENTS = {
 "wooden-pallet": {"position": [255.0, 0.0, -264.0]},
 "park-trash-bin": {"position": [15.0, 0.0, -9.0]},
 "school-desk": {"position": [8.0, 0.0, -362.0]},
-"apartment-radiator": {"position": [-39.4, 0.0, -6.78]},
+"apartment-radiator": {"position": [-39.4, 0.0, -6.83]},
 "utility-pole": {"position": [-270.0, 0.0, -230.0]},
 "broken-fence-panel": {"position": [240.0, 0.0, -268.0]},
 "stair-handrail": {"position": [15.0, 0.0, -360.0]},

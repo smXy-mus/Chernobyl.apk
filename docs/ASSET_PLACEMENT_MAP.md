@@ -9,7 +9,7 @@ The first residential pair is now a nine-storey blockout (34 × 10 m footprints,
 
 Hotel Polissya and the city-administration frontage move to x=63 m so the eastern residential slab has a clear footprint margin. Their GLTF facade pieces, hotel sign, canopy, entrance, and discovery marker use the same revised anchor.
 
-The apartment doorway, mailbox bank, and radiator are now mounted to the +Z frontage of the west residential slab (front wall z=-7 m), rather than sitting in open space or inside the solid building shell. The radiator gains two rear wall-mount brackets and remains approximately 1.74 m wide × 0.85 m high, with a shallow depth suitable for wall mounting. Their horizontal clearances are verified so the facade reads as an entrance assembly rather than a pile of props.
+The apartment doorway, mailbox bank, and radiator are now mounted to the +Z frontage of the west residential slab (front wall z=-7 m), rather than sitting in open space or inside the solid building shell. The radiator gains two rear wall-mount brackets and remains approximately 1.74 m wide × 0.85 m high × 0.29 m deep, with its back face mounted flush to the wall. Their horizontal clearances are verified so the facade reads as an entrance assembly rather than a pile of props.
 
 These checks validate metre-based transforms and blockout dimensions. They do not claim collision-free meshes or substitute for a rendered in-game screenshot review on the target phone.
 

@@ -3008,9 +3008,9 @@
       "zone": "zone-estate",
       "target": "school-classroom-furniture",
       "position": [
-        -4,
+        -0.85,
         0,
-        -370
+        -371.2
       ],
       "scale": [
         0.08449,
@@ -3044,9 +3044,9 @@
       "zone": "zone-estate",
       "target": "school-classroom-furniture",
       "position": [
-        3,
+        0.85,
         0,
-        -370
+        -371.2
       ],
       "scale": [
         0.039586,

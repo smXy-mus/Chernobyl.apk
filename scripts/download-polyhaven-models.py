@@ -56,9 +56,9 @@ PINNED_FILES_HASH = {
 }
 
 ASSETS = [
-    {"id": "SchoolChair_01", "zone": "zone-estate", "position": [-4, 0, -370], "target": "school-classroom-furniture", "size": 0.85},
+    {"id": "SchoolChair_01", "zone": "zone-estate", "position": [-0.85, 0, -371.2], "target": "school-classroom-furniture", "size": 0.85},
     {"id": "SchoolDesk_01", "zone": "zone-estate", "position": [0, 0, -370], "target": "school-classroom-furniture", "size": 1.2},
-    {"id": "WoodenChair_01", "zone": "zone-estate", "position": [3, 0, -370], "target": "school-classroom-furniture", "size": 0.9},
+    {"id": "WoodenChair_01", "zone": "zone-estate", "position": [0.85, 0, -371.2], "target": "school-classroom-furniture", "size": 0.9},
     {"id": "plastic_monobloc_chair_01", "zone": "zone-village", "position": [-252, 0, 238], "target": "village-yard-furniture", "size": 0.9},
     {"id": "shrub_02", "zone": "zone-woodland", "position": [-235, 0, -240], "target": "woodland-shrubs", "size": 1.2},
     {"id": "tree_stump_01", "zone": "zone-woodland", "position": [-264, 0, -235], "target": "woodland-stumps", "size": 1.6},

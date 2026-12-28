@@ -132,7 +132,35 @@ try{
   if(report.failed)throw new Error("In-app auto-test failed: "+report.results.filter(x=>!x.ok).map(x=>x.name+":"+x.detail).join("; "));
   const startZone=engine.world.zones.get("zone-start");
   if(!startZone||!startZone.loaded)throw new Error("Start zone did not complete loading");
+  window.__captureOpeningArea = () => {
+    engine.pause();
+    const canvas=engine.renderer.domElement;
+    engine.renderer.setSize(1280,720,false);
+    engine.camera.aspect=16/9;
+    engine.camera.fov=80;
+    engine.camera.updateProjectionMatrix();
+    engine.player.position.set(0,0,4);
+    engine.player.yaw=0;
+    engine.player.pitch=0;
+    engine.player.forward.set(0,0,-1);
+    engine.camera.position.set(0,1.7,4);
+    engine.camera.rotation.order="YXZ";
+    engine.camera.rotation.set(0,0,0);
+    engine.camera.updateMatrixWorld(true);
+    engine.renderer.render(engine.scene,engine.camera);
+    const playerView=canvas.toDataURL("image/png");
+    engine.camera.fov=48;
+    engine.camera.updateProjectionMatrix();
+    engine.camera.position.set(8,58,56);
+    engine.camera.lookAt(8,0,-30);
+    engine.camera.updateMatrixWorld(true);
+    engine.renderer.render(engine.scene,engine.camera);
+    const overview=canvas.toDataURL("image/png");
+    engine.dispose();
+    engine=null;
+    return {playerView,overview};
+  };
   out.textContent="PASS: WebGL2 scene/post shaders, camera/weapon hierarchy, keyboard, touch joystick/buttons, saves, auto-test and zone lifecycle.";
 }catch(e){out.textContent="FAIL: "+(e&&e.stack||e);throw e;}
-finally{if(engine)engine.dispose();}
+finally{if(engine && !window.__captureOpeningArea)engine.dispose();}
 </script></body></html>

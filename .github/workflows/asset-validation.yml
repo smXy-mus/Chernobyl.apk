@@ -116,6 +116,13 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8765/tests/asset-manager-scenarios.html >/dev/null
           node tests/run-asset-tests.mjs
+      - name: Upload opening-area WebGL review screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: opening-block-visual-review
+          path: /tmp/chernobyl-opening-*.png
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload vegetation alpha review packages
         uses: actions/upload-artifact@v4
         with:

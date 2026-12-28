@@ -44,10 +44,18 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-optimized-lod-") as temp:
     write_glb(source, model_doc(False))
 
     def fake_runner(command, **kwargs):
-        assert command[1] == "optimize"
-        assert "--compress" in command and command[command.index("--compress") + 1] == "meshopt"
-        assert "--texture-compress" in command and command[command.index("--texture-compress") + 1] == "ktx2"
-        write_glb(command[3], model_doc(True))
+        assert command[1] in ("optimize", "uastc", "etc1s")
+        if command[1] == "optimize":
+            assert "--compress" in command and command[command.index("--compress") + 1] == "meshopt"
+            assert "--texture-compress" in command and command[command.index("--texture-compress") + 1] == "false"
+            write_glb(command[3], model_doc(False))
+        elif command[1] == "uastc":
+            assert command[command.index("--slots") + 1] == "{normalTexture}"
+            assert command[command.index("--level") + 1] == "1"
+            write_glb(command[3], model_doc(True))
+        else:
+            assert command[command.index("--quality") + 1] == "255"
+            write_glb(command[3], model_doc(True))
         return type("Result", (), {"returncode": 0, "stdout": "", "stderr": ""})()
 
     report = MODULE.optimize_lod("tree_small_02", "lod1", source, output, runner=fake_runner)
@@ -59,8 +67,11 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-optimized-lod-") as temp:
     assert report["status"] == "OPTIMIZED"
 
     def timed_out_runner(command, **kwargs):
+        if command[1] == "optimize":
+            write_glb(command[3], model_doc(False))
+            return type("Result", (), {"returncode": 0, "stdout": "", "stderr": ""})()
         Path(command[3]).write_bytes(b"partial output")
-        raise subprocess.TimeoutExpired(command, kwargs["timeout"], stderr=b"KTX encoder still running")
+        raise subprocess.TimeoutExpired(command, kwargs["timeout"], stderr=b"UASTC encoder still running")
 
     timed_out_output = root / "timed-out.glb"
     timed_out = MODULE.optimize_lod(
@@ -70,7 +81,8 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-optimized-lod-") as temp:
     assert timed_out["status"] == "OPTIMIZATION_TIMEOUT_REVIEW_REQUIRED"
     assert timed_out["admission"] == "NOT_ADMITTED"
     assert timed_out["timeoutSeconds"] == 7
-    assert "KTX encoder still running" in timed_out["error"]
+    assert timed_out["failedStage"] == "normal_uastc"
+    assert "UASTC encoder still running" in timed_out["error"]
     assert not timed_out_output.exists(), "partial optimizer output must be removed"
 
     # One slow variant must not prevent the remaining seven review variants
@@ -83,20 +95,27 @@ with tempfile.TemporaryDirectory(prefix="chernobyl-optimized-lod-") as temp:
             folder.mkdir(parents=True, exist_ok=True)
             write_glb(folder / f"{asset_id}_{level}.glb", model_doc(False))
     calls = []
+    variant_starts = 0
 
     def one_timeout_then_success(command, **kwargs):
-        calls.append(command[2])
-        if len(calls) == 1:
-            Path(command[3]).write_bytes(b"partial output")
-            raise subprocess.TimeoutExpired(command, kwargs["timeout"])
-        write_glb(command[3], model_doc(True))
+        nonlocal variant_starts
+        calls.append(command[1])
+        if command[1] == "optimize":
+            variant_starts += 1
+            if variant_starts == 1:
+                Path(command[3]).write_bytes(b"partial output")
+                raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+            write_glb(command[3], model_doc(False))
+        else:
+            write_glb(command[3], model_doc(True))
         return type("Result", (), {"returncode": 0, "stdout": "", "stderr": ""})()
 
     summary = MODULE.build_all(
         input_root, output_root, runner=one_timeout_then_success, timeout=9
     )
     assert len(summary["variants"]) == 8
-    assert len(calls) == 8, "pipeline stopped after a timed-out variant"
+    assert variant_starts == 8, "pipeline stopped after a timed-out variant"
+    assert calls.count("optimize") == 8 and calls.count("uastc") == 7 and calls.count("etc1s") == 7
     assert len(summary["incompleteVariants"]) == 1
     assert summary["incompleteVariants"][0]["status"] == "OPTIMIZATION_TIMEOUT_REVIEW_REQUIRED"
     assert sum(item["status"] == "OPTIMIZED" for item in summary["variants"]) == 7

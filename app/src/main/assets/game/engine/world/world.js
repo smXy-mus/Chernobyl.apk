@@ -78,13 +78,16 @@ export class World {
       const shell=addBox(group,name+"-shell",[w,h,d],[0,h/2,0],mat);
       if(name==="jupiter-factory-distant-block")shell.name="jupiter-factory-distant-block-shell";
       addBox(group,name+"-roof",[w+.35,.28,d+.35],[0,h+.14,0],roofMat);
-      const winGeo=new THREE.BoxGeometry(Math.max(.58,w/Math.max(4,Math.round(w/3.2))*.42),1.02,.075);
+      // Ground-floor windows are placed at human eye/chest height, not near the pavement.
+      // Keep the same vertical rhythm on every storey while giving the glazing a readable opening.
+      const apartmentWindowHeight=1.45;
+      const winGeo=new THREE.BoxGeometry(Math.max(.85,w/Math.max(4,Math.round(w/3.2))*.48),apartmentWindowHeight,.075);
       const windows=new THREE.InstancedMesh(winGeo,windowMat,Math.max(1,Math.floor(w/3.1))*floors*2);
       const dummy=new THREE.Object3D();let wi=0;
       const cols=Math.max(2,Math.floor(w/3.1));
       const glassDark=new THREE.Color(0x18211f),glassDusty=new THREE.Color(0x424a45),glassCold=new THREE.Color(0x2a3332);
       for(let floor=0;floor<floors;floor++)for(let col=0;col<cols;col++){
-        const wx=-w/2+(col+.5)*w/cols,wy=1.15+floor*2.72;
+        const wx=-w/2+(col+.5)*w/cols,wy=1.65+floor*2.72;
         dummy.position.set(wx,wy,d/2+.045);dummy.updateMatrix();windows.setMatrixAt(wi,dummy.matrix);
         const tone=(floor*17+col*13+Math.round(x*3))%19;
         windows.setColorAt(wi++,tone===0?glassDark:(tone<4?glassDusty:glassCold));
@@ -93,9 +96,9 @@ export class World {
       }
       windows.count=wi;windows.instanceMatrix.needsUpdate=true;if(windows.instanceColor)windows.instanceColor.needsUpdate=true;windows.name=name+"-window-bands";group.add(windows);
       // Narrow end-wall windows keep the slab silhouette readable without hundreds of draw calls.
-      const endWindows=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,1.02,.72),windowMat,floors*4);let ei=0;
+      const endWindows=new THREE.InstancedMesh(new THREE.BoxGeometry(.075,1.45,.95),windowMat,floors*4);let ei=0;
       for(let floor=0;floor<floors;floor++)for(let side=0;side<2;side++)for(let row=0;row<2;row++){
-        dummy.position.set((side?1:-1)*(w/2+.045),1.15+floor*2.72,-d/2+.9+row*(d-1.8));dummy.updateMatrix();endWindows.setMatrixAt(ei,dummy.matrix);
+        dummy.position.set((side?1:-1)*(w/2+.045),1.65+floor*2.72,-d/2+.9+row*(d-1.8));dummy.updateMatrix();endWindows.setMatrixAt(ei,dummy.matrix);
         endWindows.setColorAt(ei++,((floor*5+side*3+row)%7===0)?glassDark:glassCold);
       }
       endWindows.count=ei;endWindows.instanceMatrix.needsUpdate=true;if(endWindows.instanceColor)endWindows.instanceColor.needsUpdate=true;group.add(endWindows);
@@ -139,10 +142,11 @@ export class World {
       const body=addBox(group,name+"-body",[w,h,d],[0,h/2,0],mat);
       if(name==="pripyat-hospital-126")body.name="pripyat-hospital-126-body";
       addBox(group,name+"-flat-roof",[w+.45,.32,d+.45],[0,h+.16,0],roofMat);
-      const cols=Math.max(3,Math.floor(w/2.5)),winGeo=new THREE.BoxGeometry(.95,Math.min(2.15,h*.48),.08);
+      const cols=Math.max(3,Math.floor(w/2.5)),windowHeight=Math.min(1.45,h*.34),winGeo=new THREE.BoxGeometry(1.2,windowHeight,.08);
       const wins=new THREE.InstancedMesh(winGeo,darkGlass,cols*2);const dummy=new THREE.Object3D();let n=0;
       for(let c=0;c<cols;c++)for(let floor=0;floor<2;floor++){
-        dummy.position.set(-w/2+(c+.5)*w/cols,Math.min(h-1.1,1.2+floor*2.25),d/2+.055);dummy.updateMatrix();wins.setMatrixAt(n++,dummy.matrix);
+        const windowY=Math.min(h-windowHeight/2-.12,1.65+floor*2.25);
+        dummy.position.set(-w/2+(c+.5)*w/cols,windowY,d/2+.055);dummy.updateMatrix();wins.setMatrixAt(n++,dummy.matrix);
       }
       wins.count=n;wins.instanceMatrix.needsUpdate=true;group.add(wins);
       if(style==="civic"){

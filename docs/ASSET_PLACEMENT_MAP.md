@@ -5,6 +5,8 @@ Coordinates are world-space `[x, y, z]` in metres. For assets with an `instances
 
 ## Opening block revision (2026-12-28)
 
+The facade window pass raises first-storey glazing centres to 1.65 m and enlarges the openings to approximately 1.2–1.45 m high/wide, so the first visible windows sit around a standing player's torso/eye line rather than close to the pavement. The same correction applies to apartment end walls and low civic buildings. CI now asserts these human-scale window dimensions and heights.
+
 The first residential pair is now a nine-storey blockout (34 × 10 m footprints, approximately 24.5 m roof height) centred at x=-30 m and x=+30 m. This leaves 4.8 m between each outer sidewalk edge (x=±8.2 m) and the nearest residential facade, with a 26 m gap between the opposing facades. The previous five-storey blocks at x=-22 m and x=+23 m crowded the road and sidewalks.
 
 Hotel Polissya and the city-administration frontage move to x=63 m so the eastern residential slab has a clear footprint margin. Their GLTF facade pieces, hotel sign, canopy, entrance, and discovery marker use the same revised anchor.

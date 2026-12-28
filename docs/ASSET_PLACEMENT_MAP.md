@@ -53,7 +53,7 @@ The generated CI manifest therefore contains **21 source models and 58 runtime r
 | `scripts/check-school-model-placements.py` | 5 school props | Compact shared-desk seating distances, classroom/corridor footprint, zone radius, grounded floor props and ceiling-height lighting |
 | `scripts/check-model-transform-metadata.py` | All 21 sourced models | API source dimensions in cm, scaled world bounds in metres, intended maximum dimension, uniform base/instance scale and finite transforms |
 
-All seven checks run in both Asset Validation and Android APK Build before packaging. Asset Validation run `50972519056` and Android APK Build run `50972519148` passed with the industrial workshop and school placement audits. A rendered scene review is still required.
+All eight checks run in Asset Validation and Android APK Build before packaging. Asset Validation run `50972519056` and Android APK Build run `50972519148` passed with the industrial workshop and school placement audits. A rendered scene review is still required.
 
 ## Visual-review limitations
 

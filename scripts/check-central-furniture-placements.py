@@ -98,4 +98,4 @@ bin_pos = placements["models/polyhaven/metal_trash_can.glb"]
 seat_bin_distance = math.hypot(seat[0] - bin_pos[0], seat[1] - bin_pos[1])
 if not 1.2 <= seat_bin_distance <= 2.5:
     raise SystemExit(f"Central furniture audit failed: trash can is not conveniently adjacent to seating ({seat_bin_distance:.2f} m)")
-print("Central furniture placement audit: PASS — both sourced props clear civic buildings, playground, stadium, parked van, lamps and existing benches.")
+print("Central furniture placement audit: PASS — sourced props clear civic buildings, playground, stadium, parked van, lamps and existing benches; trash can is adjacent to seating.")
